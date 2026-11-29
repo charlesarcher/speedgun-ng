@@ -363,7 +363,7 @@ Xcode and Visual Studio builds. Every per-platform block in the tree is
 untouched by this amendment and by the change that carries it: the `if(WIN32)`,
 `if(APPLE)`, `if(MSVC)`, and `if(UNIX)` branches in `CMakeLists.txt` and
 `cmake/`, every `_WIN32` preprocessor branch, and the Windows on-ramp abort in
-`cmake/ImportAutotoolsSubmodule.cmake` that names the upstream
+`cmake/import_autotools_submodule.cmake` that names the upstream
 `contrib/windows-cmake/` wrapper. A port consumes those blocks as they stand.
 No sentence here claims a port is scheduled, funded, or planned.
 
@@ -741,7 +741,7 @@ Every change passes all of the following; each is hard.
   per-platform blocks that a port consumes are untouched, including the
   ingestion module's Windows abort naming the upstream
   `contrib/windows-cmake/` on-ramp (specs/003-vendor-hwloc R-014,
-  cmake/ImportAutotoolsSubmodule.cmake), so landing a port is additive.
+  cmake/import_autotools_submodule.cmake), so landing a port is additive.
 - All tests pass (`ctest`).
 - Sanitizer-clean: ASan/UBSan (`ci-sanitize`) report no errors.
 - Thread-sanitizer-clean: a `ci-tsan` preset and a `tsan` CI job build and
@@ -760,7 +760,7 @@ Every change passes all of the following; each is hard.
 - Generated prose satisfies XI: a discourse violation is a defect at lint
   parity. The `prose-lint` job enforces Principle XI and the commit template
   in CI over the pull-request range, and
-  `cmake -P cmake/prose-lint.cmake` reproduces the verdict locally
+  `cmake -P cmake/prose_lint.cmake` reproduces the verdict locally
   (specs/002-prose-commit-lint).
 - Time-source-clean: `test/time_source_gate.sh` scans every C++ source
   and header the counters-only constraint of Additional Constraints

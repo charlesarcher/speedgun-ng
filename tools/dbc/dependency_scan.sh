@@ -138,7 +138,7 @@ for entry in "${candidates[@]}"; do
     fi
   elif echo "$text" | grep -qi 'Python3'; then
     note="Python3 (dbc-gate / CI tooling)"
-  elif echo "$file" | grep -q 'dbc-gate.cmake'; then
+  elif echo "$file" | grep -q 'dbc_gate.cmake'; then
     note="gate tooling (not a library link dep)"
   fi
 

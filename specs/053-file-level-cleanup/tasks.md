@@ -18,10 +18,10 @@
 
 **Purpose**: Zero code touched. The captures leave the index (stay on disk — gitignore takes over) and the empty placeholders go.
 
-- [ ] T001 [P] [US1] git rm --cached the 209 files under harness_host_record_roots/ — verify: `git ls-files harness_host_record_roots | wc -l` → 0 (SC-001, FR-001)
-- [ ] T002 [P] [US1] git rm --cached harness_host_record_schema.json harness_host_record_stdout.txt harness_host_record_stderr.txt — verify: `git ls-files | grep -E '^harness_host_record_(schema|stdout|stderr)' | wc -l` → 0 (FR-002)
-- [ ] T003 [P] [US1] git rm source/counters/.gitkeep source/counters/detail/.gitkeep source/counters/linux_pmu/.gitkeep — verify: `git ls-files | grep '.gitkeep'` → 0 (FR-004)
-- [ ] T004 [P] [US1] Confirm the captures remain on disk and the gitignore still covers the pattern — verify: `test -f harness_host_record_roots/cap_standing_pid855794/GenuineIntel-6-C6-2.json` and `git check-ignore -v harness_host_record_zzz_new_file.json` (FR-003)
+- [X] T001 [P] [US1] git rm --cached the 209 files under harness_host_record_roots/ — verify: `git ls-files harness_host_record_roots | wc -l` → 0 (SC-001, FR-001)
+- [X] T002 [P] [US1] git rm --cached harness_host_record_schema.json harness_host_record_stdout.txt harness_host_record_stderr.txt — verify: `git ls-files | grep -E '^harness_host_record_(schema|stdout|stderr)' | wc -l` → 0 (FR-002)
+- [X] T003 [P] [US1] git rm source/counters/.gitkeep source/counters/detail/.gitkeep source/counters/linux_pmu/.gitkeep — verify: `git ls-files | grep '.gitkeep'` → 0 (FR-004)
+- [X] T004 [P] [US1] Confirm the captures remain on disk and the gitignore still covers the pattern — verify: `test -f harness_host_record_roots/cap_standing_pid855794/GenuineIntel-6-C6-2.json` and `git check-ignore -v harness_host_record_zzz_new_file.json` (FR-003)
 
 **Checkpoint**: captures untracked, gitkeeps gone, files still on disk
 
@@ -31,12 +31,12 @@
 
 **Independent Test**: the SC-002 grep and a live-file grep for each old name both report zero hits
 
-- [ ] T010 [US3] The 14 `git mv` renames (full mapping in spec FR-005) — verify: `ls cmake/*.cmake | xargs -n1 basename | grep -v '^[a-z0-9][a-z0-9_]*\.cmake$'` → empty (SC-002, FR-005)
-- [ ] T011 [P] [US3] Update the 14 references in CMakeLists.txt (line 93 `project-is-top-level.cmake`, line 208 bare `include(ImportAutotoolsSubmodule)`, line 304 `SimdjsonArchiveMerge.cmake`, line 323 comment, line 485 `install-rules.cmake`, line 695 comment, line 1035 `VendoredArchiveMerge.cmake`, line 1108 `EmbedPmuEvents.cmake`, lines 1142-1143 `dbc-gate.cmake`/`dev-mode.cmake`) and the internal comment at cmake/ImportAutotoolsSubmodule.cmake:9 — verify: no old name remains in CMakeLists.txt or the renamed module's own doc comment
-- [ ] T012 [P] [US3] Update the references in example/CMakeLists.txt, test/CMakeLists.txt, tools/CMakeLists.txt (line 5 each: `project_is_top_level.cmake`) — verify: no old name remains
-- [ ] T013 [P] [US3] Update the internal cmake references: cmake/SimdjsonArchiveMerge.cmake (lines 6, 16, 19), cmake/VendoredArchiveMerge.cmake (lines 14, 28), cmake/dev-mode.cmake (lines 19-21), cmake/install-rules.cmake (line 51, FILES line), cmake/prose-lint-targets.cmake (line 5), cmake/validate.cmake (lines 9, 31 comments) — verify: no old name remains
-- [ ] T014 [P] [US3] Update the CI workflow (.github/workflows/ci.yml lines 750, 1382, 1470), docs/pages/building.md (line 321, prose-lint), .specify/memory/constitution.md (lines 366, 744, 763), tools/dbc/dependency_scan.sh (line 141 grep pattern) and test/source/counters_topdown_source_test.cpp (line 8 comment) — verify: no old name remains in any of these
-- [ ] T015 [US3] Verify zero hits for every old module name across the live file set (grep over everything outside specs/) — verify: `grep -rln -E 'EmbedPmuEvents\.cmake|ImportAutotoolsSubmodule\.cmake|SimdjsonArchiveMerge\.cmake|VendoredArchiveMerge\.cmake|dbc-gate\.cmake|dev-mode\.cmake|docs-ci\.cmake|install-config\.cmake|install-rules\.cmake|lint-targets\.cmake|prose-lint\.cmake|spell-targets\.cmake|project-is-top-level\.cmake|prose-lint-targets\.cmake' --exclude-dir=specs -r .` → 0 files (SC-004)
+- [X] T010 [US3] The 14 `git mv` renames (full mapping in spec FR-005) — verify: `ls cmake/*.cmake | xargs -n1 basename | grep -v '^[a-z0-9][a-z0-9_]*\.cmake$'` → empty (SC-002, FR-005)
+- [X] T011 [P] [US3] Update the 14 references in CMakeLists.txt (line 93 `project-is-top-level.cmake`, line 208 bare `include(ImportAutotoolsSubmodule)`, line 304 `SimdjsonArchiveMerge.cmake`, line 323 comment, line 485 `install-rules.cmake`, line 695 comment, line 1035 `VendoredArchiveMerge.cmake`, line 1108 `EmbedPmuEvents.cmake`, lines 1142-1143 `dbc-gate.cmake`/`dev-mode.cmake`) and the internal comment at cmake/ImportAutotoolsSubmodule.cmake:9 — verify: no old name remains in CMakeLists.txt or the renamed module's own doc comment
+- [X] T012 [P] [US3] Update the references in example/CMakeLists.txt, test/CMakeLists.txt, tools/CMakeLists.txt (line 5 each: `project_is_top_level.cmake`) — verify: no old name remains
+- [X] T013 [P] [US3] Update the internal cmake references: cmake/SimdjsonArchiveMerge.cmake (lines 6, 16, 19), cmake/VendoredArchiveMerge.cmake (lines 14, 28), cmake/dev-mode.cmake (lines 19-21), cmake/install-rules.cmake (line 51, FILES line), cmake/prose-lint-targets.cmake (line 5), cmake/validate.cmake (lines 9, 31 comments) — verify: no old name remains
+- [X] T014 [P] [US3] Update the CI workflow (.github/workflows/ci.yml lines 750, 1382, 1470), docs/pages/building.md (line 321, prose-lint), .specify/memory/constitution.md (lines 366, 744, 763), tools/dbc/dependency_scan.sh (line 141 grep pattern) and test/source/counters_topdown_source_test.cpp (line 8 comment) — verify: no old name remains in any of these
+- [X] T015 [US3] Verify zero hits for every old module name across the live file set (grep over everything outside specs/) — verify: `grep -rln -E 'EmbedPmuEvents\.cmake|ImportAutotoolsSubmodule\.cmake|SimdjsonArchiveMerge\.cmake|VendoredArchiveMerge\.cmake|dbc-gate\.cmake|dev-mode\.cmake|docs-ci\.cmake|install-config\.cmake|install-rules\.cmake|lint-targets\.cmake|prose-lint\.cmake|spell-targets\.cmake|project-is-top-level\.cmake|prose-lint-targets\.cmake' --exclude-dir=specs -r .` → 0 files (SC-004)
 
 **Checkpoint**: SC-002 and SC-004 pass — every cmake file is compliant, no live file references an old name
 

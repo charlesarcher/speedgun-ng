@@ -747,7 +747,7 @@ jobs:
     # with the justification recorded in the non-exposure contract. The
     # comparison is exact, so a third symbol or a type change fails it.
     # The shared link interface, audit A3 (FR-017, specs/009 T015).
-    # cmake/install-rules.cmake installs the export set to
+    # cmake/install_rules.cmake installs the export set to
     # lib/cmake/speedgun-ng, so the test -f below confirms the path exists
     # and the grep cannot pass on a missing file. The test job audits the
     # static prefix; this step reads the shared build, which is where a
@@ -1379,7 +1379,7 @@ jobs:
           cmake -D PROSE_MODE=range
           -D PROSE_BASE="${PROSE_BASE}"
           -D PROSE_HEAD="${PROSE_HEAD}"
-          -P cmake/prose-lint.cmake
+          -P cmake/prose_lint.cmake
       - name: Record compiler version
         run: ${CXX:-c++} --version | head -n 1 > .ccache-cxx-version
       - name: Restore ccache
@@ -1467,7 +1467,7 @@ jobs:
 
     - name: Build docs
       run: cmake "-DPROJECT_SOURCE_DIR=$PWD" "-DPROJECT_BINARY_DIR=$PWD/build"
-        -P cmake/docs-ci.cmake
+        -P cmake/docs_ci.cmake
 
     - name: Deploy docs
       uses: peaceiris/actions-gh-pages@v4

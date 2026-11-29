@@ -16,9 +16,9 @@ endif()
 option(ENABLE_COVERAGE "Enable coverage instrumentation (gcov flags)" OFF)
 include(cmake/coverage.cmake)
 
-include(cmake/lint-targets.cmake)
-include(cmake/spell-targets.cmake)
-include(cmake/prose-lint-targets.cmake)
+include(cmake/lint_targets.cmake)
+include(cmake/spell_targets.cmake)
+include(cmake/prose_lint_targets.cmake)
 
 # Host record validation (specs/031-host-validation): the writer runs over the
 # tree root, the reader reads the record back from the same output root, and a

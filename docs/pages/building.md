@@ -318,7 +318,7 @@ the merge base with `origin/master` to `HEAD`, the same verdict CI
 produces:
 
 ```sh
-cmake -P cmake/prose-lint.cmake
+cmake -P cmake/prose_lint.cmake
 ```
 
 Direct and build-target equivalents:

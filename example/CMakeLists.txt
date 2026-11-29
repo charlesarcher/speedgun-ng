@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 
 project(speedgun-ngExamples CXX)
 
-include(../cmake/project-is-top-level.cmake)
+include(../cmake/project_is_top_level.cmake)
 include(../cmake/folders.cmake)
 
 if(PROJECT_IS_TOP_LEVEL)

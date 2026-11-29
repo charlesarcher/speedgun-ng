@@ -3,7 +3,7 @@
 # Contract: specs/004-vendor-simdjson/contracts/build-integration.md
 # Research: specs/004-vendor-simdjson/research.md (R-009)
 #
-# The merge mechanism lives in cmake/VendoredArchiveMerge.cmake
+# The merge mechanism lives in cmake/vendored_archive_merge.cmake
 # (specs/005-vendor-hdrhistogram R-006); this module is the named
 # wrapper for the simdjson call site. The contract is unchanged: the
 # post-build step merges the vendored libsimdjson.a into the static
@@ -13,10 +13,10 @@
 #
 # Usage:
 #
-#   include(cmake/SimdjsonArchiveMerge.cmake)
+#   include(cmake/simdjson_archive_merge.cmake)
 #   simdjson_archive_merge(<static-library-target>)
 
-include("${CMAKE_CURRENT_LIST_DIR}/VendoredArchiveMerge.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/vendored_archive_merge.cmake")
 
 function(simdjson_archive_merge merge_into)
   vendored_archive_merge(${merge_into} simdjson)

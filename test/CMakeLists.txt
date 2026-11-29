@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 
 project(speedgun-ngTests LANGUAGES CXX)
 
-include(../cmake/project-is-top-level.cmake)
+include(../cmake/project_is_top_level.cmake)
 include(../cmake/folders.cmake)
 
 # ---- Dependencies ----
