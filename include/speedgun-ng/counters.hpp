@@ -7,7 +7,7 @@
  * standalone entry point for feature 007 (FR-049, R-001).
  *
  * Include this header to compose counters, compile plans, sample, and
- * fold. It deliberately stays out of `speedgun-ng.hpp`: the standalone
+ * fold. It deliberately stays separate from the harness: the standalone
  * claim stays visible in the include graph (T011).
  */
 

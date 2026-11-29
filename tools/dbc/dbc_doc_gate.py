@@ -14,8 +14,7 @@ API and are out of scope.
 
 A public function fails if its documentation block lacks a dedicated
 ``\\pre`` or ``\\post`` simplesect (or the simplesect is empty). An
-explicit ``none`` marker (``\\pre none``, form from speedgun-ng.hpp)
-counts as present (FR-030). Mid-sentence ``\\pre``/``\\post`` in prose
+explicit ``none`` marker (``\\pre none``) counts as present (FR-030). Mid-sentence ``\\pre``/``\\post`` in prose
 do not count: Doxygen inlines those into a mixed paragraph, while a
 real contract section is a paragraph of only ``simplesect`` children.
 

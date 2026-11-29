@@ -4,13 +4,10 @@
 // file must never name the vendored topology library; that absence
 // is the point.
 //
-// It uses the public API exactly as the README instructs: the
-// exported class from <speedgun-ng/speedgun-ng.hpp> and the
-// simulationStart marker from the trace-marker header. Constructing
-// the class and calling name() pulls a real symbol out of the
-// library, and the marker call resolves the trace-marker header from
-// the install tree, so the link and that header's reachability are
-// exercised on every machine.
+// It uses the public API exactly as the README instructs: the harness
+// entry point and the simulationStart marker from the trace-marker header.
+// The marker call resolves the marker header from the install tree, so the
+// link and that header's reachability are exercised on every machine.
 //
 // It runs one benchmark through the harness entry point of the installed
 // package (SC-010, D-1), so the link of speedgun-ng::harness, the
@@ -30,7 +27,6 @@
 #include <speedgun-ng/benchmark.hpp>
 #include <speedgun-ng/counters_system.hpp>
 #include <speedgun-ng/simulation.hpp>
-#include <speedgun-ng/speedgun-ng.hpp>
 
 // One benchmark registered through the harness macro, so the entry point
 // has something to run (SC-010, D-1).
@@ -49,11 +45,7 @@ SG_BENCHMARK(bmConsumer);
 
 auto main(int argc, char** argv) -> int
 {
-  ExportedClass const library;
   sg::simulationStart();
-  if (library.name() == nullptr) {
-    return 1;
-  }
 
   // The entry point of the installed package: the context lines, one
   // measured row, and the run's exit status (SC-010).

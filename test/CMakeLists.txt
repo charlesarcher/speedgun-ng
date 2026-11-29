@@ -31,12 +31,6 @@ cmake_host_system_information(
 
 # ---- Tests ----
 
-add_executable(speedgun-ng_test source/speedgun-ng_test.cpp)
-target_link_libraries(speedgun-ng_test PRIVATE speedgun-ng::speedgun-ng)
-target_compile_features(speedgun-ng_test PRIVATE cxx_std_23)
-
-add_test(NAME speedgun-ng_test COMMAND speedgun-ng_test)
-
 # ---- DBC facility tests (feature 001) ----
 
 add_executable(dbc_test source/dbc_test.cpp)
