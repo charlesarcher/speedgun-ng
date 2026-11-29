@@ -621,10 +621,16 @@ jobs:
           dnf -y install https://dl.fedoraproject.org/pub/epel/epel-release-latest-10.noarch.rpm
         dnf -y install $DNF_PACKAGES
         # The preset schema bump (specs/054-ci-cmake45-compat) needs cmake
-        # >= 4.5, which the Rocky 10 dnf package does not carry. The PyPI
-        # cmake wheel provides current 4.x; the container image and the dnf
-        # stack are unchanged.
-        python3 -m pip install --break-system-packages 'cmake>=4.5'
+        # >= 4.5, which the Rocky 10 dnf package and the PyPI cmake wheel
+        # both fall short of (the PyPI wheel tops out at 4.4.5). The
+        # official Kitware binary tarball provides 4.5.1; the container
+        # image and the dnf stack are unchanged.
+        python3 -c 'import urllib.request; urllib.request.urlretrieve("https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-linux-x86_64.tar.gz", "/tmp/cmake-4.5.1.tar.gz")'
+        tar -xzf /tmp/cmake-4.5.1.tar.gz -C /opt
+        ln -sf /opt/cmake-4.5.1-linux-x86_64/bin/cmake /usr/local/bin/cmake
+        ln -sf /opt/cmake-4.5.1-linux-x86_64/bin/ctest /usr/local/bin/ctest
+        rm -f /tmp/cmake-4.5.1.tar.gz
+        cmake --version
     - uses: actions/checkout@v4
       with: { submodules: true }
     - name: Record compiler version
