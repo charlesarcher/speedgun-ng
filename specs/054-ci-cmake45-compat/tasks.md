@@ -12,21 +12,21 @@
 
 ## Phase 1: The preset bump
 
-- [ ] T001 Bump `CMakePresets.json` version 2 -> 13 and `cmakeMinimumRequired` to 4.5 (`major: 4, minor: 5, patch: 0`) (FR-001, SC-001)
-- [ ] T002 Rewrite the `cmake-pedantic` preset shape: `warnings` = `{author: true, deprecated: true, uninitialized: true, unusedCli: true, systemVars: false, nonTargetDirective: true}`; `errors` = `{author: true, deprecated: true, uninitialized: true, unusedCli: true, nonTargetDirective: false}`; drop the legacy `dev` key from both sides (FR-002, SC-002)
-- [ ] T003 Verify the JSON parses and the preset reads the expected shape (SC-002) (checked by parsing the JSON)
-- [ ] T004 Verify every preset name and inheritance is unchanged (FR-003, SC-006) (diff the presets file); names and the inherits chain must be identical apart from the cmake-pedantic shape and the file header
+- [X] T001 Bump `CMakePresets.json` version 2 -> 13 and `cmakeMinimumRequired` to 4.5 (`major: 4, minor: 5, patch: 0`) (FR-001, SC-001)
+- [X] T002 Rewrite the `cmake-pedantic` preset shape: `warnings` = `{author: true, deprecated: true, uninitialized: true, unusedCli: true, systemVars: false, nonTargetDirective: true}`; `errors` = `{author: true, deprecated: true, uninitialized: true, unusedCli: true, nonTargetDirective: false}`; drop the legacy `dev` key from both sides (FR-002, SC-002)
+- [X] T003 Verify the JSON parses and the preset reads the expected shape (SC-002) (checked by parsing the JSON)
+- [X] T004 Verify every preset name and inheritance is unchanged (FR-003, SC-006) (diff the presets file); names and the inherits chain must be identical apart from the cmake-pedantic shape and the file header
 
 ## Phase 2: The Rocky pip step
 
-- [ ] T010 In the `test-rocky` job's install step (`.github/workflows/ci.yml`, the Install toolchain step and the Configure step): add a pip-based cmake install step (`python3 -m pip install cmake`) plus a `cmake --version` check that fails closed unless it answers >= 4.5, before the Configure step (FR-005, SC-005)
-- [ ] T011 Keep the container image, DNF_PACKAGES, the dnf `cmake` package, the ci-rocky preset and the schema shape unchanged (FR-005, SC-005) (diff the hunks); only the install/version-check steps and their placement change
-- [ ] T012 Verify the workflow YAML still parses (`python3 -c "import yaml; yaml.safe_load(...)"`) and the step order is install-then-version-check-then-Configure inside the test-rocky job (SC-005)
+- [X] T010 In the `test-rocky` job's install step (`.github/workflows/ci.yml`, the Install toolchain step and the Configure step): add a pip-based cmake install step (`python3 -m pip install cmake`) plus a `cmake --version` check that fails closed unless it answers >= 4.5, before the Configure step (FR-005, SC-005)
+- [X] T011 Keep the container image, DNF_PACKAGES, the dnf `cmake` package, the ci-rocky preset and the schema shape unchanged (FR-005, SC-005) (diff the hunks); only the install/version-check steps and their placement change
+- [X] T012 Verify the workflow YAML still parses (`python3 -c "import yaml; yaml.safe_load(...)"`) and the step order is install-then-version-check-then-Configure inside the test-rocky job (SC-005)
 
 ## Phase 3: The local release build
 
-- [ ] T020 Configure a scratch build dir with `cmake --preset=ci-ubuntu -B <scratch>` and confirm Configure succeeds (the non-target-directive warnings surface in the log as warnings) (FR-006, SC-003)
-- [ ] T021 Build the scratch dir and confirm both archives link (FR-006, SC-004)
+- [X] T020 Configure a scratch build dir with `cmake --preset=ci-ubuntu -B <scratch>` and confirm Configure succeeds (the non-target-directive warnings surface in the log as warnings) (FR-006, SC-003)
+- [X] T021 Build the scratch dir and confirm both archives link (FR-006, SC-004)
 - [ ] T022 Record the release-build result in the implement report below (SC-007)
 
 ## Phase 4: The converge pass
