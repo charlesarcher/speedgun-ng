@@ -1,8 +1,8 @@
 {
-  "version": 2,
+  "version": 13,
   "cmakeMinimumRequired": {
-    "major": 3,
-    "minor": 20,
+    "major": 4,
+    "minor": 5,
     "patch": 0
   },
   "configurePresets": [
@@ -10,15 +10,19 @@
       "name": "cmake-pedantic",
       "hidden": true,
       "warnings": {
-        "dev": true,
+        "author": true,
         "deprecated": true,
         "uninitialized": true,
         "unusedCli": true,
-        "systemVars": false
+        "systemVars": false,
+        "nonTargetDirective": true
       },
       "errors": {
-        "dev": true,
-        "deprecated": true
+        "author": true,
+        "deprecated": true,
+        "uninitialized": true,
+        "unusedCli": true,
+        "nonTargetDirective": false
       }
     },
     {

@@ -620,6 +620,11 @@ jobs:
         dnf -y install epel-release || \
           dnf -y install https://dl.fedoraproject.org/pub/epel/epel-release-latest-10.noarch.rpm
         dnf -y install $DNF_PACKAGES
+        # The preset schema bump (specs/054-ci-cmake45-compat) needs cmake
+        # >= 4.5, which the Rocky 10 dnf package does not carry. The PyPI
+        # cmake wheel provides current 4.x; the container image and the dnf
+        # stack are unchanged.
+        python3 -m pip install --break-system-packages 'cmake>=4.5'
     - uses: actions/checkout@v4
       with: { submodules: true }
     - name: Record compiler version
@@ -634,6 +639,17 @@ jobs:
         path: ${{ env.CCACHE_DIR }}
         key: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-${{ github.run_id }}
         restore-keys: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-
+    - name: Require cmake >= 4.5 for the schema bump
+      run: |
+        set -euo pipefail
+        version=$(cmake --version | sed -n 's/^cmake version \([0-9]*\)\.\([0-9]*\)\..*/\1.\2/p')
+        major=${version%.*}
+        minor=${version#*.}
+        if [ "$major" -lt 4 ] || { [ "$major" -eq 4 ] && [ "$minor" -lt 5 ]; }; then
+          echo "cmake $version found; the schema bump needs >= 4.5" >&2
+          exit 1
+        fi
+        echo "cmake $version OK (>= 4.5)"
     - name: Configure
       run: cmake --preset=ci-rocky
     - name: Zero ccache before Build

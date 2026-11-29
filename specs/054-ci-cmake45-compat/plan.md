@@ -40,7 +40,7 @@ Two files change: `CMakePresets.json` (the `cmake-pedantic` schema bump) and the
 
 ## Risks
 
-- The preset bump forces cmake >= 4.5 on every reader. No cmake < 4.5 machine or container may read the file; the two intended readers (ubuntu image, updated rocky container) carry 4.5. The Rocky container cannot be verified locally (no docker); the pip step is verified in CI and the PR records that honestly.
+- The preset bump forces cmake >= 4.5 on every reader. No cmake < 4.5 machine or container may read the file; the two intended readers (ubuntu image, updated rocky container) carry 4.5. The Rocky container cannot be verified locally (no docker); the pip step is verified in CI and the PR records that status.
 - The pip step pins nothing to the exact wheel version; the wheel provides whatever PyPI's current `cmake` is, with a `cmake --version` check that fails closed if it is not >= 4.5.
 - The schema bump is the one broadcast consequence. The Rocky preset name (`ci-rocky`) and every preset that inherits `cmake-pedantic` carry the same shape (FR-003).
 
