@@ -65,12 +65,12 @@ Every `.cmake` file under `cmake/` was checked against `lower_case_with_undersco
 - Skeleton files: `include/speedgun-ng/speedgun-ng.hpp` (public header, installed), `source/speedgun-ng.cpp` (the TU + the `add_library(... source/speedgun-ng.cpp)` declaration in CMakeLists.txt), `test/source/speedgun-ng_test.cpp` (the only consumer, deleted).
 - Live references: cmake/variables.cmake:14 (comment), include/speedgun-ng/counters.hpp:10 (comment), test/consumer/main.cpp (comment line 8, include line 33, `ExportedClass` at line 52), docs/pages/identifier-rename-map.md (section + one data row, lines 267-271), tools/dbc/dbc_doc_gate.py:17 (docstring), tools/dbc/dbc_gate_common.py:27 (docstring), test/source/speedgun-ng_test.cpp (the test), and CMakeLists.txt's `add_library` declaration (source/speedgun-ng.cpp) + the export-header target property.
 - Decision: strip the consumer program to entry point + simulationStart + pmu-catalog check (the consumer's real job), rewriting the stale comment.
-- DBC doc gate at the implement head: 349 interfaces, 0 gaps — recorded live (re-derived); the implement report records the count after the header goes away.
+- DBC doc gate at the implement head: 349 interfaces, 0 gaps (recorded live, re-derived); the implement report records the count after the header goes away.
 - Decision: `SOVERSION 8` → 9 (public header change — hard rule 12); `VERSION 0.35.0` → 0.36.0; harness stays at 22.
 
 ## Decision log
 
-- **N-9 convention**: file names — applied to modules. Target names, preset names, option names and package names exempt (constitution V.1 N-9).
+- **N-9 convention**: file names (applied to modules); target names, preset names, option names and package names exempt (constitution V.1 N-9).
 - **No spec edits**: merged specs stay unedited, even where they cite renamed modules.
 - **No gate redesign**: existing gates, ctest, and the consumer CI job are the acceptance signals.
 - **No test added**: the cleanup is verified by the standing gates.

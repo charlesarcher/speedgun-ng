@@ -85,7 +85,7 @@ project(
     # counters number stays 8, the harness SOVERSION stays 22, and the
     # report schema stays 1.16.
     # specs/053-file-level-cleanup FR-012 (D-4): the stale template skeleton
-    # leaves the tree — the public header is removed — so the project takes
+    # leaves the tree (the public header is removed), so the project takes
     # the next free minor, 0.36.0, beside the SOVERSION move.
     VERSION 0.36.0
     DESCRIPTION "Speedgun Next Generation - a modern C++ benchmarking framework"
@@ -180,9 +180,8 @@ set_target_properties(
     # unanswered, and the hand-kept number stays 8; a public header move
     # takes it to 9.
     # specs/053-file-level-cleanup FR-012 (D-4): the stale template skeleton
-    # leaves the tree — the public header
-    # include/speedgun-ng/speedgun-ng.hpp is removed — so hard rule 12 asks
-    # the number to move, and it goes to 9.
+    # leaves the tree (the public header include/speedgun-ng/speedgun-ng.hpp
+    # is removed), so hard rule 12 asks the number to move; it goes to 9.
     SOVERSION 9
     EXPORT_NAME speedgun-ng
     OUTPUT_NAME speedgun-ng

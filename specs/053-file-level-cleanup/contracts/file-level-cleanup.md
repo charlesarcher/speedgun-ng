@@ -2,7 +2,7 @@
 
 Acceptance invariants for each phase. Format: the invariant | the check that proves it.
 
-## Phase 1 — captures and placeholders
+## Phase 1: captures and placeholders
 
 - Invariant: `git ls-files harness_host_record_roots` reports 0 files, and zero of the three root captures are tracked.
   Check: `git ls-files harness_host_record_roots | wc -l` → 0; `git ls-files | grep -E '^harness_host_record_(schema|stdout|stderr)' | wc -l` → 0
@@ -11,7 +11,7 @@ Acceptance invariants for each phase. Format: the invariant | the check that pro
 - Invariant: the scratch captures remain on disk and the gitignore keeps the pattern untracked.
   Check: `git check-ignore -v harness_host_record_zzz_new_file.json` → match at `.gitignore`; files remain on disk
 
-## Phase 2 — renames
+## Phase 2: renames
 
 - Invariant: every `.cmake` file under `cmake/` matches `^[a-z0-9][a-z0-9_]*\.cmake$`.
   Check: `for f in cmake/*.cmake; do basename $f | grep -q '^[a-z0-9][a-z0-9_]*\.cmake$' || echo $f; done` → empty
@@ -20,7 +20,7 @@ Acceptance invariants for each phase. Format: the invariant | the check that pro
 - Invariant: no cmake target, preset, option, or package name changes; no exported surface changes.
   Check: `git diff --stat` on CMakeLists.txt shows only `include()` lines, comments and the skeleton file list
 
-## Phase 3 — skeleton removal
+## Phase 3: skeleton removal
 
 - Invariant: no tracked live file mentions `ExportedClass`.
   Check: `grep -rln 'ExportedClass' --exclude-dir=specs -r .` → 0 files
@@ -31,7 +31,7 @@ Acceptance invariants for each phase. Format: the invariant | the check that pro
 - Invariant: the consumer program builds and prints as before.
   Check: the downstream-consumer CI job (or a local install + build + run of `test/consumer/main.cpp`) → exit 0 with the catalog line
 
-## Phase 4 — verification
+## Phase 4: verification
 
 - Invariant: every SC passes (SC-001..SC-007).
   Check: the Phase 4 block of quickstart.md → all green

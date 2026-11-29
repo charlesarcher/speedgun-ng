@@ -6,7 +6,7 @@
 
 ## Commands
 
-### Phase 1 — untrack captures and remove placeholders
+### Phase 1: untrack captures and remove placeholders
 ```sh
 git rm --cached harness_host_record_roots -r
 git rm --cached harness_host_record_schema.json harness_host_record_stdout.txt harness_host_record_stderr.txt
@@ -14,19 +14,19 @@ git rm source/counters/.gitkeep source/counters/detail/.gitkeep source/counters/
 git status --short            # only the .gitignore-covered captures remain untracked
 ```
 
-### Phase 2 — 14 module renames
+### Phase 2: 14 module renames
 ```sh
 git mv cmake/EmbedPmuEvents.cmake cmake/embed_pmu_events.cmake
 # ... 13 more (full mapping in spec.md FR-005) ...
 # then grep each old name in live files and rewrite the references
 ```
 
-### Phase 3 — skeleton removal
+### Phase 3: skeleton removal
 ```sh
 git rm include/speedgun-ng/speedgun-ng.hpp source/speedgun-ng.cpp test/source/speedgun-ng_test.cpp
 # remove the whole speedgun-ng_test block from test/CMakeLists.txt:33-39
 #   (blank line, add_executable, target_link_libraries, target_compile_features,
-#    blank line, add_test — leaving the "# ---- Tests ----" header and the DBC facility tests intact)
+#    blank line, add_test, leaving the "# ---- Tests ----" header and the DBC facility tests intact)
 # strip source/speedgun-ng.cpp from the add_library(speedgun-ng_speedgun-ng) declaration at
 #   CMakeLists.txt:115-118 (keep the target declaration, its ALIAS and everything below it)
 # strip the stale comment at lines 7-13, the include at line 33, the ExportedClass construction
@@ -39,7 +39,7 @@ git rm include/speedgun-ng/speedgun-ng.hpp source/speedgun-ng.cpp test/source/sp
 # bump SOVERSION 8 -> 9 and VERSION 0.35.0 -> 0.36.0
 ```
 
-### Phase 4 — verify
+### Phase 4: verify
 ```sh
 cmake --build build -j
 ctest --test-dir build --output-on-failure

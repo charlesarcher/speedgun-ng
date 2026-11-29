@@ -17,7 +17,7 @@ The repository carries four file-level defects found by the two 2026-11-29 audit
 3. Fourteen `.cmake` module files break the project's `lower_case_with_underscores` file-name convention (four capitalized, ten hyphenated).
 4. The stale `ExportedClass` template skeleton — a public header, its translation unit, its test — is leftover from the project template, not part of the library.
 
-This feature removes all four. Nothing changes behavior, no public API is renamed or redesigned — one stale public class is removed — and no gate, test, documentation page, or build configuration is redesigned. The reader learns nothing new about the project because of this feature; the repository simply contains fewer leftovers.
+This feature removes all four. Nothing changes behavior: no public API is renamed or redesigned (one stale public class is removed), and no gate, test, documentation page, or build configuration is redesigned. The reader learns nothing new about the project because of this feature; the repository contains fewer leftovers.
 
 ## Clarifications
 
@@ -58,9 +58,9 @@ The developer inspects the tree and finds the file-level drift gone: no tracked 
 
 ### User Story 2 - The gates stay green (Priority: P2)
 
-The developer builds and tests the tree after the cleanup, and every gate the repository carries passes — the build, ctest, the format, spell, prose, time-source, DBC and example-drift gates.
+The developer builds and tests the tree after the cleanup, and every gate the repository carries passes (the build, ctest, the format, spell, prose, time-source, DBC and example-drift gates).
 
-**Why this priority**: The request asks for a cleanup, not a behavior change; a cleanup that regresses the build or a gate is not a cleanup.
+**Why this priority**: The request asks for a cleanup. A cleanup that regresses the build or a gate is not a cleanup.
 
 **Independent Test**: a full build, ctest, and the machine gates all exit zero after the cleanup.
 
@@ -74,7 +74,7 @@ The developer builds and tests the tree after the cleanup, and every gate the re
 
 The developer searches the tree for every renamed module and the removed skeleton, and every live file names the new path or carries no reference to the removed names.
 
-**Why this priority**: A rename that leaves one stale reference anywhere — a comment, a doc, a CI step — is a broken rename.
+**Why this priority**: A rename that leaves one stale reference anywhere (a comment, a doc, a CI step) is a broken rename.
 
 **Independent Test**: a grep over the tracked live files for each old module name and the old skeleton names reports zero hits.
 
@@ -89,7 +89,7 @@ The developer searches the tree for every renamed module and the removed skeleto
 - `specs/` holds historical citations of the renamed modules; those stay exactly as they read — the feature never edits a merged spec to refresh a citation.
 - The `dbc-gate` target and the `prose-lint` job are named by target name and job name, not by file name; the renames leave both.
 - The constitution cites the two renamed modules by path (twice for `import_autotools_submodule`, once for `prose_lint.cmake`); the citations update in place, never by renumbering or restructuring the governance text.
-- The DBC doc and pair gates scan the public headers; removing the header lowers the interface count (a live observation from the 2026-11-29 audit — 349 — re-derived at the implement head, not a number the implementer must match) — the gates must still pass over what remains.
+- The DBC doc and pair gates scan the public headers; removing the header lowers the interface count. A live observation from the 2026-11-29 audit (349) was re-derived at the implement head; the implementer does not match that number. The gates must still pass over what remains.
 - The counters library target declaration loses `source/speedgun-ng.cpp`; the target still carries its counters sources and links as a library.
 - The downstream-consumer job is a live CI gate that builds the consumer program against the installed package: if the cleanup leaves the `<speedgun-ng/speedgun-ng.hpp>` include or the `ExportedClass` construction in `test/consumer/main.cpp`, that job fails at the compile step. The cleanup must strip both in the same change.
 
@@ -111,7 +111,7 @@ The developer searches the tree for every renamed module and the removed skeleto
 - **FR-012**: When the cleanup lands, the counters archive `SOVERSION` shall move from 8 to 9 and the move shall be recorded beside the `SOVERSION` line, the project version shall move from 0.35.0 to 0.36.0 beside the `VERSION` line, and no other number in the build system shall change.
 - **FR-013**: When the cleanup lands, no exported class, function, alias, enumerator, or layout in the counters archive shall change beyond the removal of the `ExportedClass` skeleton.
 - **FR-014**: When the cleanup lands, every tracked live file shall reference each renamed module by its new path, and no tracked live file shall carry a stale reference to the deleted skeleton.
-- **FR-015**: After the cleanup, every machine gate the repository carries — format-check, spell-check, prose-lint, time-source, DBC doc and pair gates, example-drift, and the full build and ctest — shall pass.
+- **FR-015**: After the cleanup, every machine gate the repository carries (format-check, spell-check, prose-lint, time-source, DBC doc and pair gates, example-drift, and the full build and ctest) shall pass.
 - **FR-016**: When the cleanup lands, `test/consumer/main.cpp` shall carry no `<speedgun-ng/speedgun-ng.hpp>` include, no `ExportedClass` construction, and no comment citing the deleted header; its harness entry point, `simulationStart` call and pmu-catalog check shall stay unchanged, so the downstream-consumer job builds against the installed package as before.
 
 ### Key Entities *(include if feature involves data)*
@@ -129,14 +129,14 @@ The developer searches the tree for every renamed module and the removed skeleto
 - **SC-001**: `git ls-files harness_host_record_roots` reports 0 files, and the three root scratch names report 0 tracked files.
 - **SC-002**: every `.cmake` file under `cmake/` matches `^[a-z0-9][a-z0-9_]*\.cmake$` — 0 violations.
 - **SC-003**: no tracked file under a populated directory matches `.gitkeep` — 0 violations.
-- **SC-004**: no tracked live file references any old module name — 0 hits across the tracked live file set.
+- **SC-004**: no tracked live file references any old module name (0 hits across the tracked live file set).
 - **SC-005**: `include/speedgun-ng/speedgun-ng.hpp` does not exist; no tracked live file mentions `ExportedClass` — 0 hits.
 - **SC-006**: `cmake --build build` links the counters library and `ctest --test-dir build` passes with no `speedgun-ng_test` entry — every remaining test passes.
 - **SC-007**: format-check, spell-check, prose-lint, time-source, DBC doc and pair gates, and example-drift all exit 0 after the cleanup.
 
 ## Assumptions
 
-- The cleanup is file-level hygiene, not a behavior change: no README section, no example region, no gate configuration changes, and no new gate or test is added. The main page is unchanged (IV.1 is not triggered).
+- The cleanup is file-level hygiene. It is not a behavior change. There is no README section, no example region, and no gate configuration change; no new gate or test is added. The main page is unchanged (IV.1 is not triggered).
 - `specs/`, `docs/images/`, `build/`, `build-tidy/`, `prompt.md`, `validation/`, and the untracked `049-names-old-records/` and `051-raw-events/` directories are all out of scope and are not edited, moved, or deleted.
 - The ten hyphenated and four capitalized `cmake/*.cmake` files are all in scope for the `lower_case_with_underscores` convention (V.1 N-9); the CMake target names, preset names, option names, and package names that are exempt from the naming rule are unchanged.
 - The committed scratch captures stay on disk after `git rm --cached`; the filesystem is never mutated beyond the untrace.
@@ -149,4 +149,4 @@ The developer searches the tree for every renamed module and the removed skeleto
 ## Constitution Checklist
 
 - Main-page impact check (IV.1): no. The cleanup changes no user-visible behavior, no README section, and no `example/` region; the page teaches no `.cmake` module name and no skeleton header.
-- Anti-slop check: minimal, surgical, traceable — every changed line traces to one of the four scopes above; no drive-by refactors are permitted.
+- Anti-slop check: minimal, surgical, traceable: every changed line traces to one of the four scopes above; no drive-by refactors are permitted.
