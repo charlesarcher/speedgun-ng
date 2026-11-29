@@ -39,9 +39,9 @@ The approach: four phases in ascending risk — Phase 1 untracks the captures an
 - Coverage/DBC: 349 interfaces, 0 gaps (re-derived against the live head).
 - Static analysis: `readability-identifier-naming` reports zero findings (the gates check identifiers, not files; the renames touch file names).
 - Format/spell/prose/time-source: all clean at the branch head.
-- No violation of I (standard-first), II (design-by-contract), III (R-DCUT), IV (docs), V (style), VI (tests), VIII (gates), X (anti-slop) is introduced — this feature removes code and stale files, it does not add behavior.
+- No violation of I (standard-first), II (design-by-contract), III (R-DCUT), IV (docs), V (style), VI (tests), VIII (gates), X (anti-slop) is introduced: this feature removes code and stale files; it does not add behavior.
 
-**Post-design re-check**: none — the plan carries no gate violations. Complexity is not inflated: the four phases each carry a binary verify; nothing exceeds the brief.
+**Post-design re-check**: none: the plan carries no gate violations. Complexity is not inflated: the four phases each carry a binary verify; nothing exceeds the brief.
 
 ## Project Structure
 
@@ -120,7 +120,7 @@ specs/053-file-level-cleanup/
 
 - `cmake --build build` links both archives.
 - `ctest --test-dir build` passes (the `speedgun-ng_test` entry gone; every other test passes).
-- format-check, spell-check, prose-lint, time-source, example-drift, DBC doc and pair gates — all exit 0.
+- format-check, spell-check, prose-lint, time-source, example-drift, DBC doc and pair gates: all exit 0.
 - Final grep: zero tracked live file mentions an old module name or `ExportedClass`.
 
 **Verify**: every SC in spec.md passes.
@@ -136,8 +136,8 @@ This feature adds no tests; verification is the standing gate suite. The plan-le
 
 ## Constitution Check: design re-check
 
-Post-design, no gate violation is introduced — the plan is file operations plus a version bump, no new code, no new dependencies, no API change beyond the removal the spec carries. Complexity Tracking stays empty.
+Post-design, no gate violation is introduced: the plan is file operations plus a version bump, no new code, no new dependencies, no API change beyond the removal the spec carries. Complexity Tracking stays empty.
 
 ## Complexity Tracking
 
-(No violations — the plan is a file-level cleanup inside the existing build graph.)
+(No violations: the plan is a file-level cleanup inside the existing build graph.)
