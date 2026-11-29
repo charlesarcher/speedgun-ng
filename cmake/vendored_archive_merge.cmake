@@ -11,7 +11,7 @@
 #
 # Usage:
 #
-#   include(cmake/VendoredArchiveMerge.cmake)
+#   include(cmake/vendored_archive_merge.cmake)
 #   vendored_archive_merge(<static-library-target> <archived-target>...)
 #
 # A static archive never absorbs the members of another archive at
@@ -25,7 +25,7 @@
 # Ordering: the PRIVATE link edges build each vendored archive before
 # the library target links, and a POST_BUILD step runs after the
 # link, so every archived target exists when the merge reads it (the
-# reasoning mirrors ImportAutotoolsSubmodule).
+# reasoning mirrors import_autotools_submodule).
 
 function(vendored_archive_merge merge_into)
   if(NOT TARGET ${merge_into})

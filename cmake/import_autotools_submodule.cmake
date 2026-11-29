@@ -6,7 +6,7 @@
 #
 # Usage:
 #
-#   include(ImportAutotoolsSubmodule)
+#   include(import_autotools_submodule)
 #   import_autotools_submodule(
 #       NAME <imported-target-name>
 #       SUBMODULE_DIR <repo-relative-vendored-path>

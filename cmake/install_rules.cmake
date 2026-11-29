@@ -48,7 +48,7 @@ set_property(CACHE speedgun-ng_INSTALL_CMAKEDIR PROPERTY TYPE PATH)
 mark_as_advanced(speedgun-ng_INSTALL_CMAKEDIR)
 
 install(
-    FILES cmake/install-config.cmake
+    FILES cmake/install_config.cmake
     DESTINATION "${speedgun-ng_INSTALL_CMAKEDIR}"
     RENAME "${package}Config.cmake"
     COMPONENT speedgun-ng_Development

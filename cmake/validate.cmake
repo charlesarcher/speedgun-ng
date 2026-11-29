@@ -6,7 +6,7 @@ cmake_minimum_required(VERSION 3.14)
 #
 # Both programs print their own lines, the record line and one line per
 # record, so this script prints none of its own and maps a status the way
-# cmake/prose-lint.cmake does: a status short of zero ends the run as a
+# cmake/prose_lint.cmake does: a status short of zero ends the run as a
 # fatal error naming that status.
 
 macro(default name)
@@ -28,7 +28,7 @@ default(VALIDATE_OUT "${CMAKE_SOURCE_DIR}/validation")
 default(VALIDATE_BIN "${CMAKE_BINARY_DIR}/test")
 
 # FR-002, FR-011: the writer creates nothing beyond the record file it names,
-# so the output root stands here first, the way cmake/dbc-gate.cmake stands
+# so the output root stands here first, the way cmake/dbc_gate.cmake stands
 # its directory before its first step.
 file(MAKE_DIRECTORY "${VALIDATE_OUT}")
 

@@ -5,7 +5,7 @@
 // A published row names the file it came from, every file of a directory
 // answers the sha256 the manifest states beside it, and every directory
 // answers the `ref:` line of that manifest. The build reads all three out of
-// `external/pmu-events/RECORD`: `cmake/EmbedPmuEvents.cmake` hands the
+// `external/pmu-events/RECORD`: `cmake/embed_pmu_events.cmake` hands the
 // generator the manifest path, `cmake/embed_pmu_blob.cmake` emits one digest
 // per file into the index and the reference into the registry, and refuses a
 // file the manifest names no digest for (T018). `pmuLoadTable` tags every

@@ -2,7 +2,7 @@ add_custom_target(
     prose-lint
     COMMAND "${CMAKE_COMMAND}"
     -D "PROSE_MODE=range"
-    -P "${PROJECT_SOURCE_DIR}/cmake/prose-lint.cmake"
+    -P "${PROJECT_SOURCE_DIR}/cmake/prose_lint.cmake"
     WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
     COMMENT "Checking prose and commit messages"
     VERBATIM

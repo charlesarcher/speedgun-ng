@@ -90,7 +90,7 @@ project(
     LANGUAGES CXX
 )
 
-include(cmake/project-is-top-level.cmake)
+include(cmake/project_is_top_level.cmake)
 include(cmake/variables.cmake)
 
 # The cache presets front the compiler with ccache, and a launcher the
@@ -205,7 +205,7 @@ target_compile_features(speedgun-ng_speedgun-ng PUBLIC cxx_std_23)
 # (checkout the new tag, commit the submodule pointer, bump the
 # version assertion in source/hwloc/hwloc_gate.cpp) (FR-006).
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}/cmake")
-include(ImportAutotoolsSubmodule)
+include(import_autotools_submodule)
 
 target_sources(speedgun-ng_speedgun-ng PRIVATE source/hwloc/hwloc_gate.cpp)
 
@@ -301,7 +301,7 @@ target_link_libraries(speedgun-ng_speedgun-ng PRIVATE $<BUILD_INTERFACE:simdjson
 # the private link at link time and skip the merge. The mechanism
 # lives in the module: the archiver step belongs out of this call
 # site (specs/003 SC-010).
-include(cmake/SimdjsonArchiveMerge.cmake)
+include(cmake/simdjson_archive_merge.cmake)
 simdjson_archive_merge(speedgun-ng_speedgun-ng)
 
 include(cmake/dbc.cmake)
@@ -320,7 +320,7 @@ include(cmake/dbc.cmake)
 # SPEEDGUN_NG_STATIC_DEFINE (T002, FR-049).
 #
 # The target is declared ahead of the install rules because
-# cmake/install-rules.cmake installs it, and that include sits where the
+# cmake/install_rules.cmake installs it, and that include sits where the
 # specs/005 R-010 load order requires.
 # specs/038 D-2: the view functions live under source/views/ and compile
 # into this target beside the source/harness/ units.
@@ -482,7 +482,7 @@ target_compile_features(speedgun-ng_harness PUBLIC cxx_std_23)
 # the empirical guards of this ordering.
 
 if(NOT CMAKE_SKIP_INSTALL_RULES)
-  include(cmake/install-rules.cmake)
+  include(cmake/install_rules.cmake)
 endif()
 
 # Vendored zlib ingestion. zlib is the companion dependency that
@@ -692,7 +692,7 @@ function(import_hdrhistogram)
   # neutralizes them. A CMake command override is global and
   # permanent from its point of definition (measured at implement),
   # so all speedgun-ng install rules are registered above this
-  # function's call site (cmake/install-rules.cmake), and the
+  # function's call site (cmake/install_rules.cmake), and the
   # override swallows only the HdrHistogram_c rules: every install()
   # call names hdr_histogram files or the include/hdr destination
   # there. Any other install() call reaching this override aborts
@@ -1032,7 +1032,7 @@ target_link_libraries(
 # R-010, SC-009, SC-010). Shared configurations skip the merges; the
 # PRIVATE links plus the hidden objects absorb the archives at link
 # time.
-include(cmake/VendoredArchiveMerge.cmake)
+include(cmake/vendored_archive_merge.cmake)
 vendored_archive_merge(
     speedgun-ng_speedgun-ng hdr_histogram_static zlibstatic yaml-cpp
 )
@@ -1105,7 +1105,7 @@ target_sources(speedgun-ng_speedgun-ng PRIVATE source/simulation/marker.cpp)
 # The vendored event tables are compiled into the library as static
 # data, so an installed package carries them and the provider reads no
 # path to find them (specs/012 US5, FR-036, T042).
-include(cmake/EmbedPmuEvents.cmake)
+include(cmake/embed_pmu_events.cmake)
 speedgun_embed_pmu_events(speedgun-ng_speedgun-ng
                           "${CMAKE_CURRENT_SOURCE_DIR}/external/pmu-events")
 
@@ -1139,5 +1139,5 @@ elseif(NOT PROJECT_IS_TOP_LEVEL)
   )
 endif()
 
-include(cmake/dbc-gate.cmake)
-include(cmake/dev-mode.cmake)
+include(cmake/dbc_gate.cmake)
+include(cmake/dev_mode.cmake)
