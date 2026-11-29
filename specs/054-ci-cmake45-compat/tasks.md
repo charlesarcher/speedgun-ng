@@ -48,7 +48,7 @@
 
 ## Implement report
 
-Head SHA before the records commit: 41d9113c (the records commit lands on top of it)
+Head SHA at the records commit: 41d9113c (the records commit lands on top of it); the head at the CI-green re-check is 297f7006
 
 Local release build (ci-ubuntu preset, scratch dir /tmp/audit/scratch):
 Configure succeeds (exit 0), 4 vendored-tree non-target-directive warnings
@@ -63,6 +63,6 @@ SC readings at the final head:
 - SC-004: the scratch build links both archives (verified locally)
 - SC-005: the test-rocky job carries an official Kitware tarball install step (cmake 4.5.1) and a `cmake --version` check answering >= 4.5 before Configure (verified by YAML parse and the check logic)
 - SC-006: no file under external/ is modified; every preset name and inheritance is unchanged (verified by diff)
-- SC-007: the ubuntu jobs pass Configure (CI run on the PR, pending at this head); the local release build is now verifiable (see above)
+- SC-007: the ubuntu jobs pass Configure and the 9 previously-red checks are green on the PR (run 46292760477, 14 green, docs skipped); the Rocky container passes via the Kitware tarball; the local release build is verifiable (see above)
 
 Gates on the branch range: format-check, spell-check, prose-lint (0 findings), time-source, example-drift: all exit 0. DBC doc gate 345 interfaces 0 gaps; DBC pair gate 345 interfaces 0 gaps (headers unchanged on this branch).
