@@ -17,11 +17,11 @@
 - [X] T003 Verify the JSON parses and the preset reads the expected shape (SC-002) (checked by parsing the JSON)
 - [X] T004 Verify every preset name and inheritance is unchanged (FR-003, SC-006) (diff the presets file); names and the inherits chain must be identical apart from the cmake-pedantic shape and the file header
 
-## Phase 2: The Rocky pip step
+## Phase 2: The Rocky tarball step
 
-- [X] T010 In the `test-rocky` job's install step (`.github/workflows/ci.yml`, the Install toolchain step and the Configure step): add a pip-based cmake install step (`python3 -m pip install cmake`) plus a `cmake --version` check that fails closed unless it answers >= 4.5, before the Configure step (FR-005, SC-005)
-- [X] T011 Keep the container image, DNF_PACKAGES, the dnf `cmake` package, the ci-rocky preset and the schema shape unchanged (FR-005, SC-005) (diff the hunks); only the install/version-check steps and their placement change
-- [X] T012 Verify the workflow YAML still parses (`python3 -c "import yaml; yaml.safe_load(...)"`) and the step order is install-then-version-check-then-Configure inside the test-rocky job (SC-005)
+- [X] T010 In the `test-rocky` job's install step (`.github/workflows/ci.yml`, the Install toolchain step and the Configure step): add an official Kitware binary tarball install step (`python3 -c 'import urllib.request; ...'` + `tar -xzf` + `ln -sf`) plus a `cmake --version` check that fails closed unless it answers >= 4.5, before the Configure step (FR-005, SC-005)
+- [X] T011 Keep the container image, DNF_PACKAGES, the dnf `cmake` package, the ci-rocky preset and the schema shape unchanged (FR-005, SC-005) (diff the hunks); only the tarball install and the version-check steps and their placement change
+- [X] T012 Verify the workflow YAML still parses (`python3 -c "import yaml; yaml.safe_load(...)"`) and the step order is tarball-install-then-version-check-then-Configure inside the test-rocky job (SC-005)
 
 ## Phase 3: The local release build
 
@@ -61,7 +61,7 @@ SC readings at the final head:
 - SC-002: cmake-pedantic warnings = {author, deprecated, uninitialized, unusedCli, systemVars: false, nonTargetDirective: true}; errors = {author, deprecated, uninitialized, unusedCli, nonTargetDirective: false}; no dev key (verified by parsing)
 - SC-003: `cmake --preset=ci-ubuntu` configures with the warnings surfaced (verified locally)
 - SC-004: the scratch build links both archives (verified locally)
-- SC-005: the test-rocky job carries a pip-based cmake install step (`python3 -m pip install --break-system-packages 'cmake>=4.5'`) and a `cmake --version` check answering >= 4.5 before Configure (verified by YAML parse and the check logic)
+- SC-005: the test-rocky job carries an official Kitware tarball install step (cmake 4.5.1) and a `cmake --version` check answering >= 4.5 before Configure (verified by YAML parse and the check logic)
 - SC-006: no file under external/ is modified; every preset name and inheritance is unchanged (verified by diff)
 - SC-007: the ubuntu jobs pass Configure (CI run on the PR, pending at this head); the local release build is now verifiable (see above)
 

@@ -32,7 +32,7 @@ The legacy `dev` key is `author` in warnings; it is dropped entirely from `error
 
 ## The Rocky container
 
-`rockylinux/rockylinux:10` container (test-rocky job, dnf-based toolchain, `DNF_PACKAGES` includes `cmake`). The dnf `cmake` package cannot be verified from this machine (no docker); the schema v13 bump requires >= 4.5, so the container needs the pip-based install: `python3 -m pip install cmake` (PyPI `cmake` wheel provides 4.x), plus a `cmake --version` check answering >= 4.5 before Configure. The image, dnf stack and ci-rocky preset name are untouched.
+`rockylinux/rockylinux:10` container (test-rocky job, dnf-based toolchain, `DNF_PACKAGES` includes `cmake`). The dnf `cmake` package is below 4.5 and the PyPI `cmake` wheel tops out at 4.4.5 (verified on the CI run: `No matching distribution found for cmake>=4.5`). The schema v13 bump requires >= 4.5, so the container takes cmake 4.5.1 from the official Kitware binary GitHub release tarball: `python3 -c 'import urllib.request; urllib.request.urlretrieve("https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-linux-x86_64.tar.gz", "/tmp/cmake-4.5.1.tar.gz")'`, then `tar -xzf` and `ln -sf` into /usr/local/bin, plus a `cmake --version` check answering >= 4.5 before Configure. The container image, dnf stack and ci-rocky preset name are untouched. urllib keeps the container curl-free; python3 is already present.
 
 ## Local T051 caveat (closes with the fix)
 
@@ -49,7 +49,7 @@ The local release build (ci-ubuntu/ci-rocky presets) previously failed at Config
 | test | ci-ubuntu-test | yes |
 | dbc-gate | ci-ubuntu | yes |
 | prose-lint | ci-ubuntu | yes (lint step passes; fixture build fails) |
-| test-rocky | ci-rocky | no (Rocky container ships older cmake); needs the pip step |
+| test-rocky | ci-rocky | no (Rocky container ships older cmake); needs the Kitware tarball step |
 | shared-audit | ci-linux-audit | no (skips pedantic) |
 | downstream-consumer | ci-linux-audit | no (skips pedantic) |
 | consumer-release | ci-linux-ignore | no (skips pedantic) |
