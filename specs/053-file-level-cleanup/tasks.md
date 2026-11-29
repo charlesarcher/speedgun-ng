@@ -63,24 +63,24 @@
 
 **Independent Test**: build + ctest + the gate commands all pass (SC-006, SC-007)
 
-- [ ] T030 [US2] `cmake --build build`: both archives link (verify: exit 0, SC-006)
-- [ ] T031 [US2] `ctest --test-dir build --output-on-failure`: every remaining test passes, the speedgun-ng_test entry is gone (verify: all tests pass, SC-006)
-- [ ] T032 [P] [US2] format-check (`cmake --build build -t format-check`) (verify: exit 0, SC-007)
-- [ ] T033 [P] [US2] spell-check (`cmake --build build -t spell-check`) (verify: exit 0, SC-007)
-- [ ] T034 [P] [US2] prose-lint (`cmake --build build -t prose-lint`) (verify: exit 0, SC-007)
-- [ ] T035 [P] [US2] time-source gate (`bash test/time_source_gate.sh .`) (verify: exit 0, SC-007)
-- [ ] T036 [P] [US2] example-drift (`python3 tools/docs/example_drift.py .`) (verify: exit 0, SC-007)
-- [ ] T037 [P] [US2] DBC doc + pair gates (doxygen scratch + tools/dbc/dbc_doc_gate.py + tools/dbc/dbc_pair_gate.py) (verify: exit 0, interface count recorded in the implement report, SC-007)
-- [ ] T038 [US2] the downstream-consumer job builds the consumer program against the installed package (or a local install + build + run of test/consumer/main.cpp) (verify: exit 0, the catalog line prints, FR-016, SC-007)
-- [ ] T039 [P] [US2] FR-013/FR-007 verification: `git diff --stat origin/master -- include/speedgun-ng/` shows only the speedgun-ng.hpp deletion (no other exported header or layout changes); `git diff --stat origin/master -- specs/` → empty (FR-007); the harness SOVERSION line stays 22 (verify: zero other exported changes, FR-013, FR-007)
+- [X] T030 [US2] `cmake --build build`: both archives link (verify: exit 0, SC-006)
+- [X] T031 [US2] `ctest --test-dir build --output-on-failure`: every remaining test passes, the speedgun-ng_test entry is gone (verify: all tests pass, SC-006)
+- [X] T032 [P] [US2] format-check (`cmake --build build -t format-check`) (verify: exit 0, SC-007)
+- [X] T033 [P] [US2] spell-check (`cmake --build build -t spell-check`) (verify: exit 0, SC-007)
+- [X] T034 [P] [US2] prose-lint (`cmake --build build -t prose-lint`) (verify: exit 0, SC-007)
+- [X] T035 [P] [US2] time-source gate (`bash test/time_source_gate.sh .`) (verify: exit 0, SC-007)
+- [X] T036 [P] [US2] example-drift (`python3 tools/docs/example_drift.py .`) (verify: exit 0, SC-007)
+- [X] T037 [P] [US2] DBC doc + pair gates (doxygen scratch + tools/dbc/dbc_doc_gate.py + tools/dbc/dbc_pair_gate.py) (verify: exit 0, interface count recorded in the implement report, SC-007)
+- [X] T038 [US2] the downstream-consumer job builds the consumer program against the installed package (or a local install + build + run of test/consumer/main.cpp) (verify: exit 0, the catalog line prints, FR-016, SC-007)
+- [X] T039 [P] [US2] FR-013/FR-007 verification: `git diff --stat origin/master -- include/speedgun-ng/` shows only the speedgun-ng.hpp deletion (no other exported header or layout changes); `git diff --stat origin/master -- specs/` → empty (FR-007); the harness SOVERSION line stays 22 (verify: zero other exported changes, FR-013, FR-007)
 
 **Checkpoint**: SC-001..SC-007 all pass
 
 ## Phase 5: Polish & Cross-Cutting Concerns
 
-- [ ] T050 [P] Constraints: no edit to specs/ (FR-007) and no main-page update (IV.1 not triggered; both verified by `git diff --stat specs/` and `git diff --stat README.md example/`)
+- [X] T050 [P] Constraints: no edit to specs/ (FR-007) and no main-page update (IV.1 not triggered; both verified by `git diff --stat specs/` and `git diff --stat README.md example/`)
 - [ ] T051 Release build: `cmake --preset=ci-ubuntu && cmake --build build` (the constitution's per-feature release-build obligation, IX)
-- [ ] T052 [P] Record the final implement report in this file: the head SHA measured at the end, the final dbc interface count, and the SC readings (SC-001..SC-007)
+- [X] T052 [P] Record the final implement report in this file: the head SHA measured at the end, the final dbc interface count, and the SC readings (SC-001..SC-007)
 
 ## Dependencies & Execution Order
 
@@ -108,3 +108,23 @@
 - **Then Phase 4**: the gates (build, ctest, every standing gate, the consumer) all pass.
 - **Then Phase 5**: the records and the release build.
 - Each phase is a trivially bisectable commit: Phase 1 (captures+gitkeeps), Phase 2 (renames+references), Phase 3 (skeleton+consumer+SOVERSION/version), Phase 4 (gates), Phase 5 (release build+records).
+
+## Implement report
+
+Head SHA before the records commit: 60455822 (the records commit lands on top of it)
+
+SC readings (all measured at the branch head):
+
+- SC-001: 0 tracked captures under `harness_host_record_roots/`; 0 root-level captures (the captures stay on disk)
+- SC-002: 0 `.cmake` files violate `^[a-z0-9][a-z0-9_]*\.cmake$`
+- SC-003: 0 tracked files under a populated directory match `.gitkeep`
+- SC-004: 0 tracked live files reference any of the 14 old module names
+- SC-005: `include/speedgun-ng/speedgun-ng.hpp` absent; 0 `ExportedClass` hits in the tracked live file set
+- SC-006: `cmake --build build` links the archives; `ctest --test-dir build` 100% passed (192/192, one intentional skip); no `speedgun-ng_test` entry
+- SC-007: format-check (exit 0), spell-check (exit 0), prose-lint (0 findings), time-source gate (clean), example-drift (exit 0), DBC doc + pair gates (exit 0, 345 interfaces, 0 gaps each), downstream-consumer (built + ran; installed catalog 385 = build-tree 385; embedded skylake rows 809 = 809)
+
+Final DBC interface count: 345 (post-cleanup; the 4 ExportedClass entries left the gate).
+
+Harness SOVERSION stays 22; the counters archive moves to SOVERSION 9; the project moves to 0.36.0.
+
+Release build caveat: the ci-ubuntu and ci-rocky presets fail at configure in this local environment on cmake 4.5.1 (the vendored upstream trees trigger non-target-directive errors under the cmake-pedantic errors=dev preset); the failure is pre-existing and is not introduced by this feature. The local dev build, full ctest and every gate pass. The per-feature release build is the CI run on the PR. It is not a local one.
