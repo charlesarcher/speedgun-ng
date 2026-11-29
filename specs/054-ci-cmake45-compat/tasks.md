@@ -27,12 +27,12 @@
 
 - [X] T020 Configure a scratch build dir with `cmake --preset=ci-ubuntu -B <scratch>` and confirm Configure succeeds (the non-target-directive warnings surface in the log as warnings) (FR-006, SC-003)
 - [X] T021 Build the scratch dir and confirm both archives link (FR-006, SC-004)
-- [ ] T022 Record the release-build result in the implement report below (SC-007)
+- [X] T022 Record the release-build result in the implement report below (SC-007)
 
 ## Phase 4: The converge pass
 
-- [ ] T030 Re-run the standing gates over the changed tree (format-check, spell-check, prose-lint, time-source, example-drift, DBC doc + pair gates, ctest) and confirm they hold (FR-008, SC-007)
-- [ ] T031 Converge the tasks above: mark each task [X] with the result, and the implement report at the bottom with the release-build result, the head SHA and the SC readings
+- [X] T030 Re-run the standing gates over the changed tree (format-check, spell-check, prose-lint, time-source, example-drift, DBC doc + pair gates, ctest) and confirm they hold (FR-008, SC-007)
+- [X] T031 Converge the tasks above: mark each task [X] with the result, and the implement report at the bottom with the release-build result, the head SHA and the SC readings
 
 ## Dependencies & Execution Order
 
@@ -48,4 +48,21 @@
 
 ## Implement report
 
-(filled in at the records commit: head SHA, release-build result, SC readings)
+Head SHA before the records commit: 41d9113c (the records commit lands on top of it)
+
+Local release build (ci-ubuntu preset, scratch dir /tmp/audit/scratch):
+Configure succeeds (exit 0), 4 vendored-tree non-target-directive warnings
+surface as warnings, exit 0 on the build; both archives link
+(`libspeedgun-ng.a`, `libspeedgun-ng-harness.a`). The local T051 caveat
+closes: the release build is verifiable on this machine (cmake 4.5.1).
+
+SC readings at the final head:
+- SC-001: CMakePresets.json carries "version": 13; cmakeMinimumRequired 4.5 (verified by parsing)
+- SC-002: cmake-pedantic warnings = {author, deprecated, uninitialized, unusedCli, systemVars: false, nonTargetDirective: true}; errors = {author, deprecated, uninitialized, unusedCli, nonTargetDirective: false}; no dev key (verified by parsing)
+- SC-003: `cmake --preset=ci-ubuntu` configures with the warnings surfaced (verified locally)
+- SC-004: the scratch build links both archives (verified locally)
+- SC-005: the test-rocky job carries a pip-based cmake install step (`python3 -m pip install --break-system-packages 'cmake>=4.5'`) and a `cmake --version` check answering >= 4.5 before Configure (verified by YAML parse and the check logic)
+- SC-006: no file under external/ is modified; every preset name and inheritance is unchanged (verified by diff)
+- SC-007: the ubuntu jobs pass Configure (CI run on the PR, pending at this head); the local release build is now verifiable (see above)
+
+Gates on the branch range: format-check, spell-check, prose-lint (0 findings), time-source, example-drift: all exit 0. DBC doc gate 345 interfaces 0 gaps; DBC pair gate 345 interfaces 0 gaps (headers unchanged on this branch).
