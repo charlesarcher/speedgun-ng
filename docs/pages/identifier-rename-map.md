@@ -264,9 +264,3 @@ them to its `master` equivalent:
 | `simulation_start_tag` | `kSimulationStartTag` | constant |  | N-8 |
 | `simulation_start` | `simulationStart` | function |  | N-2 |
 
-### include/speedgun-ng/speedgun-ng.hpp
-
-| Old | New | Kind | Detail | Rule |
-| --- | --- | --- | --- | --- |
-| `exported_class` | `ExportedClass` | type |  | N-1 |
-

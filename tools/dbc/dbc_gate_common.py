@@ -23,8 +23,7 @@ registry_kinds(entries)
 
 is_none_marker(text)
     True if and only if stripped text is the explicit empty-contract marker
-    ``none`` (case-insensitive). Canonical form is ``\\pre none`` as in
-    ``include/speedgun-ng/speedgun-ng.hpp``.
+    ``none`` (case-insensitive). Canonical form is ``\\pre none``.
 
 element_text(el)
     Recursive concatenated character data of an XML element.

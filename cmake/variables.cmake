@@ -11,7 +11,6 @@ endif()
 
 # ---- Suppress C4251 on Windows ----
 
-# Please see include/speedgun-ng/speedgun-ng.hpp for more details
 set(pragma_suppress_c4251 "
 /* This needs to suppress only for MSVC */
 #if defined(_MSC_VER) && !defined(__ICL)

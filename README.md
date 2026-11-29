@@ -82,7 +82,7 @@ cmake --build build
 Its output on one host's run, with the numbers of that machine:
 <!-- sg-sample-output: example/first_benchmark.expected#report -->
 ```text
-speedgun-ng 0.35.0 build=Release
+speedgun-ng 0.36.0 build=Release
 bmSum                    iterations=   1074412  real time/iter (ns)=  658.145  cpu time/iter (ns)=  658.107  overhead floor (ns)=  231.000  endpoint samples=2
 ```
 

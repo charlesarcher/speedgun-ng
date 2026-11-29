@@ -302,26 +302,26 @@ auto run() -> int
   // FR-032, D-2; specs/037 R-13; specs/042-topdown FR-047;
   // specs/046-hunter-topdown FR-004, FR-008, FR-028, D-8, D-16;
   // specs/041-counter-probe FR-053, D-3a; specs/050-limit-table-lifecycle
-  // FR-010, FR-012, D-5; specs/048-hwlat-probe FR-004, FR-038, D-5): the
-  // project block reads 0.35.0, the harness target answers SOVERSION 22, and
-  // the archive target answers SOVERSION 8. Two members of System leave the
-  // private section of the counters header, and the figures the detector
-  // surfaces add move the harness layouts, so the project and the harness
-  // numbers move while the archive number stands where specs/050 left it.
-  // specs/051-raw-events FR-012 later takes the next free minor for the
-  // project figure alone, under the specs/029 reservation rule. Each read
-  // below names the target whose property line it reads.
+  // FR-010, FR-012, D-5; specs/048-hwlat-probe FR-004, FR-038, D-5;
+  // specs/051-raw-events FR-012; specs/053-file-level-cleanup FR-012): the
+  // project block reads 0.36.0, the harness target answers SOVERSION 22, and
+  // the archive target answers SOVERSION 9. The stale template skeleton
+  // leaves the tree and the one project and counters-archive change rides
+  // that removal, so the project and the counters archive move together.
+  // specs/051-raw-events FR-012 took the next free minor for the project
+  // figure alone, under the specs/029 reservation rule. Each read below names
+  // the target whose property line it reads.
   {
     auto const cmake = rootCMakeText();
     check(!cmake.empty(), "pass: the root CMakeLists.txt can be read");
-    check(projectVersion(cmake) == "0.35.0",
-          "pass: the project version reads 0.35.0");
+    check(projectVersion(cmake) == "0.36.0",
+          "pass: the project version reads 0.36.0");
     check(soVersionOf(cmake, "speedgun-ng_harness") == "22",
           "pass: the harness property line reads SOVERSION 22");
-    check(soVersionOf(cmake, "speedgun-ng_speedgun-ng") == "8",
-          "pass: the counters archive property line reads SOVERSION 8");
-    check(soVersionNumbers(cmake) == "8 22",
-          "pass: the two archive SOVERSION lines read 8 for the counters "
+    check(soVersionOf(cmake, "speedgun-ng_speedgun-ng") == "9",
+          "pass: the counters archive property line reads SOVERSION 9");
+    check(soVersionNumbers(cmake) == "9 22",
+          "pass: the two archive SOVERSION lines read 9 for the counters "
           "archive and 22 for the harness archive, in file order");
   }
 
