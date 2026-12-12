@@ -171,6 +171,145 @@ targets_x86() {
 
 status=0
 found=0
+probe_failed=0
+gate_failed=0
+
+# Source and documentation facts, checked before the compiler probes.
+. "$ROOT/test/rdct_case.sh"
+
+# FR-013: the public declaration takes no argument, returns nothing, and is
+# noexcept. A scratch translation unit asserts the type and the exception
+# specification at compile time.
+SIG_CXX=""
+for cxx in g++ clang++; do
+  if command -v "$cxx" >/dev/null 2>&1; then
+    SIG_CXX=$cxx
+    break
+  fi
+done
+if [ -n "$SIG_CXX" ]; then
+  cat > "$WORKDIR/signature.cpp" <<'SIG_EOF'
+#include <type_traits>
+#include "speedgun-ng/simulation.hpp"
+static_assert(noexcept(sg::simulationStart()));
+static_assert(std::is_same_v<decltype(sg::simulationStart()), void>);
+int main() { return 0; }
+SIG_EOF
+  if "$SIG_CXX" -std=c++23 -fsyntax-only -I "$ROOT/include" \
+      -I "$EXPORT_DIR" "$WORKDIR/signature.cpp" 2>"$WORKDIR/sig.txt"; then
+    rdct_case_pass "simulation_mark_shape::mark.api_signature"
+  else
+    echo "FAIL mark.api_signature: the declaration changed" >&2
+    sed 's/^/  /' "$WORKDIR/sig.txt" >&2
+    rdct_case_fail "simulation_mark_shape::mark.api_signature"
+    status=1
+  fi
+else
+  rdct_case_skip "simulation_mark_shape::mark.api_signature" "no C++ compiler"
+fi
+
+# FR-012: the translation unit emits the move and the prefixed no-op.
+if grep -Fq 'movl $0xFACE, %%ebx' "$TU" \
+   && grep -Fq '.byte 0x64, 0x67, 0x90' "$TU"; then
+  rdct_case_pass "simulation_mark_shape::mark.two_instruction_window"
+else
+  echo "FAIL mark.two_instruction_window: the emitted sequence changed" >&2
+  rdct_case_fail "simulation_mark_shape::mark.two_instruction_window"
+  status=1
+fi
+
+# FR-026: the published tag is a std::uint32_t, the width the marker
+# immediate operand carries. A scratch translation unit asserts the type at
+# compile time, so a tag that changes width fails this case.
+if [ -n "$SIG_CXX" ]; then
+  cat > "$WORKDIR/tag_type.cpp" <<'TAG_EOF'
+#include <cstdint>
+#include <type_traits>
+#include "speedgun-ng/simulation.hpp"
+static_assert(std::is_same_v<std::remove_cv_t<decltype(sg::kSimulationStartTag)>,
+                             std::uint32_t>);
+int main() { return 0; }
+TAG_EOF
+  if "$SIG_CXX" -std=c++23 -fsyntax-only -I "$ROOT/include" \
+      -I "$EXPORT_DIR" "$WORKDIR/tag_type.cpp" 2>"$WORKDIR/tag_type.txt"; then
+    rdct_case_pass "simulation_mark_shape::mark.tag_type"
+  else
+    echo "FAIL mark.tag_type: the tag width changed" >&2
+    sed 's/^/  /' "$WORKDIR/tag_type.txt" >&2
+    rdct_case_fail "simulation_mark_shape::mark.tag_type"
+    status=1
+  fi
+else
+  rdct_case_skip "simulation_mark_shape::mark.tag_type" "no C++ compiler"
+fi
+
+# FR-013, FR-014: the public header publishes the tag, the tracer option,
+# and the byte order the tracer expects.
+HEADER="$ROOT/include/speedgun-ng/simulation.hpp"
+if grep -Fq '0xFACE' "$HEADER" \
+   && grep -Fq -- '-start_ssc_mark' "$HEADER" \
+   && grep -Fq 'most-significant nibble first' "$HEADER"; then
+  rdct_case_pass "simulation_mark_shape::mark.tag_documented"
+else
+  echo "FAIL mark.tag_documented: the tag or the tracer option is absent" >&2
+  rdct_case_fail "simulation_mark_shape::mark.tag_documented"
+  status=1
+fi
+
+# FR-019: the header states the marker has no architectural effect, is safe
+# with no tracer, and perturbs a measurement.
+if grep -Fq 'no architectural effect' "$HEADER" \
+   && grep -Fq 'safe with no tracer' "$HEADER" \
+   && grep -Fq 'perturbs a measurement' "$HEADER"; then
+  rdct_case_pass "simulation_mark_shape::mark.effects_documented"
+else
+  echo "FAIL mark.effects_documented: a documented property is absent" >&2
+  rdct_case_fail "simulation_mark_shape::mark.effects_documented"
+  status=1
+fi
+
+# FR-015, FR-017, FR-022: the declaration carries no runtime tag and the
+# header ships no caller-invoked macro around it.
+if grep -Fq 'simulationStart() noexcept;' "$HEADER" \
+   && ! grep -Eq '#[[:space:]]*define[[:space:]]+[A-Za-z_]+\(' "$HEADER"; then
+  rdct_case_pass "simulation_mark_shape::mark.no_macro_or_tag"
+else
+  echo "FAIL mark.no_macro_or_tag: the marker gained a macro or a tag" >&2
+  rdct_case_fail "simulation_mark_shape::mark.no_macro_or_tag"
+  status=1
+fi
+
+# FR-017, FR-022: the asm statement declares no memory clobber, and the
+# comment records why the tracer needs none.
+if ! grep -Fq '"memory"' "$TU" \
+   && grep -Fq 'tracer observes executed-instruction order directly' "$TU"; then
+  rdct_case_pass "simulation_mark_shape::mark.no_memory_clobber"
+else
+  echo "FAIL mark.no_memory_clobber: a memory clobber or its reason changed" >&2
+  rdct_case_fail "simulation_mark_shape::mark.no_memory_clobber"
+  status=1
+fi
+
+# FR-017: the comment alone records why an attached tracer needs no
+# memory clobber.
+if grep -Fq 'tracer observes executed-instruction order directly' "$TU"; then
+  rdct_case_pass "simulation_mark_shape::mark.order_only_reason"
+else
+  echo "FAIL mark.order_only_reason: the reason line is absent" >&2
+  rdct_case_fail "simulation_mark_shape::mark.order_only_reason"
+  status=1
+fi
+
+# FR-012: the suppression names the check and the reason on the same
+# comment block.
+if grep -Fq 'NOLINT(hicpp-no-assembler)' "$TU" \
+   && grep -Fq 'a tracer pattern-matches them' "$TU"; then
+  rdct_case_pass "simulation_mark_shape::mark.suppression_reason"
+else
+  echo "FAIL mark.suppression_reason: the suppression lost its reason" >&2
+  rdct_case_fail "simulation_mark_shape::mark.suppression_reason"
+  status=1
+fi
 
 echo "=== negative probe (detector liveness) ==="
 for cxx in g++ clang++; do
@@ -180,6 +319,7 @@ for cxx in g++ clang++; do
     found=1
     if ! negative_probe "$cxx" "$semantic"; then
       status=1
+      probe_failed=1
     fi
   done
 done
@@ -205,13 +345,64 @@ for cxx in g++ clang++; do
       echo "FAIL $cxx semantic=$semantic: the translation unit did not compile" >&2
       sed 's/^/  /' "$WORKDIR/err.txt" >&2
       status=1
+      gate_failed=1
       continue
     fi
     if ! analyze "$object" "$cxx semantic=$semantic"; then
       status=1
+      gate_failed=1
     fi
   done
 done
+
+# FR-023: the gate compiles the unit at a release optimization level for
+# each available compiler and each contract semantic, disassembles it, and
+# counts the window. A failed compile or count fails this case.
+if [ "$gate_failed" -eq 0 ] && [ "$found" -eq 1 ]; then
+  rdct_case_pass "simulation_mark_shape::mark.gate_window_once"
+else
+  rdct_case_fail "simulation_mark_shape::mark.gate_window_once"
+fi
+
+# FR-024: the planted wrong window must be detected, so a clean run cannot
+# come from a detector that inspects nothing.
+if [ "$found" -eq 0 ]; then
+  rdct_case_skip "simulation_mark_shape::mark.negative_probe" \
+                 "no compiler targets a marker instruction set"
+elif [ "$probe_failed" -eq 0 ]; then
+  rdct_case_pass "simulation_mark_shape::mark.negative_probe"
+else
+  rdct_case_fail "simulation_mark_shape::mark.negative_probe"
+fi
+
+# FR-026, FR-027: the runtime test loads a known upper-half value into the
+# register and calls the marker, then calls it repeatedly.
+SIM_BIN="$BINARY_DIR/test/simulation_test"
+if [ -x "$SIM_BIN" ]; then
+  SIM_OUT=$("$SIM_BIN" 2>&1)
+  SIM_CODE=$?
+  if [ "$SIM_CODE" -eq 0 ] \
+     && printf '%s' "$SIM_OUT" | grep -q 'rbx across the call'; then
+    rdct_case_pass "simulation_mark_shape::mark.register_preserved"
+  else
+    echo "FAIL mark.register_preserved: the runtime check did not pass" >&2
+    rdct_case_fail "simulation_mark_shape::mark.register_preserved"
+    status=1
+  fi
+  if [ "$SIM_CODE" -eq 0 ] \
+     && printf '%s' "$SIM_OUT" | grep -q 'calls completed with no tracer attached'; then
+    rdct_case_pass "simulation_mark_shape::mark.repeated_calls_end"
+  else
+    echo "FAIL mark.repeated_calls_end: repeated calls did not terminate" >&2
+    rdct_case_fail "simulation_mark_shape::mark.repeated_calls_end"
+    status=1
+  fi
+else
+  rdct_case_skip "simulation_mark_shape::mark.register_preserved" \
+                 "simulation_test is not built"
+  rdct_case_skip "simulation_mark_shape::mark.repeated_calls_end" \
+                 "simulation_test is not built"
+fi
 
 echo
 if [ "$status" -eq 0 ]; then

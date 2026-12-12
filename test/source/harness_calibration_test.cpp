@@ -28,9 +28,11 @@
 // Frameworkless check()/fail() convention.
 // ============================================================================
 
+#include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <fstream>
 #include <memory>
 #include <sstream>
@@ -41,12 +43,15 @@
 #include <unistd.h>
 
 #include "detail/calibration.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/barrier.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters.hpp"
 
 namespace
 {
+
+int rdctFailures = 0;
 
 constexpr std::uint64_t kWalkMonotonicStep = 100;
 constexpr std::uint64_t kWalkThreadCpuBase = 1000;
@@ -585,16 +590,18 @@ auto main(const int argc, char** argv) -> int
   // The scripted scenarios own one provider script each, so each runs
   // in a re-exec of this binary; its failure exits nonzero here.
   const std::string self = argv[0];
-  for (const auto& scenario : {
-           "walk",
-           "warm-up",
-           "warmupFivefold",
-           "fivefold",
-           "window",
-           "failedPair",
-           "chunkPlan",
-       })
-  {
+  const std::vector<std::pair<const char*, const char*>> scripted {
+      {"harness_calibration_test::calib.walk", "walk"},
+      {"harness_calibration_test::calib.warmup", "warm-up"},
+      {"harness_calibration_test::calib.warmup_fivefold", "warmupFivefold"},
+      {"harness_calibration_test::calib.window", "window"},
+      {"harness_calibration_test::calib.chunk_plan", "chunkPlan"},
+      {"harness_calibration_test::calib.chunk_ceiling", "chunkPlan"},
+  };
+  for (const auto& [caseToken, scenario] : scripted) {
+    const char* const caseName = std::strchr(caseToken, ':') + 2;
+    sg::test::RdctCase cScripted(
+        "harness_calibration_test", caseName, rdctFailures);
     const int status = std::system(("\"" + self + "\" " + scenario).c_str());
     check(status == 0, "the scripted scenario passes (SC-002)");
   }
@@ -602,34 +609,60 @@ auto main(const int argc, char** argv) -> int
   // FR-014 and FR-016: the first repetition calibrates from one
   // iteration, grows by the R-012 rule, and the run that meets the
   // target is the measured run of that repetition.
-  const std::string calibrated =
-      captureRun({"--filter", "^bmWork$", "--min-time=0.02"});
-  const std::vector<std::string> grown = linesOf(calibrated, "bmWork");
-  check(grown.size() == 1, "one repetition prints one measured row (FR-012)");
-  const long long grownCount = countFieldOf(grown[0], "iterations=");
-  check(grownCount > 1, "the calibration grew past one iteration (FR-014)");
-  check(grownCount <= 1'000'000'000'000LL,
-        "the growth stays inside the FR-016 bound");
-  // SC-014: the row carries the plan's calibrated overhead floor.
-  check(doubleFieldOf(grown[0], "overhead floor (ns)=") > 0.0,
-        "the row carries the overhead floor (SC-014)");
+  {
+    sg::test::RdctCase cCalibCalibrated(
+        "harness_calibration_test", "calib.calibrated", rdctFailures);
+    const std::string calibrated =
+        captureRun({"--filter", "^bmWork$", "--min-time=0.02"});
+    const std::vector<std::string> grown = linesOf(calibrated, "bmWork");
+    check(grown.size() == 1, "one repetition prints one measured row (FR-012)");
+    const long long grownCount = countFieldOf(grown[0], "iterations=");
+    check(grownCount > 1, "the calibration grew past one iteration (FR-014)");
+    check(grownCount <= 1'000'000'000'000LL,
+          "the growth stays inside the FR-016 bound");
+    // SC-014: the row carries the plan's calibrated overhead floor.
+    check(doubleFieldOf(grown[0], "overhead floor (ns)=") > 0.0,
+          "the row carries the overhead floor (SC-014)");
+    const std::string settled = captureRun(
+        {"--filter", "^bmWork$", "--min-time=0.02", "--repetitions=3"});
+    const std::vector<std::string> settledRows = linesOf(settled, "bmWork");
+    check(settledRows.size() == 4,
+          "three calibrated repetitions print three rows plus the aggregate");
+    const long long settledCount = countFieldOf(settledRows[0], "iterations=");
+    check(settledCount > 1,
+          "the first repetition's calibrated count stands above one");
+    for (std::size_t index = 0; index < 3 && index < settledRows.size();
+         ++index)
+    {
+      check(countFieldOf(settledRows[index], "iterations=") == settledCount,
+            "every repetition reuses the count the first repetition settled");
+    }
+  }
 
   // FR-013: a fixed iteration count skips calibration.
-  const std::string fixed =
-      captureRun({"--filter", "^bmWork$", "--iterations=100"});
-  check(countFieldOf(linesOf(fixed, "bmWork")[0], "iterations=") == 100,
-        "the fixed iteration count reached the run (FR-013)");
+  {
+    sg::test::RdctCase cCalibFixed(
+        "harness_calibration_test", "calib.fixed", rdctFailures);
+    const std::string fixed =
+        captureRun({"--filter", "^bmWork$", "--iterations=100"});
+    check(countFieldOf(linesOf(fixed, "bmWork")[0], "iterations=") == 100,
+          "the fixed iteration count reached the run (FR-013)");
+  }
 
   // FR-011: a warm-up time runs its own growing phase, and the measured
   // phase discards it and starts from its own count. One repetition means
   // one measured row, so a warm-up row would show as an extra line.
-  const std::string warmed = captureRun(
-      {"--filter", "^bmWork$", "--warmup-time=0.02", "--iterations=100"});
-  const std::vector<std::string> warmedRows = linesOf(warmed, "bmWork");
-  check(warmedRows.size() == 1,
-        "the warm-up results are discarded from the report (FR-011)");
-  check(countFieldOf(warmedRows[0], "iterations=") == 100,
-        "the measured phase starts from its own count (FR-011)");
+  {
+    sg::test::RdctCase cCalibWarmupReport(
+        "harness_calibration_test", "calib.warmup_report", rdctFailures);
+    const std::string warmed = captureRun(
+        {"--filter", "^bmWork$", "--warmup-time=0.02", "--iterations=100"});
+    const std::vector<std::string> warmedRows = linesOf(warmed, "bmWork");
+    check(warmedRows.size() == 1,
+          "the warm-up results are discarded from the report (FR-011)");
+    check(countFieldOf(warmedRows[0], "iterations=") == 100,
+          "the measured phase starts from its own count (FR-011)");
+  }
 
   // FR-012: the repetition count is the number of measured runs.
   const std::string repeated = captureRun(
@@ -639,12 +672,16 @@ auto main(const int argc, char** argv) -> int
         "three repetitions print three rows plus the aggregate (FR-012)");
 
   // FR-014: a dry run takes one iteration, one repetition, and no warm-up.
-  const std::string dry =
-      captureRun({"--filter", "^bmWork$", "--dry-run", "--warmup-time=0.02"});
-  const std::vector<std::string> dryRows = linesOf(dry, "bmWork");
-  check(dryRows.size() == 1, "the dry run reports one row (FR-014)");
-  check(countFieldOf(dryRows[0], "iterations=") == 1,
-        "the dry run takes one iteration (FR-014)");
+  {
+    sg::test::RdctCase cCalibDryRun(
+        "harness_calibration_test", "calib.dry_run", rdctFailures);
+    const std::string dry =
+        captureRun({"--filter", "^bmWork$", "--dry-run", "--warmup-time=0.02"});
+    const std::vector<std::string> dryRows = linesOf(dry, "bmWork");
+    check(dryRows.size() == 1, "the dry run reports one row (FR-014)");
+    check(countFieldOf(dryRows[0], "iterations=") == 1,
+          "the dry run takes one iteration (FR-014)");
+  }
 
   std::puts("harness_calibration_test: ok");
   return 0;

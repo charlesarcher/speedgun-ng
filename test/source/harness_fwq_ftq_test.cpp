@@ -34,6 +34,7 @@
 #include <sched.h>
 
 #include "detail/jitter_probe.hpp"
+#include "detail/rdct_case.hpp"
 #include "detail/spectrum.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters_fake.hpp"
@@ -42,6 +43,8 @@
 
 namespace
 {
+
+int rdctFailures = 0;
 
 auto fail(const char* what) -> void
 {
@@ -1413,6 +1416,9 @@ auto ftqBufferFullCountsDrops() -> void
 // thousandth of the quantum, and the search calibrates it on its own cpu.
 auto ftqQuantumOfTenNanosecondsTarget() -> void
 {
+  const sg::JitterProbeOptions defaults;
+  check(defaults.quantumUs == 100U,
+        "the default quantum stands at 100 us (FR-002, FR-010)");
   ftqPlan(10, 5 * kFtqUnitsPerQuantum, 10);
   sg::JitterProbeOptions options;
   options.cpus = pickCpus(1);
@@ -1528,31 +1534,37 @@ auto main() -> int
 {
   // FR-001, FR-002, E-27: the defaults a value with no new key leaves
   // behind, the reading a run with no `method` key keeps today.
-  const sg::JitterProbeOptions options;
-  check(options.method == sg::JitterMethod::TSC,
-        "the default method is TSC (FR-001)");
-  check(options.quantumUs == 100U, "the default quantum reads 100 us (FR-002)");
-  check(options.quantumUs == sg::kDefaultQuantumUs,
-        "the quantum default reads its bound (FR-002)");
-  check(options.workCount == 0U,
+  {
+    sg::test::RdctCase rdctCase1(
+        "harness_fwq_ftq_test", "fwq_options", rdctFailures);
+    const sg::JitterProbeOptions options;
+    check(options.method == sg::JitterMethod::TSC,
+          "the default method is TSC (FR-001)");
+    check(options.quantumUs == 100U,
+          "the default quantum reads 100 us (FR-002)");
+    check(options.quantumUs == sg::kDefaultQuantumUs,
+          "the quantum default reads its bound (FR-002)");
+    check(options.workCount == 0U,
         "the default work count is 0, the value naming the calibration "
         "(FR-002, FR-010)");
-  check(options.noisePercent == 1U,
-        "the default noise percent reads 1 (FR-002, FR-021)");
-  check(options.noisePercent == sg::kDefaultNoisePercent,
-        "the noise default reads its bound (FR-002)");
+    check(options.noisePercent == 1U,
+          "the default noise percent reads 1 (FR-002, FR-021)");
+    check(options.noisePercent == sg::kDefaultNoisePercent,
+          "the noise default reads its bound (FR-002)");
 
-  // FR-002: the three ranges the parser of T007 enforces at the
-  // command-line boundary.
-  check(sg::kMinQuantumUs == 10U && sg::kMaxQuantumUs == 100000U,
-        "the quantum range reads 10 to 100,000 us (FR-002)");
-  check(sg::kMaxWorkCount == 16777216U,
-        "the work count cap reads 16,777,216 bodies (FR-002, FR-010)");
-  check(options.workCount == 0U,
+    // FR-002: the three ranges the parser of T007 enforces at the
+    // command-line boundary.
+    check(sg::kMinQuantumUs == 10U && sg::kMaxQuantumUs == 100000U,
+          "the quantum range reads 10 to 100,000 us (FR-002)");
+    check(sg::kMaxWorkCount == 16777216U,
+          "the work count cap reads 16,777,216 bodies (FR-002, FR-010)");
+    check(options.workCount == 0U,
         "0 stands below the work range's low bound 1, naming the "
         "calibration (FR-002, FR-010)");
-  check(1U <= sg::kDefaultNoisePercent && sg::kDefaultNoisePercent <= 100U,
+    check(
+        1U <= sg::kDefaultNoisePercent && sg::kDefaultNoisePercent <= 100U,
         "the noise default stands inside the 0 to 100 percent range (FR-002)");
+  }
 
   // FR-010: the calibration stops the search reads, the 1 us FWQ target
   // and the two caps.
@@ -1571,22 +1583,42 @@ auto main() -> int
 
   // T011: the calibration rows (US1, FR-010, FR-011, D-2, R-04, R-05).
   scriptedTscProvider();
-  calibrationStopsAtTheFirstTrial();
-  calibrationStopsAtTheTrialCap();
-  calibrationStopsAtTheCountCap();
-  calibrationStopsAtTheOneCountInterval();
-  calibrationKeepsTheClosestCount();
-  calibrationRunsOncePerProbeCpu();
-  calibrationStandsBehindTheWindow();
-  namedWorkCountStandsAndSkipsTheSearch();
+  {
+    sg::test::RdctCase rdctCase2(
+        "harness_fwq_ftq_test", "fwq_calibration", rdctFailures);
+    calibrationStopsAtTheFirstTrial();
+    calibrationStopsAtTheTrialCap();
+    calibrationStopsAtTheCountCap();
+    calibrationStopsAtTheOneCountInterval();
+    calibrationKeepsTheClosestCount();
+    calibrationRunsOncePerProbeCpu();
+    calibrationStandsBehindTheWindow();
+    namedWorkCountStandsAndSkipsTheSearch();
+  }
 
   // T012: the FWQ series rows (US1, FR-004, FR-007 to FR-009, FR-012,
   // FR-014, FR-022, SC-001, R-08, R-09, R-10, R-14).
-  fwqCleanSeriesAnswersEqualFigures();
+  {
+    sg::test::RdctCase rdctCase3(
+        "harness_fwq_ftq_test", "fwq_series_stats", rdctFailures);
+    fwqCleanSeriesAnswersEqualFigures();
+  }
   fwqOneSlowUnitMovesTheMaximum();
-  fwqNoiseFractionOfASlowUnit();
-  fwqBufferFullCountsDrops();
-  seriesPercentilesReadTheKeptSamples();
+  {
+    sg::test::RdctCase rdctCase4(
+        "harness_fwq_ftq_test", "fwq_noise", rdctFailures);
+    fwqNoiseFractionOfASlowUnit();
+  }
+  {
+    sg::test::RdctCase rdctCase5(
+        "harness_fwq_ftq_test", "fwq_dropped", rdctFailures);
+    fwqBufferFullCountsDrops();
+  }
+  {
+    sg::test::RdctCase rdctCase6(
+        "harness_fwq_ftq_test", "fwq_percentiles", rdctFailures);
+    seriesPercentilesReadTheKeptSamples();
+  }
   oneSampleSeriesReadsThatSample();
   fwqResampleReachesThePeriodList();
   fwqSpectrumReadsTheSeriesAboveTheCap();
@@ -1596,14 +1628,22 @@ auto main() -> int
 
   // T013: the FTQ rows (US2, FR-009, FR-015, FR-016, FR-022, FR-025,
   // SC-002, D-4, R-07, R-08).
-  ftqCleanCountsAnswerEqualFigures();
+  {
+    sg::test::RdctCase rdctCase7(
+        "harness_fwq_ftq_test", "ftq_series_stats", rdctFailures);
+    ftqCleanCountsAnswerEqualFigures();
+    ftqEdgesStandFromTheFirstStamp();
+    ftqTrailingOpenQuantumRecordsNothing();
+    ftqQuantumOfTenNanosecondsTarget();
+  }
   ftqOneLowCountMovesTheMinimum();
   ftqNoiseFractionOfALowQuantum();
   ftqZeroMaximumAnswersOneHundred();
-  ftqEdgesStandFromTheFirstStamp();
-  ftqTrailingOpenQuantumRecordsNothing();
-  ftqBufferFullCountsDrops();
-  ftqQuantumOfTenNanosecondsTarget();
+  {
+    sg::test::RdctCase rdctCase8(
+        "harness_fwq_ftq_test", "ftq_dropped", rdctFailures);
+    ftqBufferFullCountsDrops();
+  }
   ftqDipEveryMillisecondNamesThePeriod();
   // T064: the FTQ arm of the pre-check phase (US2, FR-004, FR-015, FR-021,
   // D-9, R-15).

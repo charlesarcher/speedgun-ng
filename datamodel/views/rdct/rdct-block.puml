@@ -1,0 +1,23 @@
+@startuml
+!include ../../puml_lib/styles/style.puml
+' Source: tools/rdct/rdct
+title rdct block
+artifact rdct_validate.py ' Code: tools/rdct/rdct_validate.py
+artifact check_ears.py ' Code: tools/rdct/check_ears.py
+artifact rdct_criteria.py ' Code: tools/rdct/rdct_criteria.py
+artifact rdct_design.py ' Code: tools/rdct/rdct_design.py
+artifact rdct_db.py ' Code: tools/rdct/rdct_db.py
+artifact rdct_coverage.py ' Code: tools/rdct/rdct_coverage.py
+artifact requirement.schema.json ' Code: datamodel/schemas/requirement.schema.json
+artifact test_inventory.yaml ' Code: datamodel/requirements/test_inventory.yaml
+artifact rdct.cmake ' Code: cmake/rdct.cmake
+artifact rdct ' Code: tools/rdct/rdct
+rdct.cmake --> rdct_validate.py : register the schema gate
+rdct.cmake --> check_ears.py : register the EARS gate
+rdct.cmake --> rdct_criteria.py : register the criteria gate
+rdct.cmake --> rdct_design.py : register the design gate
+rdct_validate.py --> requirement.schema.json : read the record schema
+rdct_validate.py --> test_inventory.yaml : check test existence
+rdct_db.py --> rdct : build the query database
+rdct --> rdct_coverage.py : report decided records
+@enduml

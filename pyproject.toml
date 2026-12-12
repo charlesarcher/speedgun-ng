@@ -1,0 +1,17 @@
+[project]
+name = "speedgun-ng-tools"
+version = "0.1.0"
+description = "Python tooling for the speedgun-ng build, tests, and documentation."
+requires-python = ">=3.12"
+dependencies = [
+  "PyYAML>=6.0.2",
+  "jsonschema>=4.23.0",
+]
+
+[dependency-groups]
+dev = [
+  "codespell>=2.4.0",
+  "clang-format==18.1.8",
+  "jinja2>=3.1.4",
+  "Pygments>=2.18.0",
+]

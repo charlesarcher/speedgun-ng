@@ -36,11 +36,14 @@
 #include <unistd.h>
 
 #include "detail/internal.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters.hpp"
 
 namespace
 {
+
+int rdctFailures = 0;
 
 auto fail(const char* what) -> void
 {
@@ -259,17 +262,24 @@ auto nameFormScenario() -> void
 
   const std::string listed = captureRun({"--list"});
   check(instanceRuns == 0, "list mode runs no benchmark function (FR-011)");
-  for (const NameCase& nameCase : kNameCases) {
-    const std::vector<std::string> printed =
-        namesUnder(listed, nameCase.family);
-    if (printed != nameCase.instances) {
-      for (const std::string& name : nameCase.instances) {
-        std::fprintf(stderr, "expected %s\n", name.c_str());
+  {
+    sg::test::RdctCase cRegistrationLabelForms(
+        "harness_instance_name_test", "registration.label_forms", rdctFailures);
+    sg::test::RdctCase cRegistrationInstanceNames("harness_instance_name_test",
+                                                  "registration.instance_names",
+                                                  rdctFailures);
+    for (const NameCase& nameCase : kNameCases) {
+      const std::vector<std::string> printed =
+          namesUnder(listed, nameCase.family);
+      if (printed != nameCase.instances) {
+        for (const std::string& name : nameCase.instances) {
+          std::fprintf(stderr, "expected %s\n", name.c_str());
+        }
+        for (const std::string& name : printed) {
+          std::fprintf(stderr, "listed   %s\n", name.c_str());
+        }
+        fail("an instance name follows the form of FR-010");
       }
-      for (const std::string& name : printed) {
-        std::fprintf(stderr, "listed   %s\n", name.c_str());
-      }
-      fail("an instance name follows the form of FR-010");
     }
   }
   check(lineOf(listed, "bmPlain") == "bmPlain",
@@ -285,8 +295,13 @@ auto filterScenario() -> void
   const int before = instanceRuns;
   const std::string run =
       captureRun({"--filter", "^bmQueue/8/64$", "--iterations=1"});
-  check(linesOf(run, "bmQueue/8/64").size() == 1,
-        "one full instance name reports one row (FR-011)");
+  {
+    sg::test::RdctCase cRegistrationFilterMatch("harness_instance_name_test",
+                                                "registration.filter_match",
+                                                rdctFailures);
+    check(linesOf(run, "bmQueue/8/64").size() == 1,
+          "one full instance name reports one row (FR-011)");
+  }
   check(instanceRuns - before == 1,
         "one full instance name runs one instance (FR-011)");
   for (const char* const other :
@@ -330,28 +345,32 @@ auto listAndCatalogScenario() -> void
 // name bmDup/8, so the line that names both names names that string.
 auto duplicateScenario(const std::string& self) -> void
 {
-  const int status = std::system(("\"" + self + "\" duplicate"
-                                  + " >harness_instance_name_run.txt"
-                                  + " 2>harness_instance_name_err.txt")
-                                     .c_str());
-  check(status == 0,
+  {
+    sg::test::RdctCase cRegistrationClashKeep(
+        "harness_instance_name_test", "registration.clash_keep", rdctFailures);
+    const int status = std::system(("\"" + self + "\" duplicate"
+                                    + " >harness_instance_name_run.txt"
+                                    + " 2>harness_instance_name_err.txt")
+                                       .c_str());
+    check(status == 0,
         "a duplicate instance name leaves the exit status as a normal run "
         "carries it (FR-012)");
 
-  const std::string error = readFile("harness_instance_name_err.txt");
-  check(nonEmptyLineCount(error) == 1,
+    const std::string error = readFile("harness_instance_name_err.txt");
+    check(nonEmptyLineCount(error) == 1,
         "a duplicate instance name draws one line on the standard error "
         "stream (FR-012)");
-  check(error.find("bmDup/8") != std::string::npos,
-        "that line names the clashing instance name (FR-012)");
+    check(error.find("bmDup/8") != std::string::npos,
+          "that line names the clashing instance name (FR-012)");
 
-  const std::string run = readFile("harness_instance_name_run.txt");
-  check(linesOf(run, "bmDup/8").size() == 1,
-        "the earlier instance stays and the later is dropped (FR-012)");
-  check(run.find("bmDupLaterRan") == std::string::npos,
-        "the later instance never reaches its function (FR-012)");
-  check(linesOf(run, "bmOther/").size() == 1,
-        "every other instance still runs (FR-012)");
+    const std::string run = readFile("harness_instance_name_run.txt");
+    check(linesOf(run, "bmDup/8").size() == 1,
+          "the earlier instance stays and the later is dropped (FR-012)");
+    check(run.find("bmDupLaterRan") == std::string::npos,
+          "the later instance never reaches its function (FR-012)");
+    check(linesOf(run, "bmOther/").size() == 1,
+          "every other instance still runs (FR-012)");
+  }
 }
 
 // FR-012 read from the other side of the pair: the plain registration
@@ -359,26 +378,30 @@ auto duplicateScenario(const std::string& self) -> void
 // clash and drops its own instance.
 auto familyClashScenario(const std::string& self) -> void
 {
-  const int status = std::system(("\"" + self + "\" family-clash"
-                                  + " >harness_instance_name_run.txt"
-                                  + " 2>harness_instance_name_err.txt")
-                                     .c_str());
-  check(status == 0,
+  {
+    sg::test::RdctCase cRegistrationClashLine(
+        "harness_instance_name_test", "registration.clash_line", rdctFailures);
+    const int status = std::system(("\"" + self + "\" family-clash"
+                                    + " >harness_instance_name_run.txt"
+                                    + " 2>harness_instance_name_err.txt")
+                                       .c_str());
+    check(status == 0,
         "a family instance clashing with an earlier name leaves the exit "
         "status as a normal run carries it (FR-012)");
 
-  const std::string error = readFile("harness_instance_name_err.txt");
-  check(nonEmptyLineCount(error) == 1,
-        "that clash draws one line on the standard error stream (FR-012)");
-  check(error.find("bmFam/9") != std::string::npos,
-        "that line names the clashing instance name (FR-012)");
+    const std::string error = readFile("harness_instance_name_err.txt");
+    check(nonEmptyLineCount(error) == 1,
+          "that clash draws one line on the standard error stream (FR-012)");
+    check(error.find("bmFam/9") != std::string::npos,
+          "that line names the clashing instance name (FR-012)");
 
-  const std::string run = readFile("harness_instance_name_run.txt");
-  check(linesOf(run, "bmFam/9").size() == 1,
+    const std::string run = readFile("harness_instance_name_run.txt");
+    check(linesOf(run, "bmFam/9").size() == 1,
         "the earlier instance stays and the family instance is dropped "
         "(FR-012)");
-  check(run.find("bmDupLaterRan") != std::string::npos,
-        "the earlier plain registration is the one that runs (FR-012)");
+    check(run.find("bmDupLaterRan") != std::string::npos,
+          "the earlier plain registration is the one that runs (FR-012)");
+  }
 }
 
 // FR-002 at the fixture registration: the name belongs to a plain
@@ -460,29 +483,33 @@ auto findInstance(const std::string& name) -> sg::Instance*
 // over a parsed RunOptions.
 auto suiteCaseScenario() -> void
 {
-  for (const SuiteCaseRow& row : kSuiteCaseRows) {
-    auto handle = sg::registerBenchmark(&bmInstance, row.family);
-    row.build(handle);
-  }
+  {
+    sg::test::RdctCase cRegistrationSuiteCase(
+        "harness_instance_name_test", "registration.suite_case", rdctFailures);
+    for (const SuiteCaseRow& row : kSuiteCaseRows) {
+      auto handle = sg::registerBenchmark(&bmInstance, row.family);
+      row.build(handle);
+    }
 
-  sg::detail::expandRegistry();
+    sg::detail::expandRegistry();
 
-  sg::detail::RunOptions options;
-  options.fixedIterations = 1;
-  sg::detail::Runner runner(options);
+    sg::detail::RunOptions options;
+    options.fixedIterations = 1;
+    sg::detail::Runner runner(options);
 
-  for (const SuiteCaseRow& row : kSuiteCaseRows) {
-    sg::Instance* const instance = findInstance(row.instance);
-    check(instance != nullptr,
-          "the expansion produced the contract's instance name (FR-010)");
-    const sg::BenchmarkResult result = runner.run(*instance);
-    check(result.name == row.instance,
-          "result.name still carries the full instance name (H1, FR-021)");
-    check(result.suite == row.suite,
-          "the suite is the family name up to its first '/' (R-07, R-08)");
-    check(result.caseName == row.caseName,
+    for (const SuiteCaseRow& row : kSuiteCaseRows) {
+      sg::Instance* const instance = findInstance(row.instance);
+      check(instance != nullptr,
+            "the expansion produced the contract's instance name (FR-010)");
+      const sg::BenchmarkResult result = runner.run(*instance);
+      check(result.name == row.instance,
+            "result.name still carries the full instance name (H1, FR-021)");
+      check(result.suite == row.suite,
+            "the suite is the family name up to its first '/' (R-07, R-08)");
+      check(result.caseName == row.caseName,
           "the case is the instance name with the leading suite and its '/' "
           "removed (R-08)");
+    }
   }
 }
 
@@ -512,6 +539,9 @@ auto pairUniquenessScenario() -> void
 // kept registration order differs from the list the walk owes.
 auto suiteOrderScenario() -> void
 {
+  sg::test::RdctCase cSuiteOrder(
+      "harness_instance_name_test", "registration.suite_order", rdctFailures);
+
   auto first = sg::registerBenchmark(&bmInstance, "order/first");
   first.args({1}).args({2});
   auto middle = sg::registerBenchmark(&bmInstance, "second");

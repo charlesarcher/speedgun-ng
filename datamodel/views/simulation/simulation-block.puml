@@ -1,0 +1,20 @@
+@startuml
+!include ../../puml_lib/styles/style.puml
+' Source: include/speedgun-ng/simulation.hpp
+title simulation block
+class simulationStart ' Code: include/speedgun-ng/simulation.hpp
+class kSimulationStartTag ' Code: include/speedgun-ng/simulation.hpp
+class kTagImmediateMax ' Code: source/simulation/marker.cpp
+class static_assert ' Code: source/simulation/marker.cpp
+class asm_statement ' Code: source/simulation/marker.cpp
+class marker_bytes ' Code: source/simulation/marker.cpp
+component simulation_mark_shape.sh ' Code: test/simulation_mark_shape.sh
+component simulation_test ' Code: test/source/simulation_test.cpp
+kSimulationStartTag --> kTagImmediateMax : the tag width check
+kTagImmediateMax --> static_assert : compile-time range guard
+static_assert --> simulationStart : guard the emitted sequence
+simulationStart --> asm_statement : emit the marker window
+asm_statement --> marker_bytes : movl and prefixed nop
+marker_bytes --> simulation_mark_shape.sh : disassemble and match
+simulationStart --> simulation_test : call and check the register
+@enduml

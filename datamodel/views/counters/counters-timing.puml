@@ -1,0 +1,21 @@
+@startuml
+!include ../../puml_lib/styles/style.puml
+' Ref: source/counters/plan.cpp
+title counters timing
+participant "Scope::start" as START ' Code: source/counters/plan.cpp
+participant "RecorderHandle::sample" as SAMPLE ' Code: include/speedgun-ng/counters_measurement.hpp
+participant "WindowReader::readPoints" as READ ' Code: include/speedgun-ng/counters_provider.hpp
+participant "PointSink::put" as PUT ' Code: include/speedgun-ng/counters_provider.hpp
+participant "Scope::finish" as FINISH ' Code: source/counters/plan.cpp
+participant "Expression::metric" as METRIC ' Code: include/speedgun-ng/counters_measurement.hpp
+note over START : open the window
+START -> SAMPLE : sample point zero
+SAMPLE -> READ : read the open window
+READ -> PUT : write one point column per leaf
+note over FINISH : close the window
+FINISH -> SAMPLE : sample point one
+SAMPLE -> READ : read the closed window
+READ -> PUT : write the second point
+PUT -> METRIC : fold the two points into the interval
+note over METRIC : the measured window
+@enduml

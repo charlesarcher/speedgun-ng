@@ -1,0 +1,3083 @@
+tests:
+- id: barrier_shape
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: base_cli_matrix
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: cli_shape
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: counters_clock_push_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/counters_clock_push_test.cpp
+  cases:
+  - clock.catalog_modes
+  - clock.fast_path_no_syscall
+  - clock.machine_root
+  - clock.tsc_instruction
+  - clock.tsc_no_frequency
+  - clock.tsc_open_matches_catalog
+- id: counters_clock_raw_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/counters_clock_raw_test.cpp
+  cases:
+  - clock.cumulative_points
+  - clock.monotonic_samples
+  - clock.new_thread_may_fall
+  - clock.no_oracle
+  - clock.order_guarantees
+  - clock.published_every_build
+  - clock.raw_epoch_ns
+  - clock.raw_leaf_address
+  - clock.raw_unit_and_mode
+- id: counters_compile_fail
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: counters_core_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/counters_core_test.cpp
+  cases:
+  - core.catalog_fields
+  - core.deltas_carry_tags
+  - core.dimension_quotient
+  - core.fold_from_deltas
+  - core.gap_and_target_mask
+  - core.near_miss_suggestion
+  - core.outside_unit_unmapped
+  - core.read_path_no_tags
+  - core.result_disclosure_fields
+  - core.scalar_keeps_tag
+  - core.unit_dimension
+  - core.unknown_unit_named
+  - core.unknown_unit_no_substitute
+- id: counters_counter_limits_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/counters_counter_limits_test.cpp
+  cases:
+  - probe.device_scope
+- id: counters_fake_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/counters_fake_test.cpp
+  cases:
+  - fake.compile_zero_reads
+  - fake.composite_provenance
+  - fake.composite_ratio_product
+  - fake.expression_shares_plan
+  - fake.fold_zero_reads
+  - fake.leaf_column_slot
+  - fake.open_no_window_stated
+  - fake.open_refused
+  - fake.permission_state
+  - fake.ratio_recipe
+  - fake.register_after_open
+  - fake.register_before_open
+  - fake.repeated_fold_value
+  - fake.scope_matches_recorder
+  - fake.shared_ratio_exponent
+  - fake.two_plans_own_window
+  - fake.wrap_delta
+- id: counters_gate_cases
+  kind: ctest
+  path: cmake/rdct.cmake
+  sources:
+  - cmake/rdct.cmake
+  - tools/rdct/counters_gate_cases.py
+  cases:
+  - counters.gate.compile_fail.a
+  - counters.gate.compile_fail.b
+  - counters.gate.compile_fail.c
+  - counters.gate.header_purity.a
+  - counters.gate.header_purity.b
+  - counters.gate.header_purity.c
+  - counters.gate.pmu_fixture.a
+  - counters.gate.pmu_fixture.b
+  - counters.gate.push_atomic.a
+  - counters.gate.tsc_shape.a
+  supporting: true
+- id: counters_giraffe_example
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: counters_group_probe_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/counters_group_probe_test.cpp
+  cases:
+  - probe.both_kernel_shapes
+  - probe.cap_no_bound
+  - probe.closes_each_path
+  - probe.event_data
+  - probe.every_nonfit_kind
+  - probe.exclude_kernel
+  - probe.fitted_count
+  - probe.gate_no_further
+  - probe.gate_refusal_none
+  - probe.one_group_per_size
+  - probe.one_options_struct
+  - probe.one_read_per_size
+  - probe.open_refused_stop
+  - probe.open_result_not_size
+  - probe.pinned_clear
+  - probe.runs_short_stop
+  - probe.seam_opens
+  - probe.size_one_none
+  - probe.start_disabled
+  - probe.stop_first_nonfit
+  - probe.thread_binding
+  - probe.zero_enabled_not_fitting
+- id: counters_header_purity
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: counters_kernel_calls_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/counters_kernel_calls_test.cpp
+  cases:
+  - kernel.real_open_refused
+- id: counters_limit_fill_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/counters_limit_fill_test.cpp
+  cases:
+  - probe.decode_pays_no_open
+  - probe.decoded_one_keeps_none
+  - probe.no_usable_event
+  - probe.no_watchdog_deduction
+  - probe.one_answer_per_process
+  - probe.own_type_and_words
+  - probe.silent_decode_searches
+- id: counters_limit_lifecycle_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/counters_limit_lifecycle_test.cpp
+  cases:
+  - limit.base_answer
+  - limit.ended_system
+  - limit.no_entry
+  - limit.two_systems
+  - limit.walk_tree
+- id: counters_limit_source_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/counters_limit_source_test.cpp
+  cases:
+  - probe.clear_erases_source
+  - probe.limit_field_and_count
+- id: counters_linux_pmu_seam_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/counters_linux_pmu_seam_test.cpp
+  cases:
+  - move.assignment
+  - move.construction
+  - move.partial_open
+  - pmu.absent_device_scope
+  - pmu.constraint_keys
+  - pmu.core_excludes_uncore
+  - pmu.core_row_reaches_core
+  - pmu.cpu_target_scope_gate
+  - pmu.decode_recipe
+  - pmu.destroy_before_open
+  - pmu.destroy_releases
+  - pmu.device_scope_data
+  - pmu.embedded_tables
+  - pmu.encodable_rows
+  - pmu.encoding_keys
+  - pmu.fast_window_only_fast
+  - pmu.identity_words
+  - pmu.mapfile_stepping_sweep
+  - pmu.mapped_mask_keys
+  - pmu.metric_formula_row
+  - pmu.moving_sequence_zeroes
+  - pmu.not_encodable_arms
+  - pmu.page_gate
+  - pmu.per_device_mode
+  - pmu.read_mode_selection
+  - pmu.register_filter
+  - pmu.sampling_keys_no_encoding
+  - pmu.stepping_boundary
+  - pmu.target_binding
+  - pmu.target_bits
+  - pmu.time_recipe
+  - pmu.uncore_instances
+- id: counters_metric_columns_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/counters_metric_columns_test.cpp
+  cases: []
+- id: counters_metric_formula_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/counters_metric_formula_test.cpp
+  cases:
+  - metrics.conditional_form
+  - metrics.grammar_forms
+  - metrics.host_constant
+  - metrics.parser_functions
+  - metrics.reason_names_construct
+  - metrics.refused_row_keeps_others
+- id: counters_metric_lookup_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/counters_metric_lookup_test.cpp
+  cases:
+  - metrics.cycle_refused
+  - metrics.directory_parse_once
+  - metrics.duplicate_collision
+  - metrics.every_definition_row
+  - metrics.every_row_verdict
+  - metrics.has_event_settled
+  - metrics.host_table_once
+  - metrics.lookup_by_name
+  - metrics.miss_reason
+  - metrics.no_table_no_listing
+  - metrics.no_table_reason
+  - metrics.outside_cycle_available
+  - metrics.reference_expands
+  - metrics.scale_factor
+  - metrics.scale_table_complete
+  - metrics.scale_unit_text
+  - metrics.terms_do_not_compose
+  - metrics.unavailable_reason
+  - metrics.unknown_scale_refused
+- id: counters_metric_threadless_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: counters_metric_trees_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/counters_metric_trees_test.cpp
+  cases:
+  - fact.core_wide
+  - fact.refusal
+  - fact.smt_fallback
+  - fact.smt_priority
+- id: counters_noalloc_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/counters_noalloc_test.cpp
+  cases:
+  - recorder.no_allocation
+- id: counters_objects_limit_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: counters_objects_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/counters_objects_test.cpp
+  cases:
+  - objects.alias_canonical_path
+  - objects.alias_resolves
+  - objects.canonical_path
+  - objects.catalog_attachment
+  - objects.description
+  - objects.diagnostic_path
+  - objects.leaf_reads_one_action
+  - objects.object_kind
+  - objects.parent_link
+  - objects.provenance_path
+  - objects.root_children
+  - objects.selection
+  - objects.undeclared_alias
+- id: counters_overhead
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: counters_pmu_provider_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/counters_pmu_provider_test.cpp
+  cases:
+  - pmu.errno_state
+  - pmu.identity_merge
+  - pmu.kernel_alias_wins
+  - pmu.no_row_identity
+  - pmu.table_selected
+- id: counters_pmu_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: counters_pmu_window_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/counters_pmu_window_test.cpp
+  cases:
+  - pmu.enabled_running_leaves
+  - pmu.refused_fast_read_gap
+  - pmu.short_read_gap
+  - pmu.time_pair_cumulative
+- id: counters_provider_ext_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/counters_provider_ext_test.cpp
+  cases:
+  - provider.catalog_state
+  - provider.default_thunk
+  - provider.new_source
+  - provider.not_countable_refused
+  - provider.out_of_tree_measures
+  - provider.refusal_names_state
+  - provider.virtual_only_window
+  - provider.virtual_read
+- id: counters_push_atomic_scan
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: counters_raw_event_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/counters_raw_event_test.cpp
+  cases:
+  - raw.absent_device
+  - raw.attr
+  - raw.availability
+  - raw.duplicate
+  - raw.formula
+  - raw.leaf_word
+  - raw.listings
+  - raw.scope
+  - raw.typed_route
+  - raw.unshaped
+  - raw.width_library
+  supporting: true
+- id: counters_recorder_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/counters_recorder_test.cpp
+  cases:
+  - recorder.action_isolation
+  - recorder.adjacent_intervals
+  - recorder.availability_surface
+  - recorder.capacity_columns
+  - recorder.concurrent_compiles
+  - recorder.concurrent_reads
+  - recorder.cumulative_points
+  - recorder.disclosure_column
+  - recorder.dropped_count
+  - recorder.embedded_loop
+  - recorder.first_to_last_fold
+  - recorder.fold_gap_no_delta
+  - recorder.group_gap_disclosure
+  - recorder.independent_cursors
+  - recorder.one_point_per_leaf_action
+  - recorder.overhead_floor
+  - recorder.retained_window_fold
+  - recorder.ring_capacity_guard
+  - recorder.ring_mint
+  - recorder.sample_noexcept
+  - recorder.start_gap_field
+  - recorder.subrange_fold
+  - recorder.trivially_copyable
+  - recorder.wrapped_flag
+- id: counters_registration_order_test_clock_first
+  kind: ctest
+  path: test/source/counters_registration_order_test.cpp
+  sources:
+  - test/source/counters_registration_order_test.cpp
+  cases:
+  - order.disclosure
+- id: counters_registration_order_test_pmu_first
+  kind: ctest
+  path: test/source/counters_registration_order_test.cpp
+  sources:
+  - test/source/counters_registration_order_test.cpp
+  cases:
+  - order.disclosure
+- id: counters_standalone_example
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: counters_topdown_groups_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: counters_topdown_select_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/counters_topdown_select_test.cpp
+  cases:
+  - topdown.amd_names
+  - topdown.amd_rows
+  - topdown.clamp
+  - topdown.deeper_parent
+  - topdown.fill_record
+  - topdown.hybrid
+  - topdown.identity_fields
+  - topdown.level1
+  - topdown.level_token
+  - topdown.no_level
+  - topdown.no_source
+  - topdown.node_fields
+  - topdown.one_scope
+  - topdown.parent
+  - topdown.parent_gap
+  - topdown.published_readback
+  - topdown.refusals
+  - topdown.rows_objects
+  - topdown.same_tree
+  - topdown.shallow_ask
+  - topdown.shape_readback
+  - topdown.source_record
+  - topdown.table_selection
+  - topdown.threshold
+  - topdown.unsupported
+  supporting: true
+- id: counters_topdown_source_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: counters_trap_checked
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/counters_trap_checked_test.cpp
+  cases:
+  - trap.fold_out_of_extent
+  - trap.fold_range
+  - trap.overrun
+  - trap.push_cross_thread
+  - trap.push_decrement
+  - trap.push_foreign_sample
+  - trap.recorder_cross_thread
+  - trap.scope_cross_thread
+- id: counters_trap_checked_rejects_unknown_mode
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: counters_tsc_read_shape
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: counters_tsc_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/counters_tsc_test.cpp
+  cases:
+  - tsc.absent_entry
+  - tsc.absent_provider
+  - tsc.accessor_same_counter
+  - tsc.entry_countable
+  - tsc.entry_published
+  - tsc.frequency_zero
+  - tsc.registration_after_lookup
+  - tsc.unit_none
+- id: dbc_asm_smoke
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: dbc_compile_fail
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: dbc_dependency_scan
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - tools/dbc/dependency_scan.sh
+  cases:
+  - contracts.no_external_dependency
+- id: dbc_gate_fixtures
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: dbc_literal_fixture
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: dbc_matrix_observe_off_o0
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: dbc_matrix_off_o0
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: dbc_matrix_off_o2
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: dbc_matrix_on_o0
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: dbc_matrix_on_o2
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: dbc_semantic_shapes
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/dbc_semantic_shapes.sh
+  cases:
+  - contracts.always_on_every_configuration
+  - contracts.assert_independent_of_switch
+  - contracts.default_enforce
+  - contracts.ignore_always_on
+  - contracts.ignore_no_abort
+  - contracts.ignore_predicate_unread
+  - contracts.observe_continues
+  - contracts.quick_enforce_kills
+  supporting: true
+- id: dbc_standalone_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: dbc_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/dbc_test.cpp
+  cases:
+  - contracts.assertion
+  - contracts.class_invariant
+  - contracts.default_terminates
+  - contracts.diagnostic
+  - contracts.enforce_observer
+  - contracts.enforce_terminates
+  - contracts.exactly_once
+  - contracts.identity
+  - contracts.invariant_placement
+  - contracts.loop_invariant
+  - contracts.no_continue
+  - contracts.observer_exception_propagates
+  - contracts.observer_record
+  - contracts.observer_replaced
+  - contracts.observer_throw_ends
+  - contracts.postcondition
+  - contracts.postcondition_capture
+  - contracts.precondition
+  - contracts.primitives
+  - contracts.uncatchable
+  supporting: true
+- id: dbc_trap_checked
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/dbc_trap_checked_test.cpp
+  cases:
+  - contracts.default_terminates
+  - contracts.enforce_terminates
+  - contracts.no_continue
+  supporting: true
+- id: example_drift
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: example_drift_fixtures
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/example-drift-fixture/run_example_drift_fixtures.py
+  cases:
+  - drift.names_file_region_lines
+  - drift.no_region
+  - drift.text_difference
+  - drift.unmarked_detail
+  supporting: true
+- id: example_run
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: example_run_fixtures
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/example-run-fixture/run_example_run_fixtures.sh
+  cases:
+  - example_run.fixtures
+- id: foundation_docs
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/foundation_docs_gate.py
+  cases:
+  - cleanup.cmake_lowercase
+  - cleanup.consumer_clean
+  - cleanup.drift_clean
+  - cleanup.gitignore_scratch
+  - cleanup.merged_spec_citation
+  - cleanup.no_exported_class
+  - cleanup.no_host_record_roots
+  - cleanup.no_old_module_path
+  - cleanup.no_populated_gitkeep
+  - cleanup.no_root_capture_files
+  - cleanup.no_skeleton_header
+  - cleanup.no_skeleton_source
+  - cleanup.no_skeleton_test
+  - cleanup.rename_map_clean
+  - cleanup.version_and_soversion
+  - contracts.compile_time_reject
+  - contracts.consteval_exempt
+  - contracts.coverage_roots
+  - contracts.doc_gate
+  - contracts.explicit_none
+  - contracts.gate_scope
+  - contracts.literal_message
+  - contracts.macro_registry
+  - contracts.matrix_artifact
+  - contracts.native_mapping
+  - contracts.ndebug_independent
+  - contracts.one_enforcement
+  - contracts.optimization_independent
+  - contracts.out_of_line_dispatch
+  - contracts.pair_gate
+  - contracts.predicate_first
+  - contracts.self_contained
+  - contracts.semantics_names
+  - contracts.switch_separate
+  - contracts.unlikely_path
+  - contracts.warning_cxx
+  - mainpage.api_spelling
+  - mainpage.api_table_surface
+  - mainpage.audit_api_names
+  - mainpage.build_examples_default
+  - mainpage.build_page_destinations
+  - mainpage.build_page_facts
+  - mainpage.build_page_link_once
+  - mainpage.build_page_map
+  - mainpage.build_run_commands
+  - mainpage.capability_sections
+  - mainpage.constitution_example_gate
+  - mainpage.constitution_iv1
+  - mainpage.constitution_version
+  - mainpage.counter_probe_example
+  - mainpage.counter_probe_fold_absent
+  - mainpage.counter_unavailable
+  - mainpage.doc_main_page_config
+  - mainpage.drift_ctest_registration
+  - mainpage.drift_gate_registered
+  - mainpage.drift_source_only
+  - mainpage.example_counters_time
+  - mainpage.example_program_source
+  - mainpage.example_public_headers
+  - mainpage.example_targets
+  - mainpage.execution_graphs_example
+  - mainpage.feature_sections_documented
+  - mainpage.first_program
+  - mainpage.forbidden_tokens
+  - mainpage.hwlat_probe_example
+  - mainpage.impact_report
+  - mainpage.index_internals
+  - mainpage.index_user_first
+  - mainpage.library_example_separation
+  - mainpage.lineage_footer
+  - mainpage.link_targets
+  - mainpage.marked_blocks
+  - mainpage.no_ellipsis
+  - mainpage.no_pinned_version
+  - mainpage.no_scaffolding_names
+  - mainpage.opening_part
+  - mainpage.option_table_complete
+  - mainpage.option_table_rows
+  - mainpage.planned_no_spec
+  - mainpage.planned_work
+  - mainpage.readme_cap
+  - mainpage.reference_no_paths
+  - mainpage.report_columns
+  - mainpage.report_schema
+  - mainpage.report_shape_ci
+  - mainpage.sample_output
+  - mainpage.section_line_cap
+  - mainpage.section_shape
+  - mainpage.setup_requirements
+  - mainpage.soversion_numeric
+  - mainpage.teaching_part
+  - mainpage.template_checklist
+  - mainpage.what_speedgun_does
+  - naming.baseline_commit
+  - naming.baseline_marker
+  - naming.current_identifiers
+  - naming.format_target
+  - naming.hard_gate_list
+  - naming.macro_collision
+  - naming.no_commented_test
+  - naming.normalized_plan
+  - naming.qualification_gone
+  - naming.stable_strings
+  - naming.tidy_keys
+  - naming.type_naming
+  - platform.branch_presence
+  - platform.header_no_platform_branch
+  - platform.merged_platform_text
+  - platform.no_gate_waiver
+  - platform.presets_gitignored
+  - platform.reference_host_comment
+  - prose.approval_footer
+  - prose.body_wrap
+  - prose.commit_range
+  - prose.commit_rules_scope
+  - prose.commit_scope
+  - prose.endash
+  - prose.exemptions
+  - prose.exit_status
+  - prose.families
+  - prose.fixtures_both_directions
+  - prose.marker
+  - prose.non_imperative
+  - prose.report_fields
+  - prose.scope
+  - prose.sections_data
+  - prose.title_form
+  - prose.vague_titles
+  - prose.whole_file
+  - prose.word_boundary
+  supporting: true
+- id: foundation_gate
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/foundation_gate.py
+  cases:
+  - naming_constitution_amendment
+  - naming_constitution_authority
+  - naming_constitution_rules
+  - naming_exception_list
+  - naming_rename_map
+  - naming_stale_docs
+  - naming_suppressions
+  - naming_version_facts
+  - platform_agents_presets
+  - platform_amendment_lineage
+  - platform_autotools_diagnostics
+  - platform_ci_linux_only
+  - platform_docs_bootstrap
+  - platform_docs_platform
+  - platform_hard_gate_linux
+  - platform_merged_specs
+  - platform_no_support_claim
+  - platform_open_deferrals
+  - platform_port_onramp
+  - platform_presets_absent
+  - platform_presets_valid
+  - platform_release_preset
+  - platform_supersession
+  - platform_supported_definition
+  - prose_ci_job
+  - prose_constitution_amendment
+  - prose_local_command
+  - prose_no_runtime_dependency
+  supporting: true
+- id: harness_aggregates_only_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_aggregates_only_test.cpp
+  cases:
+  - aggregates.display_only
+  - aggregates.report_only
+  - aggregates.single_row
+- id: harness_argument_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_argument_test.cpp
+  cases:
+  - registration.arg_count
+  - registration.arg_index
+  - registration.arg_noalloc
+- id: harness_calibration_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_calibration_test.cpp
+  cases:
+  - calib.calibrated
+  - calib.chunk_ceiling
+  - calib.chunk_plan
+  - calib.dry_run
+  - calib.fixed
+  - calib.walk
+  - calib.warmup
+  - calib.warmup_fivefold
+  - calib.warmup_report
+  - calib.window
+- id: harness_callback_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_callback_test.cpp
+  cases:
+  - registration.callbacks
+- id: harness_capture_macro_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_capture_macro_test.cpp
+  cases:
+  - registration.capture
+  - registration.capture_name
+- id: harness_capture_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_capture_test.cpp
+  cases:
+  - capture.chunk_columns
+  - capture.loop_no_alloc
+  - capture.metric_fields
+  - capture.two_actions
+  - plan.overhead_floor
+  - registration.timed_loop_alloc
+- id: harness_catalog_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_catalog_test.cpp
+  cases:
+  - catalog.counter_lines
+  - catalog.metric_rows
+  - catalog.option_prints
+- id: harness_cli_graph_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_cli_graph_test.cpp
+  cases:
+  - graph.count_mismatch
+  - graph.equals_file
+  - graph.no_path
+  - graph.no_threaded
+  - graph.option_file
+  - graph.option_row
+  - graph.parse_once
+  - graph.run_record
+  - graph.single_context
+- id: harness_cli_interleave_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_cli_interleave_test.cpp
+  cases:
+  - il.held_order
+  - il.interrupt
+  - il.master_order
+  - il.pass_group
+  - il.permutation
+  - il.pinned
+  - il.seed_attached
+  - il.seed_text
+  - il.seed_fault
+- id: harness_cli_placement_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_cli_placement_test.cpp
+  cases:
+  - cli.node_handle
+  - cli.node_name
+  - cli.node_unknown
+  - cli.topo_no_memory
+  - cli.topo_nodes
+  - cli.topo_unreadable
+  - topology.cpu_list_refusal
+  - topology.fit_refusal
+  - topology.handle_refusal
+  - topology.handle_wins
+  - topology.listing_flag
+  - topology.none_skip
+  - topology.option_refusal
+  - topology.single_run
+  - topology.unreadable
+  supporting: true
+- id: harness_cli_sources_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_cli_sources_test.cpp
+  cases:
+  - cli.ambiguous
+  - cli.empty_path
+  - cli.empty_env
+  - cli.env_flags
+  - cli.env_interleave
+  - cli.env_names
+  - cli.env_off
+  - cli.env_pair
+  - cli.env_repeatable
+  - cli.env_unflagged
+  - cli.env_unknown
+  - cli.file_comment
+  - cli.file_dash
+  - cli.file_line
+  - cli.file_missing_eq
+  - cli.file_name
+  - cli.file_second
+  - cli.file_unknown
+  - cli.file_unreadable
+  - cli.file_value
+  - cli.missing_value
+  - cli.nearest_name
+  - cli.no_short
+  - cli.percentile_last
+  - cli.repeatable_join
+  - cli.replace_list
+  - cli.scalar_source
+  - cli.shadowed_fault
+  - cli.unknown_name
+  - sources.method_precedence
+  - sources.method_refusal
+  - sources.precedence
+- id: harness_cli_table_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_cli_table_test.cpp
+  cases:
+  - table.base_values
+  - table.getopt_entry
+  - table.graph_row
+  - table.help_lines
+  - table.help_status
+  - table.hunt_names
+  - table.no_environment
+  - table.one_table
+  - table.reserved_constants
+  - table.tracer_constant
+  - table.uniqueness
+  - table.value_blocks
+  - table.version_line
+  - table.walk_first
+- id: harness_cli_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_cli_test.cpp
+  cases:
+  - disclosure.line
+  - disclosure.placement
+  - metric.unknown_name
+  - option.applies_to_all
+  - option.counter_address_status
+  - option.empty_run_no_file
+  - option.invalid_value
+  - option.list_status
+  - option.no_output_file
+  - option.report_refusal
+  - option.write_keeps_status
+  - provider.offered_once
+- id: harness_cli_threads_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_cli_threads_test.cpp
+  cases:
+  - threads.affinity_count
+  - threads.range_list
+  - threads.refusals
+  - threads.single_count
+- id: harness_compare_cli_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_compare_cli_test.cpp
+  cases:
+  - compare_cli.absent_node
+  - compare_cli.filter_limits
+  - compare_cli.headers
+  - compare_cli.identical_bytes
+  - compare_cli.json_document
+  - compare_cli.no_benchmark
+  - compare_cli.no_volatile_key
+  - compare_cli.noisy_reason
+  - compare_cli.pair_fault
+  - compare_cli.quoted_cells
+  - compare_cli.refused_path
+  - compare_cli.rules_comment
+  - compare_cli.rules_fault
+  - compare_cli.rules_order
+  - compare_cli.rules_unreadable
+  - compare_cli.schema_checked
+  - compare_cli.usage_fault
+- id: harness_compare_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_compare_test.cpp
+  cases:
+  - compare.absent_detector
+  - compare.absolute_test
+  - compare.added_removed
+  - compare.aggregate_row
+  - compare.both_thresholds
+  - compare.default_aggregate
+  - compare.default_rule
+  - compare.delta_direction
+  - compare.entry_order
+  - compare.entry_values
+  - compare.escaped_label
+  - compare.filter_nothing
+  - compare.filter_regex
+  - compare.first_fault
+  - compare.hwlat_fields
+  - compare.improved
+  - compare.jitter_fields
+  - compare.jitter_no_probe
+  - compare.absent_figure
+  - compare.match_names
+  - compare.named_rule_only
+  - compare.no_record_guard
+  - compare.noisy_ratio
+  - compare.noisy_reason
+  - compare.noisy_stddev
+  - compare.ok_word
+  - compare.order_ignored
+  - compare.parse_error
+  - compare.parse_fields
+  - compare.percentile_cell
+  - compare.percentile_missing
+  - compare.percentile_no_aggregate
+  - compare.prefix_first
+  - compare.prefixed_label
+  - compare.relative_test
+  - compare.rule_fields
+  - compare.scope_unreadable
+  - compare.single_row_aggregate
+  - compare.skipped_entry
+  - compare.strict_off
+  - compare.table_rows
+  - compare.table_states
+  - compare.table_units
+  - compare.threshold_forms
+  - compare.time_names
+  - compare.uncountable
+  - compare.zero_baseline
+- id: harness_complexity_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_complexity_test.cpp
+  cases:
+  - complexity.fit_rows
+  - complexity.guard
+  - complexity.least_squares
+  - complexity.stated_size
+  - complexity.user_curve
+- id: harness_context_barrier_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: harness_context_report_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_context_report_test.cpp
+  cases:
+  - ctx_report.disclosure
+  - ctx_report.noise_warning
+  - ctx_report.single_context
+- id: harness_cpu_leaf_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_cpu_leaf_test.cpp
+  cases:
+  - cpu.process_leaf
+  - cpu.process_with_real
+- id: harness_custom_stats_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_custom_stats_test.cpp
+  cases:
+  - custom_stats.fields
+  - custom_stats.refused
+- id: harness_disabled_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_disabled_test.cpp
+  cases:
+  - registration.disabled
+- id: harness_execution_context_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_execution_context_test.cpp
+  cases:
+  - ctx.barrier_inside
+  - ctx.barrier_release
+  - ctx.concept
+  - ctx.drain_pending_inbox
+  - ctx.identity
+  - ctx.last_access
+  - ctx.lifecycle
+  - ctx.live_node
+  - ctx.nested
+  - ctx.noalloc
+  - ctx.node_state
+  - ctx.order
+  - ctx.placement
+  - ctx.stop_race
+  - ctx.stop_token
+  - ctx.wait_modes
+- id: harness_family_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_family_test.cpp
+  cases:
+  - registration.arg_names
+  - registration.builders
+  - registration.built_list
+  - registration.dense_range
+  - registration.expansion
+  - registration.family_calls
+  - registration.multiplier
+  - registration.oversize
+  - registration.preconditions
+  - registration.range_growth
+- id: harness_fixture_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_fixture_test.cpp
+  cases:
+  - registration.fixture_base
+  - registration.fixture_macros
+  - registration.fixture_untimed
+- id: harness_fwq_ftq_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_fwq_ftq_test.cpp
+  cases:
+  - ftq_dropped
+  - ftq_series_stats
+  - fwq_calibration
+  - fwq_dropped
+  - fwq_noise
+  - fwq_options
+  - fwq_percentiles
+  - fwq_series_stats
+- id: harness_gap_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_gap_test.cpp
+  cases:
+  - metric.refusal_kind
+- id: harness_graph_file_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_graph_file_test.cpp
+  cases:
+  - graph.cycle
+  - graph.edge_target
+  - graph.extra_key
+  - graph.first_fault
+  - graph.missing_slot
+  - graph.parser_reject
+  - graph.repeated_name
+  - graph.schema_file
+  - graph.schema_shape
+  - graph.self_edge
+  - graph.slot_range
+  - graph.unreadable
+- id: harness_graph_gate_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_graph_gate_test.cpp
+  cases:
+  - graph.fan_rules
+  - graph.held_reason
+  - graph.held_rounds
+  - graph.no_window
+  - graph.noexcept_item
+  - graph.placement_unchanged
+  - graph.run_failure
+  - graph.two_cpus
+- id: harness_graph_model_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_graph_model_test.cpp
+  cases:
+  - graph.low_slot_first
+  - graph.nodes
+  - graph.outcomes
+  - graph.read_once
+  - graph.seam
+  - graph.slot_map
+  - graph.start_order
+- id: harness_graph_report_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_graph_report_test.cpp
+  cases:
+  - graph.block_once
+  - graph.console
+  - graph.no_graph_bytes
+  - graph.no_timing
+  - graph.node_order
+  - graph.record
+  - graph.report_member
+  - graph.schema_keys
+  - graph.schema_refusals
+- id: harness_group_cli_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_group_cli_test.cpp
+  cases:
+  - topology.group_option
+- id: harness_group_layout_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_group_layout_test.cpp
+  cases:
+  - groups.cpus_key
+  - groups.name_form
+  - groups.one_line
+  - groups.one_per_entry
+  - groups.refused
+  - topology.group_file
+  - topology.group_reader
+- id: harness_group_partition_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_group_partition_test.cpp
+  cases:
+  - groups.coverage
+  - groups.group_name
+  - groups.node_plan
+  - groups.none_preset
+  - topology.group_plan
+- id: harness_group_report_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_group_report_test.cpp
+  cases:
+  - groups.document_group
+  - groups.no_key
+  - groups.row_shape_grouped
+  - groups.ungrouped_doc
+  - topology.group_record
+  - topology.group_segment
+- id: harness_group_run_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_group_run_test.cpp
+  cases:
+  - groups.layout_refusal
+  - groups.one_group_run
+  - groups.setup_failure
+  - groups.single_context
+  - groups.sources_agree
+  - groups.stranded
+  - groups.ungrouped
+  - topology.group_read_before
+  - topology.group_round_rules
+  - topology.group_rounds
+  - topology.group_synthetic
+- id: harness_growth_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_growth_test.cpp
+  cases:
+  - growth.bound
+  - growth.factor
+  - growth.fivefold
+  - growth.interrupt
+- id: harness_host_record_check_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_host_record_check_test.cpp
+  cases:
+  - record.check_arguments
+  - record.check_entries
+  - record.check_exit
+  - record.check_listing
+  - record.check_planted
+  - record.check_roots
+  - record.check_rows
+  - record.check_stale
+  - record.check_verdicts
+- id: harness_host_record_schema_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_host_record_schema_test.cpp
+  cases:
+  - schema.pinned
+  - schema.round_trip
+- id: harness_host_record_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_host_record_test.cpp
+  cases:
+  - record.default_root
+  - record.evidence
+  - record.host_facts
+  - record.identity_refusal
+  - record.key_order
+  - record.machine_block
+  - record.missing_catalog
+  - record.node_block
+  - record.null_spelling
+  - record.one_per_type
+  - record.refresh
+  - record.roots
+  - record.size_cap
+  - record.usage
+  - record.write_refusal
+- id: harness_hunt_cli_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_hunt_cli_test.cpp
+  cases:
+  - cli.all_selection
+  - cli.ambient_refusal
+  - cli.baseline_refusals
+  - cli.rank_delta_refusal
+  - cli.budget_accepted
+  - cli.budget_refusals
+  - cli.core_catalog
+  - cli.counter_file_form
+  - cli.counter_file_refusals
+  - cli.counter_file_sources
+  - cli.emit_rules_file
+  - cli.emit_rules_empty
+  - cli.emit_set_round_trip
+  - cli.emit_set_unwritable
+  - cli.hunt_baseline_delta
+  - cli.hunt_baseline_na
+  - cli.hunt_none
+  - cli.hunt_probe
+  - cli.hunt_rank_fields
+  - cli.hunt_sensitivity
+  - cli.hunt_sensitivity_na
+  - cli.hunt_threads
+  - cli.list_file_refusals
+  - cli.machine_leaf_refusal
+  - cli.n10_refusal_once
+  - cli.no_coverage_line
+  - cli.no_topdown_document
+  - cli.noise_grammar
+  - cli.option_refusals
+  - cli.plan_line_first
+  - cli.rank_grammar
+  - cli.rank_table_columns
+  - cli.raw_code
+  - cli.repeats_range
+  - cli.selection_forms
+  - probe.line_per_gathering
+  - cli.topdown_level
+- id: harness_hunt_collect_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_hunt_collect_test.cpp
+  cases:
+  - collect.all_refused
+  - collect.availability_skip
+  - collect.body_once_per_pass
+  - collect.first_pass_no_retry
+  - collect.group_retry
+  - collect.kind_mapping
+  - collect.solo_refusal_kind
+- id: harness_hunt_json_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_hunt_json_test.cpp
+  cases:
+  - json.area_after_delta
+  - json.budget_keys
+  - json.budget_round_trip
+  - json.hunt_keys
+  - json.no_budget_keys
+  - json.no_hunt_bytes
+  - json.reader_refusals
+  - json.round_trip
+  - json.schema_keys
+- id: harness_hunt_json_test_no_hunt
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: harness_hunt_plan_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_hunt_plan_test.cpp
+  cases:
+  - plan.anchor_once
+  - plan.budget_grammar
+  - plan.catalog_order
+  - plan.column_shape
+  - plan.default_repeats
+  - plan.estimate_product
+  - plan.limit_rule
+  - plan.mux_groups
+  - plan.no_budget
+  - plan.no_limit_mux
+  - plan.repeat_first
+  - plan.sample_derived
+  - plan.sample_over_budget
+  - plan.sample_repriced
+  - plan.sample_stage_price
+  - plan.seed_order
+  - plan.stage_one
+  - plan.stage_two
+- id: harness_hunt_rank_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_hunt_rank_test.cpp
+  cases:
+  - rank.emit_area_invariant
+  - rank.equal_table
+  - rank.noise_threshold
+  - rank.noisy_top_excluded
+  - rank.noisy_unranked
+  - rank.norm_cycle
+  - rank.norm_instr
+  - rank.norm_iter
+  - rank.statistics_summary
+  - rank.to_compare_rules
+  - rank.to_counter_set
+- id: harness_hunt_rank_trap_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: harness_hunt_report_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_hunt_report_test.cpp
+  cases:
+  - report.area_cell_position
+  - report.area_cell_presence
+  - report.entry_figures
+  - report.hunt_block_order
+  - report.one_topdown_block
+  - report.plan_line_fields
+  - report.plan_mux_word
+- id: harness_hunt_topdown_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_hunt_topdown_test.cpp
+  cases:
+  - topdown.area_deepest
+  - topdown.asks_level_only
+  - topdown.index_prefix
+  - topdown.no_node_for_alias
+  - topdown.repeatable_area
+  - topdown.stamp_every_entry
+  - topdown.tie_first_row
+  - topdown.unsupported_unmapped
+  - topdown.vendor_stem
+- id: harness_hwlat_probe_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_hwlat_probe_test.cpp
+  cases:
+  - hwlat.absent
+  - hwlat.buffer
+  - hwlat.detector_name
+  - hwlat.edge
+  - hwlat.latch
+  - hwlat.marks
+  - hwlat.nmi
+  - hwlat.once
+  - hwlat.standing
+  - hwlat.vendor
+  - hwlat.window
+  supporting: true
+- id: harness_hwlat_tracer_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_hwlat_tracer_test.cpp
+  cases:
+  - tracer.absent
+  - tracer.buffer_figures
+  - tracer.figures
+  - tracer.gap_mark
+  - tracer.mask_width
+  - tracer.restore
+  - tracer.restore_failure
+  - tracer.settings
+  - tracer.setup_reads
+  - tracer.setup_writes
+  - tracer.standing
+  supporting: true
+- id: harness_instance_name_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_instance_name_test.cpp
+  cases:
+  - registration.clash_keep
+  - registration.clash_line
+  - registration.filter_match
+  - registration.instance_names
+  - registration.label_forms
+  - registration.suite_case
+  - registration.suite_order
+- id: harness_jitter_bytes_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_jitter_bytes_test.cpp
+  cases:
+  - jitter.default_document
+- id: harness_jitter_cli_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_jitter_cli_test.cpp
+  cases:
+  - jitter.alongside
+  - jitter.cpuset_limit
+  - jitter.default_mode
+  - jitter.default_threshold
+  - jitter.duplicate_cpu
+  - jitter.family_folds
+  - jitter.file_refusal
+  - jitter.hwlat_method
+  - jitter.hwlat_refusal
+  - jitter.idle_empty
+  - jitter.missing_leaf
+  - jitter.one_method
+  - jitter.overlap
+  - jitter.precheck_mode
+  - jitter.precheck_value
+  - jitter.serial_word
+  - jitter.threshold_refusal
+  - jitter.unpinned_narrowed
+  - jitter.value_keys
+  - jitter.value_refusals
+- id: harness_jitter_preset_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_jitter_preset_test.cpp
+  cases:
+  - preset.idle_group
+- id: harness_jitter_probe_alloc_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_jitter_probe_alloc_test.cpp
+  cases:
+  - jitter.loop_no_alloc
+- id: harness_jitter_probe_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_jitter_probe_test.cpp
+  cases:
+  - jitter.buffer_pre_size
+  - jitter.dropped_gaps
+- id: harness_jitter_window_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_jitter_window_test.cpp
+  cases:
+  - jitter.attribution_beside_gaps
+  - jitter.block_order
+  - jitter.disclosure
+  - jitter.raw_gaps
+  - jitter.root_stats
+  - jitter.split_windows
+  - jitter.series_fields
+  - jitter.series_console
+  - jitter.worst_cpu_line
+- id: harness_json_load_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_json_load_test.cpp
+  cases:
+  - json.absent_pair_key
+  - json.context_group
+  - json.context_record
+  - json.counter_stats
+  - json.detector_figures
+  - json.entry_fields
+  - json.hunt_entry_pair
+  - json.hunt_rank_fields
+  - json.jitter_series_load
+  - json.limit_record_minor
+  - json.loader_error
+  - json.major_refused
+  - json.minor_loads
+  - json.noise_warning
+  - json.pair_refusal_path
+  - json.pass_forms_load
+  - json.pass_pair_presence
+  - json.pass_tag_count
+  - json.percentile_cell
+  - json.precheck_round_trip
+  - json.predating_pass_fields
+  - json.round_trip_bytes
+  - json.row_fields
+  - json.spread_count
+  - json.stopped_entry
+  - json.tracer_settings
+  - json.write_document
+- id: harness_json_report_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_json_report_test.cpp
+  cases:
+  - json.console_beside
+  - json.context_placement
+  - json.detector_figures
+  - json.identical_bytes
+  - json.jitter_series
+  - json.limits_key
+  - json.load_call
+  - json.no_date
+  - json.no_run_object
+  - json.pass_disclosure_round_trip
+  - json.round_trip_fields
+  - json.raw_capture
+  - json.raw_chunks
+  - json.raw_none
+  - json.refused_column
+  - json.run_object
+  - json.seed_key
+  - json.smi_mark
+  - json.tracer_settings
+  - json.write_figures
+  supporting: true
+- id: harness_json_schema_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_json_schema_test.cpp
+  cases:
+  - json.key_order
+  - json.schema_stamp
+- id: harness_label_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_label_test.cpp
+  cases:
+  - label.aggregate_consensus
+  - label.trailing
+- id: harness_latency_counters_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_latency_counters_test.cpp
+  cases:
+  - latency.absent_node
+  - latency.gate_predicates
+  - latency.nmi_column
+  - latency.read_only
+  - latency.smi_register
+  - latency.standing_interrupts
+  - latency.vendor_gate
+  supporting: true
+- id: harness_limit_disclosure_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: harness_manual_time_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_manual_time_test.cpp
+  cases:
+  - manual.aggregate
+  - manual.conflict_aborts
+  - manual.empty_sum
+  - manual.fivefold_exempt
+  - manual.growth
+  - manual.per_iteration
+  - manual.real_sum
+  - manual.rule
+  - manual.sum_not_clock
+  supporting: true
+- id: harness_noise_report_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_noise_report_test.cpp
+  cases:
+  - noise.report_absent
+  - noise.report_block
+  - noise.report_figures
+  - noise.report_json
+  - noise.report_not_available
+  - noise.report_tracerless
+- id: harness_noise_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_noise_test.cpp
+  cases:
+  - noise.absent_session
+  - noise.cpu_rules
+  - noise.defaults
+  - noise.figures
+  - noise.grammar
+  - noise.not_available
+  - noise.parsed_forms
+  - noise.source_order
+  - noise.tracefs_setup
+  - noise.window
+  - noise.window_refusal
+- id: harness_numa_placement_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_numa_placement_test.cpp
+  cases:
+  - place.bind_bypass
+  - place.bind_start
+  - place.binder
+  - place.field
+  - place.field_text
+  - place.fit
+  - place.no_memory_refusal
+  - place.one_node
+  - place.plan
+  - place.predicate
+  - place.refusal
+  - place.walk
+- id: harness_pass_collect_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_pass_collect_test.cpp
+  cases:
+  - pass.auto_one_pass
+  - pass.execute_per_pass
+  - pass.merge_measured
+  - pass.multiplex_single_plan
+  - pass.no_limit_host
+  - pass.same_contexts
+  - pass.threaded_order
+  - pass.window_span
+- id: harness_pass_plan_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_pass_plan_test.cpp
+  cases:
+  - pass.clock_leaves
+  - pass.column_index
+  - pass.events_one_pass
+  - pass.first_fit
+  - pass.merge_columns
+  - pass.merge_primary
+  - pass.method_resolution
+  - pass.oversubscribed
+  - pass.split_table
+- id: harness_pass_report_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_pass_report_test.cpp
+  cases:
+  - passreport.auto_one_pass_quiet
+  - passreport.multiplex_shape
+  - passreport.spread_warning
+- id: harness_pass_report_test_identity
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: harness_pause_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_pause_test.cpp
+  cases:
+  - pause.every_iteration
+  - pause.mode_breaches
+  - pause.no_pause_pair
+  - pause.non_pause_reserve
+  - pause.room_history
+  - pause.scoped_guard
+- id: harness_percentile_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_percentile_test.cpp
+  cases:
+  - percentile.after_run
+  - percentile.chunk_diff
+  - percentile.chunk_line
+  - percentile.context_folds
+  - percentile.default_points
+  - percentile.endpoint_count
+  - percentile.endpoint_samples
+  - percentile.gapped
+  - percentile.holds_chunk
+  - percentile.merged_contexts
+  - percentile.min_samples
+  - percentile.no_chunk
+  - percentile.noalloc
+  - percentile.output_switch
+  - percentile.pause_net
+  - percentile.per_column
+  - percentile.point_list
+  - percentile.points
+  - percentile.rank_exact
+  - percentile.reservation
+- id: harness_placement_preset_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_placement_preset_test.cpp
+  cases:
+  - place.distinct_cpus
+  - topology.compact_preset
+  - topology.context_index
+  - topology.core_preset
+  - topology.handle_preset
+  - topology.l3_preset
+  - topology.no_cpu_twice
+  - topology.none_preset
+  - topology.one_cpu_each
+  - topology.presets
+  - topology.same_cpu_twice
+  - topology.single_context
+  - topology.smt_preset
+- id: harness_placement_report_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_placement_report_test.cpp
+  cases:
+  - topology.console_line
+  - topology.disclosure
+  - topology.disclosure_smt
+  - topology.no_clock
+  - topology.no_preset_bytes
+  supporting: true
+- id: harness_precheck_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_precheck_test.cpp
+  cases:
+  - precheck.absent
+  - precheck.attribution
+  - precheck.candidates_silent
+  - precheck.file_root
+  - precheck.host_settings
+  - precheck.measured_set
+  - precheck.pinning
+  - precheck.serial
+  - precheck.strict
+  - precheck.warning
+- id: harness_raw_events_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_raw_events_test.cpp
+  cases:
+  - raw.absent_device
+  - raw.absent_path
+  - raw.availability
+  - raw.console_json
+  - raw.disclosure
+  - raw.duplicate
+  - raw.library_column
+  - raw.limit
+  - raw.run_ends
+  - raw.scope
+  - raw.width
+  - raw.width_before_device
+  supporting: true
+- id: harness_real_time_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_real_time_test.cpp
+  cases:
+  - real.aggregate
+  - real.cpu_walk
+  - real.endpoint_fold
+  - real.real_walk
+  - real.scripted_columns
+- id: harness_registry_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_registry_test.cpp
+  cases:
+  - registry.duplicate_refused
+  - registry.fixed_iterations
+  - registry.macro_listed
+  - registry.one_registration
+  - registry.runtime_name
+- id: harness_spectrum_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_spectrum_test.cpp
+  cases:
+  - spectrum.periods
+  - spectrum.resample
+  - spectrum.transform
+- id: harness_statistics_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_statistics_test.cpp
+  cases:
+  - stats.gap_dropped
+  - stats.gap_reported
+  - stats.no_percentile
+  - stats.row_shape
+  - stats.six_fields
+- id: harness_template_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_template_test.cpp
+  cases:
+  - registration.template
+- id: harness_threads_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_threads_test.cpp
+  cases:
+  - threads.count_breach
+  - threads.custom_runner
+  - threads.fold_disclosed
+  - threads.index_count
+  - threads.merged_row
+  - threads.own_plan
+  - threads.pause_room
+  - threads.selection
+  - threads.setup_once
+- id: harness_throughput_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_throughput_test.cpp
+  cases:
+  - throughput.bases
+  - throughput.name_conflict
+  - throughput.primary_modes
+- id: harness_time_columns_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_time_columns_test.cpp
+  cases:
+  - metric.attach_fields
+  - metric.fold
+- id: harness_time_unit_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_time_unit_test.cpp
+  cases:
+  - unit.captured_default
+  - unit.handle_scale
+  - unit.library_default
+  - unit.out_of_range
+  - unit.test_hook
+  supporting: true
+- id: harness_topdown_option_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_topdown_option_test.cpp
+  cases:
+  - tdopt.bad_level
+- id: harness_topdown_report_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_topdown_report_test.cpp
+  cases:
+  - tdreport.agaterulewithnonodetoreadanswersoneline
+  - tdreport.arunwithouttheoptionwritesnokey
+  - tdreport.thegatereadsonenodeofeachtree
+  - tdreport.therecordcarriesrefusedrowsandnamesanunsupportedhost
+  - tdreport.therecordroundtrips
+  - tdreport.thewrittentreepassestheschemawiththekeyafterhunt
+- id: harness_topdown_run_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_topdown_run_test.cpp
+  cases:
+  - tdrun.a_clamped_ask_states_the_deepest_level
+  - tdrun.a_node_whose_column_folded_a_gap
+  - tdrun.an_unsupported_host_prints_one_line_and_keeps_the_status
+  - tdrun.nodes_share_one_plan_with_the_metric_columns
+  - tdrun.refused_rows_print_at_the_level_shown
+  - tdrun.the_amd_block_prints_the_fifth_value_and_the_statement
+  - tdrun.the_amd_five_values_answer_the_fixture_and_sum_to_hundred
+  - tdrun.the_block_stands_after_the_result_tables
+  - tdrun.the_block_states_the_level_the_passes_and_the_table
+  - tdrun.the_deeper_tree_prints_its_indentation_and_its_gap
+  - tdrun.the_four_level_one_names_print_with_their_vendor_names
+  - tdrun.the_node_figure_stands_in_the_record
+  - tdrun.the_strip_changes_no_time_column
+  - tdrun.scope_line
+- id: harness_topology_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_topology_test.cpp
+  cases:
+  - topology.host_read
+  - topology.hwloc_read
+  - topology.install_call
+  - topology.layout_record
+  - topology.listing
+  - topology.load_refusal
+  - topology.mask_bound
+  - topology.mask_narrowed
+  - topology.online_fallback
+  - topology.read_once
+  - topology.synthetic
+  supporting: true
+- id: harness_user_counters_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/harness_user_counters_test.cpp
+  cases:
+  - user.avg_iterations
+  - user.base_change
+  - user.cap
+  - user.collision
+  - user.flag_change
+  - user.flag_join
+  - user.fold_disclosed
+  - user.invariant
+  - user.invert
+  - user.invert_negative
+  - user.invert_rate
+  - user.invert_zero
+  - user.last_write
+  - user.named
+  - user.rate
+  - user.rate_invariant
+  - user.zero_divisor
+  - user.zero_flags
+  - user.zero_iteration_divisor
+  supporting: true
+- id: hdrhistogram_nm_proof
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: hdrhistogram_purity_scan
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: host_record_check
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: host_record_check_bogus_option
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: host_record_gate_bad_record
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: host_record_gate_good_record
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: host_record_write
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: hwloc_nm_proof
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: hwloc_purity_scan
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: ignore_contracts_shape
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: loop_shape
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/loop_shape.sh
+  cases: []
+- id: pause_bound_removed
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: pmu_events_check
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: prepush_fixture
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/prepush_fixture.sh
+  cases: []
+- id: prose_gate_fixtures
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/prose-gate-fixture/run_prose_gate_fixtures.py
+  cases:
+  - commit.body_wrap
+  - commit.title_form
+  - home_path
+- id: quill_dependency_check
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: quill_purity_scan
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: rdct_baseline
+  kind: ctest
+  path: cmake/rdct.cmake
+  sources:
+  - cmake/rdct.cmake
+  cases: []
+- id: rdct_cli_design
+  kind: ctest
+  path: cmake/rdct.cmake
+  sources:
+  - cmake/rdct.cmake
+  cases: []
+- id: rdct_cpu_affinity_suite
+  kind: ctest
+  path: cmake/rdct.cmake
+  sources:
+  - cmake/rdct.cmake
+  - tools/rdct/rdct_cpu_affinity_suite.py
+  cases: []
+- id: rdct_criteria
+  kind: ctest
+  path: cmake/rdct.cmake
+  sources:
+  - cmake/rdct.cmake
+  cases: []
+- id: rdct_deciding_static
+  kind: ctest
+  path: cmake/rdct.cmake
+  sources:
+  - cmake/rdct.cmake
+  cases: []
+- id: rdct_design
+  kind: ctest
+  path: cmake/rdct.cmake
+  sources:
+  - cmake/rdct.cmake
+  cases: []
+- id: rdct_ears
+  kind: ctest
+  path: cmake/rdct.cmake
+  sources:
+  - cmake/rdct.cmake
+  cases: []
+- id: rdct_ears_form
+  kind: ctest
+  path: cmake/rdct.cmake
+  sources:
+  - cmake/rdct.cmake
+  cases: []
+- id: rdct_fixtures
+  kind: ctest
+  path: cmake/rdct.cmake
+  sources:
+  - cmake/rdct.cmake
+  cases: []
+- id: rdct_freshness
+  kind: ctest
+  path: cmake/rdct.cmake
+  sources:
+  - cmake/rdct.cmake
+  cases: []
+- id: rdct_hierarchy
+  kind: ctest
+  path: cmake/rdct.cmake
+  sources:
+  - cmake/rdct.cmake
+  cases: []
+- id: rdct_ids
+  kind: ctest
+  path: cmake/rdct.cmake
+  sources:
+  - cmake/rdct.cmake
+  cases: []
+- id: rdct_matrix
+  kind: ctest
+  path: cmake/rdct.cmake
+  sources:
+  - cmake/rdct.cmake
+  cases: []
+- id: rdct_mutation_audit
+  kind: ctest
+  path: cmake/rdct.cmake
+  sources:
+  - cmake/rdct.cmake
+  cases: []
+- id: rdct_pins
+  kind: ctest
+  path: cmake/rdct.cmake
+  sources:
+  - cmake/rdct.cmake
+  cases: []
+- id: rdct_process
+  kind: ctest
+  path: cmake/rdct.cmake
+  sources:
+  - cmake/rdct.cmake
+  cases: []
+- id: rdct_product_cases
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/rdct_product_cases.py
+  - test/rdct_product_surface.txt
+  cases:
+  - product.backlog.untouched_trace
+  - product.barrier_semantics
+  - product.build.validate_target
+  - product.calibration.covered
+  - product.ci.ccache
+  - product.cli.master_options
+  - product.cli.no_new_options
+  - product.cli.table_unique
+  - product.clock.order_docs
+  - product.clock.tsc_no_fence
+  - product.clock.tsc_precondition
+  - product.comparison.exports
+  - product.comparison.tsan_repeat
+  - product.console.context_lines
+  - product.console.no_unpublished
+  - product.console.precheck_block
+  - product.contracts.cli_statuses
+  - product.counters.availability_enum
+  - product.counters.fallback_no_syscall
+  - product.counters.fake_provider
+  - product.counters.fixed_target_mask
+  - product.counters.integer_nanoseconds
+  - product.counters.limit_symbol
+  - product.counters.no_framework
+  - product.counters.no_harness_header
+  - product.counters.no_layout_accessor
+  - product.counters.programmable_fact
+  - product.counters.surface_unchanged
+  - product.counters.taskset
+  - product.dbc.contract_pairing
+  - product.dbc.new_interfaces
+  - product.dbc.public_contracts
+  - product.dbc_gate.interpreter
+  - product.dependency.no_third_party
+  - product.disclosure.printer
+  - product.docs.counter_overhead
+  - product.docs.time_unit_entry
+  - product.drift.option_row_move
+  - product.drift.sections
+  - product.example.ci_entry
+  - product.example.host_identity
+  - product.example.memory_bound
+  - product.example.public_headers
+  - product.example.run_entry
+  - product.example.standalone_metric
+  - product.fake.clock_addresses
+  - product.fake.limit_parameter
+  - product.fake.scripted_catalog
+  - product.gate.loop_shape
+  - product.gate.loop_shape_contracts
+  - product.gate.loop_shape_detects
+  - product.gate.loop_shape_o2
+  - product.gate.time_source_reporting
+  - product.gate.time_source_reports
+  - product.group_probe.standalone
+  - product.handle.time_units
+  - product.harness.no_extension
+  - product.harness.no_kernel_module
+  - product.harness.no_privilege
+  - product.headers.no_hwloc
+  - product.hunt.machine_seams
+  - product.hunt.option_source
+  - product.hwlat.series_source
+  - product.jitter.built_in
+  - product.jitter.placement_plan
+  - product.json.single_reader
+  - product.library_first
+  - product.limit.published_fact
+  - product.loop.no_allocation
+  - product.loop.one_sample_pair
+  - product.marker.count_84
+  - product.marker.no_isa_behavior
+  - product.metrics.column_path
+  - product.naming.clean
+  - product.pause.no_allowance
+  - product.placement.host_fit_preset
+  - product.placement.signatures
+  - product.prepush.step_order
+  - product.prepush.bad_input_stops
+  - product.preset.tsan
+  - product.presets.inheritance
+  - product.presets.pedantic
+  - product.presets.version
+  - product.probe.console_line
+  - product.probe.example_refusal
+  - product.providers.non_linux_set
+  - product.registration.one_thread
+  - product.report.chunk_columns
+  - product.report.fixture_render
+  - product.report.group_key
+  - product.report.limit_schema
+  - product.report.schema_minor
+  - product.report_view.driver
+  - product.reporting.no_parser_copy
+  - product.reporting.sensitivity
+  - product.reporting.writer_vendored
+  - product.runtime.no_new_dependency
+  - product.schema.key_guard
+  - product.schema.run_optional
+  - product.seam.internal
+  - product.seam.named_detail
+  - product.smi.read_schedule
+  - product.source.counter_values
+  - product.source.availability_values
+  - product.source.benchmark_spin
+  - product.source.embed_unconditional
+  - product.source.harness_time_source
+  - product.source.no_getopt_header
+  - product.source.no_pause_allowance
+  - product.source.writer_no_clock
+  - product.source.writer_reader_tus
+  - product.test.file_root_seam
+  - product.test.injected_time
+  - product.test.local_alloc_hooks
+  - product.test.scripted_series
+  - product.tests.cpu_affinity
+  - product.tests.barrier_scenarios
+  - product.tests.contract_breaches
+  - product.tests.dispatch_noalloc_inside
+  - product.tests.inbox_mpsc
+  - product.tests.leak_audits
+  - product.tests.execution_env_cpu
+  - product.tests.fake_limit
+  - product.tests.compare_six_figures
+  - product.tests.spectrum_suite
+  - product.tests.spectrum_cost
+  - product.tests.topdown_lines
+  - product.tests.suite_link
+  - product.tests.no_sleep_clock
+  - product.tests.no_sleep_clock_counters
+  - product.tests.no_sleep_clock_execution
+  - product.tests.no_sleep_clock_hunt
+  - product.tests.no_sleep_clock_reporting
+  - product.tests.no_sleep_verdict
+  - product.tests.pass_schema
+  - product.tests.tsan_concurrent
+  - product.topology.noise_warning
+  - product.topology.synthetic_tests
+  - product.tsc.registration_freeze
+  - product.upgrade.fetch_contract
+  - product.views.header
+  - product.wait.no_sleep
+  - product.probe.path_clean
+- id: rdct_program_gate
+  kind: ctest
+  path: cmake/rdct.cmake
+  sources:
+  - cmake/rdct.cmake
+  - test/rdct_program_gate.py
+  cases:
+  - architecture_counters_seam
+  - architecture_docs_sources
+  - architecture_foundation_standalone
+  - architecture_harness_seam
+  - architecture_hunter_seam
+  - architecture_rdct_gate
+  - architecture_vendored_sources
+  - block_counters
+  - block_docs
+  - block_foundation
+  - block_harness
+  - block_hunter
+  - block_rdct
+  - block_vendored
+  - product_consumer_api
+- id: rdct_prose
+  kind: ctest
+  path: cmake/rdct.cmake
+  sources:
+  - cmake/rdct.cmake
+  cases: []
+- id: rdct_query
+  kind: ctest
+  path: cmake/rdct.cmake
+  sources:
+  - cmake/rdct.cmake
+  cases: []
+- id: rdct_schema
+  kind: ctest
+  path: cmake/rdct.cmake
+  sources:
+  - cmake/rdct.cmake
+  cases: []
+- id: rdct_store_gate
+  kind: ctest
+  path: cmake/rdct.cmake
+  sources:
+  - cmake/rdct.cmake
+  - test/rdct_store_gate.py
+  cases:
+  - approval_four_answers
+  - baseline_no_pin
+  - baseline_zero_tolerance
+  - cli_subcommands
+  - coverage_branch_allowance
+  - coverage_gap_line
+  - coverage_reports
+  - coverage_switch_lines
+  - coverage_tool_failure
+  - database_build
+  - database_full_text
+  - database_tables
+  - deciding_named
+  - design_area_coverage
+  - design_provenance
+  - design_puml_lib
+  - design_rationale_rules
+  - design_view_location
+  - docs_agent_skill
+  - docs_child_agents
+  - docs_constitution
+  - docs_root_agents
+  - docs_spec_template
+  - gate_artifact_path
+  - gate_hierarchy
+  - gate_prose
+  - gate_schema_ears_words
+  - gate_test_exists
+  - gate_usecase_fields
+  - gate_word_cap
+  - ids_split_children
+  - ids_unique
+  - matrix_fields
+  - matrix_report_only
+  - no_env_hooks
+  - process_subjects
+  - roots_requirements
+  - roots_usecases
+  - schema_design_rationale
+  - schema_design_views
+  - schema_requirement_records
+  - schema_test_inventory
+  - schema_unknown_field
+  - schema_usecase_records
+  - store_feature_records
+  - store_no_spec_refs
+  - store_records_root
+  - store_usecase_location
+  - usecase_backlink
+  supporting: true
+- id: rdct_sweep
+  kind: ctest
+  path: cmake/rdct.cmake
+  sources:
+  - cmake/rdct.cmake
+  cases: []
+- id: rdct_tsan_scratch
+  kind: ctest
+  path: cmake/rdct.cmake
+  sources:
+  - cmake/rdct.cmake
+  - tools/rdct/rdct_tsan_scratch.py
+  cases: []
+- id: rdct_usecases
+  kind: ctest
+  path: cmake/rdct.cmake
+  sources:
+  - cmake/rdct.cmake
+  cases: []
+- id: rdct_verify_run_fixtures
+  kind: ctest
+  path: cmake/rdct.cmake
+  sources:
+  - cmake/rdct.cmake
+  cases: []
+- id: report_shape
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: report_shape_execution_graphs_sample
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: report_shape_fixtures
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/example-drift-fixture/run_report_shape_fixtures.py
+  cases:
+  - column_missing_or_renamed
+  - digit_difference
+  supporting: true
+- id: report_shape_fwq_ftq_sample
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: report_shape_guide_sample
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: report_shape_hunt_rank_sample
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: report_shape_hunt_topdown_sample
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: report_shape_hwlat_probe_sample
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: report_shape_jitter_sample
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - tools/docs/report_shape.py
+  cases:
+  - sample
+- id: report_shape_json_reports_sample
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: report_shape_numa_sample
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: report_shape_percentiles_sample
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: report_view_cli_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: simdjson_nm_proof
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: simdjson_purity_scan
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: simulation_mark_shape
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/simulation_mark_shape.sh
+  cases:
+  - mark.api_signature
+  - mark.effects_documented
+  - mark.gate_window_once
+  - mark.negative_probe
+  - mark.no_macro_or_tag
+  - mark.no_memory_clobber
+  - mark.order_only_reason
+  - mark.register_preserved
+  - mark.repeated_calls_end
+  - mark.suppression_reason
+  - mark.tag_documented
+  - mark.tag_type
+  - mark.two_instruction_window
+- id: simulation_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: snippet_compile
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: test_tier_labels
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: time_source_gate
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/time_source_gate.sh
+  cases:
+  - hunt.no_plan_time_source
+  - registration.time_source
+  - report_clean
+- id: vendored_cases
+  kind: ctest
+  path: cmake/rdct.cmake
+  sources:
+  - cmake/rdct.cmake
+  - tools/rdct/vendored_cases.py
+  cases:
+  - vendored.hdrhistogram.ci.1
+  - vendored.hdrhistogram.ci.2
+  - vendored.hdrhistogram.ci.3
+  - vendored.hdrhistogram.ci.4
+  - vendored.hdrhistogram.docs.1
+  - vendored.hdrhistogram.empty.1
+  - vendored.hdrhistogram.gate.1
+  - vendored.hdrhistogram.gate.2
+  - vendored.hdrhistogram.gate.3
+  - vendored.hdrhistogram.gate.4
+  - vendored.hdrhistogram.license.1
+  - vendored.hdrhistogram.link.1
+  - vendored.hdrhistogram.link.2
+  - vendored.hdrhistogram.pin.1
+  - vendored.hdrhistogram.pin.2
+  - vendored.hdrhistogram.pin.3
+  - vendored.hdrhistogram.purity.1
+  - vendored.hdrhistogram.purity.2
+  - vendored.hdrhistogram.purity.3
+  - vendored.hdrhistogram.purity.4
+  - vendored.hdrhistogram.symbol.1
+  - vendored.hdrhistogram.symbol.2
+  - vendored.hdrhistogram.system.1
+  - vendored.hdrhistogram.system.2
+  - vendored.hwloc.bootstrap.1
+  - vendored.hwloc.ci.1
+  - vendored.hwloc.ci.2
+  - vendored.hwloc.docs.1
+  - vendored.hwloc.empty.1
+  - vendored.hwloc.gate.1
+  - vendored.hwloc.gate.2
+  - vendored.hwloc.gate.3
+  - vendored.hwloc.gate.4
+  - vendored.hwloc.gate.5
+  - vendored.hwloc.gate.6
+  - vendored.hwloc.license.1
+  - vendored.hwloc.link.1
+  - vendored.hwloc.link.2
+  - vendored.hwloc.link.3
+  - vendored.hwloc.link.4
+  - vendored.hwloc.link.5
+  - vendored.hwloc.pin.1
+  - vendored.hwloc.purity.1
+  - vendored.hwloc.purity.2
+  - vendored.hwloc.purity.3
+  - vendored.hwloc.sanitizer.1
+  - vendored.hwloc.stamp.1
+  - vendored.hwloc.symbol.1
+  - vendored.hwloc.system.1
+  - vendored.quill.ci.1
+  - vendored.quill.docs.1
+  - vendored.quill.docs.2
+  - vendored.quill.empty.1
+  - vendored.quill.empty.2
+  - vendored.quill.gate.1
+  - vendored.quill.gate.2
+  - vendored.quill.gate.3
+  - vendored.quill.gate.4
+  - vendored.quill.gate.5
+  - vendored.quill.gate.6
+  - vendored.quill.license.1
+  - vendored.quill.link.1
+  - vendored.quill.link.2
+  - vendored.quill.link.3
+  - vendored.quill.pin.1
+  - vendored.quill.pin.2
+  - vendored.quill.project_diagnostics.1
+  - vendored.quill.purity.1
+  - vendored.quill.purity.2
+  - vendored.quill.purity.3
+  - vendored.quill.purity.4
+  - vendored.quill.purity.5
+  - vendored.quill.sanitizer.1
+  - vendored.quill.sanitizer.2
+  - vendored.quill.system.1
+  - vendored.quill.system_include.1
+  - vendored.simdjson.ci.1
+  - vendored.simdjson.ci.2
+  - vendored.simdjson.ci.3
+  - vendored.simdjson.docs.1
+  - vendored.simdjson.gate.1
+  - vendored.simdjson.gate.2
+  - vendored.simdjson.gate.3
+  - vendored.simdjson.license.1
+  - vendored.simdjson.link.1
+  - vendored.simdjson.link.2
+  - vendored.simdjson.pin.1
+  - vendored.simdjson.purity.1
+  - vendored.simdjson.purity.2
+  - vendored.simdjson.symbol.1
+  - vendored.simdjson.system.1
+  - vendored.yaml_cpp.ci.1
+  - vendored.yaml_cpp.ci.2
+  - vendored.yaml_cpp.consumer.1
+  - vendored.yaml_cpp.docs.1
+  - vendored.yaml_cpp.empty.1
+  - vendored.yaml_cpp.gate.1
+  - vendored.yaml_cpp.gate.2
+  - vendored.yaml_cpp.license.1
+  - vendored.yaml_cpp.link.1
+  - vendored.yaml_cpp.link.2
+  - vendored.yaml_cpp.pin.1
+  - vendored.yaml_cpp.pin.2
+  - vendored.yaml_cpp.purity.1
+  - vendored.yaml_cpp.purity.2
+  - vendored.yaml_cpp.purity.3
+  - vendored.yaml_cpp.symbol.1
+  - vendored.yaml_cpp.symbol.2
+  - vendored.yaml_cpp.symbol.3
+  - vendored.yaml_cpp.system.1
+  supporting: true
+- id: views_test
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  - test/source/views_test.cpp
+  cases:
+  - views.column_selector
+  - views.histogram_bars
+  - views.histogram_sample
+  - views.not_available
+  - views.page_absent
+  - views.page_identity
+  - views.plot_empty
+  - views.plot_order
+  - views.schema_version
+  - views.text_figures
+- id: yaml_nm_proof
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: yaml_purity_scan
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: zlib_nm_proof
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []
+- id: zlib_purity_scan
+  kind: ctest
+  path: test/CMakeLists.txt
+  sources:
+  - test/CMakeLists.txt
+  cases: []

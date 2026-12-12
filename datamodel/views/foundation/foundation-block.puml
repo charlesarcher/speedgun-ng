@@ -1,0 +1,26 @@
+@startuml
+!include ../../puml_lib/styles/style.puml
+' Source: include/speedgun-ng/dbc.hpp
+title foundation block
+class ResponseGuard ' Code: include/speedgun-ng/dbc.hpp
+class ViolationRecord ' Code: include/speedgun-ng/dbc.hpp
+class ViolationObserver ' Code: include/speedgun-ng/dbc.hpp
+class reportViolation ' Code: include/speedgun-ng/dbc.hpp
+class defaultResponse ' Code: include/speedgun-ng/dbc.hpp
+class doNotOptimize ' Code: include/speedgun-ng/barrier.hpp
+class hwloc_gate ' Code: source/hwloc/hwloc_gate.cpp
+class simdjson_gate ' Code: source/simdjson/simdjson_gate.cpp
+class hdrhistogram_gate ' Code: source/hdrhistogram/hdrhistogram_gate.cpp
+class yaml_gate ' Code: source/yaml/yaml_gate.cpp
+class quill_gate ' Code: source/quill/quill_gate.cpp
+ResponseGuard --> ViolationRecord : build on failure
+ViolationRecord --> reportViolation : describe the predicate
+reportViolation --> ViolationObserver : notify the installed observer
+ViolationObserver --> defaultResponse : fall back to stderr
+doNotOptimize --> ResponseGuard : keep the guarded value
+hwloc_gate --> ViolationObserver : assert the pinned version
+simdjson_gate --> ViolationObserver : assert the pinned version
+hdrhistogram_gate --> ViolationObserver : assert the pinned version
+yaml_gate --> ViolationObserver : assert the pinned version
+quill_gate --> ViolationObserver : assert the pinned version
+@enduml

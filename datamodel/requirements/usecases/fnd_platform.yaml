@@ -1,0 +1,255 @@
+metadata:
+  ownership: forge-core
+  domain: platform
+  version: 1.0.0
+  last_updated: '2026-12-06'
+usecases:
+- id: SG-FND-PLATFORM-UC-001
+  name: A developer reads one true statement of what is supported
+  scope: foundation.platform
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 010-linux-only feature is available.
+  - The developer has the repository source.
+  trigger: A developer clones speedgun-ng, reads the README, and follows the build
+    and verification instructions.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A developer clones speedgun-ng, reads the README, and follows the build
+      and verification instructions.
+  - step: 2
+    actor: developer
+    action: Every command they are told to run works on their Linux machine.
+  - step: 3
+    actor: developer
+    action: Nothing tells them a platform is supported that the project cannot build
+      and test.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: The current documents send a Linux developer to a preset
+      that does not exist and an install line for a package manager they do not have.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a developer on macOS or Windows, **When** they read the README, **Then**
+      they are told plainly that the platform is unsupported and that no build is
+      offered for it.'
+    failure:
+    - The A developer reads one true statement of what is supported operation fails
+      with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-FND-PLATFORM-001
+    - SG-FND-PLATFORM-002
+    - SG-FND-PLATFORM-003
+    - SG-FND-PLATFORM-004
+    - SG-FND-PLATFORM-005
+    - SG-FND-PLATFORM-006
+    - SG-FND-PLATFORM-007
+    - SG-FND-PLATFORM-008
+    - SG-FND-PLATFORM-009
+    - SG-FND-PLATFORM-010
+    - SG-FND-PLATFORM-011
+    - SG-FND-PLATFORM-012
+    - SG-FND-PLATFORM-013
+    - SG-FND-PLATFORM-014
+    - SG-FND-PLATFORM-015
+    - SG-FND-PLATFORM-016
+    - SG-FND-PLATFORM-018
+    - SG-FND-PLATFORM-019
+    - SG-FND-PLATFORM-020
+    - SG-FND-PLATFORM-021
+- id: SG-FND-PLATFORM-UC-002
+  name: The gate set and its governance match the policy
+  scope: foundation.platform
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 010-linux-only feature is available.
+  - The developer has the repository source.
+  trigger: The project's constitution states the supported platform set, and the gate
+    set matches that statement.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: The project's constitution states the supported platform set, and the
+      gate set matches that statement.
+  - step: 2
+    actor: developer
+    action: A reader auditing the gate finds one platform named where the gate list
+      is enumerated, and no preset offering a build no runner has ever run.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: The constitution is the project''s highest authority.'
+  - step: 4
+    actor: developer
+    action: A gate list naming two platforms the project cannot test is a weaker claim
+      than the project makes elsewhere, and Principle VIII treats a finding as a defect
+      at lint parity.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** the CI workflow, **When** its jobs are enumerated, **Then** every
+      job runs on a Linux runner, and the count of jobs is unchanged from the feature''s
+      base commit.'
+    failure:
+    - The gate set and its governance match the policy operation fails with an error
+      status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-FND-PLATFORM-001
+    - SG-FND-PLATFORM-002
+    - SG-FND-PLATFORM-003
+    - SG-FND-PLATFORM-004
+    - SG-FND-PLATFORM-005
+    - SG-FND-PLATFORM-006
+    - SG-FND-PLATFORM-007
+    - SG-FND-PLATFORM-008
+    - SG-FND-PLATFORM-009
+    - SG-FND-PLATFORM-010
+    - SG-FND-PLATFORM-011
+    - SG-FND-PLATFORM-012
+    - SG-FND-PLATFORM-013
+    - SG-FND-PLATFORM-014
+    - SG-FND-PLATFORM-015
+    - SG-FND-PLATFORM-016
+    - SG-FND-PLATFORM-018
+    - SG-FND-PLATFORM-019
+    - SG-FND-PLATFORM-020
+    - SG-FND-PLATFORM-021
+- id: SG-FND-PLATFORM-UC-003
+  name: A future port stays additive
+  scope: foundation.platform
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 010-linux-only feature is available.
+  - The developer has the repository source.
+  trigger: A maintainer who wants macOS or Windows support can add it without touching
+    anything the feature changed.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A maintainer who wants macOS or Windows support can add it without touching
+      anything the feature changed.
+  - step: 2
+    actor: developer
+    action: The per-platform branches are still in the tree, and the on-ramp is documented.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: The owner''s stated design goal is Linux first, and Linux
+      first means a port is additive.'
+  - step: 4
+    actor: developer
+    action: A rewrite is not what a port costs.
+  extensions: []
+  postconditions:
+    success:
+    - Reinventing them gains a future port nothing.
+    failure:
+    - The A future port stays additive operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-FND-PLATFORM-001
+    - SG-FND-PLATFORM-002
+    - SG-FND-PLATFORM-003
+    - SG-FND-PLATFORM-004
+    - SG-FND-PLATFORM-005
+    - SG-FND-PLATFORM-006
+    - SG-FND-PLATFORM-007
+    - SG-FND-PLATFORM-008
+    - SG-FND-PLATFORM-009
+    - SG-FND-PLATFORM-010
+    - SG-FND-PLATFORM-011
+    - SG-FND-PLATFORM-012
+    - SG-FND-PLATFORM-013
+    - SG-FND-PLATFORM-014
+    - SG-FND-PLATFORM-015
+    - SG-FND-PLATFORM-016
+    - SG-FND-PLATFORM-018
+    - SG-FND-PLATFORM-019
+    - SG-FND-PLATFORM-020
+    - SG-FND-PLATFORM-021
+- id: SG-FND-PLATFORM-UC-004
+  name: The merged record stays intact and is superseded by name
+  scope: foundation.platform
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 010-linux-only feature is available.
+  - The developer has the repository source.
+  trigger: The five merged vendor specs keep their original platform text, and a reader
+    who finds that text learns from the constitution that it no longer holds.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: The five merged vendor specs keep their original platform text, and a
+      reader who finds that text learns from the constitution that it no longer holds.
+  - step: 2
+    actor: developer
+    action: '**Rationale**: Merged specs are records.'
+  - step: 3
+    actor: developer
+    action: A reader auditing what was decided, and when, needs those records to be
+      what was decided at the time.
+  - step: 4
+    actor: developer
+    action: Superseding them silently loses that, and rewriting them makes the record
+      a fabrication.
+  extensions: []
+  postconditions:
+    success:
+    - '- **The spelling gate and the prose gate scan the edited files**: `.codespellrc`
+      already exempts British spellings that appear in closed artifacts, so no exemption
+      is added for the text the feature writes.'
+    failure:
+    - The merged record stays intact and is superseded by name operation fails with
+      an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-FND-PLATFORM-001
+    - SG-FND-PLATFORM-002
+    - SG-FND-PLATFORM-003
+    - SG-FND-PLATFORM-004
+    - SG-FND-PLATFORM-005
+    - SG-FND-PLATFORM-006
+    - SG-FND-PLATFORM-007
+    - SG-FND-PLATFORM-008
+    - SG-FND-PLATFORM-009
+    - SG-FND-PLATFORM-010
+    - SG-FND-PLATFORM-011
+    - SG-FND-PLATFORM-012
+    - SG-FND-PLATFORM-013
+    - SG-FND-PLATFORM-014
+    - SG-FND-PLATFORM-015
+    - SG-FND-PLATFORM-016
+    - SG-FND-PLATFORM-018
+    - SG-FND-PLATFORM-019
+    - SG-FND-PLATFORM-020
+    - SG-FND-PLATFORM-021

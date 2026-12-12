@@ -31,6 +31,13 @@
 
 namespace
 {
+int rdctFailures = 0;
+}  // namespace
+
+#include "detail/rdct_case.hpp"
+
+namespace
+{
 
 auto fail(const char* what) -> void
 {
@@ -195,22 +202,60 @@ auto testEnumeration() -> void
   const auto machine = *System::local().object("machine");
   check(machine.kind() == "machine", "machine is the root kind");
   check(machine.parent() == nullptr, "only the machine has no parent (FR-001)");
-  check(machine.children().size() == 3,
-        "machine children list the packages and the imc (FR-001)");
+  {
+    sg::test::RdctCase cObjectsRootChildren(
+        "counters_objects_test", "objects.root_children", rdctFailures);
+    const auto children = machine.children();
+    const auto names = [&children](const char* path)
+    {
+      return std::any_of(children.begin(),
+                         children.end(),
+                         [path](const auto& child)
+                         { return child->path() == path; });
+    };
+    check(children.size() == 3 && names("package-1") && names("package-2")
+              && names("uncore_imc_0"),
+          "machine children list package-1, package-2, and uncore_imc_0 "
+          "(FR-001)");
+  }
 
   const auto pkg1 = *System::local().object("package-1");
-  check(pkg1.kind() == "package", "package kind (FR-001)");
-  check(pkg1.path() == "package-1", "canonical path (FR-002)");
-  check(pkg1.description() == "first package", "description (FR-001)");
-  check(pkg1.alias().empty(), "an unaliased object prints no alias");
+  {
+    sg::test::RdctCase cObjectsObjectKind(
+        "counters_objects_test", "objects.object_kind", rdctFailures);
+    check(pkg1.kind() == "package", "package kind (FR-001)");
+  }
+  {
+    sg::test::RdctCase cObjectsCanonicalPath(
+        "counters_objects_test", "objects.canonical_path", rdctFailures);
+    check(pkg1.path() == "package-1", "canonical path (FR-002)");
+  }
+  {
+    sg::test::RdctCase cObjectsDescription(
+        "counters_objects_test", "objects.description", rdctFailures);
+    check(pkg1.description() == "first package", "description (FR-001)");
+  }
+  {
+    sg::test::RdctCase cObjectsUndeclaredAlias(
+        "counters_objects_test", "objects.undeclared_alias", rdctFailures);
+    check(pkg1.alias().empty(), "an unaliased object prints no alias");
+  }
   check(pkg1.children().size() == 2, "package-1 has two core children");
 
   const auto core3 = *System::local().object("package-1/core-3");
   check(core3.kind() == "core", "core kind (FR-001)");
-  check(core3.parent() != nullptr && core3.parent()->path() == "package-1",
-        "the parent link points at the package (FR-001)");
+  {
+    sg::test::RdctCase cObjectsParentLink(
+        "counters_objects_test", "objects.parent_link", rdctFailures);
+    check(core3.parent() != nullptr && core3.parent()->path() == "package-1",
+          "the parent link points at the package (FR-001)");
+  }
   const auto entries = core3.counters();
-  check(entries.size() == 2, "the catalog lists both counters (FR-005)");
+  {
+    sg::test::RdctCase cObjectsCatalogAttachment(
+        "counters_objects_test", "objects.catalog_attachment", rdctFailures);
+    check(entries.size() == 2, "the catalog lists both counters (FR-005)");
+  }
   const auto cycles = std::ranges::find_if(
       entries, [](const CatalogEntry& e) { return e.name == "cycles"; });
   check(cycles != entries.end() && !cycles->description.empty()
@@ -223,11 +268,19 @@ auto testEnumeration() -> void
 auto testAliasResolution() -> void
 {
   const auto byAlias = *System::local().object("cpu3");
-  check(byAlias.path() == "package-1/core-3",
-        "the alias resolves to the canonical path (FR-002)");
+  {
+    sg::test::RdctCase cObjectsAliasResolves(
+        "counters_objects_test", "objects.alias_resolves", rdctFailures);
+    check(byAlias.path() == "package-1/core-3",
+          "the alias resolves to the canonical path (FR-002)");
+  }
   const auto byCanon = *System::local().object("package-1/core-3");
-  check(byCanon.path() == byAlias.path(),
-        "canonical and alias hits name one object (FR-002, C-SYS-1)");
+  {
+    sg::test::RdctCase cObjectsAliasCanonicalPath(
+        "counters_objects_test", "objects.alias_canonical_path", rdctFailures);
+    check(byCanon.path() == byAlias.path(),
+          "canonical and alias hits name one object (FR-002, C-SYS-1)");
+  }
   check(byAlias.alias() == "cpu3", "the declared alias is kept (FR-001)");
   check(byCanon.children().empty(), "a core has no children");
 
@@ -241,10 +294,16 @@ auto testAliasResolution() -> void
   const auto missing = core4.counter<Events>("no_such_counter");
   check(!missing.has_value(), "an unknown counter name is refused (FR-008)");
   const std::string& message = missing.error().message;
-  check(contains(message, "package-1/core-4"),
+  {
+    sg::test::RdctCase cObjectsDiagnosticPath(
+        "counters_objects_test", "objects.diagnostic_path", rdctFailures);
+    check(
+        contains(message, "package-1/core-4"),
         "the resolution diagnostic names the canonical path (US3 scenario 2)");
-  check(!contains(message, "cpu4"),
+    check(
+        !contains(message, "cpu4"),
         "the resolution diagnostic prints no platform alias (US3 scenario 2)");
+  }
 
   // A dedicated leaf: every sampling action advances a leaf's script one
   // point, so this scenario must not touch another scenario's leaves.
@@ -259,8 +318,12 @@ auto testAliasResolution() -> void
       misses.raw(rec.view(), "package-1/core-4", "cache_misses");
   check(provenance.has_value(),
         "the raw view resolves the canonical leaf address (FR-020)");
-  check(provenance->objectPath == "package-1/core-4",
-        "the provenance line reports the canonical path (US3 scenario 2)");
+  {
+    sg::test::RdctCase cObjectsProvenancePath(
+        "counters_objects_test", "objects.provenance_path", rdctFailures);
+    check(provenance->objectPath == "package-1/core-4",
+          "the provenance line reports the canonical path (US3 scenario 2)");
+  }
   check(!contains(provenance->objectPath, "cpu4"),
         "the provenance line prints no platform alias (US3 scenario 2)");
   check(provenance->count == 2 && provenance->points[0] == 400
@@ -272,6 +335,8 @@ auto testAliasResolution() -> void
 
 auto testSelection() -> void
 {
+  sg::test::RdctCase cObjectsSelection(
+      "counters_objects_test", "objects.selection", rdctFailures);
   const auto all = System::local().objects("core");
   check(all.has_value(), "core selection succeeds (FR-003)");
   check(joined(*all) == "package-1/core-3;package-1/core-4;package-2/core-7;",
@@ -333,8 +398,12 @@ auto testCrossObjectComposition() -> void
   sg::counters::Scope window {*compiled};
   window.start();
   window.finish();
-  check(probe->readActions() - before == 2,
-        "each window action reads both objects together (scenario 4)");
+  {
+    sg::test::RdctCase cObjectsLeafReadsOneAction(
+        "counters_objects_test", "objects.leaf_reads_one_action", rdctFailures);
+    check(probe->readActions() - before == 2,
+          "each window action reads both objects together (scenario 4)");
+  }
   const auto m = window.metric(rate);
   check(sameDouble(m.value, 0.002),
         "imc bytes over monotonic folds to 4000 / 2000000 (scenario 4)");
@@ -384,8 +453,8 @@ auto testFanoutReconciliation() -> void
         && sameDouble(after[index].metric.value, before[index].metric.value);
   }
   check(identical,
-        "a self-move-assigned fan-out folds its per-object metrics exactly "
-        "as before (FR-022)");
+    "a self-move-assigned fan-out folds its per-object metrics exactly "
+    "as before (FR-022)");
 
   const auto d3 = Expression<Events> {i3}.fold(rec.view());
   const auto core4 = *System::local().object("package-1/core-4");
@@ -463,6 +532,7 @@ auto registerEverything() -> void
 
 auto main() -> int
 {
+  sg::test::RdctFallback rdctFallback;
   registerEverything();
   testDuplicateRegistration();
   testEnumeration();

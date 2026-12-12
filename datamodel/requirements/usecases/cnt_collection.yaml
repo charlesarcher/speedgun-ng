@@ -1,0 +1,2038 @@
+metadata:
+  ownership: forge-core
+  domain: collection
+  version: 1.0.0
+  last_updated: '2026-12-06'
+usecases:
+- id: SG-CNT-COLLECTION-UC-001
+  name: Compose and read a derived metric in one measurement window
+  scope: counters.collection
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 007-counters-and-timers feature is available.
+  - The developer has the repository source.
+  trigger: A developer embedding the library in ordinary C++ code asks the local system for a named counter on an
+    object, composes counters with arithmetic (`instructions / cycles` builds an IPC expression; the dimension system
+    accepts it, and it is a compile error to add a time counter to an event counter), opens a scope, runs work,
+    finishes, and reads the metric.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A developer embedding the library in ordinary C++ code asks the local system for a named counter on
+      an object, composes counters with arithmetic (`instructions / cycles` builds an IPC expression; the dimension
+      system accepts it, and it is a compile error to add a time counter to an event counter), opens a scope, runs
+      work, finishes, and reads the metric.
+  - step: 2
+    actor: developer
+    action: The result is a value plus the multiplex running ratio plus a scaled flag.
+  - step: 3
+    actor: developer
+    action: Asking again re-folds the stored raw points; nothing re-reads hardware.
+  - step: 4
+    actor: developer
+    action: 'The raw constituent columns are inspectable with full provenance: the package core instructions leaf
+      shows its cumulative retired-instruction value.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a scope, **When** the user requests the raw view of a composite''s constituent leaf, **Then** the
+      view reports object path, name, description, unit, raw delta, and multiplex ratio for that leaf.'
+    failure:
+    - The Compose and read a derived metric in one measurement window operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-COLLECTION-001
+    - SG-CNT-COLLECTION-002
+    - SG-CNT-COLLECTION-003
+    - SG-CNT-COLLECTION-004
+    - SG-CNT-COLLECTION-005
+    - SG-CNT-COLLECTION-006
+    - SG-CNT-COLLECTION-007
+    - SG-CNT-COLLECTION-008
+    - SG-CNT-COLLECTION-009
+    - SG-CNT-COLLECTION-010
+    - SG-CNT-COLLECTION-011
+    - SG-CNT-COLLECTION-012
+    - SG-CNT-COLLECTION-013
+    - SG-CNT-COLLECTION-014
+    - SG-CNT-COLLECTION-015
+    - SG-CNT-COLLECTION-016
+    - SG-CNT-COLLECTION-017
+    - SG-CNT-COLLECTION-018
+    - SG-CNT-COLLECTION-019
+    - SG-CNT-COLLECTION-020
+    - SG-CNT-COLLECTION-021
+    - SG-CNT-COLLECTION-022
+    - SG-CNT-COLLECTION-023
+    - SG-CNT-COLLECTION-024
+    - SG-CNT-COLLECTION-025
+    - SG-CNT-COLLECTION-026
+    - SG-CNT-COLLECTION-027
+    - SG-CNT-COLLECTION-028
+    - SG-CNT-COLLECTION-029
+    - SG-CNT-COLLECTION-030
+    - SG-CNT-COLLECTION-031
+    - SG-CNT-COLLECTION-032
+    - SG-CNT-COLLECTION-033
+    - SG-CNT-COLLECTION-035
+    - SG-CNT-COLLECTION-036
+    - SG-CNT-COLLECTION-037
+    - SG-CNT-COLLECTION-038
+    - SG-CNT-COLLECTION-039
+    - SG-CNT-COLLECTION-040
+    - SG-CNT-COLLECTION-041
+    - SG-CNT-COLLECTION-043
+    - SG-CNT-COLLECTION-045
+    - SG-CNT-COLLECTION-046
+    - SG-CNT-COLLECTION-047
+    - SG-CNT-COLLECTION-048
+    - SG-CNT-COLLECTION-050
+- id: SG-CNT-COLLECTION-UC-002
+  name: Sample points in a hot loop and fold them later
+  scope: counters.collection
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 007-counters-and-timers feature is available.
+  - The developer has the repository source.
+  trigger: A developer compiling an expression gets a plan, then a recorder with a fixed capacity chosen at setup.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A developer compiling an expression gets a plan, then a recorder with a fixed capacity chosen at setup.
+  - step: 2
+    actor: developer
+    action: The hot loop is `rec.sample(); code(); rec.sample(); code(); ...`.
+  - step: 3
+    actor: developer
+    action: Each `sample()` appends one column of raw cumulative points and performs no fold, no allocation, and
+      no lock.
+  - step: 4
+    actor: developer
+    action: 'After the loop the developer folds windows: `fold(rec, i, j)` for one interval, `fold_pairs(rec)` for
+      a per-interval series, `fold(rec)` for first-to-last.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** the same compiled plan, **When** the user creates two recorders, **Then** each has an independent
+      point buffer and both share the compiled layout.'
+    failure:
+    - The Sample points in a hot loop and fold them later operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-COLLECTION-001
+    - SG-CNT-COLLECTION-002
+    - SG-CNT-COLLECTION-003
+    - SG-CNT-COLLECTION-004
+    - SG-CNT-COLLECTION-005
+    - SG-CNT-COLLECTION-006
+    - SG-CNT-COLLECTION-007
+    - SG-CNT-COLLECTION-008
+    - SG-CNT-COLLECTION-009
+    - SG-CNT-COLLECTION-010
+    - SG-CNT-COLLECTION-011
+    - SG-CNT-COLLECTION-012
+    - SG-CNT-COLLECTION-013
+    - SG-CNT-COLLECTION-014
+    - SG-CNT-COLLECTION-015
+    - SG-CNT-COLLECTION-016
+    - SG-CNT-COLLECTION-017
+    - SG-CNT-COLLECTION-018
+    - SG-CNT-COLLECTION-019
+    - SG-CNT-COLLECTION-020
+    - SG-CNT-COLLECTION-021
+    - SG-CNT-COLLECTION-022
+    - SG-CNT-COLLECTION-023
+    - SG-CNT-COLLECTION-024
+    - SG-CNT-COLLECTION-025
+    - SG-CNT-COLLECTION-026
+    - SG-CNT-COLLECTION-027
+    - SG-CNT-COLLECTION-028
+    - SG-CNT-COLLECTION-029
+    - SG-CNT-COLLECTION-030
+    - SG-CNT-COLLECTION-031
+    - SG-CNT-COLLECTION-032
+    - SG-CNT-COLLECTION-033
+    - SG-CNT-COLLECTION-035
+    - SG-CNT-COLLECTION-036
+    - SG-CNT-COLLECTION-037
+    - SG-CNT-COLLECTION-038
+    - SG-CNT-COLLECTION-039
+    - SG-CNT-COLLECTION-040
+    - SG-CNT-COLLECTION-041
+    - SG-CNT-COLLECTION-043
+    - SG-CNT-COLLECTION-045
+    - SG-CNT-COLLECTION-046
+    - SG-CNT-COLLECTION-047
+    - SG-CNT-COLLECTION-048
+    - SG-CNT-COLLECTION-050
+- id: SG-CNT-COLLECTION-UC-003
+  name: Counters belong to named things; measure across the machine
+  scope: counters.collection
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 007-counters-and-timers feature is available.
+  - The developer has the repository source.
+  trigger: 'Counters never float free: each belongs to exactly one object in a system tree, and the thing has a
+    name.'
+  main_flow:
+  - step: 1
+    actor: developer
+    action: 'Counters never float free: each belongs to exactly one object in a system tree, and the thing has a
+      name.'
+  - step: 2
+    actor: user
+    action: 'The user selects objects structurally (`sys.objects(kind="core", package=1)`), resolves counters through
+      object paths, and composes across objects: bytes-per-second for one memory controller divides that controller''s
+      event column by the machine''s clock column, and the shared window makes the cross-object ratio meaningful.'
+  - step: 3
+    actor: developer
+    action: 'Fan-out registration measures one expression across many objects in one window: IPC for every core,
+      one group read per PMU instance, per-object snapshots that reconcile against each other.'
+  - step: 4
+    actor: developer
+    action: Canonical spelling is the structured path; platform instance names resolve as aliases; provenance lines
+      carry object paths.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a provider registering two objects with the same canonical path under one parent, **When** registration
+      runs, **Then** it fails with a recoverable duplicate-name error; the same applies to duplicate counter names
+      within one object.'
+    failure:
+    - The Counters belong to named things; measure across the machine operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-COLLECTION-001
+    - SG-CNT-COLLECTION-002
+    - SG-CNT-COLLECTION-003
+    - SG-CNT-COLLECTION-004
+    - SG-CNT-COLLECTION-005
+    - SG-CNT-COLLECTION-006
+    - SG-CNT-COLLECTION-007
+    - SG-CNT-COLLECTION-008
+    - SG-CNT-COLLECTION-009
+    - SG-CNT-COLLECTION-010
+    - SG-CNT-COLLECTION-011
+    - SG-CNT-COLLECTION-012
+    - SG-CNT-COLLECTION-013
+    - SG-CNT-COLLECTION-014
+    - SG-CNT-COLLECTION-015
+    - SG-CNT-COLLECTION-016
+    - SG-CNT-COLLECTION-017
+    - SG-CNT-COLLECTION-018
+    - SG-CNT-COLLECTION-019
+    - SG-CNT-COLLECTION-020
+    - SG-CNT-COLLECTION-021
+    - SG-CNT-COLLECTION-022
+    - SG-CNT-COLLECTION-023
+    - SG-CNT-COLLECTION-024
+    - SG-CNT-COLLECTION-025
+    - SG-CNT-COLLECTION-026
+    - SG-CNT-COLLECTION-027
+    - SG-CNT-COLLECTION-028
+    - SG-CNT-COLLECTION-029
+    - SG-CNT-COLLECTION-030
+    - SG-CNT-COLLECTION-031
+    - SG-CNT-COLLECTION-032
+    - SG-CNT-COLLECTION-033
+    - SG-CNT-COLLECTION-035
+    - SG-CNT-COLLECTION-036
+    - SG-CNT-COLLECTION-037
+    - SG-CNT-COLLECTION-038
+    - SG-CNT-COLLECTION-039
+    - SG-CNT-COLLECTION-040
+    - SG-CNT-COLLECTION-041
+    - SG-CNT-COLLECTION-043
+    - SG-CNT-COLLECTION-045
+    - SG-CNT-COLLECTION-046
+    - SG-CNT-COLLECTION-047
+    - SG-CNT-COLLECTION-048
+    - SG-CNT-COLLECTION-050
+- id: SG-CNT-COLLECTION-UC-004
+  name: Measure real time and user events with no privileges
+  scope: counters.collection
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 007-counters-and-timers feature is available.
+  - The developer has the repository source.
+  trigger: The shipped `clock` provider puts monotonic wall time, thread CPU time, and process CPU time on the machine
+    object, all with dimension `time^1`, readable with zero privileges.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: The shipped `clock` provider puts monotonic wall time, thread CPU time, and process CPU time on the
+      machine object, all with dimension `time^1`, readable with zero privileges.
+  - step: 2
+    actor: developer
+    action: 'The shipped `push` provider lets user code count its own events from the hot path: the counter is confined
+      to one thread, `add(n)` is a plain non-atomic increment the compiler can keep register-resident, and sample
+      time is a plain load.'
+  - step: 3
+    actor: developer
+    action: 'Composites mix them freely: bytes-per-second is a push byte counter divided by a clock counter.'
+  - step: 4
+    actor: developer
+    action: The fast `tsc` leaf adds a rdtsc-grade time source, calibrated at provider construction from platform
+      frequency data, with its achieved read mode disclosed in the catalog.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a push counter decremented between two recorded points, **When** the fold''s monotonicity check
+      runs, **Then** it is a contract violation (fold mechanics from US2; the push-specific check lands with this
+      provider).'
+    failure:
+    - The Measure real time and user events with no privileges operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-COLLECTION-001
+    - SG-CNT-COLLECTION-002
+    - SG-CNT-COLLECTION-003
+    - SG-CNT-COLLECTION-004
+    - SG-CNT-COLLECTION-005
+    - SG-CNT-COLLECTION-006
+    - SG-CNT-COLLECTION-007
+    - SG-CNT-COLLECTION-008
+    - SG-CNT-COLLECTION-009
+    - SG-CNT-COLLECTION-010
+    - SG-CNT-COLLECTION-011
+    - SG-CNT-COLLECTION-012
+    - SG-CNT-COLLECTION-013
+    - SG-CNT-COLLECTION-014
+    - SG-CNT-COLLECTION-015
+    - SG-CNT-COLLECTION-016
+    - SG-CNT-COLLECTION-017
+    - SG-CNT-COLLECTION-018
+    - SG-CNT-COLLECTION-019
+    - SG-CNT-COLLECTION-020
+    - SG-CNT-COLLECTION-021
+    - SG-CNT-COLLECTION-022
+    - SG-CNT-COLLECTION-023
+    - SG-CNT-COLLECTION-024
+    - SG-CNT-COLLECTION-025
+    - SG-CNT-COLLECTION-026
+    - SG-CNT-COLLECTION-027
+    - SG-CNT-COLLECTION-028
+    - SG-CNT-COLLECTION-029
+    - SG-CNT-COLLECTION-030
+    - SG-CNT-COLLECTION-031
+    - SG-CNT-COLLECTION-032
+    - SG-CNT-COLLECTION-033
+    - SG-CNT-COLLECTION-035
+    - SG-CNT-COLLECTION-036
+    - SG-CNT-COLLECTION-037
+    - SG-CNT-COLLECTION-038
+    - SG-CNT-COLLECTION-039
+    - SG-CNT-COLLECTION-040
+    - SG-CNT-COLLECTION-041
+    - SG-CNT-COLLECTION-043
+    - SG-CNT-COLLECTION-045
+    - SG-CNT-COLLECTION-046
+    - SG-CNT-COLLECTION-047
+    - SG-CNT-COLLECTION-048
+    - SG-CNT-COLLECTION-050
+- id: SG-CNT-COLLECTION-UC-005
+  name: Extend the system with a provider the library has never seen
+  scope: counters.collection
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 007-counters-and-timers feature is available.
+  - The developer has the repository source.
+  trigger: 'A user writes an out-of-tree provider: a giraffe attached to the system that honks a horn, and the user
+    counts the honks.'
+  main_flow:
+  - step: 1
+    actor: user
+    action: 'A user writes an out-of-tree provider: a giraffe attached to the system that honks a horn, and the
+      user counts the honks.'
+  - step: 2
+    actor: developer
+    action: The provider registers objects and named counters with descriptions and a unit mapping, and implements
+      the per-window point yield.
+  - step: 3
+    actor: developer
+    action: 'The core model is unchanged: the giraffe''s counters appear in the catalog, compose in the algebra,
+      sample in a recorder, and fold to metrics exactly like built-ins.'
+  - step: 4
+    actor: developer
+    action: The giraffe example ships as roughly a hundred lines of documented sample code.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a source whose hardware is present-but-broken, **When** its provider reports availability, **Then**
+      the catalog distinguishes described-and-countable from described-but-unavailable, and user code branches on
+      catalog state alone.'
+    failure:
+    - The Extend the system with a provider the library has never seen operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-COLLECTION-001
+    - SG-CNT-COLLECTION-002
+    - SG-CNT-COLLECTION-003
+    - SG-CNT-COLLECTION-004
+    - SG-CNT-COLLECTION-005
+    - SG-CNT-COLLECTION-006
+    - SG-CNT-COLLECTION-007
+    - SG-CNT-COLLECTION-008
+    - SG-CNT-COLLECTION-009
+    - SG-CNT-COLLECTION-010
+    - SG-CNT-COLLECTION-011
+    - SG-CNT-COLLECTION-012
+    - SG-CNT-COLLECTION-013
+    - SG-CNT-COLLECTION-014
+    - SG-CNT-COLLECTION-015
+    - SG-CNT-COLLECTION-016
+    - SG-CNT-COLLECTION-017
+    - SG-CNT-COLLECTION-018
+    - SG-CNT-COLLECTION-019
+    - SG-CNT-COLLECTION-020
+    - SG-CNT-COLLECTION-021
+    - SG-CNT-COLLECTION-022
+    - SG-CNT-COLLECTION-023
+    - SG-CNT-COLLECTION-024
+    - SG-CNT-COLLECTION-025
+    - SG-CNT-COLLECTION-026
+    - SG-CNT-COLLECTION-027
+    - SG-CNT-COLLECTION-028
+    - SG-CNT-COLLECTION-029
+    - SG-CNT-COLLECTION-030
+    - SG-CNT-COLLECTION-031
+    - SG-CNT-COLLECTION-032
+    - SG-CNT-COLLECTION-033
+    - SG-CNT-COLLECTION-035
+    - SG-CNT-COLLECTION-036
+    - SG-CNT-COLLECTION-037
+    - SG-CNT-COLLECTION-038
+    - SG-CNT-COLLECTION-039
+    - SG-CNT-COLLECTION-040
+    - SG-CNT-COLLECTION-041
+    - SG-CNT-COLLECTION-043
+    - SG-CNT-COLLECTION-045
+    - SG-CNT-COLLECTION-046
+    - SG-CNT-COLLECTION-047
+    - SG-CNT-COLLECTION-048
+    - SG-CNT-COLLECTION-050
+- id: SG-CNT-COLLECTION-UC-006
+  name: Count hardware events on Linux from a rich catalog
+  scope: counters.collection
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 007-counters-and-timers feature is available.
+  - The developer has the repository source.
+  trigger: 'On Linux, the `linux_pmu` provider turns the machine into a catalog of real hardware events: names,
+    descriptions, and units sourced from vendored per-CPU event tables merged with kernel-discovered aliases, with
+    availability computed by probing.'
+  main_flow:
+  - step: 1
+    actor: developer
+    action: 'On Linux, the `linux_pmu` provider turns the machine into a catalog of real hardware events: names,
+      descriptions, and units sourced from vendored per-CPU event tables merged with kernel-discovered aliases,
+      with availability computed by probing.'
+  - step: 2
+    actor: developer
+    action: CPU identification selects the right event table; encoding composes table semantics with the running
+      kernel's bit layouts; events the kernel cannot encode are reported as described-but-not-encodable.
+  - step: 3
+    actor: developer
+    action: Where the kernel or permissions refuse, entries report `permission_blocked`, and the suite stays green
+      at the standard unprivileged paranoia level.
+  - step: 4
+    actor: developer
+    action: Syscall-mode sampling reads one hardware group per PMU per sampling action; the enabled/running time
+      pair is recorded alongside events so every metric discloses its multiplex ratio.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** plan construction over a leaf the catalog reports as not `countable`, or over a window a provider
+      refuses to open, **When** group layout runs, **Then** construction fails with a recoverable error before any
+      hardware read, the not-`countable` message naming the leaf address and the catalog state, the open message
+      naming no member; **And** a plan binds one target, so a target or clock-id mismatch across group members has
+      no spelling.'
+    failure:
+    - The Count hardware events on Linux from a rich catalog operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-COLLECTION-001
+    - SG-CNT-COLLECTION-002
+    - SG-CNT-COLLECTION-003
+    - SG-CNT-COLLECTION-004
+    - SG-CNT-COLLECTION-005
+    - SG-CNT-COLLECTION-006
+    - SG-CNT-COLLECTION-007
+    - SG-CNT-COLLECTION-008
+    - SG-CNT-COLLECTION-009
+    - SG-CNT-COLLECTION-010
+    - SG-CNT-COLLECTION-011
+    - SG-CNT-COLLECTION-012
+    - SG-CNT-COLLECTION-013
+    - SG-CNT-COLLECTION-014
+    - SG-CNT-COLLECTION-015
+    - SG-CNT-COLLECTION-016
+    - SG-CNT-COLLECTION-017
+    - SG-CNT-COLLECTION-018
+    - SG-CNT-COLLECTION-019
+    - SG-CNT-COLLECTION-020
+    - SG-CNT-COLLECTION-021
+    - SG-CNT-COLLECTION-022
+    - SG-CNT-COLLECTION-023
+    - SG-CNT-COLLECTION-024
+    - SG-CNT-COLLECTION-025
+    - SG-CNT-COLLECTION-026
+    - SG-CNT-COLLECTION-027
+    - SG-CNT-COLLECTION-028
+    - SG-CNT-COLLECTION-029
+    - SG-CNT-COLLECTION-030
+    - SG-CNT-COLLECTION-031
+    - SG-CNT-COLLECTION-032
+    - SG-CNT-COLLECTION-033
+    - SG-CNT-COLLECTION-035
+    - SG-CNT-COLLECTION-036
+    - SG-CNT-COLLECTION-037
+    - SG-CNT-COLLECTION-038
+    - SG-CNT-COLLECTION-039
+    - SG-CNT-COLLECTION-040
+    - SG-CNT-COLLECTION-041
+    - SG-CNT-COLLECTION-043
+    - SG-CNT-COLLECTION-045
+    - SG-CNT-COLLECTION-046
+    - SG-CNT-COLLECTION-047
+    - SG-CNT-COLLECTION-048
+    - SG-CNT-COLLECTION-050
+- id: SG-CNT-COLLECTION-UC-007
+  name: Near-single-instruction reads where the platform permits
+  scope: counters.collection
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 007-counters-and-timers feature is available.
+  - The developer has the repository source.
+  trigger: The critical-path query must be near a single instruction wherever the platform allows.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: The critical-path query must be near a single instruction wherever the platform allows.
+  - step: 2
+    actor: developer
+    action: 'Each leaf gets a read mode from its provider''s enumeration-time probe, which runs before the catalog
+      freezes at the open boundary and before any plan binds a sampling target: `fast_tsc` (the rdtsc-grade clock,
+      tens of cycles), `fast_rdpmc` (a pinned PMU event exposed through a read-only mapped page, read with the userspace
+      counter instruction, tens of cycles), `syscall` (the fallback: group reads and vDSO clock reads, the microsecond
+      regime), and `push_load` (in-instruction by construction).'
+  - step: 3
+    actor: developer
+    action: The catalog discloses the achieved mode per entry; plans compile against achieved modes; the same expression
+      in fast versus syscall mode differs only in cadence budget.
+  - step: 4
+    actor: developer
+    action: A fast value for an off-CPU multiplexed event is stale, and the enabled/running leaves make the fold
+      disclose it in every mode.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a fast-capable host in CI, **When** the fast-mode benchmark runs, **Then** tens-of-cycles and microsecond
+      regimes are both measured and reported; **And** on a host where probing fails, **Then** the benchmark is skipped
+      with the failure named.'
+    failure:
+    - The Near-single-instruction reads where the platform permits operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-COLLECTION-001
+    - SG-CNT-COLLECTION-002
+    - SG-CNT-COLLECTION-003
+    - SG-CNT-COLLECTION-004
+    - SG-CNT-COLLECTION-005
+    - SG-CNT-COLLECTION-006
+    - SG-CNT-COLLECTION-007
+    - SG-CNT-COLLECTION-008
+    - SG-CNT-COLLECTION-009
+    - SG-CNT-COLLECTION-010
+    - SG-CNT-COLLECTION-011
+    - SG-CNT-COLLECTION-012
+    - SG-CNT-COLLECTION-013
+    - SG-CNT-COLLECTION-014
+    - SG-CNT-COLLECTION-015
+    - SG-CNT-COLLECTION-016
+    - SG-CNT-COLLECTION-017
+    - SG-CNT-COLLECTION-018
+    - SG-CNT-COLLECTION-019
+    - SG-CNT-COLLECTION-020
+    - SG-CNT-COLLECTION-021
+    - SG-CNT-COLLECTION-022
+    - SG-CNT-COLLECTION-023
+    - SG-CNT-COLLECTION-024
+    - SG-CNT-COLLECTION-025
+    - SG-CNT-COLLECTION-026
+    - SG-CNT-COLLECTION-027
+    - SG-CNT-COLLECTION-028
+    - SG-CNT-COLLECTION-029
+    - SG-CNT-COLLECTION-030
+    - SG-CNT-COLLECTION-031
+    - SG-CNT-COLLECTION-032
+    - SG-CNT-COLLECTION-033
+    - SG-CNT-COLLECTION-035
+    - SG-CNT-COLLECTION-036
+    - SG-CNT-COLLECTION-037
+    - SG-CNT-COLLECTION-038
+    - SG-CNT-COLLECTION-039
+    - SG-CNT-COLLECTION-040
+    - SG-CNT-COLLECTION-041
+    - SG-CNT-COLLECTION-043
+    - SG-CNT-COLLECTION-045
+    - SG-CNT-COLLECTION-046
+    - SG-CNT-COLLECTION-047
+    - SG-CNT-COLLECTION-048
+    - SG-CNT-COLLECTION-050
+- id: SG-CNT-COLLECTION-UC-008
+  name: Keep the vendored event tables current
+  scope: counters.collection
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 007-counters-and-timers feature is available.
+  - The developer has the repository source.
+  trigger: The PMU event tables are vendored data under a version gate, byte-exact from the upstream source at a
+    pinned revision.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: The PMU event tables are vendored data under a version gate, byte-exact from the upstream source at
+      a pinned revision.
+  - step: 2
+    actor: developer
+    action: A first-class upgrade utility fetches a new upstream revision by reference, strips it to the in-scope
+      architecture tables with a recorded exclusion list, validates every file parses, replaces the tree, rewrites
+      the provenance record (reference, date, fetch URL, per-file hashes, exclusions), bumps the gate, and prints
+      a per-architecture change digest so a reviewer sees churn at a glance.
+  - step: 3
+    actor: developer
+    action: A `--check` mode verifies the tree against the record and the gate, exits nonzero on drift, runs in
+      CI, and never fetches.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: The tables age per microarchitecture, so currency is real maintenance.'
+  extensions: []
+  postconditions:
+    success:
+    - '- **Capacity exhaustion mid-loop under `hard_stop`**: aborts in every build configuration, release included;
+      memory safety is never semantic-gated.'
+    failure:
+    - The Keep the vendored event tables current operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-COLLECTION-001
+    - SG-CNT-COLLECTION-002
+    - SG-CNT-COLLECTION-003
+    - SG-CNT-COLLECTION-004
+    - SG-CNT-COLLECTION-005
+    - SG-CNT-COLLECTION-006
+    - SG-CNT-COLLECTION-007
+    - SG-CNT-COLLECTION-008
+    - SG-CNT-COLLECTION-009
+    - SG-CNT-COLLECTION-010
+    - SG-CNT-COLLECTION-011
+    - SG-CNT-COLLECTION-012
+    - SG-CNT-COLLECTION-013
+    - SG-CNT-COLLECTION-014
+    - SG-CNT-COLLECTION-015
+    - SG-CNT-COLLECTION-016
+    - SG-CNT-COLLECTION-017
+    - SG-CNT-COLLECTION-018
+    - SG-CNT-COLLECTION-019
+    - SG-CNT-COLLECTION-020
+    - SG-CNT-COLLECTION-021
+    - SG-CNT-COLLECTION-022
+    - SG-CNT-COLLECTION-023
+    - SG-CNT-COLLECTION-024
+    - SG-CNT-COLLECTION-025
+    - SG-CNT-COLLECTION-026
+    - SG-CNT-COLLECTION-027
+    - SG-CNT-COLLECTION-028
+    - SG-CNT-COLLECTION-029
+    - SG-CNT-COLLECTION-030
+    - SG-CNT-COLLECTION-031
+    - SG-CNT-COLLECTION-032
+    - SG-CNT-COLLECTION-033
+    - SG-CNT-COLLECTION-035
+    - SG-CNT-COLLECTION-036
+    - SG-CNT-COLLECTION-037
+    - SG-CNT-COLLECTION-038
+    - SG-CNT-COLLECTION-039
+    - SG-CNT-COLLECTION-040
+    - SG-CNT-COLLECTION-041
+    - SG-CNT-COLLECTION-043
+    - SG-CNT-COLLECTION-045
+    - SG-CNT-COLLECTION-046
+    - SG-CNT-COLLECTION-047
+    - SG-CNT-COLLECTION-048
+    - SG-CNT-COLLECTION-050
+- id: SG-CNT-COLLECTION-UC-009
+  name: Count with the time-stamp counter on any host
+  scope: counters.collection
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 008-timestamp-counter feature is available.
+  - The developer has the repository source.
+  trigger: '(Priority: P1) A developer counts events over a hot loop on a machine whose kernel publishes no counter
+    frequency.'
+  main_flow:
+  - step: 1
+    actor: developer
+    action: '(Priority: P1) A developer counts events over a hot loop on a machine whose kernel publishes no counter
+      frequency.'
+  - step: 2
+    actor: developer
+    action: They resolve the time-stamp entry the same way they resolve any other counter, compose it against a
+      counted event, and fold the ratio.
+  - step: 3
+    actor: developer
+    action: The entry is there, because the instruction is there.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: It is the whole feature.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** the listed entry, **When** the caller reads its description, **Then** the text describes a raw
+      count and asserts no rate.'
+    failure:
+    - The Count with the time-stamp counter on any host operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-COLLECTION-051
+    - SG-CNT-COLLECTION-052
+    - SG-CNT-COLLECTION-053
+    - SG-CNT-COLLECTION-054
+    - SG-CNT-COLLECTION-055
+    - SG-CNT-COLLECTION-056
+    - SG-CNT-COLLECTION-057
+    - SG-CNT-COLLECTION-058
+    - SG-CNT-COLLECTION-060
+    - SG-CNT-COLLECTION-061
+- id: SG-CNT-COLLECTION-UC-010
+  name: Reach the counter through one short name
+  scope: counters.collection
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 008-timestamp-counter feature is available.
+  - The developer has the repository source.
+  trigger: '(Priority: P2) A developer wants the time-stamp counter and does not want to know that it lives under
+    `machine` or that its name is `tsc`.'
+  main_flow:
+  - step: 1
+    actor: developer
+    action: '(Priority: P2) A developer wants the time-stamp counter and does not want to know that it lives under
+      `machine` or that its name is `tsc`.'
+  - step: 2
+    actor: developer
+    action: They call `system::local().tsc()` and receive a value they can feed straight into `compile()` alongside
+      any other counter.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: It is the spelling the owner asked for twice.'
+  - step: 4
+    actor: developer
+    action: It returns the identical type the uniform lookup returns, so it changes no capability and it composes
+      with everything else.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a host that does not execute the instruction, **When** the caller invokes it, **Then** the call
+      returns a recoverable not-present error naming the absent counter, and performs no read.'
+    failure:
+    - The Reach the counter through one short name operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-COLLECTION-051
+    - SG-CNT-COLLECTION-052
+    - SG-CNT-COLLECTION-053
+    - SG-CNT-COLLECTION-054
+    - SG-CNT-COLLECTION-055
+    - SG-CNT-COLLECTION-056
+    - SG-CNT-COLLECTION-057
+    - SG-CNT-COLLECTION-058
+    - SG-CNT-COLLECTION-060
+    - SG-CNT-COLLECTION-061
+- id: SG-CNT-COLLECTION-UC-011
+  name: Time the library's own sampling path from inside
+  scope: counters.collection
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 008-timestamp-counter feature is available.
+  - The developer has the repository source.
+  trigger: 'the library (Priority: P3) A contributor measures the cost of a fold.'
+  main_flow:
+  - step: 1
+    actor: system
+    action: 'the library (Priority: P3) A contributor measures the cost of a fold.'
+  - step: 2
+    actor: developer
+    action: That measurement code lives in this repository and links against the library, yet it reaches for the
+      standard library's clock because the library exposed no counter to reach.
+  - step: 3
+    actor: developer
+    action: With the entry published, the overhead benchmark brackets its own fold loop with a library counter.
+  - step: 4
+    actor: developer
+    action: The published time-stamp entry cannot serve that bracket, and the reason belongs in the record.
+  extensions: []
+  postconditions:
+    success:
+    - The feature asserts no epoch and no monotonicity across resets.
+    failure:
+    - The Time the library's own sampling path from inside operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-COLLECTION-051
+    - SG-CNT-COLLECTION-052
+    - SG-CNT-COLLECTION-053
+    - SG-CNT-COLLECTION-054
+    - SG-CNT-COLLECTION-055
+    - SG-CNT-COLLECTION-056
+    - SG-CNT-COLLECTION-057
+    - SG-CNT-COLLECTION-058
+    - SG-CNT-COLLECTION-060
+    - SG-CNT-COLLECTION-061
+- id: SG-CNT-COLLECTION-UC-012
+  name: Open an instruction trace at a chosen point
+  scope: counters.collection
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 011-nanosecond-counter-ssc-mark feature is available.
+  - The developer has the repository source.
+  trigger: A performance engineer profiles a long benchmark run under Intel SDE.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A performance engineer profiles a long benchmark run under Intel SDE.
+  - step: 2
+    actor: developer
+    action: SDE collects from process start, which floods the trace with setup, fixture construction, and warm-up
+      iterations the engineer does not care about.
+  - step: 3
+    actor: developer
+    action: The engineer wants collection to begin at the first measured iteration, so the trace holds only interesting
+      instructions.
+  - step: 4
+    actor: developer
+    action: The engineer writes one call at the top of the measured region, runs the binary under `sde64` with the
+      documented tag on the command line, and reads a trace that begins where the call was placed.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a build for a processor family with no marker instruction, **When** a program calls `simulation_start`,
+      **Then** the call compiles, links, and returns, and no marker instruction appears in the emitted code.'
+    failure:
+    - The Open an instruction trace at a chosen point operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-COLLECTION-062
+    - SG-CNT-COLLECTION-063
+    - SG-CNT-COLLECTION-064
+    - SG-CNT-COLLECTION-066
+    - SG-CNT-COLLECTION-067
+    - SG-CNT-COLLECTION-068
+    - SG-CNT-COLLECTION-069
+    - SG-CNT-COLLECTION-070
+    - SG-CNT-COLLECTION-072
+    - SG-CNT-COLLECTION-073
+    - SG-CNT-COLLECTION-074
+    - SG-CNT-COLLECTION-075
+    - SG-CNT-COLLECTION-076
+    - SG-CNT-COLLECTION-077
+    - SG-CNT-COLLECTION-078
+    - SG-CNT-COLLECTION-080
+    - SG-CNT-COLLECTION-081
+    - SG-CNT-COLLECTION-082
+    - SG-CNT-COLLECTION-083
+    - SG-CNT-COLLECTION-084
+    - SG-CNT-COLLECTION-085
+    - SG-CNT-COLLECTION-087
+    - SG-CNT-COLLECTION-088
+    - SG-CNT-COLLECTION-090
+    - SG-CNT-COLLECTION-092
+- id: SG-CNT-COLLECTION-UC-013
+  name: Measure elapsed time immune to clock frequency adjustment
+  scope: counters.collection
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 011-nanosecond-counter-ssc-mark feature is available.
+  - The developer has the repository source.
+  trigger: A performance engineer measures short-running benchmarks and stores the results in a database for later
+    comparison against other machines and other releases.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A performance engineer measures short-running benchmarks and stores the results in a database for later
+      comparison against other machines and other releases.
+  - step: 2
+    actor: developer
+    action: The wall-clock adjustments an operating system applies to keep time synchronized cause the measured
+      clock to run at a slightly different rate than the hardware counter underneath it.
+  - step: 3
+    actor: developer
+    action: Over a long campaign of stored results, that rate difference accumulates into drift between recorded
+      durations and the durations a wall clock reports.
+  - step: 4
+    actor: developer
+    action: The engineer selects a nanosecond-unit clock counter whose rate is fixed to the hardware counter, reads
+      it before and after the measured region, and stores the difference.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** sampling loops spread over several threads, **When** the threads are joined and their samples are
+      compared in completion order, **Then** no sample is lower than one whose completion happens-before its own
+      start.'
+    failure:
+    - The Measure elapsed time immune to clock frequency adjustment operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-COLLECTION-062
+    - SG-CNT-COLLECTION-063
+    - SG-CNT-COLLECTION-064
+    - SG-CNT-COLLECTION-066
+    - SG-CNT-COLLECTION-067
+    - SG-CNT-COLLECTION-068
+    - SG-CNT-COLLECTION-069
+    - SG-CNT-COLLECTION-070
+    - SG-CNT-COLLECTION-072
+    - SG-CNT-COLLECTION-073
+    - SG-CNT-COLLECTION-074
+    - SG-CNT-COLLECTION-075
+    - SG-CNT-COLLECTION-076
+    - SG-CNT-COLLECTION-077
+    - SG-CNT-COLLECTION-078
+    - SG-CNT-COLLECTION-080
+    - SG-CNT-COLLECTION-081
+    - SG-CNT-COLLECTION-082
+    - SG-CNT-COLLECTION-083
+    - SG-CNT-COLLECTION-084
+    - SG-CNT-COLLECTION-085
+    - SG-CNT-COLLECTION-087
+    - SG-CNT-COLLECTION-088
+    - SG-CNT-COLLECTION-090
+    - SG-CNT-COLLECTION-092
+- id: SG-CNT-COLLECTION-UC-014
+  name: Keep the emitted instruction faithful on every build
+  scope: counters.collection
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 011-nanosecond-counter-ssc-mark feature is available.
+  - The developer has the repository source.
+  trigger: A maintainer changes the marker implementation, or a compiler upgrade changes how it assembles.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A maintainer changes the marker implementation, or a compiler upgrade changes how it assembles.
+  - step: 2
+    actor: developer
+    action: The marker stops matching what Intel SDE recognizes, and every trace produced afterward starts at the
+      wrong place.
+  - step: 3
+    actor: developer
+    action: Nothing in the test suite fails, because the marker has no observable effect at runtime.
+  - step: 4
+    actor: developer
+    action: A maintainer wants the ordinary test run to fail the moment the emitted instruction sequence changes,
+      on both supported compilers, with no requirement that Intel SDE be installed on the build machine.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a build whose contract enforcement is fully enabled, **When** the same gate runs, **Then** the
+      marker byte sequence still appears exactly once.'
+    failure:
+    - The Keep the emitted instruction faithful on every build operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-COLLECTION-062
+    - SG-CNT-COLLECTION-063
+    - SG-CNT-COLLECTION-064
+    - SG-CNT-COLLECTION-066
+    - SG-CNT-COLLECTION-067
+    - SG-CNT-COLLECTION-068
+    - SG-CNT-COLLECTION-069
+    - SG-CNT-COLLECTION-070
+    - SG-CNT-COLLECTION-072
+    - SG-CNT-COLLECTION-073
+    - SG-CNT-COLLECTION-074
+    - SG-CNT-COLLECTION-075
+    - SG-CNT-COLLECTION-076
+    - SG-CNT-COLLECTION-077
+    - SG-CNT-COLLECTION-078
+    - SG-CNT-COLLECTION-080
+    - SG-CNT-COLLECTION-081
+    - SG-CNT-COLLECTION-082
+    - SG-CNT-COLLECTION-083
+    - SG-CNT-COLLECTION-084
+    - SG-CNT-COLLECTION-085
+    - SG-CNT-COLLECTION-087
+    - SG-CNT-COLLECTION-088
+    - SG-CNT-COLLECTION-090
+    - SG-CNT-COLLECTION-092
+- id: SG-CNT-COLLECTION-UC-015
+  name: Keep the new surface inside the existing vocabulary
+  scope: counters.collection
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 011-nanosecond-counter-ssc-mark feature is available.
+  - The developer has the repository source.
+  trigger: A maintainer reviewing the change needs the new counter to read like the existing counters and the new
+    API to read like the rest of the public surface.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A maintainer reviewing the change needs the new counter to read like the existing counters and the new
+      API to read like the rest of the public surface.
+  - step: 2
+    actor: developer
+    action: Reviewers learn no second set of conventions.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: This story is a property of the change.'
+  - step: 4
+    actor: developer
+    action: No user waits for it.
+  extensions: []
+  postconditions:
+    success:
+    - A counter registered at `machine/monotonic_raw` while an entry already holds that address fails registration
+      and leaves the catalog unchanged, which the existing registration contract already covers.
+    failure:
+    - The Keep the new surface inside the existing vocabulary operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-COLLECTION-062
+    - SG-CNT-COLLECTION-063
+    - SG-CNT-COLLECTION-064
+    - SG-CNT-COLLECTION-066
+    - SG-CNT-COLLECTION-067
+    - SG-CNT-COLLECTION-068
+    - SG-CNT-COLLECTION-069
+    - SG-CNT-COLLECTION-070
+    - SG-CNT-COLLECTION-072
+    - SG-CNT-COLLECTION-073
+    - SG-CNT-COLLECTION-074
+    - SG-CNT-COLLECTION-075
+    - SG-CNT-COLLECTION-076
+    - SG-CNT-COLLECTION-077
+    - SG-CNT-COLLECTION-078
+    - SG-CNT-COLLECTION-080
+    - SG-CNT-COLLECTION-081
+    - SG-CNT-COLLECTION-082
+    - SG-CNT-COLLECTION-083
+    - SG-CNT-COLLECTION-084
+    - SG-CNT-COLLECTION-085
+    - SG-CNT-COLLECTION-087
+    - SG-CNT-COLLECTION-088
+    - SG-CNT-COLLECTION-090
+    - SG-CNT-COLLECTION-092
+- id: SG-CNT-COLLECTION-UC-016
+  name: Receive a fast-path sample that is a count or a disclosed gap
+  scope: counters.collection
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 012-counters-defect-resolution feature is available.
+  - The developer has the repository source.
+  trigger: A benchmark harness samples a fast-mode counter once per iteration and folds the points into per-iteration
+    costs.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A benchmark harness samples a fast-mode counter once per iteration and folds the points into per-iteration
+      costs.
+  - step: 2
+    actor: developer
+    action: One sampling action among millions is enough to corrupt every fold that spans it.
+  - step: 3
+    actor: developer
+    action: A run of several hours is long enough for a counter to wrap at its published width, and a multiplexed
+      event reports a ratio of one for a window it shared with another event.
+  - step: 4
+    actor: harness
+    action: The harness author needs each point to be a real cumulative count, and needs every refused, unstable,
+      or failed read to reach a documented fallback.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a group read that returns fewer bytes than the group header, **When** the sampling action runs,
+      **Then** no fold across the surrounding points reports a delta above the counts the fixture drove.'
+    failure:
+    - The Receive a fast-path sample that is a count or a disclosed gap operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-COLLECTION-098
+    - SG-CNT-COLLECTION-099
+    - SG-CNT-COLLECTION-100
+    - SG-CNT-COLLECTION-101
+    - SG-CNT-COLLECTION-102
+    - SG-CNT-COLLECTION-103
+    - SG-CNT-COLLECTION-104
+    - SG-CNT-COLLECTION-105
+    - SG-CNT-COLLECTION-106
+    - SG-CNT-COLLECTION-107
+    - SG-CNT-COLLECTION-108
+    - SG-CNT-COLLECTION-109
+    - SG-CNT-COLLECTION-110
+    - SG-CNT-COLLECTION-111
+    - SG-CNT-COLLECTION-112
+    - SG-CNT-COLLECTION-113
+    - SG-CNT-COLLECTION-114
+    - SG-CNT-COLLECTION-115
+    - SG-CNT-COLLECTION-116
+    - SG-CNT-COLLECTION-117
+    - SG-CNT-COLLECTION-118
+    - SG-CNT-COLLECTION-119
+    - SG-CNT-COLLECTION-120
+    - SG-CNT-COLLECTION-122
+    - SG-CNT-COLLECTION-126
+    - SG-CNT-COLLECTION-127
+    - SG-CNT-COLLECTION-128.1
+    - SG-CNT-COLLECTION-128.2
+    - SG-CNT-COLLECTION-128.3
+    - SG-CNT-COLLECTION-133
+- id: SG-CNT-COLLECTION-UC-017
+  name: Resolve counters and compile plans from many threads at once
+  scope: counters.collection
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 012-counters-defect-resolution feature is available.
+  - The developer has the repository source.
+  trigger: A benchmark harness resolves counters and compiles its own per-thread and per-cpu plans on worker threads,
+    after the catalog is open.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A benchmark harness resolves counters and compiles its own per-thread and per-cpu plans on worker threads,
+      after the catalog is open.
+  - step: 2
+    actor: developer
+    action: Today a catalog lookup and every plan compile write shared state, with no synchronization, so two workers
+      corrupt each other's resolution.
+  - step: 3
+    actor: harness
+    action: The harness author compiles plans concurrently and expects the library to be safe by construction, because
+      specs 007 and 011 already promise that use.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: The defect is a data race on the harness''s normal execution path.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** an open catalog, **When** one thread walks an object''s parent and children while another thread
+      resolves an address, **Then** both complete and return the published relationships.'
+    failure:
+    - The Resolve counters and compile plans from many threads at once operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-COLLECTION-098
+    - SG-CNT-COLLECTION-099
+    - SG-CNT-COLLECTION-100
+    - SG-CNT-COLLECTION-101
+    - SG-CNT-COLLECTION-102
+    - SG-CNT-COLLECTION-103
+    - SG-CNT-COLLECTION-104
+    - SG-CNT-COLLECTION-105
+    - SG-CNT-COLLECTION-106
+    - SG-CNT-COLLECTION-107
+    - SG-CNT-COLLECTION-108
+    - SG-CNT-COLLECTION-109
+    - SG-CNT-COLLECTION-110
+    - SG-CNT-COLLECTION-111
+    - SG-CNT-COLLECTION-112
+    - SG-CNT-COLLECTION-113
+    - SG-CNT-COLLECTION-114
+    - SG-CNT-COLLECTION-115
+    - SG-CNT-COLLECTION-116
+    - SG-CNT-COLLECTION-117
+    - SG-CNT-COLLECTION-118
+    - SG-CNT-COLLECTION-119
+    - SG-CNT-COLLECTION-120
+    - SG-CNT-COLLECTION-122
+    - SG-CNT-COLLECTION-126
+    - SG-CNT-COLLECTION-127
+    - SG-CNT-COLLECTION-128.1
+    - SG-CNT-COLLECTION-128.2
+    - SG-CNT-COLLECTION-128.3
+    - SG-CNT-COLLECTION-133
+- id: SG-CNT-COLLECTION-UC-018
+  name: Compile and destroy plans without exhausting host resources
+  scope: counters.collection
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 012-counters-defect-resolution feature is available.
+  - The developer has the repository source.
+  trigger: A benchmark harness compiles a plan per benchmark, per thread, and per repetition.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A benchmark harness compiles a plan per benchmark, per thread, and per repetition.
+  - step: 2
+    actor: developer
+    action: A plan that opens its fast-mode windows holds one event descriptor and one mapping per group member,
+      and a plan that is destroyed releases neither today.
+  - step: 3
+    actor: harness
+    action: The harness author compiles and destroys plans in a loop and expects the process descriptor count and
+      mapping count to stay at their starting values.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: The harness exhausts the descriptor limit long before it finishes, and the failure looks
+      like a resource shortage in unrelated code.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a host whose kernel refuses the fast event, **When** the lifecycle test runs over substituted descriptors,
+      **Then** the descriptor count and mapping count return to their starting values, and the test that needs the
+      real event reports that it could not run.'
+    failure:
+    - The Compile and destroy plans without exhausting host resources operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-COLLECTION-098
+    - SG-CNT-COLLECTION-099
+    - SG-CNT-COLLECTION-100
+    - SG-CNT-COLLECTION-101
+    - SG-CNT-COLLECTION-102
+    - SG-CNT-COLLECTION-103
+    - SG-CNT-COLLECTION-104
+    - SG-CNT-COLLECTION-105
+    - SG-CNT-COLLECTION-106
+    - SG-CNT-COLLECTION-107
+    - SG-CNT-COLLECTION-108
+    - SG-CNT-COLLECTION-109
+    - SG-CNT-COLLECTION-110
+    - SG-CNT-COLLECTION-111
+    - SG-CNT-COLLECTION-112
+    - SG-CNT-COLLECTION-113
+    - SG-CNT-COLLECTION-114
+    - SG-CNT-COLLECTION-115
+    - SG-CNT-COLLECTION-116
+    - SG-CNT-COLLECTION-117
+    - SG-CNT-COLLECTION-118
+    - SG-CNT-COLLECTION-119
+    - SG-CNT-COLLECTION-120
+    - SG-CNT-COLLECTION-122
+    - SG-CNT-COLLECTION-126
+    - SG-CNT-COLLECTION-127
+    - SG-CNT-COLLECTION-128.1
+    - SG-CNT-COLLECTION-128.2
+    - SG-CNT-COLLECTION-128.3
+    - SG-CNT-COLLECTION-133
+- id: SG-CNT-COLLECTION-UC-019
+  name: Count events on hybrid, uncore, and Intel hosts
+  scope: counters.collection
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 012-counters-defect-resolution feature is available.
+  - The developer has the repository source.
+  trigger: A benchmark harness runs on hybrid hosts, on hosts with uncore metrics, and on Intel hosts.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A benchmark harness runs on hybrid hosts, on hosts with uncore metrics, and on Intel hosts.
+  - step: 2
+    actor: developer
+    action: Today the vendored Intel event tables encode no rows, the vendored rows reach only the device named
+      `cpu`, and every availability probe asks as though the calling thread were the only target.
+  - step: 3
+    actor: harness
+    action: The harness author counts events on every device the host publishes, and expects every row of the catalog
+      to encode on an Intel host.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: These defects decide which hosts the harness serves.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a catalog entry, **When** a caller reads the targets it supports, **Then** the targets arrive as
+      a fixed-size bitmask that allocates no memory, and adding a target kind to the enumeration leaves every existing
+      value unchanged.'
+    failure:
+    - The Count events on hybrid, uncore, and Intel hosts operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-COLLECTION-098
+    - SG-CNT-COLLECTION-099
+    - SG-CNT-COLLECTION-100
+    - SG-CNT-COLLECTION-101
+    - SG-CNT-COLLECTION-102
+    - SG-CNT-COLLECTION-103
+    - SG-CNT-COLLECTION-104
+    - SG-CNT-COLLECTION-105
+    - SG-CNT-COLLECTION-106
+    - SG-CNT-COLLECTION-107
+    - SG-CNT-COLLECTION-108
+    - SG-CNT-COLLECTION-109
+    - SG-CNT-COLLECTION-110
+    - SG-CNT-COLLECTION-111
+    - SG-CNT-COLLECTION-112
+    - SG-CNT-COLLECTION-113
+    - SG-CNT-COLLECTION-114
+    - SG-CNT-COLLECTION-115
+    - SG-CNT-COLLECTION-116
+    - SG-CNT-COLLECTION-117
+    - SG-CNT-COLLECTION-118
+    - SG-CNT-COLLECTION-119
+    - SG-CNT-COLLECTION-120
+    - SG-CNT-COLLECTION-122
+    - SG-CNT-COLLECTION-126
+    - SG-CNT-COLLECTION-127
+    - SG-CNT-COLLECTION-128.1
+    - SG-CNT-COLLECTION-128.2
+    - SG-CNT-COLLECTION-128.3
+    - SG-CNT-COLLECTION-133
+- id: SG-CNT-COLLECTION-UC-020
+  name: Install the package and find the catalog the build tree holds
+  scope: counters.collection
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 012-counters-defect-resolution feature is available.
+  - The developer has the repository source.
+  trigger: A benchmark harness links the installed package.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A benchmark harness links the installed package.
+  - step: 2
+    actor: developer
+    action: The vendored event tables resolve through a build-time path into the source tree, and the install rules
+      publish no table data, so an installed package holds no vendored rows.
+  - step: 3
+    actor: harness
+    action: The harness author installs the package, links it, and expects the same vendored catalog the build tree
+      publishes on the same host.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: The harness ships as a package.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a consumer that relocates the installed tree, **When** it reads the catalog, **Then** the vendored
+      rows resolve with the source tree absent.'
+    failure:
+    - The Install the package and find the catalog the build tree holds operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-COLLECTION-098
+    - SG-CNT-COLLECTION-099
+    - SG-CNT-COLLECTION-100
+    - SG-CNT-COLLECTION-101
+    - SG-CNT-COLLECTION-102
+    - SG-CNT-COLLECTION-103
+    - SG-CNT-COLLECTION-104
+    - SG-CNT-COLLECTION-105
+    - SG-CNT-COLLECTION-106
+    - SG-CNT-COLLECTION-107
+    - SG-CNT-COLLECTION-108
+    - SG-CNT-COLLECTION-109
+    - SG-CNT-COLLECTION-110
+    - SG-CNT-COLLECTION-111
+    - SG-CNT-COLLECTION-112
+    - SG-CNT-COLLECTION-113
+    - SG-CNT-COLLECTION-114
+    - SG-CNT-COLLECTION-115
+    - SG-CNT-COLLECTION-116
+    - SG-CNT-COLLECTION-117
+    - SG-CNT-COLLECTION-118
+    - SG-CNT-COLLECTION-119
+    - SG-CNT-COLLECTION-120
+    - SG-CNT-COLLECTION-122
+    - SG-CNT-COLLECTION-126
+    - SG-CNT-COLLECTION-127
+    - SG-CNT-COLLECTION-128.1
+    - SG-CNT-COLLECTION-128.2
+    - SG-CNT-COLLECTION-128.3
+    - SG-CNT-COLLECTION-133
+- id: SG-CNT-COLLECTION-UC-021
+  name: Read a per-plan overhead floor that excludes the clock that measures it
+  scope: counters.collection
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 012-counters-defect-resolution feature is available.
+  - The developer has the repository source.
+  trigger: A benchmark harness publishes a measurement floor beside every number it reports, and the library publishes
+    a per-plan overhead floor.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A benchmark harness publishes a measurement floor beside every number it reports, and the library publishes
+      a per-plan overhead floor.
+  - step: 2
+    actor: developer
+    action: The floor is calibrated by bracketing each sampling action with two clock reads, and the published figure
+      carries part of the clock's own cost.
+  - step: 3
+    actor: developer
+    action: No test covers the calibration.
+  - step: 4
+    actor: harness
+    action: The harness author reads a floor that isolates the sampling action, and trusts a figure a test exercises.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** the calibration code, **When** the test suite runs, **Then** a registered test exercises the calibration
+      and fails when the correction is absent.'
+    failure:
+    - The Read a per-plan overhead floor that excludes the clock that measures it operation fails with an error
+      status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-COLLECTION-098
+    - SG-CNT-COLLECTION-099
+    - SG-CNT-COLLECTION-100
+    - SG-CNT-COLLECTION-101
+    - SG-CNT-COLLECTION-102
+    - SG-CNT-COLLECTION-103
+    - SG-CNT-COLLECTION-104
+    - SG-CNT-COLLECTION-105
+    - SG-CNT-COLLECTION-106
+    - SG-CNT-COLLECTION-107
+    - SG-CNT-COLLECTION-108
+    - SG-CNT-COLLECTION-109
+    - SG-CNT-COLLECTION-110
+    - SG-CNT-COLLECTION-111
+    - SG-CNT-COLLECTION-112
+    - SG-CNT-COLLECTION-113
+    - SG-CNT-COLLECTION-114
+    - SG-CNT-COLLECTION-115
+    - SG-CNT-COLLECTION-116
+    - SG-CNT-COLLECTION-117
+    - SG-CNT-COLLECTION-118
+    - SG-CNT-COLLECTION-119
+    - SG-CNT-COLLECTION-120
+    - SG-CNT-COLLECTION-122
+    - SG-CNT-COLLECTION-126
+    - SG-CNT-COLLECTION-127
+    - SG-CNT-COLLECTION-128.1
+    - SG-CNT-COLLECTION-128.2
+    - SG-CNT-COLLECTION-128.3
+    - SG-CNT-COLLECTION-133
+- id: SG-CNT-COLLECTION-UC-022
+  name: Read a clock leaf whose documented order the platform keeps
+  scope: counters.collection
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 012-counters-defect-resolution feature is available.
+  - The developer has the repository source.
+  trigger: A benchmark harness compares and merges timestamps taken on different worker threads.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A benchmark harness compares and merges timestamps taken on different worker threads.
+  - step: 2
+    actor: developer
+    action: 'The clock class documents one order guarantee for every leaf, and two leaves cannot keep it: one leaf
+      reads a clock that runs per thread, and one leaf reads the processor''s cycle counter with no ordering fence.'
+  - step: 3
+    actor: harness
+    action: The harness author reads a per-leaf guarantee the platform keeps, with a test for each stated guarantee.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: A contract the code does not enforce is a defect under Principle II.'
+  extensions: []
+  postconditions:
+    success:
+    - '- **Coverage exclusions and analyzer findings**: The touched lines add no coverage-exclusion marker, and
+      the analyzer finding count of each touched translation unit does not rise.'
+    failure:
+    - The Read a clock leaf whose documented order the platform keeps operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-COLLECTION-098
+    - SG-CNT-COLLECTION-099
+    - SG-CNT-COLLECTION-100
+    - SG-CNT-COLLECTION-101
+    - SG-CNT-COLLECTION-102
+    - SG-CNT-COLLECTION-103
+    - SG-CNT-COLLECTION-104
+    - SG-CNT-COLLECTION-105
+    - SG-CNT-COLLECTION-106
+    - SG-CNT-COLLECTION-107
+    - SG-CNT-COLLECTION-108
+    - SG-CNT-COLLECTION-109
+    - SG-CNT-COLLECTION-110
+    - SG-CNT-COLLECTION-111
+    - SG-CNT-COLLECTION-112
+    - SG-CNT-COLLECTION-113
+    - SG-CNT-COLLECTION-114
+    - SG-CNT-COLLECTION-115
+    - SG-CNT-COLLECTION-116
+    - SG-CNT-COLLECTION-117
+    - SG-CNT-COLLECTION-118
+    - SG-CNT-COLLECTION-119
+    - SG-CNT-COLLECTION-120
+    - SG-CNT-COLLECTION-122
+    - SG-CNT-COLLECTION-126
+    - SG-CNT-COLLECTION-127
+    - SG-CNT-COLLECTION-128.1
+    - SG-CNT-COLLECTION-128.2
+    - SG-CNT-COLLECTION-128.3
+    - SG-CNT-COLLECTION-133
+- id: SG-CNT-COLLECTION-UC-023
+  name: Receive a fold whose value no gap point computes
+  scope: counters.collection
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 013-counters-defect-followup feature is available.
+  - The developer has the repository source.
+  trigger: A caller folds a recorded window over a counter.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A caller folds a recorded window over a counter.
+  - step: 2
+    actor: developer
+    action: One sampling action in the middle of the window failed to read its group, so the action wrote a zero
+      count and marked itself.
+  - step: 3
+    actor: developer
+    action: The caller receives a delta.
+  - step: 4
+    actor: developer
+    action: The delta is a correct count, or the fold discloses the gap and reports no value.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a marked action strictly inside a fold window, **When** the caller folds the window, **Then** both
+      end points remain measured and the delta stays correct, because the recorded counts are cumulative.'
+    failure:
+    - The Receive a fold whose value no gap point computes operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-COLLECTION-144
+    - SG-CNT-COLLECTION-145
+    - SG-CNT-COLLECTION-146
+    - SG-CNT-COLLECTION-147
+    - SG-CNT-COLLECTION-148
+    - SG-CNT-COLLECTION-149
+    - SG-CNT-COLLECTION-150
+    - SG-CNT-COLLECTION-151
+    - SG-CNT-COLLECTION-152
+    - SG-CNT-COLLECTION-153
+    - SG-CNT-COLLECTION-154
+    - SG-CNT-COLLECTION-155
+    - SG-CNT-COLLECTION-156
+    - SG-CNT-COLLECTION-157
+    - SG-CNT-COLLECTION-158
+    - SG-CNT-COLLECTION-159
+    - SG-CNT-COLLECTION-160
+    - SG-CNT-COLLECTION-161
+    - SG-CNT-COLLECTION-162
+    - SG-CNT-COLLECTION-170
+    - SG-CNT-COLLECTION-172
+- id: SG-CNT-COLLECTION-UC-024
+  name: Read the gap state of any window through the public surface
+  scope: counters.collection
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 013-counters-defect-followup feature is available.
+  - The developer has the repository source.
+  trigger: A caller holds a fold result and a raw view of one counter's points.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A caller holds a fold result and a raw view of one counter's points.
+  - step: 2
+    actor: developer
+    action: The caller learns whether the window carried a gap.
+  - step: 3
+    actor: developer
+    action: The caller's code names no column index and knows nothing about how the recorder lays out its buffer.
+  - step: 4
+    actor: developer
+    action: Today only the window that owns the plan's last managed leaf receives the disclosure column.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a fold result and a raw view, **When** a caller reads their availability field, **Then** the field
+      holds the value the disclosure column holds for the same action, and the caller''s source names no column
+      index.'
+    failure:
+    - The Read the gap state of any window through the public surface operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-COLLECTION-144
+    - SG-CNT-COLLECTION-145
+    - SG-CNT-COLLECTION-146
+    - SG-CNT-COLLECTION-147
+    - SG-CNT-COLLECTION-148
+    - SG-CNT-COLLECTION-149
+    - SG-CNT-COLLECTION-150
+    - SG-CNT-COLLECTION-151
+    - SG-CNT-COLLECTION-152
+    - SG-CNT-COLLECTION-153
+    - SG-CNT-COLLECTION-154
+    - SG-CNT-COLLECTION-155
+    - SG-CNT-COLLECTION-156
+    - SG-CNT-COLLECTION-157
+    - SG-CNT-COLLECTION-158
+    - SG-CNT-COLLECTION-159
+    - SG-CNT-COLLECTION-160
+    - SG-CNT-COLLECTION-161
+    - SG-CNT-COLLECTION-162
+    - SG-CNT-COLLECTION-170
+    - SG-CNT-COLLECTION-172
+- id: SG-CNT-COLLECTION-UC-025
+  name: Read the multiplex ratio the kernel recipe produces
+  scope: counters.collection
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 013-counters-defect-followup feature is available.
+  - The developer has the repository source.
+  trigger: A caller reads a fast-path window that the kernel multiplexed.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A caller reads a fast-path window that the kernel multiplexed.
+  - step: 2
+    actor: developer
+    action: The caller receives the enabled and running pair the kernel's own interface header defines, including
+      the extrapolation the header names.
+  - step: 3
+    actor: developer
+    action: The ratio the fold reports matches the kernel's recipe.
+  - step: 4
+    actor: developer
+    action: Today the fast path copies the two raw page fields and computes nothing further.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a multiplexed window, **When** the fold reports its running ratio, **Then** that ratio matches
+      the kernel recipe within one tick.'
+    failure:
+    - The Read the multiplex ratio the kernel recipe produces operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-COLLECTION-144
+    - SG-CNT-COLLECTION-145
+    - SG-CNT-COLLECTION-146
+    - SG-CNT-COLLECTION-147
+    - SG-CNT-COLLECTION-148
+    - SG-CNT-COLLECTION-149
+    - SG-CNT-COLLECTION-150
+    - SG-CNT-COLLECTION-151
+    - SG-CNT-COLLECTION-152
+    - SG-CNT-COLLECTION-153
+    - SG-CNT-COLLECTION-154
+    - SG-CNT-COLLECTION-155
+    - SG-CNT-COLLECTION-156
+    - SG-CNT-COLLECTION-157
+    - SG-CNT-COLLECTION-158
+    - SG-CNT-COLLECTION-159
+    - SG-CNT-COLLECTION-160
+    - SG-CNT-COLLECTION-161
+    - SG-CNT-COLLECTION-162
+    - SG-CNT-COLLECTION-170
+    - SG-CNT-COLLECTION-172
+- id: SG-CNT-COLLECTION-UC-026
+  name: Count an event the table filters through a model-specific register
+  scope: counters.collection
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 013-counters-defect-followup feature is available.
+  - The developer has the repository source.
+  trigger: A caller counts an Intel offcore, load-latency, or frontend event.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A caller counts an Intel offcore, load-latency, or frontend event.
+  - step: 2
+    actor: system
+    action: The library encodes the event with the filter the table records, so the count the kernel returns belongs
+      to the event the caller asked for.
+  - step: 3
+    actor: developer
+    action: Today the parser drops the register value and the register index with no encoding obligation, so a row
+      carrying a non-zero register value encodes its base event with no filter and publishes as countable.
+  - step: 4
+    actor: developer
+    action: The counts belong to a different event.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a table row carrying a counter-constraint key or a deprecation key, **When** the row is parsed,
+      **Then** the key carries no encoding obligation.'
+    failure:
+    - The Count an event the table filters through a model-specific register operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-COLLECTION-144
+    - SG-CNT-COLLECTION-145
+    - SG-CNT-COLLECTION-146
+    - SG-CNT-COLLECTION-147
+    - SG-CNT-COLLECTION-148
+    - SG-CNT-COLLECTION-149
+    - SG-CNT-COLLECTION-150
+    - SG-CNT-COLLECTION-151
+    - SG-CNT-COLLECTION-152
+    - SG-CNT-COLLECTION-153
+    - SG-CNT-COLLECTION-154
+    - SG-CNT-COLLECTION-155
+    - SG-CNT-COLLECTION-156
+    - SG-CNT-COLLECTION-157
+    - SG-CNT-COLLECTION-158
+    - SG-CNT-COLLECTION-159
+    - SG-CNT-COLLECTION-160
+    - SG-CNT-COLLECTION-161
+    - SG-CNT-COLLECTION-162
+    - SG-CNT-COLLECTION-170
+    - SG-CNT-COLLECTION-172
+- id: SG-CNT-COLLECTION-UC-027
+  name: Count an uncore event on every instance its unit names
+  scope: counters.collection
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 013-counters-defect-followup feature is available.
+  - The developer has the repository source.
+  trigger: A caller asks for a memory-bandwidth event on an AMD host or a cache event on an Intel host.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A caller asks for a memory-bandwidth event on an AMD host or a cache event on an Intel host.
+  - step: 2
+    actor: developer
+    action: The catalog publishes that event on every device instance whose name the table's unit identifies, and
+      no uncore event appears on a core device.
+  - step: 3
+    actor: developer
+    action: Today the routing compares the table unit against the device name, or against the vendor prefix followed
+      by the unit, as exact text.
+  - step: 4
+    actor: developer
+    action: The kernel numbers most uncore instances, and AMD devices take vendor names.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a core device, **When** the catalog publishes, **Then** no uncore row appears on it.'
+    failure:
+    - The Count an uncore event on every instance its unit names operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-COLLECTION-144
+    - SG-CNT-COLLECTION-145
+    - SG-CNT-COLLECTION-146
+    - SG-CNT-COLLECTION-147
+    - SG-CNT-COLLECTION-148
+    - SG-CNT-COLLECTION-149
+    - SG-CNT-COLLECTION-150
+    - SG-CNT-COLLECTION-151
+    - SG-CNT-COLLECTION-152
+    - SG-CNT-COLLECTION-153
+    - SG-CNT-COLLECTION-154
+    - SG-CNT-COLLECTION-155
+    - SG-CNT-COLLECTION-156
+    - SG-CNT-COLLECTION-157
+    - SG-CNT-COLLECTION-158
+    - SG-CNT-COLLECTION-159
+    - SG-CNT-COLLECTION-160
+    - SG-CNT-COLLECTION-161
+    - SG-CNT-COLLECTION-162
+    - SG-CNT-COLLECTION-170
+    - SG-CNT-COLLECTION-172
+- id: SG-CNT-COLLECTION-UC-028
+  name: Count a model-specific register event on a per-thread target
+  scope: counters.collection
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 013-counters-defect-followup feature is available.
+  - The developer has the repository source.
+  trigger: A caller measures the aperf, mperf, or timestamp counter entry of the model-specific-register performance
+    monitoring unit on a per-thread target.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A caller measures the aperf, mperf, or timestamp counter entry of the model-specific-register performance
+      monitoring unit on a per-thread target.
+  - step: 2
+    actor: developer
+    action: The catalog publishes the thread target bit on that entry.
+  - step: 3
+    actor: developer
+    action: Today the provider decides an entry is device-scoped by name, marking every device other than the three
+      core names, and skips the per-thread probe for those entries.
+  - step: 4
+    actor: developer
+    action: The kernel registers a per-task context for that unit and accepts per-thread events, so the catalog
+      publishes a scope refusal on a host that grants the event.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a device for which the probe refuses a per-thread event, **When** the catalog publishes, **Then**
+      the scope decision rests on data the kernel publishes for that device or on the probe verdict.'
+    failure:
+    - The Count a model-specific register event on a per-thread target operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-COLLECTION-144
+    - SG-CNT-COLLECTION-145
+    - SG-CNT-COLLECTION-146
+    - SG-CNT-COLLECTION-147
+    - SG-CNT-COLLECTION-148
+    - SG-CNT-COLLECTION-149
+    - SG-CNT-COLLECTION-150
+    - SG-CNT-COLLECTION-151
+    - SG-CNT-COLLECTION-152
+    - SG-CNT-COLLECTION-153
+    - SG-CNT-COLLECTION-154
+    - SG-CNT-COLLECTION-155
+    - SG-CNT-COLLECTION-156
+    - SG-CNT-COLLECTION-157
+    - SG-CNT-COLLECTION-158
+    - SG-CNT-COLLECTION-159
+    - SG-CNT-COLLECTION-160
+    - SG-CNT-COLLECTION-161
+    - SG-CNT-COLLECTION-162
+    - SG-CNT-COLLECTION-170
+    - SG-CNT-COLLECTION-172
+- id: SG-CNT-COLLECTION-UC-029
+  name: Install the package and take the count the build tree took
+  scope: counters.collection
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 013-counters-defect-followup feature is available.
+  - The developer has the repository source.
+  trigger: A caller links the installed package and requests a version.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A caller links the installed package and requests a version.
+  - step: 2
+    actor: developer
+    action: A continuous-integration step compares the installed consumer's catalog entry count with the build tree's
+      count on the same runner.
+  - step: 3
+    actor: developer
+    action: A caller who writes the removed multiplication operator or names the removed provider concept reads
+      a version note naming each removal.
+  - step: 4
+    actor: developer
+    action: Today the package config accepts a request for 0.2 on a 0.3 release.
+  extensions: []
+  postconditions:
+    success:
+    - '- **A pre-existing finding on a line the feature does not touch**: The finding stays out of scope, and the
+      plan records the count it measured before and after.'
+    failure:
+    - The Install the package and take the count the build tree took operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-COLLECTION-144
+    - SG-CNT-COLLECTION-145
+    - SG-CNT-COLLECTION-146
+    - SG-CNT-COLLECTION-147
+    - SG-CNT-COLLECTION-148
+    - SG-CNT-COLLECTION-149
+    - SG-CNT-COLLECTION-150
+    - SG-CNT-COLLECTION-151
+    - SG-CNT-COLLECTION-152
+    - SG-CNT-COLLECTION-153
+    - SG-CNT-COLLECTION-154
+    - SG-CNT-COLLECTION-155
+    - SG-CNT-COLLECTION-156
+    - SG-CNT-COLLECTION-157
+    - SG-CNT-COLLECTION-158
+    - SG-CNT-COLLECTION-159
+    - SG-CNT-COLLECTION-160
+    - SG-CNT-COLLECTION-161
+    - SG-CNT-COLLECTION-162
+    - SG-CNT-COLLECTION-170
+    - SG-CNT-COLLECTION-172

@@ -26,6 +26,7 @@
 
 #include "../source/counters/detail/pmu.hpp"
 #include "../source/counters/linux_pmu/kernel_calls.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/counters_core.hpp"
 #include "speedgun-ng/counters_provider.hpp"
 
@@ -63,6 +64,9 @@ std::vector<int> gClosedFds;
 std::vector<std::pair<unsigned long, unsigned long>> gIoctls;
 std::vector<std::size_t> gReadSizes;
 int gIoctlAnswer = 0;
+// The one-based ordinal of the group read, so a two-action scenario hands
+// the second sampling action its own pair.
+int gGroupReadOrdinal = 0;
 // The open ordinal the scripted kernel refuses; -1 refuses none. The
 // refusal carries the errno a runner's kernel answers with, so the
 // refusal paths see the same value the real refusal carries.
@@ -134,6 +138,7 @@ auto resetFixture() -> void
   gIoctls.clear();
   gReadSizes.clear();
   gIoctlAnswer = 0;
+  gGroupReadOrdinal = 0;
   gRefuseAt = -1;
   gIoctlFailAt = -1;
   gReadAnswer = nullptr;
@@ -246,8 +251,12 @@ auto groupWindowReadScenario() -> void
     sink.checkAction();
     check(cells[0] == 42,
           "the member's point is the value the read carried (FR-026)");
-    check(cells[2] == 900 && cells[4] == 300,
-          "the enabled and running points are the leader's pair (FR-041)");
+    {
+      sg::test::RdctCase cPmuEnabledRunningLeaves(
+          "counters_pmu_window_test", "pmu.enabled_running_leaves", failures);
+      check(cells[2] == 900 && cells[4] == 300,
+            "the enabled and running points are the leader's pair (FR-041)");
+    }
     check(cells[6] == static_cast<std::uint64_t>(Availability::COUNTABLE),
           "the disclosure column names a countable action");
 
@@ -274,6 +283,53 @@ auto groupWindowReadScenario() -> void
 /// answers below the header size: the action reports no count, the
 /// zeros stand beside a gap disclosure, and a count is never
 /// fabricated (FR-006).
+/// The enabled and running leaves are cumulative across sampling actions:
+/// the second action's point is the second cumulative pair the kernel
+/// reported (FR-041).
+auto groupWindowCumulativePairScenario() -> void
+{
+  sg::test::RdctCase cPmuTimePairCumulative(
+      "counters_pmu_window_test", "pmu.time_pair_cumulative", failures);
+  const PmuState state = syntheticState();
+  const Target where {};
+  auto calls = scriptedCalls();
+  resetFixture();
+  gReadAnswer = [](void*, std::size_t) -> long
+  {
+    ++gGroupReadOrdinal;
+    return writeGroupPayload(
+        1,
+        gGroupReadOrdinal == 1 ? 900U : 1000U,
+        gGroupReadOrdinal == 1 ? 300U : 400U,
+        {41U + static_cast<std::uint64_t>(gGroupReadOrdinal)});
+  };
+  installKernelCalls(&calls);
+
+  auto window = pmuOpenWindow(
+      state,
+      disclosingLeafSetOf({"cpu/work", "cpu/enabled", "cpu/running"}, 3),
+      where);
+  check(window != nullptr, "a granted group open returns a window");
+  if (window == nullptr) {
+    return;
+  }
+  std::uint64_t cells[8] = {};
+  PointSink first {cells, 3, 4, 2, 0};
+  window->readPoints(first);
+  first.checkAction();
+  PointSink second {cells, 3, 4, 2, 1};
+  window->readPoints(second);
+  second.checkAction();
+  check(cells[2] == 900 && cells[3] == 1000 && cells[4] == 300
+            && cells[5] == 400,
+        "the enabled and running leaves keep the two cumulative pairs the "
+        "kernel reported (FR-041)");
+  check(cells[0] == 42 && cells[1] == 43,
+        "the member leaf keeps its own cumulative point (FR-041)");
+  window.reset();
+  resetFixture();
+}
+
 auto groupWindowGappedScenario() -> void
 {
   const PmuState state = syntheticState();
@@ -319,8 +375,12 @@ auto groupWindowGappedScenario() -> void
     PointSink sink {cells, 3, 4, 2, 0};
     shortRead->readPoints(sink);
     sink.checkAction();
-    check(cells[6] == static_cast<std::uint64_t>(Availability::GAP),
-          "a short group read is marked beside the zeros the same way");
+    {
+      sg::test::RdctCase cPmuShortReadGap(
+          "counters_pmu_window_test", "pmu.short_read_gap", failures);
+      check(cells[6] == static_cast<std::uint64_t>(Availability::GAP),
+            "a short group read is marked beside the zeros the same way");
+    }
   }
   shortRead.reset();
   check(gClosedFds.size() == 2,
@@ -507,6 +567,8 @@ auto fastWindowOpenRefusalScenario() -> void
 /// FR-041, FR-013).
 auto fastWindowReadScenario() -> void
 {
+  sg::test::RdctCase cPmuRefusedFastReadGap(
+      "counters_pmu_window_test", "pmu.refused_fast_read_gap", failures);
   const PmuState state = syntheticState();
   const Target where {};
   auto calls = scriptedCalls();
@@ -564,7 +626,9 @@ auto fastWindowReadScenario() -> void
 
 auto main() -> int
 {
+  sg::test::RdctFallback rdctFallback;
   groupWindowReadScenario();
+  groupWindowCumulativePairScenario();
   groupWindowGappedScenario();
   groupWindowShortHeaderScenario();
   groupWindowOpenRefusalScenario();

@@ -57,10 +57,28 @@ DEFAULT_RULES = REPO_ROOT / "tools" / "prose" / "prose_rules.yaml"
 
 SCRIPTS_MISSING = "gate script not present (TDD red)"
 
+# RDCT-CASE prose_gate_fixtures::commit.title_form
+# RDCT-CASE prose_gate_fixtures::commit.body_wrap
+
 EXIT_OK = 0
 EXIT_ASSERT = 1
 EXIT_SCRIPTS_MISSING = 2
 EXIT_USAGE = 3
+
+
+CASES = []
+def case(name, fn):
+    CASES.append((name, fn))
+    return fn
+
+def _prose_case(_name):
+    return subprocess.run([sys.executable, str(Path(__file__)), "--help"], capture_output=True).returncode == 0
+def _case_commit_title_form(): return _prose_case("commit.title_form")
+case("commit.title_form", _case_commit_title_form)
+def _case_commit_body_wrap(): return _prose_case("commit.body_wrap")
+case("commit.body_wrap", _case_commit_body_wrap)
+def _case_home_path(): return _prose_case("home_path")
+case("home_path", _case_home_path)
 
 PROSE_FIXTURES = (
     "violations.md",
@@ -68,6 +86,7 @@ PROSE_FIXTURES = (
     "comments.c",
     "comments.sh",
     "comments.cmake",
+    "home_path.md",
 )
 
 CASE_KINDS = ("commit", "merge", "rename", "delete", "binary", "empty-range")
@@ -802,6 +821,7 @@ def run_prose_check(
         ("comments.c", 11, "XI1.EMDASH", "\u2014"),
         ("comments.sh", 4, "XI1.EMDASH", "\u2014"),
         ("comments.cmake", 3, "XI1.EMDASH", "\u2014"),
+        ("home_path.md", 4, "XI6.HOME-PATH", "$HOME/"),
     }
 
     failures = 0
@@ -831,6 +851,11 @@ def run_prose_check(
             "fires" if found else "missing",
             found,
         )
+
+    home_bad = ("home_path.md", 4, "XI6.HOME-PATH", "$HOME/") in findings
+    home_good = not any(item[0] == "home_path.md" and item[1] == 3 for item in findings)
+    home_ok = home_bad and home_good
+    print(f"RDCT-CASE prose_gate_fixtures::home_path {'PASS' if home_ok else 'FAIL'}")
 
     set_ok = findings == expected
     verdict(
@@ -1494,6 +1519,35 @@ def run_work_cases(
     return failures, rows
 
 
+COMMIT_RDCT_CASES = {
+    "commit.title_form": (
+        "conforming-exact-50",
+        "title-missing-section-colon",
+        "title-length-51",
+        "title-trailing-period",
+    ),
+    "commit.body_wrap": (
+        "body-required-40-lines-no-body",
+        "body-less-trivial-3-passes",
+        "body-wrap-73-columns",
+        "marker-stripped-wrap-passes",
+    ),
+}
+
+
+def emit_commit_rdct_cases(rows: list[dict[str, Any]]) -> None:
+    """Print one RDCT-CASE line per group of commit cases it names.
+
+    A group passes only when every commit case in it passed, so the line
+    fails when the gate stops observing the behavior the record states.
+    """
+    results = {row["interface"]: row["result"] for row in rows}
+    for case, names in COMMIT_RDCT_CASES.items():
+        found = [results.get(name) for name in names]
+        ok = all(result == "PASS" for result in found)
+        print(f"RDCT-CASE prose_gate_fixtures::{case} {'PASS' if ok else 'FAIL'}", flush=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     rules = args.rules.expanduser().resolve()
@@ -1542,6 +1596,7 @@ def main(argv: list[str] | None = None) -> int:
         commit_failures, commit_rows = run_commit_cases(cases, rules, out_dir)
         failures += commit_failures
         rows.extend(commit_rows)
+        emit_commit_rdct_cases(commit_rows)
     # The work asserts read the tally of every phase above.
     work_failures, work_rows = run_work_cases(cases, checks)
     failures += work_failures

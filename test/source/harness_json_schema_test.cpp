@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "detail/json_fixture.hpp"
+#include "detail/rdct_case.hpp"
 
 using sg::test::check;
 
@@ -234,11 +235,15 @@ auto entryHuntKeysPairAtStampedMinor(const std::string& documentText) -> void
         "the entry node names the three rank keys after `rank`, and the area "
         "key after `delta`, in its `x-order` (FR-032, B-9)");
 
-  check(documentText.find("\"schemaVersion\":\"1.17\"") != std::string::npos,
+  {
+    sg::test::RdctCase cJsonSchemaStamp(
+        "harness_json_schema_test", "json.schema_stamp", sg::test::failures);
+    check(documentText.find("\"schemaVersion\":\"1.17\"") != std::string::npos,
         "the document the writer produces stands at the stamped minor 1.17 "
         "(FR-032, specs/039 FR-032, specs/037 FR-005, specs/043 FR-006, "
         "specs/042-topdown FR-036, specs/046-hunter-topdown FR-020, "
         "specs/041-counter-probe FR-051)");
+  }
 }
 
 // specs/043 T025, US4, FR-006, R-16: the schema node of the series record.
@@ -907,9 +912,13 @@ auto theRequiredListsHoldNoNewName() -> void
 auto theTopLevelOrderStandsUnchanged() -> void
 {
   const std::string schema = sg::test::readText(SG_SCHEMA_PATH);
-  check(listNames(schema, "\"x-order\"", 0) == kTopOrder,
+  {
+    sg::test::RdctCase cJsonKeyOrder(
+        "harness_json_schema_test", "json.key_order", sg::test::failures);
+    check(listNames(schema, "\"x-order\"", 0) == kTopOrder,
         "the top-level order holds the nine names the schema states (FR-029, "
         "D-13)");
+  }
 }
 
 // FR-029, FR-004: the two enum lists take the detector words, and a word

@@ -1,0 +1,1268 @@
+metadata:
+  product: SG
+  category: contracts
+  version: 1.0.0
+  last_updated: '2026-12-06'
+requirements:
+- id: SG-FND-CONTRACTS-001
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The facility shall provide precondition, postcondition, invariant, and assertion contract
+    primitives for functions, loops, and types.
+  verification:
+    method: test
+    criteria: The dbc test observes four distinct contract kinds and a violation record carrying its kind.
+    deciding: case:dbc_test::contracts.primitives
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:dbc_test::contracts.primitives
+- id: SG-FND-CONTRACTS-002
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a public function's precondition fails in a contract-enabled build, the facility shall
+    invoke the violation response with a full record.
+  verification:
+    method: test
+    criteria: A false precondition reaches the observer as a PRECONDITION violation carrying the message
+      text.
+    deciding: case:dbc_test::contracts.precondition
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:dbc_test::contracts.precondition
+- id: SG-FND-CONTRACTS-003
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a function returns and its postcondition fails against the named capture, the facility
+    shall invoke the violation response with a postcondition record.
+  verification:
+    method: test
+    criteria: A false postcondition reaches the observer as a POSTCONDITION violation carrying the message
+      text.
+    deciding: case:dbc_test::contracts.postcondition
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:dbc_test::contracts.postcondition
+- id: SG-FND-CONTRACTS-004
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The facility shall reference a postcondition's return value only through a named capture
+    taken at each return point, never implicitly.
+  verification:
+    method: test
+    criteria: A false postcondition on a named capture reaches the observer as a POSTCONDITION record.
+    deciding: case:dbc_test::contracts.postcondition_capture
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:dbc_test::contracts.postcondition_capture
+- id: SG-FND-CONTRACTS-005
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: state_driven
+  statement: While a loop carrying a documented INVARIANT is executing, the facility shall check the invariant
+    at each iteration entry.
+  verification:
+    method: test
+    criteria: 'Given a loop carrying a documented INVARIANT is executing. The check confirms loop-inv:
+      violation delivered to the observer. The check reports the observed output value for While carrying
+      documented INVARIANT.'
+    deciding: case:dbc_test::contracts.loop_invariant
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:dbc_test::contracts.loop_invariant
+- id: SG-FND-CONTRACTS-006
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: state_driven
+  statement: While an object with a documented invariant exists, the facility shall check it at constructor
+    exit, destructor entry, and public member function boundaries.
+  verification:
+    method: test
+    criteria: A class invariant violation reaches the observer as an INVARIANT record at the documented
+      placement.
+    deciding: case:dbc_test::contracts.class_invariant
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:dbc_test::contracts.class_invariant
+- id: SG-FND-CONTRACTS-007
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The facility shall invoke the violation response with an assertion record when an in-body
+    assertion fails in a contract-enabled build.
+  verification:
+    method: test
+    criteria: 'Given the violation response. The check confirms assert: violation delivered to the observer.
+      The check reports the observed output value for facility shall invoke violation.'
+    deciding: case:dbc_test::contracts.assertion
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:dbc_test::contracts.assertion
+- id: SG-FND-CONTRACTS-008
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The facility shall report every violation on standard error with a diagnostic naming the
+    kind, the message, the predicate, the file, and the line.
+  verification:
+    method: test
+    criteria: Given every violation. The check confirms (a) default diagnostic on stderr. The check reports
+      the observed output value for facility shall report every.
+    deciding: case:dbc_test::contracts.diagnostic
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:dbc_test::contracts.diagnostic
+- id: SG-FND-CONTRACTS-008.2
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The facility shall end the default violation response on a path that carries no catchable
+    exception.
+  verification:
+    method: test
+    criteria: Given the default violation response. The check confirms a contract violation in the default
+      response leaves no catch marker in the child output.
+    deciding: case:dbc_test::contracts.uncatchable
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:dbc_test::contracts.uncatchable
+- id: SG-FND-CONTRACTS-008.1
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: event_driven
+  statement: When the default violation response runs, the facility shall terminate the program.
+  verification:
+    method: test
+    criteria: Given the default violation response runs. The check confirms (a) default response must
+      SIGABRT. The check reports the observed output value for default violation response facility.
+    deciding: case:dbc_test::contracts.default_terminates
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:dbc_test::contracts.default_terminates
+- id: SG-FND-CONTRACTS-009
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The facility shall deliver the full violation record to an installed substitute observer
+    before terminating.
+  verification:
+    method: test
+    criteria: The observer receives the violation kind and message at the violated call site.
+    deciding: case:dbc_test::contracts.observer_record
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:dbc_test::contracts.observer_record
+- id: SG-FND-CONTRACTS-009.2
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: optional_feature
+  statement: Where a test installs a substitute observer, the facility shall let that observer throw an
+    exception that ends the program.
+  verification:
+    method: test
+    criteria: Given a test installs a substitute observer. The check confirms (c) child died on observer
+      throw. The check reports the observed output value for Where installs substitute observer.
+    deciding: case:dbc_test::contracts.observer_throw_ends
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:dbc_test::contracts.observer_throw_ends
+- id: SG-FND-CONTRACTS-009.1
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: optional_feature
+  statement: Where a test installs a substitute observer, the facility shall let that observer record
+    the kind and the message of the violation.
+  verification:
+    method: test
+    criteria: Given a test installs a substitute observer. The check confirms a substitute observer records
+      kind PRECONDITION and message second-observer.
+    deciding: case:dbc_test::contracts.observer_record
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:dbc_test::contracts.observer_record
+- id: SG-FND-CONTRACTS-010
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The facility shall keep one global violation observer that a later installation replaces.
+  verification:
+    method: test
+    criteria: A second setObserver call replaces the first, so only the second observer sees the record.
+    deciding: case:dbc_test::contracts.observer_replaced
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:dbc_test::contracts.observer_replaced
+- id: SG-FND-CONTRACTS-010.1
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: state_driven
+  statement: While a terminating semantic is in effect, the facility shall leave application code no way
+    to continue past a violation.
+  verification:
+    method: test
+    criteria: Given a terminating semantic is. The check confirms a terminating semantic leaves the child
+      no way to continue and the child does not continue normally. The check reports the observed output
+      value for While terminating semantic effect.
+    deciding: case:dbc_test::contracts.no_continue
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:dbc_test::contracts.no_continue
+- id: SG-FND-CONTRACTS-011
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The facility shall provide exactly four build-time evaluation semantics, named to match
+    the standard''s vocabulary: `ignore`, `observe`, `enforce`, and `quick_enforce`.'
+  verification:
+    method: script_gate
+    criteria: Given four build-time evaluation semantics named. The check confirms the gate reads cmake/dbc.cmake
+      and finds 0=ignore, 1=observe, 2=enforce.
+    deciding: case:foundation_docs::contracts.semantics_names
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:foundation_docs::contracts.semantics_names
+- id: SG-FND-CONTRACTS-012
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: state_driven
+  statement: While the ignore semantic is in effect, the facility shall emit no semantic-gated contract-check
+    code and perform no semantic-gated runtime checks.
+  verification:
+    method: script_gate
+    criteria: Given the ignore semantic is. The check confirms under the ignore semantic a counting predicate
+      records zero evaluations.
+    deciding: case:dbc_semantic_shapes::contracts.ignore_predicate_unread
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:dbc_semantic_shapes::contracts.ignore_predicate_unread
+- id: SG-FND-CONTRACTS-013
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: state_driven
+  statement: While the quick_enforce semantic is in effect, the facility shall terminate the program at
+    once on a violation without invoking the response hook.
+  verification:
+    method: script_gate
+    criteria: Under semantic 3 the child dies before any observer record is written.
+    deciding: case:dbc_semantic_shapes::contracts.quick_enforce_kills
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:dbc_semantic_shapes::contracts.quick_enforce_kills
+- id: SG-FND-CONTRACTS-014
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: state_driven
+  statement: While the enforce semantic is in effect, the facility shall invoke the installed violation
+    observer on a failed predicate.
+  verification:
+    method: test
+    criteria: Under semantic 2 the child aborts after the observer receives the record.
+    deciding: case:dbc_test::contracts.enforce_observer
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:dbc_test::contracts.enforce_observer
+- id: SG-FND-CONTRACTS-014.2
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: state_driven
+  statement: While the enforce semantic is in effect, the facility shall propagate an observer exception
+    as the termination mechanism.
+  verification:
+    method: test
+    criteria: Given the enforce semantic is. The check confirms (b) observer exception propagates to the
+      caller. The check reports the observed output value for While enforce semantic effect.
+    deciding: case:dbc_test::contracts.observer_exception_propagates
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:dbc_test::contracts.observer_exception_propagates
+- id: SG-FND-CONTRACTS-014.1
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: state_driven
+  statement: While the enforce semantic is in effect, the facility shall terminate the program through
+    the violation response.
+  verification:
+    method: test
+    criteria: Given the enforce semantic is. The check confirms (a) enforce terminates through the violation
+      response. The check reports the observed output value for While enforce semantic effect.
+    deciding: case:dbc_test::contracts.enforce_terminates
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:dbc_test::contracts.enforce_terminates
+- id: SG-FND-CONTRACTS-015
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: state_driven
+  statement: While the observe semantic is in effect, the facility shall invoke the response hook and
+    continue past the failed predicate, as a documented diagnostic mode.
+  verification:
+    method: script_gate
+    criteria: Under semantic 1 the observer records the kind and the child prints continued and exits
+      0.
+    deciding: case:dbc_semantic_shapes::contracts.observe_continues
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:dbc_semantic_shapes::contracts.observe_continues
+- id: SG-FND-CONTRACTS-016
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall default developer and CI configurations to the enforce contract semantic.
+  verification:
+    method: script_gate
+    criteria: Given default developer CI configurations enforce contract semantic. The check confirms
+      the default semantic probe reports SG_CONTRACTS_SEMANTIC equal to 2.
+    deciding: case:dbc_semantic_shapes::contracts.default_enforce
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:dbc_semantic_shapes::contracts.default_enforce
+- id: SG-FND-CONTRACTS-017
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall control the contract semantic through a dedicated switch held apart from
+    the standard assertion macro.
+  verification:
+    method: script_gate
+    criteria: Given the contract semantic. The check confirms cmake/dbc.cmake assigns SG_CONTRACTS_SEMANTIC
+      through its own variable and holds no if(NDEBUG branch. The check reports the observed output value
+      for build shall control contract.
+    deciding: case:foundation_docs::contracts.switch_separate
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:foundation_docs::contracts.switch_separate
+- id: SG-FND-CONTRACTS-017.3
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall keep standard assert behavior unchanged when the contract switch changes.
+  verification:
+    method: script_gate
+    criteria: Given keep standard assert behavior unchanged contract switch changes. The check confirms
+      a standard assert false still aborts when the contract switch changes. The check reports the observed
+      output value for build shall standard assert.
+    deciding: case:dbc_semantic_shapes::contracts.assert_independent_of_switch
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:dbc_semantic_shapes::contracts.assert_independent_of_switch
+- id: SG-FND-CONTRACTS-017.2
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall keep the contract semantic unchanged when the optimization level changes.
+  verification:
+    method: script_gate
+    criteria: Given the contract semantic unchanged. The check confirms cmake/dbc.cmake reads _dbc_semantic
+      before the switch and holds no CMAKE_BUILD_TYPE condition.
+    deciding: case:foundation_docs::contracts.optimization_independent
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:foundation_docs::contracts.optimization_independent
+- id: SG-FND-CONTRACTS-017.1
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall keep the contract semantic unchanged when the standard assertion macro changes.
+  verification:
+    method: script_gate
+    criteria: Given the contract semantic unchanged. The check confirms the semantic probe compiles and
+      prints 2 both with and without -DNDEBUG.
+    deciding: case:foundation_docs::contracts.ndebug_independent
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:foundation_docs::contracts.ndebug_independent
+- id: SG-FND-CONTRACTS-018
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: state_driven
+  statement: While the ignore semantic is in effect, the facility shall emit no executable code for a
+    semantic-gated contract site.
+  verification:
+    method: script_gate
+    criteria: Given the ignore semantic is. The check confirms under the ignore semantic the child continues
+      and prints continued.
+    deciding: case:dbc_semantic_shapes::contracts.ignore_no_abort
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:dbc_semantic_shapes::contracts.ignore_no_abort
+- id: SG-FND-CONTRACTS-018.1
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: state_driven
+  statement: While the ignore semantic is in effect, the facility shall keep an always-on contract site
+    active.
+  verification:
+    method: script_gate
+    criteria: Under semantic 0 the gated site passes and the always-on site still ends the child.
+    deciding: case:dbc_semantic_shapes::contracts.ignore_always_on
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:dbc_semantic_shapes::contracts.ignore_always_on
+- id: SG-FND-CONTRACTS-019
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The facility shall evaluate each contract predicate exactly once per check.
+  verification:
+    method: test
+    criteria: A satisfied gated site records one predicate evaluation in a checked build.
+    deciding: case:dbc_test::contracts.exactly_once
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:dbc_test::contracts.exactly_once
+- id: SG-FND-CONTRACTS-020
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The facility shall accept only a string-literal constant as a contract message, never a runtime-evaluated
+    expression.
+  verification:
+    method: script_gate
+    criteria: The public contract functions take a char array reference for the message.
+    deciding: case:foundation_docs::contracts.literal_message
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:foundation_docs::contracts.literal_message
+- id: SG-FND-CONTRACTS-021
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The facility shall give every contract site a stable identity of kind, file, line, and message,
+    carried by every violation record.
+  verification:
+    method: test
+    criteria: Given every contract site a stable identity of kind. The check confirms a violation record
+      carries the file, a positive line, and the predicate text false.
+    deciding: case:dbc_test::contracts.identity
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:dbc_test::contracts.identity
+- id: SG-FND-CONTRACTS-022
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The facility shall express a compile-time-evaluable constraint through a concept, static_assert,
+    or constexpr validator, active in every configuration at zero runtime cost.
+  verification:
+    method: script_gate
+    criteria: Given a compile-time-evaluable constraint. The check confirms a runtime predicate compiles
+      and a constant predicate fails compilation with the compile-time-evaluable constraint text. The
+      check reports the observed output value for facility shall express compile.
+    deciding: case:foundation_docs::contracts.compile_time_reject
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:foundation_docs::contracts.compile_time_reject
+- id: SG-FND-CONTRACTS-023
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The facility shall forbid expressing a compile-time-evaluable constraint only as a runtime
+    contract check.
+  verification:
+    method: script_gate
+    criteria: The contract header carries SG_CT_REJECT and a static_assert that rejects the runtime form.
+    deciding: case:foundation_docs::contracts.compile_time_reject
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:foundation_docs::contracts.compile_time_reject
+- id: SG-FND-CONTRACTS-024
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The facility shall constrain constexpr-only interfaces through the compile-time layer and
+    exempt them from runtime contract enforcement.
+  verification:
+    method: script_gate
+    criteria: Given the compile-time layer. The check confirms a constexpr-only contract interface compiles
+      and returns 0 at run time.
+    deciding: case:foundation_docs::contracts.consteval_exempt
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:foundation_docs::contracts.consteval_exempt
+- id: SG-FND-CONTRACTS-025
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The facility shall make every contract macro expand to exactly one registered enforcement
+    function per contract kind, so sites are mechanically detectable.
+  verification:
+    method: script_gate
+    criteria: Given every contract macro expand. The check confirms the checked file gives every macro
+      an enforcement_function. The check reports the observed output value for facility shall every contract.
+    deciding: case:foundation_docs::contracts.one_enforcement
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:foundation_docs::contracts.one_enforcement
+- id: SG-FND-CONTRACTS-026
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The facility shall ship a machine-readable registry mapping each contract macro to its enforcement
+    function and kind for the documentation, pairing, and future AST gates.
+  verification:
+    method: script_gate
+    criteria: Given a machine-readable registry mapping each contract macro. loads the checked file through
+      dbc_gate_common, confirms each macro against the checked file and each enforcement function against
+      its kind, runs the checked file with the registry on a clean fixture, and The check confirms a fixture
+      entry mapped to sg::dbc::checkNothing to fail.
+    deciding: case:foundation_docs::contracts.macro_registry
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:foundation_docs::contracts.macro_registry
+- id: SG-FND-CONTRACTS-027
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: event_driven
+  statement: When the documentation gate runs in CI, the facility shall fail if an in-scope interface
+    lacks a precondition, postcondition, or invariant section, naming it.
+  verification:
+    method: script_gate
+    criteria: Given three fixture XML documents missing a precondition, a postcondition, or an invariant.
+      The documentation gate names each missing section; a clean fixture reports no finding.
+    deciding: case:foundation_docs::contracts.doc_gate
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:foundation_docs::contracts.doc_gate
+- id: SG-FND-CONTRACTS-028
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: event_driven
+  statement: When the pairing check runs in CI, the facility shall fail on drift between documented and
+    enforced contract kinds, naming the interface and kind.
+  verification:
+    method: script_gate
+    criteria: Given the pairing check runs. The check confirms the gate reads the checked file and finds
+      no corresponding enforcement, documented.
+    deciding: case:foundation_docs::contracts.pair_gate
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:foundation_docs::contracts.pair_gate
+- id: SG-FND-CONTRACTS-029
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The facility shall apply the gates to all public functions and classes in public headers,
+    with a closed exemption list alterable only by spec change.
+  verification:
+    method: script_gate
+    criteria: Given the contract gates over public headers and their exemptions. The check confirms the
+      gate reads the checked file and finds private, protected, lambda.
+    deciding: case:foundation_docs::contracts.gate_scope
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:foundation_docs::contracts.gate_scope
+- id: SG-FND-CONTRACTS-030
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The facility shall have an interface state none explicitly for an empty contract kind, with
+    the pairing check failing only for an implicit emptiness.
+  verification:
+    method: script_gate
+    criteria: Given an interface state none explicitly. The check confirms the explicit none token completes
+      the pairing check while a missing none kind fails it.
+    deciding: case:foundation_docs::contracts.explicit_none
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:foundation_docs::contracts.explicit_none
+- id: SG-FND-CONTRACTS-031
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The facility shall produce a per-interface DBC matrix of documented versus enforced kinds
+    as a CI artifact for every run.
+  verification:
+    method: script_gate
+    criteria: Given a per-interface DBC matrix of documented versus enforced. The check confirms the gate
+      reads the checked file and finds --out, matrix.
+    deciding: case:foundation_docs::contracts.matrix_artifact
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:foundation_docs::contracts.matrix_artifact
+- id: SG-FND-CONTRACTS-032
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall exclude the facility's own check machinery from line and branch coverage
+    so the coverage gates measure application code.
+  verification:
+    method: script_gate
+    criteria: Given the facility's own check machinery. The check confirms the gate reads cmake/coverage.cmake
+      and finds include/speedgun-ng/*, source/*, tools/hostcheck/*.
+    deciding: case:foundation_docs::contracts.coverage_roots
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:foundation_docs::contracts.coverage_roots
+- id: SG-FND-CONTRACTS-033
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The facility shall introduce no new external runtime dependency, keeping the project at zero
+    external runtime dependencies.
+  verification:
+    method: script_gate
+    criteria: Given the project external runtime dependency count. The check confirms the dependency scan
+      reports zero external runtime dependencies for the library target.
+    deciding: case:dbc_dependency_scan::contracts.no_external_dependency
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:dbc_dependency_scan::contracts.no_external_dependency
+- id: SG-FND-CONTRACTS-034
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The facility shall compile without warnings under strict settings as C++20 without extensions
+    on every supported platform.
+  verification:
+    method: script_gate
+    criteria: Given compile without warnings strict settings C++20. The check confirms CMakeLists.txt
+      or test/CMakeLists.txt names cxx_std_23.
+    deciding: case:foundation_docs::contracts.warning_cxx
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:foundation_docs::contracts.warning_cxx
+- id: SG-FND-CONTRACTS-035
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The facility shall map its vocabulary and build modes one-to-one onto native contract constructs
+    when all supported compilers offer them, maintaining a migration mapping.
+  verification:
+    method: script_gate
+    criteria: Given the vocabulary and build-mode mapping onto native contract constructs. The check confirms
+      SG_ASSERT aborts with the assert message in checked mode and exits 0 under the ignore semantic.
+    deciding: case:foundation_docs::contracts.native_mapping
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:foundation_docs::contracts.native_mapping
+- id: SG-FND-CONTRACTS-036
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The facility shall provide an always-on contract designation enforced in every build configuration,
+    outside the semantic switch and present in the emitted binary.
+  verification:
+    method: script_gate
+    criteria: A false always-on contract ends the child under semantics 0, 2, and 3.
+    deciding: case:dbc_semantic_shapes::contracts.always_on_every_configuration
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:dbc_semantic_shapes::contracts.always_on_every_configuration
+- id: SG-FND-CONTRACTS-037
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The facility shall keep the public contract header self-contained, depending only on standard
+    headers and not project headers.
+  verification:
+    method: script_gate
+    criteria: Given the public contract header self-contained depending. The check confirms the checked
+      file includes no speedgun-ng/ header.
+    deciding: case:foundation_docs::contracts.self_contained
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:foundation_docs::contracts.self_contained
+- id: SG-FND-CONTRACTS-038
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The facility shall structure a contract check so it evaluates the predicate first and enters
+    diagnostic dispatch only on failure.
+  verification:
+    method: script_gate
+    criteria: Given a contract check. The check confirms each SG_ contract macro tests !(pred) before
+      the violation dispatch. The check reports the observed output value for facility shall structure
+      contract.
+    deciding: case:foundation_docs::contracts.predicate_first
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:foundation_docs::contracts.predicate_first
+- id: SG-FND-CONTRACTS-039
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The facility shall keep the satisfied contract path free of exception machinery and put violation
+    dispatch out of line in a cold function.
+  verification:
+    method: script_gate
+    criteria: Given the satisfied contract path free of exception machinery. The check confirms the dispatch
+      probe exits non-zero with the dispatch message and nm shows the enforce symbol.
+    deciding: case:foundation_docs::contracts.out_of_line_dispatch
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:foundation_docs::contracts.out_of_line_dispatch
+- id: SG-FND-CONTRACTS-040
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall annotate the satisfied path likely and the failing path unlikely, so the
+    compiler keeps the hot path contiguous.
+  verification:
+    method: script_gate
+    criteria: Given the satisfied path likely. The check confirms the preprocessor finds at least four
+      [[unlikely]] marks on gated macro branches. The check reports the observed output value for build
+      shall annotate satisfied.
+    deciding: case:foundation_docs::contracts.unlikely_path
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-CONTRACTS-UC-001
+    - SG-FND-CONTRACTS-UC-002
+    - SG-FND-CONTRACTS-UC-003
+    - SG-FND-CONTRACTS-UC-004
+    - SG-FND-CONTRACTS-UC-005
+    verified_by:
+    - case:foundation_docs::contracts.unlikely_path

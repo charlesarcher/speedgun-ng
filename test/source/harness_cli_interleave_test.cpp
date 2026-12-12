@@ -114,6 +114,7 @@
 #include <unistd.h>
 
 #include "detail/options.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 
 namespace
@@ -840,18 +841,58 @@ auto main(const int argc, char** argv) -> int
   [[maybe_unused]] const auto gamma =
       sg::registerBenchmark(&bmIlGamma, kIlGamma);
 
-  thePinnedPermutations();
-  everyCountAnswersAPermutation();
-  theTwoSeedsAnswerDifferentOrders();
-  theBareFormIsGivenWithSeedZero();
-  theSeparatedNumberStaysASeparateArgument();
-  theNonNumericSeedsAnswerTheSeedFault();
-  theOverLimitDigitStringAnswersTheSeedFault();
-  theHeldRowsPrintInRegistrationOrder();
+  {
+    sg::test::RdctCase rdctCase1(
+        "harness_cli_interleave_test", "il.pinned", failures);
+    thePinnedPermutations();
+  }
+  {
+    sg::test::RdctCase rdctCase2(
+        "harness_cli_interleave_test", "il.permutation", failures);
+    everyCountAnswersAPermutation();
+  }
+  {
+    sg::test::RdctCase rdctCaseSeedText(
+        "harness_cli_interleave_test", "il.seed_text", failures);
+    theTwoSeedsAnswerDifferentOrders();
+    theBareFormIsGivenWithSeedZero();
+  }
+  {
+    sg::test::RdctCase rdctCase3(
+        "harness_cli_interleave_test", "il.seed_attached", failures);
+    theSeparatedNumberStaysASeparateArgument();
+  }
+  {
+    sg::test::RdctCase rdctCase4(
+        "harness_cli_interleave_test", "il.seed_fault", failures);
+    theNonNumericSeedsAnswerTheSeedFault();
+  }
+  {
+    sg::test::RdctCase rdctCase5(
+        "harness_cli_interleave_test", "il.seed_fault", failures);
+    theOverLimitDigitStringAnswersTheSeedFault();
+  }
+  {
+    sg::test::RdctCase rdctCase6(
+        "harness_cli_interleave_test", "il.held_order", failures);
+    theHeldRowsPrintInRegistrationOrder();
+  }
   theFitLineFollowsTheLastHeldRowOfItsFamily();
-  thePassesOfOneInstanceStayTogether();
-  theMasterOrderStandsWithoutTheOption();
-  theInterruptedShuffledRunAnswersTheRowsThatRan();
+  {
+    sg::test::RdctCase rdctCase7(
+        "harness_cli_interleave_test", "il.pass_group", failures);
+    thePassesOfOneInstanceStayTogether();
+  }
+  {
+    sg::test::RdctCase rdctCase8(
+        "harness_cli_interleave_test", "il.master_order", failures);
+    theMasterOrderStandsWithoutTheOption();
+  }
+  {
+    sg::test::RdctCase rdctCase9(
+        "harness_cli_interleave_test", "il.interrupt", failures);
+    theInterruptedShuffledRunAnswersTheRowsThatRan();
+  }
   theLoopShapeStandsOverTheWalk(argc > 1 ? argv[1] : std::string {});
   std::printf(failures == 0 ? "ok\n" : "%d checks failed\n", failures);
   return failures == 0 ? 0 : 1;

@@ -48,11 +48,17 @@
 #include "detail/internal.hpp"
 #include "detail/json_fixture.hpp"
 #include "detail/json_report.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters.hpp"
 #include "speedgun-ng/counters_fake.hpp"
 #include "speedgun-ng/counters_system.hpp"
 #include "speedgun-ng/hunt.hpp"
+
+namespace
+{
+int rdctFailures = 0;
+}  // namespace
 
 #ifndef SG_SCHEMA_PATH
 #  error "the test target states SG_SCHEMA_PATH, the schema the checker reads"
@@ -933,45 +939,50 @@ constexpr std::string_view kMuxGroupsKey = "\"mux_groups\":[32,32,8]";
 // alike (contracts/report-schema-key.md, FR-053).
 auto huntKeysInOrder() -> void
 {
-  const auto text = huntDocumentText(singleStageHunt());
-  const auto entryNode = nodeOpen(text, false);
-  const auto runNode = nodeOpen(text, true);
+  {
+    sg::test::RdctCase cJsonHuntKeys(
+        "harness_hunt_json_test", "json.hunt_keys", rdctFailures);
 
-  checkOrder(text, runNode, kRunKeys, "/hunt");
-  checkOrder(text, entryNode, kEntryKeys, "/benchmarks/0/hunt");
-  checkOrder(text,
-             elementOpen(text, entryNode, "entries"),
-             {"address",
-              "rate",
-              "cv",
-              "noisy",
-              "multiplexed",
-              "rank",
-              "correlation",
-              "slope",
-              "delta",
-              "topdownArea"},
-             "/benchmarks/0/hunt/entries/0");
-  checkOrder(text,
-             elementOpen(text, entryNode, "skipped"),
-             {"address", "kind"},
-             "/benchmarks/0/hunt/skipped/0");
-  checkOrder(text,
-             elementOpen(text, runNode, "stages"),
-             {"first", "count", "repeats"},
-             "/hunt/stages/0");
+    const auto text = huntDocumentText(singleStageHunt());
+    const auto entryNode = nodeOpen(text, false);
+    const auto runNode = nodeOpen(text, true);
 
-  const auto root = keysOf(text, 0);
-  const auto benchmarks = text.find("\"benchmarks\":[");
-  check(benchmarks != std::string_view::npos,
-        "the document carries benchmarks");
-  const auto entryKeys = keysOf(text, text.find('{', benchmarks));
-  checked(!root.empty() && root.back() == "hunt",
-          "hunt stands last among the root keys");
-  checked(!entryKeys.empty() && entryKeys.back() == "hunt",
-          "hunt stands last among the keys of the entry node");
-  check(occurrences(text, kHuntOpen) == 2,
-        "the document carries exactly the two hunt nodes");
+    checkOrder(text, runNode, kRunKeys, "/hunt");
+    checkOrder(text, entryNode, kEntryKeys, "/benchmarks/0/hunt");
+    checkOrder(text,
+               elementOpen(text, entryNode, "entries"),
+               {"address",
+                "rate",
+                "cv",
+                "noisy",
+                "multiplexed",
+                "rank",
+                "correlation",
+                "slope",
+                "delta",
+                "topdownArea"},
+               "/benchmarks/0/hunt/entries/0");
+    checkOrder(text,
+               elementOpen(text, entryNode, "skipped"),
+               {"address", "kind"},
+               "/benchmarks/0/hunt/skipped/0");
+    checkOrder(text,
+               elementOpen(text, runNode, "stages"),
+               {"first", "count", "repeats"},
+               "/hunt/stages/0");
+
+    const auto root = keysOf(text, 0);
+    const auto benchmarks = text.find("\"benchmarks\":[");
+    check(benchmarks != std::string_view::npos,
+          "the document carries benchmarks");
+    const auto entryKeys = keysOf(text, text.find('{', benchmarks));
+    checked(!root.empty() && root.back() == "hunt",
+            "hunt stands last among the root keys");
+    checked(!entryKeys.empty() && entryKeys.back() == "hunt",
+            "hunt stands last among the keys of the entry node");
+    check(occurrences(text, kHuntOpen) == 2,
+          "the document carries exactly the two hunt nodes");
+  }
 }
 
 // One field-by-field round trip through `loadReport`, with the three null
@@ -979,93 +990,98 @@ auto huntKeysInOrder() -> void
 // a null rank.
 auto huntRoundTrip() -> void
 {
-  const auto hunted = singleStageHunt();
-  const auto written = writeReportDocument(&hunted);
-  const auto text = documentText();
-
-  // `null` stands for what is absent; the key never stands away (I-7).
-  check(text.find("\"budget\":null") != std::string::npos,
-        "an absent budget is written as null");
-  check(text.find("\"estimate_ns\":null") != std::string::npos,
-        "an absent estimate is written as null");
-  check(text.find("\"rank\":null") != std::string::npos,
-        "an unranked event is written with a null rank");
-
-  // The three rank figures the scripted run never stamps: every row carries
-  // the keys, null for the figure the run measured none of (FR-030, PC-5).
-  for (const std::string_view key :
-       {"\"correlation\":null", "\"slope\":null", "\"delta\":null"})
   {
-    checked(occurrences(text, key) == hunted.entry.entries.size(),
+    sg::test::RdctCase cJsonRoundTrip(
+        "harness_hunt_json_test", "json.round_trip", rdctFailures);
+
+    const auto hunted = singleStageHunt();
+    const auto written = writeReportDocument(&hunted);
+    const auto text = documentText();
+
+    // `null` stands for what is absent; the key never stands away (I-7).
+    check(text.find("\"budget\":null") != std::string::npos,
+          "an absent budget is written as null");
+    check(text.find("\"estimate_ns\":null") != std::string::npos,
+          "an absent estimate is written as null");
+    check(text.find("\"rank\":null") != std::string::npos,
+          "an unranked event is written with a null rank");
+
+    // The three rank figures the scripted run never stamps: every row carries
+    // the keys, null for the figure the run measured none of (FR-030, PC-5).
+    for (const std::string_view key :
+         {"\"correlation\":null", "\"slope\":null", "\"delta\":null"})
+    {
+      checked(occurrences(text, key) == hunted.entry.entries.size(),
             "every rank row writes the key, null for a figure the run did "
             "not measure: "
                 + std::string(key));
-  }
-
-  const auto loaded = sg::loadReport(scratchDocument);
-  if (!loaded.has_value()) {
-    failed("the hunt document refuses to load: " + loaded.error());
-  }
-  const auto& run = *loaded->hunt;
-  const auto& entry = *loaded->results.front().hunt;
-  checked(!run.options.budget.has_value(),
-          "the null budget reads back as nothing");
-  checked(!run.estimateNs.has_value(),
-          "the null estimate reads back as nothing");
-  checked(run.selection == hunted.run.selection,
-          "the selection text reads back whole: " + run.selection);
-  checked(run.passes == hunted.run.passes && run.method == hunted.run.method,
-          "the pass count and the settled method read back");
-  checked(run.plannedAddresses.size() == kColumns
-              && run.ranEvents == hunted.run.ranEvents
-              && run.stageTwoEvents == 0,
-          "the planned, ran and stage-two counts read back");
-  checked(entry.entries.size() == hunted.entry.entries.size()
-              && entry.skipped.size() == hunted.entry.skipped.size(),
-          "the rank table and the skipped list read back with their length");
-  checked(!entry.entries.empty() && entry.entries.front().rank == 1
-              && sg::test::sameValue(entry.entries.front().rate,
-                                     hunted.entry.entries.front().rate),
-          "the top event reads back its rank and its rate");
-
-  auto noisy = std::vector<std::size_t> {};
-  auto unranked = std::vector<std::size_t> {};
-  for (std::size_t row = 0; row < entry.entries.size(); ++row) {
-    if (!entry.entries[row].rank.has_value()) {
-      unranked.push_back(row);
     }
-    if (entry.entries[row].noisy) {
-      noisy.push_back(row);
+
+    const auto loaded = sg::loadReport(scratchDocument);
+    if (!loaded.has_value()) {
+      failed("the hunt document refuses to load: " + loaded.error());
     }
-  }
-  checked(!noisy.empty(), "a noisy event reads back marked noisy");
-  for (const auto row : noisy) {
-    checked(!entry.entries[row].rank.has_value(),
-            "a noisy event reads back with a null rank");
-  }
-  const auto lone = std::ranges::find(
-      entry.entries, hunted.loneAddress, &sg::hunt::RankedEvent::address);
-  checked(lone != entry.entries.end() && !lone->rank.has_value(),
-          "an unrepeated event reads back with a null rank");
-  checked(unranked.size() >= noisy.size() + 2,
-          "the record carries more than one null rank");
+    const auto& run = *loaded->hunt;
+    const auto& entry = *loaded->results.front().hunt;
+    checked(!run.options.budget.has_value(),
+            "the null budget reads back as nothing");
+    checked(!run.estimateNs.has_value(),
+            "the null estimate reads back as nothing");
+    checked(run.selection == hunted.run.selection,
+            "the selection text reads back whole: " + run.selection);
+    checked(run.passes == hunted.run.passes && run.method == hunted.run.method,
+            "the pass count and the settled method read back");
+    checked(run.plannedAddresses.size() == kColumns
+                && run.ranEvents == hunted.run.ranEvents
+                && run.stageTwoEvents == 0,
+            "the planned, ran and stage-two counts read back");
+    checked(entry.entries.size() == hunted.entry.entries.size()
+                && entry.skipped.size() == hunted.entry.skipped.size(),
+            "the rank table and the skipped list read back with their length");
+    checked(!entry.entries.empty() && entry.entries.front().rank == 1
+                && sg::test::sameValue(entry.entries.front().rate,
+                                       hunted.entry.entries.front().rate),
+            "the top event reads back its rank and its rate");
 
-  // The column that measured and gapped stands in both lists at once (D-10).
-  checked(std::any_of(entry.skipped.begin(),
-                      entry.skipped.end(),
-                      [&](const sg::hunt::SkippedEvent& skip)
-                      {
-                        return skip.kind == sg::hunt::SkippedKind::GAP
-                            && std::any_of(
-                                   entry.entries.begin(),
-                                   entry.entries.end(),
-                                   [&](const sg::hunt::RankedEvent& row)
-                                   { return row.address == skip.address; });
-                      }),
-          "the address that measured and gapped stands in both lists");
+    auto noisy = std::vector<std::size_t> {};
+    auto unranked = std::vector<std::size_t> {};
+    for (std::size_t row = 0; row < entry.entries.size(); ++row) {
+      if (!entry.entries[row].rank.has_value()) {
+        unranked.push_back(row);
+      }
+      if (entry.entries[row].noisy) {
+        noisy.push_back(row);
+      }
+    }
+    checked(!noisy.empty(), "a noisy event reads back marked noisy");
+    for (const auto row : noisy) {
+      checked(!entry.entries[row].rank.has_value(),
+              "a noisy event reads back with a null rank");
+    }
+    const auto lone = std::ranges::find(
+        entry.entries, hunted.loneAddress, &sg::hunt::RankedEvent::address);
+    checked(lone != entry.entries.end() && !lone->rank.has_value(),
+            "an unrepeated event reads back with a null rank");
+    checked(unranked.size() >= noisy.size() + 2,
+            "the record carries more than one null rank");
 
-  check(sg::test::sameReport(written, *loaded),
-        "every field of both hunt records survives the round trip");
+    // The column that measured and gapped stands in both lists at once (D-10).
+    checked(std::any_of(entry.skipped.begin(),
+                        entry.skipped.end(),
+                        [&](const sg::hunt::SkippedEvent& skip)
+                        {
+                          return skip.kind == sg::hunt::SkippedKind::GAP
+                              && std::any_of(
+                                     entry.entries.begin(),
+                                     entry.entries.end(),
+                                     [&](const sg::hunt::RankedEvent& row)
+                                     { return row.address == skip.address; });
+                        }),
+            "the address that measured and gapped stands in both lists");
+
+    check(sg::test::sameReport(written, *loaded),
+          "every field of both hunt records survives the round trip");
+  }
 }
 
 // The rows of contracts/hunt-json.md's reader table, each planted into the
@@ -1408,21 +1424,26 @@ const auto kPlants = std::vector<Plant> {
 // (hard rule 7, FR-051).
 auto readerRefusals() -> void
 {
-  const auto hunted = singleStageHunt();
-  static_cast<void>(writeReportDocument(&hunted));
-  const auto text = documentText();
-  for (const auto& plant : kPlants) {
-    sg::test::writeText(scratchDocument, planted(text, plant));
-    const auto answer = sg::loadReport(scratchDocument);
-    if (answer.has_value()) {
-      failed("the reader accepted " + std::string(plant.what));
+  {
+    sg::test::RdctCase cJsonReaderRefusals(
+        "harness_hunt_json_test", "json.reader_refusals", rdctFailures);
+
+    const auto hunted = singleStageHunt();
+    static_cast<void>(writeReportDocument(&hunted));
+    const auto text = documentText();
+    for (const auto& plant : kPlants) {
+      sg::test::writeText(scratchDocument, planted(text, plant));
+      const auto answer = sg::loadReport(scratchDocument);
+      if (answer.has_value()) {
+        failed("the reader accepted " + std::string(plant.what));
+      }
+      checked(answer.error().find(plant.pointer) != std::string::npos,
+              "the refusal of " + std::string(plant.what) + " names "
+                  + std::string(plant.pointer) + ": " + answer.error());
+      checked(answer.error().find(plant.message) != std::string::npos,
+              "the refusal of " + std::string(plant.what) + " says '"
+                  + std::string(plant.message) + "': " + answer.error());
     }
-    checked(answer.error().find(plant.pointer) != std::string::npos,
-            "the refusal of " + std::string(plant.what) + " names "
-                + std::string(plant.pointer) + ": " + answer.error());
-    checked(answer.error().find(plant.message) != std::string::npos,
-            "the refusal of " + std::string(plant.what) + " says '"
-                + std::string(plant.message) + "': " + answer.error());
   }
 }
 
@@ -1432,35 +1453,41 @@ auto readerRefusals() -> void
 // before.
 auto areaKeyStandsAfterDelta() -> void
 {
-  constexpr std::string_view kKey = "\"topdownArea\":";
-  constexpr std::string_view kPath =
-      "\"topdownArea\":\"backend_bound > memory_bound\"";
-  const auto text = huntDocumentText(singleStageHunt());
-  const auto first = elementOpen(text, nodeOpen(text, false), "entries");
-  const auto delta = keyStart(text, first, "delta");
-  const auto area = text.find(kPath, first);
-  checked(area != std::string_view::npos,
-          "the stamped row writes the area path the record holds");
-  checked(delta != std::string_view::npos && delta < area,
-          "the area key stands after the delta of the stamped row");
-  const auto closed = area + kPath.size();
-  checked(closed < text.size() && text[closed] == '}',
-          "the area key stands last, so the stamped row closes on it");
-  checked(occurrences(text, kKey) == 1,
-          "the document carries one area key, for the one row that holds one");
+  {
+    sg::test::RdctCase cJsonAreaAfterDelta(
+        "harness_hunt_json_test", "json.area_after_delta", rdctFailures);
 
-  const auto second = text.find('{', valueEnd(text, first));
-  checked(second != std::string_view::npos,
-          "the array holds the row that stands beside the stamped one");
-  const auto secondEnd = valueEnd(text, second);
-  checked(text.substr(second, secondEnd - second).find(kKey)
-              == std::string_view::npos,
-          "the row that names no area writes no area key");
-  const auto other =
-      keyStart(text, second, "delta") + std::string_view("\"delta\":").size();
-  const auto otherEnd = valueEnd(text, other);
-  checked(otherEnd < text.size() && text[otherEnd] == '}',
-          "the row that names no area keeps the bytes it closed on before");
+    constexpr std::string_view kKey = "\"topdownArea\":";
+    constexpr std::string_view kPath =
+        "\"topdownArea\":\"backend_bound > memory_bound\"";
+    const auto text = huntDocumentText(singleStageHunt());
+    const auto first = elementOpen(text, nodeOpen(text, false), "entries");
+    const auto delta = keyStart(text, first, "delta");
+    const auto area = text.find(kPath, first);
+    checked(area != std::string_view::npos,
+            "the stamped row writes the area path the record holds");
+    checked(delta != std::string_view::npos && delta < area,
+            "the area key stands after the delta of the stamped row");
+    const auto closed = area + kPath.size();
+    checked(closed < text.size() && text[closed] == '}',
+            "the area key stands last, so the stamped row closes on it");
+    checked(
+        occurrences(text, kKey) == 1,
+        "the document carries one area key, for the one row that holds one");
+
+    const auto second = text.find('{', valueEnd(text, first));
+    checked(second != std::string_view::npos,
+            "the array holds the row that stands beside the stamped one");
+    const auto secondEnd = valueEnd(text, second);
+    checked(text.substr(second, secondEnd - second).find(kKey)
+                == std::string_view::npos,
+            "the row that names no area writes no area key");
+    const auto other =
+        keyStart(text, second, "delta") + std::string_view("\"delta\":").size();
+    const auto otherEnd = valueEnd(text, other);
+    checked(otherEnd < text.size() && text[otherEnd] == '}',
+            "the row that names no area keeps the bytes it closed on before");
+  }
 }
 
 // A document with no hunt keys loads with both members empty, and a document
@@ -1583,53 +1610,59 @@ auto twoStageDocument() -> void
 // reported as findings naming the pointer (FR-053, T047).
 auto schemaConformance() -> void
 {
-  const auto text = huntDocumentText(singleStageHunt());
-  check(text.starts_with("{\"schemaVersion\":\"1.17\""),
+  {
+    sg::test::RdctCase cJsonSchemaKeys(
+        "harness_hunt_json_test", "json.schema_keys", rdctFailures);
+
+    const auto text = huntDocumentText(singleStageHunt());
+    check(text.starts_with("{\"schemaVersion\":\"1.17\""),
         "the hunt document stamps the minor 1.17 the writer carries, the "
         "minor that writes null figures for a refused metric column, one "
         "past the 1.16 of specs/048-hwlat-probe (FR-020, FR-023, "
         "specs/039 FR-032, specs/037 FR-005, specs/043 FR-006, "
         "specs/042-topdown FR-036, specs/046-hunter-topdown FR-020, "
         "specs/041-counter-probe FR-051)");
-  const auto clean = sg::detail::checkReport(SG_SCHEMA_PATH, text);
-  if (!clean.has_value()) {
-    failed("the hunt document disagrees with the schema: " + clean.error());
-  }
+    const auto clean = sg::detail::checkReport(SG_SCHEMA_PATH, text);
+    if (!clean.has_value()) {
+      failed("the hunt document disagrees with the schema: " + clean.error());
+    }
 
-  const auto order =
-      sg::detail::checkReport(SG_SCHEMA_PATH, swapped(text, "norm", "rank"));
-  if (order.has_value()) {
-    fail("a hunt node with its keys out of x-order passes the schema");
-  }
-  checked(order.error().find("/hunt/norm") != std::string::npos
-              && order.error().find("stands out of the order the schema states")
-                  != std::string::npos,
-          "the out-of-order finding names the pointer: " + order.error());
+    const auto order =
+        sg::detail::checkReport(SG_SCHEMA_PATH, swapped(text, "norm", "rank"));
+    if (order.has_value()) {
+      fail("a hunt node with its keys out of x-order passes the schema");
+    }
+    checked(
+        order.error().find("/hunt/norm") != std::string::npos
+            && order.error().find("stands out of the order the schema states")
+                != std::string::npos,
+        "the out-of-order finding names the pointer: " + order.error());
 
-  const auto outsideRun = sg::detail::checkReport(
-      SG_SCHEMA_PATH, inserted(text, "run", "\"extra\":true,"));
-  if (outsideRun.has_value()) {
-    fail("a key outside the closed run node passes the schema");
-  }
-  checked(outsideRun.error().find("/hunt/extra") != std::string::npos,
-          "the key outside the closed run node names its pointer: "
-              + outsideRun.error());
+    const auto outsideRun = sg::detail::checkReport(
+        SG_SCHEMA_PATH, inserted(text, "run", "\"extra\":true,"));
+    if (outsideRun.has_value()) {
+      fail("a key outside the closed run node passes the schema");
+    }
+    checked(outsideRun.error().find("/hunt/extra") != std::string::npos,
+            "the key outside the closed run node names its pointer: "
+                + outsideRun.error());
 
-  const auto outsideEntry = sg::detail::checkReport(
-      SG_SCHEMA_PATH, inserted(text, "hunt", "\"extra\":true,"));
-  if (outsideEntry.has_value()) {
-    fail("a key outside the closed entry node passes the schema");
-  }
-  checked(outsideEntry.error().find("/benchmarks/0/hunt/extra")
-              != std::string::npos,
-          "the key outside the closed entry node names its pointer: "
-              + outsideEntry.error());
+    const auto outsideEntry = sg::detail::checkReport(
+        SG_SCHEMA_PATH, inserted(text, "hunt", "\"extra\":true,"));
+    if (outsideEntry.has_value()) {
+      fail("a key outside the closed entry node passes the schema");
+    }
+    checked(outsideEntry.error().find("/benchmarks/0/hunt/extra")
+                != std::string::npos,
+            "the key outside the closed entry node names its pointer: "
+                + outsideEntry.error());
 
-  static_cast<void>(writeReportDocument(nullptr));
-  const auto plain = sg::detail::checkReport(SG_SCHEMA_PATH, documentText());
-  if (!plain.has_value()) {
-    failed("the hunt-less document disagrees with the schema: "
-           + plain.error());
+    static_cast<void>(writeReportDocument(nullptr));
+    const auto plain = sg::detail::checkReport(SG_SCHEMA_PATH, documentText());
+    if (!plain.has_value()) {
+      failed("the hunt-less document disagrees with the schema: "
+             + plain.error());
+    }
   }
 }
 
@@ -1702,60 +1735,65 @@ auto captureNoHuntRun() -> void
 // values that state which build wrote the file.
 auto noHuntBytesMatchCapture() -> void
 {
-  std::remove(captureDocument.c_str());
-  std::remove(captureConsole.c_str());
-  const auto command = "\"" + selfPath + "\" " + kCaptureMode + " \""
-      + scratchPrefix + "\" 2>/dev/null";
-  auto output = std::string {};
-  FILE* const pipe = popen(command.c_str(), "r");
-  if (pipe == nullptr) {
-    fail("cannot start the capture child");
-  }
-  auto line = std::array<char, 256> {};
-  while (fgets(line.data(), static_cast<int>(line.size()), pipe) != nullptr) {
-    output += line.data();
-  }
-  const int pipeStatus = pclose(pipe);
-  check(WIFEXITED(pipeStatus) && WEXITSTATUS(pipeStatus) == 0,
-        "the capture child ran the run");
-  auto document = sg::test::readText(captureDocument);
-  auto console = sg::test::readText(captureConsole);
-  std::remove(captureDocument.c_str());
-  std::remove(captureConsole.c_str());
+  {
+    sg::test::RdctCase cJsonNoHuntBytes(
+        "harness_hunt_json_test", "json.no_hunt_bytes", rdctFailures);
 
-  const auto wantDocument = sg::test::readText(dataPath(kCommittedDocument));
-  const auto wantConsole =
-      reportRegion(sg::test::readText(dataPath(kCommittedConsole)));
-  checked(!document.empty() && !console.empty() && !wantDocument.empty(),
+    std::remove(captureDocument.c_str());
+    std::remove(captureConsole.c_str());
+    const auto command = "\"" + selfPath + "\" " + kCaptureMode + " \""
+        + scratchPrefix + "\" 2>/dev/null";
+    auto output = std::string {};
+    FILE* const pipe = popen(command.c_str(), "r");
+    if (pipe == nullptr) {
+      fail("cannot start the capture child");
+    }
+    auto line = std::array<char, 256> {};
+    while (fgets(line.data(), static_cast<int>(line.size()), pipe) != nullptr) {
+      output += line.data();
+    }
+    const int pipeStatus = pclose(pipe);
+    check(WIFEXITED(pipeStatus) && WEXITSTATUS(pipeStatus) == 0,
+          "the capture child ran the run");
+    auto document = sg::test::readText(captureDocument);
+    auto console = sg::test::readText(captureConsole);
+    std::remove(captureDocument.c_str());
+    std::remove(captureConsole.c_str());
+
+    const auto wantDocument = sg::test::readText(dataPath(kCommittedDocument));
+    const auto wantConsole =
+        reportRegion(sg::test::readText(dataPath(kCommittedConsole)));
+    checked(!document.empty() && !console.empty() && !wantDocument.empty(),
           "the capture child left a document, a console and two captures to "
           "compare: status line '"
               + output + "'");
-  checked(
-      output == "status=0\n",
-      "a run with no --hunt exits the status the capture states: " + output);
-  check(console.find("hunt") == std::string::npos,
-        "a run with no --hunt prints no hunt line");
-  check(document.find("\"hunt\"") == std::string::npos,
-        "a run with no --hunt writes no hunt key");
+    checked(
+        output == "status=0\n",
+        "a run with no --hunt exits the status the capture states: " + output);
+    check(console.find("hunt") == std::string::npos,
+          "a run with no --hunt prints no hunt line");
+    check(document.find("\"hunt\"") == std::string::npos,
+          "a run with no --hunt writes no hunt key");
 
-  // shortcut: the three masked values state the build and the host that wrote
-  // the file; each says nothing about the run that wrote it. Upgrade when the
-  // capture is regenerated per build.
-  if (identityMasked(document) != identityMasked(wantDocument)) {
-    failed(
+    // shortcut: the three masked values state the build and the host that wrote
+    // the file; each says nothing about the run that wrote it. Upgrade when the
+    // capture is regenerated per build.
+    if (identityMasked(document) != identityMasked(wantDocument)) {
+      failed(
         "the document of a run with no --hunt is not the capture bytes: " "got "
                                                                           "'"
         + document.substr(0, 240) + "' want '" + wantDocument.substr(0, 240)
         + "'");
-  }
-  if (identityMasked(console) != identityMasked(wantConsole)) {
-    failed("the console of a run with no --hunt is not the captured console: "
+    }
+    if (identityMasked(console) != identityMasked(wantConsole)) {
+      failed("the console of a run with no --hunt is not the captured console: "
            "got '" + identityMasked(console) + "' want '"
            + identityMasked(wantConsole) + "'");
-  }
-  check(wantDocument.find("\"hunt\"") == std::string::npos,
+    }
+    check(wantDocument.find("\"hunt\"") == std::string::npos,
         "the committed capture holds no hunt key, as a pre-feature document "
         "must");
+  }
 }
 
 // The four keys of specs/033 in the `x-order` the schema states, beside the
@@ -1764,6 +1802,8 @@ auto noHuntBytesMatchCapture() -> void
 // FR-022, SC-006).
 auto budgetKeysInOrder() -> void
 {
+  sg::test::RdctCase rdctCase(
+      "harness_hunt_json_test", "json.budget_keys", rdctFailures);
   const auto text = huntDocumentText(budgetedHunt());
   checkOrder(text, nodeOpen(text, true), budgetedRunKeys(), "/hunt");
   for (const std::string_view key :
@@ -1786,6 +1826,8 @@ auto budgetKeysInOrder() -> void
 // `0.5e` (033 FR-020, FR-021, R-11).
 auto budgetRoundTrip() -> void
 {
+  sg::test::RdctCase rdctCase(
+      "harness_hunt_json_test", "json.budget_round_trip", rdctFailures);
   const auto bounded = budgetedHunt();
   const auto written = writeReportDocument(&bounded);
   const auto text = documentText();
@@ -1904,6 +1946,8 @@ auto capRoundTrip() -> void
 // SC-006).
 auto budgetBytesStand() -> void
 {
+  sg::test::RdctCase rdctCase(
+      "harness_hunt_json_test", "json.no_budget_keys", rdctFailures);
   const auto bounded = budgetedHunt();
   const auto unbounded = singleStageHunt();
   const auto scripted = scriptedReportRun();
@@ -2133,6 +2177,7 @@ struct Scenario
 
 auto main(const int argc, char** argv) -> int
 {
+  sg::test::RdctFallback rdctFallback;
   selfPath =
       argc > 0 && argv[0] != nullptr ? argv[0] : "harness_hunt_json_test";
   adoptScratch("harness_hunt_json_" + std::to_string(getpid()) + "_");
@@ -2168,6 +2213,9 @@ auto main(const int argc, char** argv) -> int
     const std::string_view mode = argv[1];
     for (const auto& scenario : list) {
       if (scenario.name == mode) {
+        // The registered no-hunt entry repeats one scenario of the full list.
+        // Its line belongs to the full list run, so this entry prints none.
+        const sg::test::RdctQuiet quiet;
         scenario.body();
         return 0;
       }

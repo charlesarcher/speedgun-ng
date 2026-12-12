@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Use case file",
+  "type": "object",
+  "required": [
+    "metadata",
+    "usecases"
+  ],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "required": [
+        "ownership",
+        "domain",
+        "version",
+        "last_updated"
+      ]
+    },
+    "usecases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "scope",
+          "actors",
+          "preconditions",
+          "trigger",
+          "main_flow",
+          "postconditions",
+          "relationships"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^SG-[A-Z]+-[A-Z]+-UC-\\d{3}$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "level": {
+            "enum": [
+              "summary",
+              "user-goal",
+              "subfunction"
+            ]
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "proposed",
+              "approved",
+              "implemented",
+              "verified",
+              "deprecated"
+            ]
+          },
+          "provenance": {
+            "enum": [
+              "reverse-derived",
+              "industry-gap",
+              "original"
+            ]
+          },
+          "actors": {
+            "type": "object",
+            "required": [
+              "primary"
+            ]
+          },
+          "preconditions": {
+            "type": "array"
+          },
+          "trigger": {
+            "type": "string"
+          },
+          "main_flow": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "step",
+                "actor",
+                "action"
+              ]
+            }
+          },
+          "extensions": {
+            "type": "array"
+          },
+          "postconditions": {
+            "type": "object",
+            "required": [
+              "success",
+              "failure"
+            ]
+          },
+          "relationships": {
+            "type": "object",
+            "required": [
+              "derives_from",
+              "derived_by",
+              "includes",
+              "extends",
+              "extended_by",
+              "satisfies_requirements"
+            ]
+          },
+          "tags": {
+            "type": "array"
+          }
+        }
+      }
+    }
+  }
+}

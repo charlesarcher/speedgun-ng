@@ -402,9 +402,12 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+#include "detail/rdct_case.hpp"
+
 #if __has_include("detail/options.hpp")
 #  include "detail/options.hpp"
 #else
+
 namespace sg::detail
 {
 // The scan result of E-06 as a placeholder, so the declaration below is
@@ -1237,6 +1240,8 @@ auto oneFaultLine(const Run& run,
 
 auto anOptionFileLineSetsItsOption() -> void
 {
+  sg::test::RdctCase cFileComment(
+      "harness_cli_sources_test", "cli.file_comment", failures);
   // One option per line in long spelling without the leading dashes, as
   // `name=value`, beside a comment and two blank lines that set nothing
   // (FR-029, FR-030). The two option lines stand in the reverse of table
@@ -2070,13 +2075,18 @@ auto aGoodLineOfALowerSourceYieldsAndDrops() -> void
           "the content of the words stands over the content of the file "
           "(FR-037, FR-050)");
   }
-  const Gathered method =
-      gatherFile({"--metric-method=auto"}, "metric-method=passes\n");
-  if (method.settled.has_value()) {
-    check(method.settled->options.metricMethod
-              == sg::MetricMethod::AUTO,
+  {
+    sg::test::RdctCase cMethodPrecedence(
+        "harness_cli_sources_test", "sources.method_precedence", failures);
+    const Gathered method =
+        gatherFile({"--metric-method=auto"}, "metric-method=passes\n");
+    check(method.settled.has_value()
+              && method.settled->options.metricMethod
+                  == sg::MetricMethod::AUTO,
           "the method of the words stands over the method of the file "
           "(FR-037)");
+    check(sg::BenchmarkResult {}.metricMethod == sg::MetricMethod::AUTO,
+          "a run that names no method settles the default auto value");
   }
   const Gathered pair = gatherFile({"--compare=top.json,below.json"},
                                    "compare=below.json,under.json\n");
@@ -3171,9 +3181,13 @@ auto aWordOfTwoValuesFaultsTheEntry() -> void
   oneFaultLine(runEntryWithEnv({}, {"SPEEDGUN_PLACEMENT=a\nb"}),
                "a break of the placement variable (FR-027, FR-046, SC-003)",
                {"SPEEDGUN_PLACEMENT: ", "--placement", "a\\nb"});
-  oneFaultLine(runEntry({"--metric-method=a\nb"}),
-               "a break of the metric-method word (FR-033, SC-003)",
-               {"--metric-method", "a\\nb"});
+  {
+    sg::test::RdctCase cMethodRefusal(
+        "harness_cli_sources_test", "sources.method_refusal", failures);
+    oneFaultLine(runEntry({"--metric-method=a\nb"}),
+                 "a break of the metric-method word (FR-033, SC-003)",
+                 {"--metric-method", "a\\nb"});
+  }
   oneFaultLine(runEntry({"--filter=(\n"}),
                "a break of the filter expression (FR-051, SC-003)",
                {"--filter"});
@@ -3363,36 +3377,132 @@ auto main(int argc, char** argv) -> int
   // The two gate fixtures of the rules-file case stand under the directory
   // the test registration names (FR-063, FR-066).
   const std::string data = argc > 1 ? argv[1] : std::string();
-  theUnknownOptionNamesTheText();
-  theNearestNameRidesTheUnknownLine();
-  theAmbiguousPrefixNamesBothCandidates();
-  theMissingValueNamesTheOption();
-  theShortOptionAnswersTheUnknownLine();
-  theFlaggedRowsAnswerTheirEnvironmentName();
-  theUnflaggedRowsCarryNoEnvironmentName();
-  aRepeatableSplitsOnItsItems();
+  {
+    sg::test::RdctCase rdctCase1(
+        "harness_cli_sources_test", "cli.unknown_name", failures);
+    theUnknownOptionNamesTheText();
+  }
+  {
+    sg::test::RdctCase rdctCase2(
+        "harness_cli_sources_test", "cli.nearest_name", failures);
+    theNearestNameRidesTheUnknownLine();
+  }
+  {
+    sg::test::RdctCase rdctCase3(
+        "harness_cli_sources_test", "cli.ambiguous", failures);
+    theAmbiguousPrefixNamesBothCandidates();
+  }
+  {
+    sg::test::RdctCase rdctCase4(
+        "harness_cli_sources_test", "cli.missing_value", failures);
+    theMissingValueNamesTheOption();
+  }
+  {
+    sg::test::RdctCase rdctCase5(
+        "harness_cli_sources_test", "cli.no_short", failures);
+    theShortOptionAnswersTheUnknownLine();
+  }
+  {
+    sg::test::RdctCase rdctCase6(
+        "harness_cli_sources_test", "cli.env_names", failures);
+    theFlaggedRowsAnswerTheirEnvironmentName();
+  }
+  {
+    sg::test::RdctCase rdctCase7(
+        "harness_cli_sources_test", "cli.env_unflagged", failures);
+    theUnflaggedRowsCarryNoEnvironmentName();
+  }
+  {
+    sg::test::RdctCase rdctCase8(
+        "harness_cli_sources_test", "cli.env_repeatable", failures);
+    aRepeatableSplitsOnItsItems();
+  }
   anItemReachesTheCommandLineRule();
-  theFourFlagWordsAndTheirRefusal();
-  anUnknownVariableChangesNothing();
+  {
+    sg::test::RdctCase rdctCase9(
+        "harness_cli_sources_test", "cli.env_flags", failures);
+    theFourFlagWordsAndTheirRefusal();
+  }
+  {
+    sg::test::RdctCase rdctCase10(
+        "harness_cli_sources_test", "cli.env_unknown", failures);
+    anUnknownVariableChangesNothing();
+  }
   aRefusedValueNamesTheVariableAndTheReaderLine();
-  theInterleaveVariableTurnsTheOptionOn();
-  theEnvironmentPercentilePairStandsTogether();
+  {
+    sg::test::RdctCase rdctCase11(
+        "harness_cli_sources_test", "cli.env_interleave", failures);
+    theInterleaveVariableTurnsTheOptionOn();
+  }
+  {
+    sg::test::RdctCase rdctCase12(
+        "harness_cli_sources_test", "cli.env_pair", failures);
+    theEnvironmentPercentilePairStandsTogether();
+  }
   aCommandLineHalfLeavesThePairApart();
-  anOptionFileLineSetsItsOption();
-  aRefusedNameNamesItsLine();
-  anUnknownNameNamesItsLine();
-  aSecondOptionsNamesTheOption();
-  aRepeatableAccumulatesInOrder();
+  {
+    sg::test::RdctCase rdctCase13(
+        "harness_cli_sources_test", "cli.file_line", failures);
+    anOptionFileLineSetsItsOption();
+  }
+  {
+    sg::test::RdctCase rdctCase14(
+        "harness_cli_sources_test", "cli.file_name", failures);
+    aRefusedNameNamesItsLine();
+  }
+  {
+    sg::test::RdctCase rdctCase15(
+        "harness_cli_sources_test", "cli.file_unknown", failures);
+    anUnknownNameNamesItsLine();
+  }
+  {
+    sg::test::RdctCase rdctCase16(
+        "harness_cli_sources_test", "cli.file_second", failures);
+    aSecondOptionsNamesTheOption();
+  }
+  {
+    sg::test::RdctCase rdctCaseRepeatableJoin(
+        "harness_cli_sources_test", "cli.repeatable_join", failures);
+    aRepeatableAccumulatesInOrder();
+  }
   aFlagLineReachesTheFlagReader();
-  aFileValueReachesTheReader();
-  anUnreadableFileAnswersOneLine();
-  theThreeSourcesSettleInOrder();
-  aHigherSourceReplacesTheWholeList();
+  {
+    sg::test::RdctCase rdctCase17(
+        "harness_cli_sources_test", "cli.file_value", failures);
+    aFileValueReachesTheReader();
+  }
+  {
+    sg::test::RdctCase rdctCase18(
+        "harness_cli_sources_test", "cli.file_unreadable", failures);
+    anUnreadableFileAnswersOneLine();
+  }
+  {
+    sg::test::RdctCase cPrecedence(
+        "harness_cli_sources_test", "sources.precedence", failures);
+    theThreeSourcesSettleInOrder();
+  }
+  {
+    sg::test::RdctCase rdctCase19(
+        "harness_cli_sources_test", "cli.replace_list", failures);
+    aHigherSourceReplacesTheWholeList();
+  }
   theRuleListReplacesAcrossSources();
-  aFileLineThatStartsWithADashNamesItsText();
-  aRequiredArgumentLineWithoutAnEqualsNamesTheOption();
+  {
+    sg::test::RdctCase rdctCase20(
+        "harness_cli_sources_test", "cli.file_dash", failures);
+    aFileLineThatStartsWithADashNamesItsText();
+  }
+  {
+    sg::test::RdctCase rdctCase21(
+        "harness_cli_sources_test", "cli.file_missing_eq", failures);
+    aRequiredArgumentLineWithoutAnEqualsNamesTheOption();
+  }
   aCommandLineOnlyRunDisclosesNothing();
-  theEnvironmentSwitchLeavesTheProcessNamesUnread();
+  {
+    sg::test::RdctCase rdctCase22(
+        "harness_cli_sources_test", "cli.env_off", failures);
+    theEnvironmentSwitchLeavesTheProcessNamesUnread();
+  }
   theThreadListFaultStandsAtTheScan();
   aWordOfDashesAloneNamesNoOption();
   aLowerSourceYieldsToTheCommandLine();
@@ -3401,7 +3511,11 @@ auto main(int argc, char** argv) -> int
   aBareSeedLineStandsForTheSeedZero();
   everyRowOfTheTableSettlesItsRow();
   aGoodLineOfALowerSourceYieldsAndDrops();
-  aShadowedBadValueStillNamesItsSource();
+  {
+    sg::test::RdctCase rdctCaseShadowedFault(
+        "harness_cli_sources_test", "cli.shadowed_fault", failures);
+    aShadowedBadValueStillNamesItsSource();
+  }
   aHeldValueOfALowerSourceNamesItsSource();
   anEmptyFilterWordSettlesTheRowItNames();
   aLowerPercentileListIsCountedAlone();
@@ -3409,7 +3523,11 @@ auto main(int argc, char** argv) -> int
   theBareFlagOfEverySourceSettlesItsRow();
   theFourRefusedRowsAnswerTheirOwnLines();
   theEnvironmentWalkReadsTheTableItIsGiven();
-  anEmptyEnvironmentValueIsRefused();
+  {
+    sg::test::RdctCase rdctCaseEmptyEnv(
+        "harness_cli_sources_test", "cli.empty_env", failures);
+    anEmptyEnvironmentValueIsRefused();
+  }
   aNumberWordBelowItsKindIsRefused();
   aControlByteReachesTheFaultEscaped();
   aFilterWithAControlByteRefusesOneLine();
@@ -3418,13 +3536,25 @@ auto main(int argc, char** argv) -> int
   everyRefusedRowLineFaultsTheEntry();
   aWordOfTwoValuesFaultsTheEntry();
   aSourceLineWithANulByteIsRefused();
-  oneWordTwiceKeepsTheLastWordOfOneSource();
-  thePercentilePairKeepsTheLastWordOfOneSource();
+  {
+    sg::test::RdctCase rdctCaseScalarSource(
+        "harness_cli_sources_test", "cli.scalar_source", failures);
+    oneWordTwiceKeepsTheLastWordOfOneSource();
+  }
+  {
+    sg::test::RdctCase rdctCasePercentileLast(
+        "harness_cli_sources_test", "cli.percentile_last", failures);
+    thePercentilePairKeepsTheLastWordOfOneSource();
+  }
   theLaterRulesFileOfOneSourceStands();
   aRulesLineBeforeItsRulesFileOfOneSourceJoins();
   anEmptyRulesFilePathIsRefused();
   eachLowerRulesPathOfOneSourceIsRead();
-  anEmptyPathWordFaultsTheEntry();
+  {
+    sg::test::RdctCase rdctCaseEmptyPath(
+        "harness_cli_sources_test", "cli.empty_path", failures);
+    anEmptyPathWordFaultsTheEntry();
+  }
   aLowerRulesPathIsReadUnderACommandLineRule();
   anEmptyCommandLineRulesFileSettlesTheList();
   aRulesFileOfOneSourceTurnsTheGateFail(data);

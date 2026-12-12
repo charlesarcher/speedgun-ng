@@ -29,10 +29,13 @@
 
 #include "detail/internal.hpp"
 #include "detail/percentiles.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/barrier.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters.hpp"
 #include "speedgun-ng/counters_fake.hpp"
+
+static int rdctFailures = 0;
 
 // GCC answers `__SANITIZE_THREAD__`; Clang answers `__has_feature`. The thread
 // sanitizer runtime defines the replaceable allocation operators itself, so a
@@ -123,7 +126,11 @@ auto sameValue(const double actual, const double expected) -> bool
 auto leastSampleCountOfEachPoint() -> void
 {
   check(sg::detail::minSamplesFor(50.0) == 2, "p50 needs two chunks");
-  check(sg::detail::minSamplesFor(90.0) == 10, "p90 needs ten chunks");
+  {
+    sg::test::RdctCase cPercentileMinSamples(
+        "harness_percentile_test", "percentile.min_samples", rdctFailures);
+    check(sg::detail::minSamplesFor(90.0) == 10, "p90 needs ten chunks");
+  }
   check(sg::detail::minSamplesFor(99.0) == 100, "p99 needs a hundred chunks");
   check(sg::detail::minSamplesFor(99.9) == 1000, "p99.9 needs a thousand");
   check(sg::detail::minSamplesFor(1.0) == 2, "p1 needs two chunks");
@@ -135,8 +142,12 @@ auto leastSampleCountOfEachPoint() -> void
 auto nearestRankOfASortedColumn() -> void
 {
   const std::vector<double> empty;
-  check(!sg::detail::percentileAt(empty, 50.0).available,
-        "an empty column answers nothing");
+  {
+    sg::test::RdctCase cPercentileNoChunk(
+        "harness_percentile_test", "percentile.no_chunk", rdctFailures);
+    check(!sg::detail::percentileAt(empty, 50.0).available,
+          "an empty column answers nothing");
+  }
 
   const std::vector<double> one {7.0};
   check(!sg::detail::percentileAt(one, 50.0).available,
@@ -149,16 +160,24 @@ auto nearestRankOfASortedColumn() -> void
 
   const std::vector<double> four {1.0, 2.0, 3.0, 4.0};
   const sg::PercentileValue mid = sg::detail::percentileAt(four, 50.0);
-  check(mid.available && sameValue(mid.value, 2.0),
-        "p50 of four names rank two");
+  {
+    sg::test::RdctCase cPercentileRankExact(
+        "harness_percentile_test", "percentile.rank_exact", rdctFailures);
+    check(mid.available && sameValue(mid.value, 2.0),
+          "p50 of four names rank two");
+  }
 
   const std::vector<double> ten {
       1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0};
   check(!sg::detail::percentileAt(ten, 99.0).available,
         "ten chunks cannot answer p99");
   const sg::PercentileValue high = sg::detail::percentileAt(ten, 90.0);
-  check(high.available && sameValue(high.value, 9.0),
-        "p90 of ten names rank nine");
+  {
+    sg::test::RdctCase cPercentileHoldsChunk(
+        "harness_percentile_test", "percentile.holds_chunk", rdctFailures);
+    check(high.available && sameValue(high.value, 9.0),
+          "p90 of ten names rank nine");
+  }
   const sg::PercentileValue top = sg::detail::percentileAt(ten, 99.9);
   check(!top.available, "ten chunks cannot answer p99.9");
 }
@@ -169,16 +188,24 @@ auto pointListDefaultsAndNormalizes() -> void
 {
   const std::vector<double> defaults =
       sg::detail::normalizePercentilePoints({});
-  check(defaults.size() == 4 && sameValue(defaults[0], 50.0)
-            && sameValue(defaults[1], 90.0) && sameValue(defaults[2], 99.0)
-            && sameValue(defaults[3], 99.9),
-        "the empty request answers with the four default points");
+  {
+    sg::test::RdctCase cPercentileDefaultPoints(
+        "harness_percentile_test", "percentile.default_points", rdctFailures);
+    check(defaults.size() == 4 && sameValue(defaults[0], 50.0)
+              && sameValue(defaults[1], 90.0) && sameValue(defaults[2], 99.0)
+              && sameValue(defaults[3], 99.9),
+          "the empty request answers with the four default points");
+  }
 
   const std::vector<double> stated =
       sg::detail::normalizePercentilePoints({99.0, 10.0, 99.0, 50.0});
-  check(stated.size() == 3 && sameValue(stated[0], 10.0)
-            && sameValue(stated[1], 50.0) && sameValue(stated[2], 99.0),
-        "the stated list comes back sorted and duplicate-free");
+  {
+    sg::test::RdctCase cPercentilePointList(
+        "harness_percentile_test", "percentile.point_list", rdctFailures);
+    check(stated.size() == 3 && sameValue(stated[0], 10.0)
+              && sameValue(stated[1], 50.0) && sameValue(stated[2], 99.0),
+          "the stated list comes back sorted and duplicate-free");
+  }
 }
 
 // FR-010, FR-016: one output column per input column, one value per point,
@@ -336,8 +363,12 @@ auto scriptedRunAnswersTheRankOfTheWindow() -> void
   // the row discloses the plan it ran.
   check(row.chunkIterations == 1 && row.chunkCount == kWindowIterations,
         "the row discloses the chunk plan the run used");
-  check(row.percentiles.size() == 3,
-        "one percentile column per reported column (FR-016, SC-001)");
+  {
+    sg::test::RdctCase cPercentilePerColumn(
+        "harness_percentile_test", "percentile.per_column", rdctFailures);
+    check(row.percentiles.size() == 3,
+          "one percentile column per reported column (FR-016, SC-001)");
+  }
   // SC-001: the printed value is the nearest rank of the window's own
   // chunk values, computed here from the scripted deltas. The default
   // primary is the cpu fold (D-05), so the first column answers the cpu
@@ -357,9 +388,13 @@ auto scriptedRunAnswersTheRankOfTheWindow() -> void
 
   // SC-010, D-14: the attempt recorder is gone by the time run() returns,
   // and the columns of the finished run stay readable on the row.
-  check(row.percentiles[0][0].available
-            && sameValue(row.percentiles[0][0].value, 20'000'000.0),
-        "the columns stay readable after the recorder is gone");
+  {
+    sg::test::RdctCase cPercentileAfterRun(
+        "harness_percentile_test", "percentile.after_run", rdctFailures);
+    check(row.percentiles[0][0].available
+              && sameValue(row.percentiles[0][0].value, 20'000'000.0),
+          "the columns stay readable after the recorder is gone");
+  }
 
   // FR-023, SC-002: with the output off the row carries no percentile
   // column and no chunk plan.
@@ -369,11 +404,10 @@ auto scriptedRunAnswersTheRankOfTheWindow() -> void
   sg::detail::Runner offRunner(off);
   const sg::BenchmarkResult offResult = offRunner.run(*instance);
   check(offResult.rows.size() == 1, "the off run produces one measured row");
+  printedShapeFollowsTheOutputSwitch(result, offResult);
   check(offResult.rows[0].percentiles.empty()
             && offResult.rows[0].chunkCount == 0,
         "the run that reports nothing carries no percentile column");
-
-  printedShapeFollowsTheOutputSwitch(result, offResult);
 }
 
 // The report text one result prints, captured by redirecting standard
@@ -406,18 +440,26 @@ auto printedShapeFollowsTheOutputSwitch(const sg::BenchmarkResult& on,
   const std::string onReport = capturePrint(on);
   const std::string offReport = capturePrint(off);
 
-  check(onReport.find("  chunks  chunks=") != std::string::npos,
-        "a run that reports percentiles discloses its chunk plan");
+  {
+    sg::test::RdctCase cPercentileChunkLine(
+        "harness_percentile_test", "percentile.chunk_line", rdctFailures);
+    check(onReport.find("  chunks  chunks=") != std::string::npos,
+          "a run that reports percentiles discloses its chunk plan");
+  }
   check(onReport.find("  percentile  primary time/iter (ns)  p50=")
             != std::string::npos,
         "the percentile line names the primary column and its points");
   check(onReport.find("real time/iter (ns)  p50=") != std::string::npos,
         "the second line carries the label of the time column the primary "
         "is not (SC-001)");
-  check(offReport.find("chunks=") == std::string::npos
+  {
+    sg::test::RdctCase cPercentileOutputSwitch(
+        "harness_percentile_test", "percentile.output_switch", rdctFailures);
+    check(offReport.find("chunks=") == std::string::npos
             && offReport.find("percentile") == std::string::npos,
         "the run with the output off prints no chunk line and no percentile "
         "line (FR-023, SC-002)");
+  }
   for (const char* const field : {"iterations=",
                                   "real time/iter (ns)=",
                                   "cpu time/iter (ns)=",
@@ -429,8 +471,12 @@ auto printedShapeFollowsTheOutputSwitch(const sg::BenchmarkResult& on,
   }
   // FR-018: the count of the new cadence is the endpoint pair plus one
   // point for each chunk.
-  check(offReport.find("endpoint samples=2") != std::string::npos,
-        "a run with no chunk owns the two endpoint samples");
+  {
+    sg::test::RdctCase cPercentileEndpointSamples(
+        "harness_percentile_test", "percentile.endpoint_samples", rdctFailures);
+    check(offReport.find("endpoint samples=2") != std::string::npos,
+          "a run with no chunk owns the two endpoint samples");
+  }
   check(onReport.find("endpoint samples=5") != std::string::npos,
         "four chunks and the endpoint give five points (FR-018)");
 }
@@ -506,19 +552,27 @@ auto chunkFoldNetsEachPauseIntoItsOwnChunk() -> void
   for (std::size_t point = 0; point < kPausedWindow.size(); ++point) {
     recorder.sample();
   }
-  check(recorder.count() == kPausedWindow.size(),
-        "the fixture recorder holds every scripted point");
+  {
+    sg::test::RdctCase cPercentilePoints(
+        "harness_percentile_test", "percentile.points", rdctFailures);
+    check(recorder.count() == kPausedWindow.size(),
+          "the fixture recorder holds every scripted point");
+  }
 
   const std::vector<std::pair<std::uint64_t, std::uint64_t>> pairs {
       {1, 2}, {4, 5}, {7, 8}, {10, 11}};
   const auto netted =
       sg::detail::buildChunkValues(clock.core, recorder.view(), 0, 4, pairs);
   check(netted.size() == 4, "the fold answers one value per chunk (FR-002)");
-  check(sameValue(netted[0], 2'000'000.0) && sameValue(netted[1], 3'000'000.0)
+  {
+    sg::test::RdctCase cPercentileChunkDiff(
+        "harness_percentile_test", "percentile.chunk_diff", rdctFailures);
+    check(sameValue(netted[0], 2'000'000.0) && sameValue(netted[1], 3'000'000.0)
             && sameValue(netted[2], 4'000'000.0)
             && sameValue(netted[3], 5'000'000.0),
         "the four chunk values read the scripted column with each pause "
         "netted into its own chunk (FR-002, FR-015)");
+  }
   // The same four windows read 2, 8, 4 and 5 million straight from the
   // recorder, so the one value that moves is the chunk whose window holds
   // the five million of its pause pair.
@@ -533,8 +587,12 @@ auto chunkFoldNetsEachPauseIntoItsOwnChunk() -> void
       sg::counters::detail::foldCore(clock.core, api, 9, 12).value;
   check(sameValue(window1, 8'000'000.0),
         "the scripted window of chunk two holds its pause interval");
-  check(sameValue(netted[1], window1 - 5'000'000.0),
-        "the pause interval nets out of the chunk that holds it (FR-015)");
+  {
+    sg::test::RdctCase cPercentilePauseNet(
+        "harness_percentile_test", "percentile.pause_net", rdctFailures);
+    check(sameValue(netted[1], window1 - 5'000'000.0),
+          "the pause interval nets out of the chunk that holds it (FR-015)");
+  }
   check(sameValue(netted[0], window0) && sameValue(netted[2], window2)
             && sameValue(netted[3], window3),
         "the pause interval leaves the other three chunks alone (FR-015)");
@@ -618,12 +676,20 @@ auto captureReservesItsPointsAndAllocatesNothingPerChunk() -> void
   // FR-002: two consecutive chunks share the point between them, so the
   // column holds one point per boundary plus the exit point, and the run
   // reports the same count it reserved.
-  check(row.endpointSamples == row.chunkCount + 1,
-        "the run took one point per boundary plus the exit point (FR-002)");
-  check(sg::detail::lastRecorderReservation().chunkPoints
+  {
+    sg::test::RdctCase cPercentileEndpointCount(
+        "harness_percentile_test", "percentile.endpoint_count", rdctFailures);
+    check(row.endpointSamples == row.chunkCount + 1,
+          "the run took one point per boundary plus the exit point (FR-002)");
+  }
+  {
+    sg::test::RdctCase cPercentileReservation(
+        "harness_percentile_test", "percentile.reservation", rdctFailures);
+    check(sg::detail::lastRecorderReservation().chunkPoints
             == row.chunkCount + 1,
         "the recorder reserved the whole column before the window opened "
         "(FR-008)");
+  }
   // SC-004: the point column stands in the reservation, so the count of
   // allocations a run takes stays far below the count of chunks it closed.
   // Storage reserved as the chunks arrive would answer at the chunk count
@@ -636,8 +702,12 @@ auto captureReservesItsPointsAndAllocatesNothingPerChunk() -> void
   // SC-004: the window answers zero. Every point of the column stands in
   // the reservation the recorder minted before the window opened, so the
   // capture path takes no allocation while the run is timed.
-  check(windowAllocations.load() == 0,
-        "the timed window took no allocation at all (SC-004)");
+  {
+    sg::test::RdctCase cPercentileNoalloc(
+        "harness_percentile_test", "percentile.noalloc", rdctFailures);
+    check(windowAllocations.load() == 0,
+          "the timed window took no allocation at all (SC-004)");
+  }
   // The run outside the window does allocate: the plan, the result and the
   // report. Storage taken as the chunks arrived would answer at the chunk
   // count or above it. The count also answers above zero, which is what
@@ -842,12 +912,20 @@ auto threadedColumnsFoldOnTheirOwnPlans() -> void
   check(row.percentiles[2][0].available && !row.percentiles[3][0].available,
         "the merged row answers its metric and refuses the absent leaf "
         "(FR-016, FR-023)");
-  check(result.contextPercentiles.size() == 2,
+  {
+    sg::test::RdctCase cPercentileMergedContexts(
+        "harness_percentile_test", "percentile.merged_contexts", rdctFailures);
+    check(result.contextPercentiles.size() == 2,
         "the run discloses the percentiles of each of the two contexts "
         "(FR-018)");
-  check(result.contextPercentiles[0].size() == 4
-            && result.contextPercentiles[1].size() == 4,
-        "each context answers the four columns of its own fold (FR-018)");
+  }
+  {
+    sg::test::RdctCase cPercentileContextFolds(
+        "harness_percentile_test", "percentile.context_folds", rdctFailures);
+    check(result.contextPercentiles[0].size() == 4
+              && result.contextPercentiles[1].size() == 4,
+          "each context answers the four columns of its own fold (FR-018)");
+  }
 
   sg::Instance* const other = findInstance("bmThreadedManual/threads:2");
   check(other != nullptr, "the expansion produced the manual instance");
@@ -907,8 +985,12 @@ auto gappedThreadedRunAnswersNothing() -> void
   // the gapped one, which is what the scenario is about.
   check(!row.percentiles[1][0].available,
         "the column whose fold disclosed a gap answers nothing (FR-016)");
-  check(row.percentiles.size() == 3,
-        "the gapped run answers one column per reported column (FR-016)");
+  {
+    sg::test::RdctCase cPercentileGapped(
+        "harness_percentile_test", "percentile.gapped", rdctFailures);
+    check(row.percentiles.size() == 3,
+          "the gapped run answers one column per reported column (FR-016)");
+  }
   check(!row.percentiles[2][0].available,
         "the metric over the gapped leaf answers nothing (FR-016)");
 }

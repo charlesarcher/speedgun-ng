@@ -37,10 +37,13 @@
 #include "../../source/counters/linux_pmu/metric_tables.hpp"
 #include "../../source/detail/proc_root.hpp"
 #include "detail/metric_fixture.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/counters_metrics.hpp"
 
 namespace
 {
+
+auto failures = int {0};
 
 auto fail(const char* what) -> void
 {
@@ -185,6 +188,8 @@ enum class FactAnswer
 
 auto smtFactRefusalScenario() -> void
 {
+  sg::test::RdctCase rdctCase(
+      "counters_metric_trees_test", "fact.refusal", failures);
   if (!sg::test::registerMetricHost(sg::test::MetricTree::CORELESS)) {
     fail("the fixture provider could not register before the system opened");
   }
@@ -213,6 +218,8 @@ auto smtFactRefusalScenario() -> void
 // sibling list of one cpu under the installed root.
 auto smtStateFallsBackToTheSiblingList() -> void
 {
+  sg::test::RdctCase rdctCase(
+      "counters_metric_trees_test", "fact.smt_fallback", failures);
   const auto cpus = processCpus();
   {
     const auto root = fakeRoot("core-list");
@@ -382,8 +389,9 @@ auto coreWideAnswersFromTheSiblingList() -> void
     // leaves the caller's value standing, the shape every reader keeps.
     double value = 0.0;
     check(sg::counters::detail::coreWideFromSiblingList("0", value)
-              && value > 0.5,
-          "a list naming one cpu answers the coverage flag 1 (FR-042, D-6)");
+              && value > 0.5 && value < 1.5,
+          "a list naming one cpu answers the coverage flag 1, not a slot "
+          "width (FR-042, D-6)");
     check(sg::counters::detail::coreWideFromSiblingList("0,12", value)
               && value < 0.5,
           "a list naming two cpus answers the coverage flag 0 (FR-042, D-6)");
@@ -500,6 +508,8 @@ auto coreWideAnswersThroughThePublishedQuery() -> void
 // stands under the root (FR-054).
 [[nodiscard]] auto smtTreeKeepsPriority() -> int
 {
+  sg::test::RdctCase rdctCase(
+      "counters_metric_trees_test", "fact.smt_priority", failures);
   if (!sg::test::registerMetricHost(sg::test::MetricTree::SMT_ON)) {
     fail("the fixture provider could not register before the system opened");
   }
@@ -530,8 +540,12 @@ auto main() -> int
   }
   smtFactRefusalScenario();
   smtStateFallsBackToTheSiblingList();
-  coreWideAnswersFromTheSiblingList();
-  coreWideAnswersThroughThePublishedQuery();
+  {
+    sg::test::RdctCase rdctCase(
+        "counters_metric_trees_test", "fact.core_wide", failures);
+    coreWideAnswersFromTheSiblingList();
+    coreWideAnswersThroughThePublishedQuery();
+  }
   int status = 0;
   check(::waitpid(child, &status, 0) == child,
         "the priority child is waited for");

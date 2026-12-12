@@ -1,0 +1,359 @@
+metadata:
+  ownership: forge-core
+  domain: probe
+  version: 1.0.0
+  last_updated: '2026-12-06'
+usecases:
+- id: SG-CNT-PROBE-UC-001
+  name: Measure a full plan on a host whose decode is silent
+  scope: counters.probe
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 041-counter-probe feature is available.
+  - The developer has the repository source.
+  trigger: A user runs a benchmark on an Arm board, or on an Intel hybrid part that
+    answers leaf 0x23.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user runs a benchmark on an Arm board, or on an Intel hybrid part that
+      answers leaf 0x23.
+  - step: 2
+    actor: developer
+    action: Today the tool cannot say how many counters those devices hold, so it
+      multiplexes every event, and each event runs for a slice of the window.
+  - step: 3
+    actor: developer
+    action: With the probe, the tool opens one group of copies of one event, finds
+      the largest group that runs at full rate, and plans packed passes instead.
+  - step: 4
+    actor: user
+    action: The user reads complete-per-pass numbers where the same run used to report
+      a multiplex ratio below 1.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a device the decode answers, **When** the system needs its limit,
+      **Then** the probe opener answers no call at all and the decoded limit stands.'
+    failure:
+    - The Measure a full plan on a host whose decode is silent operation fails with
+      an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-PROBE-002
+    - SG-CNT-PROBE-003
+    - SG-CNT-PROBE-005
+    - SG-CNT-PROBE-006
+    - SG-CNT-PROBE-007
+    - SG-CNT-PROBE-008
+    - SG-CNT-PROBE-009
+    - SG-CNT-PROBE-010
+    - SG-CNT-PROBE-011
+    - SG-CNT-PROBE-012
+    - SG-CNT-PROBE-013
+    - SG-CNT-PROBE-014
+    - SG-CNT-PROBE-015
+    - SG-CNT-PROBE-016
+    - SG-CNT-PROBE-017
+    - SG-CNT-PROBE-019
+    - SG-CNT-PROBE-020
+    - SG-CNT-PROBE-021
+    - SG-CNT-PROBE-022
+    - SG-CNT-PROBE-023
+    - SG-CNT-PROBE-024
+    - SG-CNT-PROBE-025
+    - SG-CNT-PROBE-026
+    - SG-CNT-PROBE-027
+    - SG-CNT-PROBE-028
+    - SG-CNT-PROBE-029
+    - SG-CNT-PROBE-030
+    - SG-CNT-PROBE-031
+- id: SG-CNT-PROBE-UC-002
+  name: Check a probe answer against the decode
+  scope: counters.probe
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 041-counter-probe feature is available.
+  - The developer has the repository source.
+  trigger: A maintainer on a host that both the decode and the probe can answer wants
+    the two figures side by side, on one command, with no code edit.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A maintainer on a host that both the decode and the probe can answer wants
+      the two figures side by side, on one command, with no code edit.
+  - step: 2
+    actor: developer
+    action: The example prints each core device, its limit, and where the limit came
+      from, and it prints the probe figure beside the decoded one for check mode.
+  - step: 3
+    actor: developer
+    action: On a host with no `perf_event_open` the same example prints `no limit`
+      and exits 0.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: It is the acceptance instrument for the current build
+      and the next host''s first check, but a user who never checks still gets US1''s
+      value.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a host that refuses every `perf_event_open`, **When** the example
+      runs, **Then** it prints `no limit` for each core device, prints no error, and
+      exits 0.'
+    failure:
+    - The Check a probe answer against the decode operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-PROBE-002
+    - SG-CNT-PROBE-003
+    - SG-CNT-PROBE-005
+    - SG-CNT-PROBE-006
+    - SG-CNT-PROBE-007
+    - SG-CNT-PROBE-008
+    - SG-CNT-PROBE-009
+    - SG-CNT-PROBE-010
+    - SG-CNT-PROBE-011
+    - SG-CNT-PROBE-012
+    - SG-CNT-PROBE-013
+    - SG-CNT-PROBE-014
+    - SG-CNT-PROBE-015
+    - SG-CNT-PROBE-016
+    - SG-CNT-PROBE-017
+    - SG-CNT-PROBE-019
+    - SG-CNT-PROBE-020
+    - SG-CNT-PROBE-021
+    - SG-CNT-PROBE-022
+    - SG-CNT-PROBE-023
+    - SG-CNT-PROBE-024
+    - SG-CNT-PROBE-025
+    - SG-CNT-PROBE-026
+    - SG-CNT-PROBE-027
+    - SG-CNT-PROBE-028
+    - SG-CNT-PROBE-029
+    - SG-CNT-PROBE-030
+    - SG-CNT-PROBE-031
+- id: SG-CNT-PROBE-UC-003
+  name: Read where a limit came from
+  scope: counters.probe
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 041-counter-probe feature is available.
+  - The developer has the repository source.
+  trigger: A reader of a plan or of a written report sees a counter limit in the text.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A reader of a plan or of a written report sees a counter limit in the
+      text.
+  - step: 2
+    actor: developer
+    action: That line now says whether the figure came from the decode or from the
+      probe, so a reader can weigh a probed figure and a decoded figure differently
+      without knowing the feature.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: It changes no measurement.'
+  - step: 4
+    actor: developer
+    action: It makes each figure attributable, which is what makes a probed number
+      safe to publish.
+  extensions: []
+  postconditions:
+    success:
+    - It guesses nothing.
+    failure:
+    - The Read where a limit came from operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-PROBE-002
+    - SG-CNT-PROBE-003
+    - SG-CNT-PROBE-005
+    - SG-CNT-PROBE-006
+    - SG-CNT-PROBE-007
+    - SG-CNT-PROBE-008
+    - SG-CNT-PROBE-009
+    - SG-CNT-PROBE-010
+    - SG-CNT-PROBE-011
+    - SG-CNT-PROBE-012
+    - SG-CNT-PROBE-013
+    - SG-CNT-PROBE-014
+    - SG-CNT-PROBE-015
+    - SG-CNT-PROBE-016
+    - SG-CNT-PROBE-017
+    - SG-CNT-PROBE-019
+    - SG-CNT-PROBE-020
+    - SG-CNT-PROBE-021
+    - SG-CNT-PROBE-022
+    - SG-CNT-PROBE-023
+    - SG-CNT-PROBE-024
+    - SG-CNT-PROBE-025
+    - SG-CNT-PROBE-026
+    - SG-CNT-PROBE-027
+    - SG-CNT-PROBE-028
+    - SG-CNT-PROBE-029
+    - SG-CNT-PROBE-030
+    - SG-CNT-PROBE-031
+- id: SG-CNT-PROBE-UC-004
+  name: Say nothing on a host that cannot answer
+  scope: counters.probe
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 041-counter-probe feature is available.
+  - The developer has the repository source.
+  trigger: A user on a gated host, or inside a container that refuses `perf_event_open`,
+    gets the same run as today.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user on a gated host, or inside a container that refuses `perf_event_open`,
+      gets the same run as today.
+  - step: 2
+    actor: developer
+    action: The probe tries, learns nothing, and the planner multiplexes.
+  - step: 3
+    actor: developer
+    action: Nothing fails, nothing exits non-zero, and no line tells the user to change
+      a kernel setting.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: The probe must not turn a working run into a broken one.'
+  extensions: []
+  postconditions:
+    success:
+    - '- **A probe that answers 0.** No group of one copy runs at full rate, so 0
+      is not a limit a plan may pack to; the device answers no limit.'
+    failure:
+    - The Say nothing on a host that cannot answer operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-PROBE-002
+    - SG-CNT-PROBE-003
+    - SG-CNT-PROBE-005
+    - SG-CNT-PROBE-006
+    - SG-CNT-PROBE-007
+    - SG-CNT-PROBE-008
+    - SG-CNT-PROBE-009
+    - SG-CNT-PROBE-010
+    - SG-CNT-PROBE-011
+    - SG-CNT-PROBE-012
+    - SG-CNT-PROBE-013
+    - SG-CNT-PROBE-014
+    - SG-CNT-PROBE-015
+    - SG-CNT-PROBE-016
+    - SG-CNT-PROBE-017
+    - SG-CNT-PROBE-019
+    - SG-CNT-PROBE-020
+    - SG-CNT-PROBE-021
+    - SG-CNT-PROBE-022
+    - SG-CNT-PROBE-023
+    - SG-CNT-PROBE-024
+    - SG-CNT-PROBE-025
+    - SG-CNT-PROBE-026
+    - SG-CNT-PROBE-027
+    - SG-CNT-PROBE-028
+    - SG-CNT-PROBE-029
+    - SG-CNT-PROBE-030
+    - SG-CNT-PROBE-031
+- id: SG-CNT-PROBE-UC-005
+  name: A reviewer reads the measured Zen 4 counter-count reading
+  scope: counters.probe
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 041-counter-probe feature is available.
+  - The developer has the repository source.
+  trigger: '**Rationale**: `IA41-001` and `IP-001` ask for the limit line, the parity,
+    the opens and reads, and the watchdog rule on hardware; the Zen 4 row is the pending
+    hardware row in reach.'
+  main_flow:
+  - step: 1
+    actor: developer
+    action: '**Rationale**: `IA41-001` and `IP-001` ask for the limit line, the parity,
+      the opens and reads, and the watchdog rule on hardware; the Zen 4 row is the
+      pending hardware row in reach.'
+  - step: 2
+    actor: developer
+    action: '**Independent Test**: the record `results/acceptance-zen4.md` of this
+      phase, read at the measured head, beside the captures it names.'
+  - step: 3
+    actor: developer
+    action: '**Acceptance scenarios**: 1.'
+  - step: 4
+    actor: developer
+    action: '**Given** a Release tree built from the measured tip, **When** the counter
+      example runs three times, **Then** each run exits 0 and prints its limit line,
+      and the record prints the published limit, the source word, and the probe answer
+      for every run.'
+  extensions: []
+  postconditions:
+    success:
+    - '- A permission refusal stands blocked hardware acceptance and never success
+      (IA41-002).'
+    failure:
+    - The A reviewer reads the measured Zen 4 counter-count reading operation fails
+      with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-PROBE-002
+    - SG-CNT-PROBE-003
+    - SG-CNT-PROBE-005
+    - SG-CNT-PROBE-006
+    - SG-CNT-PROBE-007
+    - SG-CNT-PROBE-008
+    - SG-CNT-PROBE-009
+    - SG-CNT-PROBE-010
+    - SG-CNT-PROBE-011
+    - SG-CNT-PROBE-012
+    - SG-CNT-PROBE-013
+    - SG-CNT-PROBE-014
+    - SG-CNT-PROBE-015
+    - SG-CNT-PROBE-016
+    - SG-CNT-PROBE-017
+    - SG-CNT-PROBE-019
+    - SG-CNT-PROBE-020
+    - SG-CNT-PROBE-021
+    - SG-CNT-PROBE-022
+    - SG-CNT-PROBE-023
+    - SG-CNT-PROBE-024
+    - SG-CNT-PROBE-025
+    - SG-CNT-PROBE-026
+    - SG-CNT-PROBE-027
+    - SG-CNT-PROBE-028
+    - SG-CNT-PROBE-029
+    - SG-CNT-PROBE-030
+    - SG-CNT-PROBE-031

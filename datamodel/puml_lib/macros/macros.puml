@@ -1,0 +1,4 @@
+' Shared macros for speedgun-ng diagrams.
+!macro REQUIREMENT_BOX(name)
+rectangle name
+!endmacro

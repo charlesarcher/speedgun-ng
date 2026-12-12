@@ -1,0 +1,21 @@
+@startuml
+!include ../../puml_lib/styles/style.puml
+' Source: tools/rdct/rdct_validate.py
+title rdct flow
+participant "rdct_validate.errors" as VALID ' Code: tools/rdct/rdct_validate.py
+participant "check_ears" as EARS ' Code: tools/rdct/check_ears.py
+participant "rdct_criteria" as CRIT ' Code: tools/rdct/rdct_criteria.py
+participant "rdct_design.errors" as DESIGN ' Code: tools/rdct/rdct_design.py
+participant "rdct_db.build" as DB ' Code: tools/rdct/rdct_db.py
+participant "rdct query" as QUERY ' Code: tools/rdct/rdct
+participant "rdct coverage" as COVER ' Code: tools/rdct/rdct_coverage.py
+participant "test_inventory.yaml" as INVENTORY ' Code: datamodel/requirements/test_inventory.yaml
+VALID -> EARS : load the checked-in records
+EARS -> CRIT : derive the EARS clauses
+CRIT -> DESIGN : check the criteria
+DESIGN -> INVENTORY : check view and rationale links
+INVENTORY -> DB : load the decided case names
+DB -> QUERY : build the query database
+QUERY -> COVER : answer record and test lookups
+COVER -> VALID : report the covered set
+@enduml

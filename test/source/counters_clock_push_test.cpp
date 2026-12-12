@@ -29,6 +29,23 @@
 
 #include "speedgun-ng/counters.hpp"
 
+#include <sys/mman.h>
+
+#include "../../source/counters/linux_pmu/kernel_calls.hpp"
+
+namespace
+{
+int rdctFailures = 0;
+int gOpenEvent = 0;
+int gMapPage = 0;
+int gUnmapPage = 0;
+int gReadGroup = 0;
+int gIoctlEvent = 0;
+int gCloseFd = 0;
+}  // namespace
+
+#include "detail/rdct_case.hpp"
+
 // The raw time-stamp entry publishes exactly where the build executes the
 // instruction (specs/008-timestamp-counter FR-001), so the presence checks
 // are guarded on the same condition the provider uses.
@@ -219,15 +236,72 @@ auto tscScenario(const CatalogEntry* tsc) -> void
                 "time-stamp instruction, so no entry is published\n");
     return;
   }
-  check(tsc->mode == ReadMode::FAST_TSC,
-        "tsc reports the fast single-instruction read mode (FR-001)");
+  {
+    sg::test::RdctCase cClockTscInstruction(
+        "counters_clock_push_test", "clock.tsc_instruction", rdctFailures);
+    check(tsc->mode == ReadMode::FAST_TSC,
+          "tsc reports the fast single-instruction read mode (FR-001)");
+  }
+  {
+    sg::test::RdctCase cClockFastPathNoSyscall(
+        "counters_clock_push_test", "clock.fast_path_no_syscall", rdctFailures);
+    auto calls = sg::counters::detail::kernelCalls();
+    calls.openEvent = [](void*, int, int, int, unsigned long) -> long
+    {
+      ++gOpenEvent;
+      return -1;
+    };
+    calls.mapPage = [](void*, std::size_t, int, int, int, long long) -> void*
+    {
+      ++gMapPage;
+      return MAP_FAILED;
+    };
+    calls.unmapPage = [](void*, std::size_t) -> int
+    {
+      ++gUnmapPage;
+      return 0;
+    };
+    calls.readGroup = [](int, void*, std::size_t) -> long
+    {
+      ++gReadGroup;
+      return -1;
+    };
+    calls.ioctlEvent = [](int, unsigned long, unsigned long) -> int
+    {
+      ++gIoctlEvent;
+      return -1;
+    };
+    calls.closeFd = [](int) -> int
+    {
+      ++gCloseFd;
+      return 0;
+    };
+    sg::counters::detail::installKernelCalls(&calls);
+    auto& system = sg::counters::System::local();
+    auto machine = *system.object("machine");
+    auto leaf = machine.counter<Events>("tsc");
+    check(leaf.has_value(), "the tsc leaf resolves for the fast-path sample");
+    auto compiled = compile(system, Expression<Events> {*leaf});
+    check(compiled.has_value(),
+          "the tsc plan compiles for the fast-path sample");
+    auto recorder = compiled->recorder(1);
+    recorder.sample();
+    sg::counters::detail::installKernelCalls(nullptr);
+    check(gOpenEvent == 0 && gMapPage == 0 && gUnmapPage == 0 && gReadGroup == 0
+              && gIoctlEvent == 0 && gCloseFd == 0,
+          "one fast-path sample makes no kernel call");
+  }
   check(tsc->avail == Availability::COUNTABLE,
         "the raw tsc entry is countable (FR-002)");
   check(tsc->unit == Unit::NONE,
         "the raw tsc entry carries a count, not a duration (FR-002)");
-  check(tsc->frequencyHz == 0,
-        "the raw tsc entry attaches no frequency (FR-002)");
-  check(!tsc->scaled, "the raw tsc entry attaches no scaled flag (FR-002)");
+  {
+    sg::test::RdctCase cClockTscNoFrequency(
+        "counters_clock_push_test", "clock.tsc_no_frequency", rdctFailures);
+    check(tsc->frequencyHz == 0,
+          "the raw tsc entry attaches no frequency (FR-002)");
+    check(!tsc->scaled, "the raw tsc entry attaches no scaled flag (FR-002)");
+  }
   check(contains(tsc->description, "raw"),
         "the tsc description states that the count is raw (FR-002)");
   std::printf("tsc: mode fast_tsc, unit none, frequency 0, description '%s'\n",
@@ -239,11 +313,17 @@ auto tscScenario(const CatalogEntry* tsc) -> void
 // (FR-009).
 auto catalogScenario() -> void
 {
+  sg::test::RdctCase cClockCatalogModes(
+      "counters_clock_push_test", "clock.catalog_modes", rdctFailures);
   const auto machine = *System::local().object("machine");
   const auto entries = machine.counters();
   for (std::string_view name : {"monotonic", "thread_cpu", "process_cpu"}) {
     const auto* entry = findEntry(entries, name);
-    check(entry != nullptr, "machine lists the clock leaf");
+    {
+      sg::test::RdctCase cClockMachineRoot(
+          "counters_clock_push_test", "clock.machine_root", rdctFailures);
+      check(entry != nullptr, "machine lists the clock leaf");
+    }
     check(entry->avail == Availability::COUNTABLE, "clock leaf is countable");
     check(entry->mode == ReadMode::SYSCALL,
           "clock leaf reports the syscall read mode");
@@ -323,9 +403,15 @@ auto openRefusalScenario() -> void
   }
   const auto tscWindow =
       clocks.open(LeafSet {.addresses = {"machine/tsc"}}, where);
-  check((tscWindow != nullptr) == catalogHasTsc,
-        "the time-stamp entry opens exactly where the catalog publishes it "
-        "(specs/008-timestamp-counter FR-003)");
+  {
+    sg::test::RdctCase cClockTscOpenMatchesCatalog(
+        "counters_clock_push_test",
+        "clock.tsc_open_matches_catalog",
+        rdctFailures);
+    check((tscWindow != nullptr) == catalogHasTsc,
+          "the time-stamp entry opens exactly where the catalog publishes it "
+          "(specs/008-timestamp-counter FR-003)");
+  }
   std::printf("clock: the catalog publishes the tsc entry: %s\n",
               catalogHasTsc ? "yes" : "no");
 }
@@ -369,6 +455,7 @@ auto sampleWithoutDisclosure() -> void
 
 auto main() -> int
 {
+  sg::test::RdctFallback rdctFallback;
   sampleWithoutDisclosure();
   auto clock = std::make_unique<ClockProvider>();
   auto push = std::make_unique<PushProvider>();

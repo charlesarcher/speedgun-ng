@@ -1,0 +1,222 @@
+metadata:
+  ownership: forge-core
+  domain: prose
+  version: 1.0.0
+  last_updated: '2026-12-06'
+usecases:
+- id: SG-FND-PROSE-UC-001
+  name: A violating pull request is refused before merge
+  scope: foundation.prose
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 002-prose-commit-lint feature is available.
+  - The developer has the repository source.
+  trigger: As a maintainer, when a pull request adds generated prose that breaks a
+    discourse rule, I want the change refused automatically at the same standing as
+    a static-analysis finding, so that the rules in Principle XI hold without depending
+    on a reviewer noticing.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: As a maintainer, when a pull request adds generated prose that breaks
+      a discourse rule, I want the change refused automatically at the same standing
+      as a static-analysis finding, so that the rules in Principle XI hold without
+      depending on a reviewer noticing.
+  - step: 2
+    actor: developer
+    action: '**Rationale**: This is the promise Principle XI.6 records and the constitution
+      currently carries as a deferred item.'
+  - step: 3
+    actor: developer
+    action: Until the gate runs, the rules bind reviewer discipline alone, the weakest
+      enforcement available and the first thing an agent-generated pull request slips
+      past.
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: Can be fully tested by staging a pull request that
+      adds one line carrying a banned pattern from each rule family alongside a fixture
+      line that must stay silent, running the gate, and observing a non-zero verdict
+      naming the file, the line, and the rule identifier for each violation and nothing
+      else.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a violation sitting on a line the pull request did not add or modify,
+      **when** the gate runs in pull-request mode, **then** it reports nothing for
+      that line.'
+    failure:
+    - The A violating pull request is refused before merge operation fails with an
+      error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-FND-PROSE-001
+    - SG-FND-PROSE-002
+    - SG-FND-PROSE-003
+    - SG-FND-PROSE-004
+    - SG-FND-PROSE-005
+    - SG-FND-PROSE-006
+    - SG-FND-PROSE-007
+    - SG-FND-PROSE-008
+    - SG-FND-PROSE-009
+    - SG-FND-PROSE-010
+    - SG-FND-PROSE-011
+    - SG-FND-PROSE-012
+    - SG-FND-PROSE-013
+    - SG-FND-PROSE-014
+    - SG-FND-PROSE-015
+    - SG-FND-PROSE-016
+    - SG-FND-PROSE-017
+    - SG-FND-PROSE-018
+    - SG-FND-PROSE-019
+    - SG-FND-PROSE-021
+    - SG-FND-PROSE-022
+    - SG-FND-PROSE-023
+- id: SG-FND-PROSE-UC-002
+  name: A malformed commit message is refused
+  scope: foundation.prose
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 002-prose-commit-lint feature is available.
+  - The developer has the repository source.
+  trigger: As a maintainer, when a commit in a pull request breaks the message template
+    in the constitution (Pull Request Quality), I want the gate to refuse it, so that
+    history stays uniform, bisectable, and readable in `git log` without an editor
+    pass after the fact.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: As a maintainer, when a commit in a pull request breaks the message template
+      in the constitution (Pull Request Quality), I want the gate to refuse it, so
+      that history stays uniform, bisectable, and readable in `git log` without an
+      editor pass after the fact.
+  - step: 2
+    actor: developer
+    action: '**Rationale**: The commit-template deferral is the second half of the
+      same missing gate.'
+  - step: 3
+    actor: developer
+    action: It ranks below the prose check because a prose violation lands inside
+      the shipped artifact while a malformed message costs review time, and because
+      the commit check reads a bounded, well-structured object with a smaller blast
+      radius.
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: Can be fully tested against a fixture range of
+      commits covering each template rule, one conforming and at least one non-conforming
+      per rule, and observing a verdict that names the commit, the rule, and the offending
+      text.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a range of commits where two of five are non-conforming, **when**
+      the commit check runs, **then** it fails, reports both offending commits by
+      short hash, and reports the three conforming commits as passing.'
+    failure:
+    - The A malformed commit message is refused operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-FND-PROSE-001
+    - SG-FND-PROSE-002
+    - SG-FND-PROSE-003
+    - SG-FND-PROSE-004
+    - SG-FND-PROSE-005
+    - SG-FND-PROSE-006
+    - SG-FND-PROSE-007
+    - SG-FND-PROSE-008
+    - SG-FND-PROSE-009
+    - SG-FND-PROSE-010
+    - SG-FND-PROSE-011
+    - SG-FND-PROSE-012
+    - SG-FND-PROSE-013
+    - SG-FND-PROSE-014
+    - SG-FND-PROSE-015
+    - SG-FND-PROSE-016
+    - SG-FND-PROSE-017
+    - SG-FND-PROSE-018
+    - SG-FND-PROSE-019
+    - SG-FND-PROSE-021
+    - SG-FND-PROSE-022
+    - SG-FND-PROSE-023
+- id: SG-FND-PROSE-UC-003
+  name: The same verdict locally and in CI
+  scope: foundation.prose
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 002-prose-commit-lint feature is available.
+  - The developer has the repository source.
+  trigger: 'As a contributor, when I run one command in my own checkout, I want the
+    identical verdict CI will produce, so that I never spend a review cycle on what
+    my own machine could have told me (constitution, Pull Request Quality: it is not
+    the reviewer''s job to find what the tools find).'
+  main_flow:
+  - step: 1
+    actor: developer
+    action: 'As a contributor, when I run one command in my own checkout, I want the
+      identical verdict CI will produce, so that I never spend a review cycle on what
+      my own machine could have told me (constitution, Pull Request Quality: it is
+      not the reviewer''s job to find what the tools find).'
+  - step: 2
+    actor: developer
+    action: '**Rationale**: Local parity turns the gate into a tool the contributor
+      uses alongside the gate the repository enforces.'
+  - step: 3
+    actor: developer
+    action: It ranks third because it multiplies the value the two checks already
+      provide on top of enforcement they already deliver.
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: Can be fully tested by running the single command
+      against a violating checkout and a clean checkout and comparing the two verdicts
+      with the CI artifacts from the same inputs.'
+  extensions: []
+  postconditions:
+    success:
+    - The ban names U+2014 plus ASCII `--` and `---`; every other character is out
+      of scope until the rule data adds it.
+    failure:
+    - The same verdict locally and in CI operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-FND-PROSE-001
+    - SG-FND-PROSE-002
+    - SG-FND-PROSE-003
+    - SG-FND-PROSE-004
+    - SG-FND-PROSE-005
+    - SG-FND-PROSE-006
+    - SG-FND-PROSE-007
+    - SG-FND-PROSE-008
+    - SG-FND-PROSE-009
+    - SG-FND-PROSE-010
+    - SG-FND-PROSE-011
+    - SG-FND-PROSE-012
+    - SG-FND-PROSE-013
+    - SG-FND-PROSE-014
+    - SG-FND-PROSE-015
+    - SG-FND-PROSE-016
+    - SG-FND-PROSE-017
+    - SG-FND-PROSE-018
+    - SG-FND-PROSE-019
+    - SG-FND-PROSE-021
+    - SG-FND-PROSE-022
+    - SG-FND-PROSE-023

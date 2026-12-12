@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Requirement file",
+  "type": "object",
+  "required": [
+    "metadata",
+    "requirements"
+  ],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "required": [
+        "product",
+        "category",
+        "version",
+        "last_updated"
+      ],
+      "properties": {
+        "product": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "last_updated": {
+          "type": "string"
+        }
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "tier",
+          "area",
+          "component",
+          "type",
+          "ears_pattern",
+          "statement",
+          "verification"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^SG-([A-Z0-9]+-)?[A-Z0-9]+-\\d{3}(\\.\\d+)?$"
+          },
+          "tier": {
+            "enum": [
+              "program",
+              "architecture",
+              "block",
+              "microarchitecture"
+            ]
+          },
+          "type": {
+            "enum": [
+              "functional",
+              "non_functional",
+              "constraint",
+              "interface"
+            ]
+          },
+          "ears_pattern": {
+            "enum": [
+              "ubiquitous",
+              "event_driven",
+              "unwanted_behavior",
+              "state_driven",
+              "complex",
+              "unwanted",
+              "optional_feature"
+            ]
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1
+          },
+          "verification": {
+            "type": "object",
+            "required": [
+              "method",
+              "criteria",
+              "deciding"
+            ],
+            "properties": {
+              "method": {
+                "type": "string"
+              },
+              "criteria": {
+                "type": "string"
+              },
+              "deciding": {
+                "type": "string",
+                "pattern": "^case:[a-z0-9_]+::[a-z0-9_]+(\\.[a-z0-9_]+)*$"
+              }
+            },
+            "additionalProperties": false
+          },
+          "relationships": {
+            "type": "object",
+            "properties": {
+              "verified_by": {
+                "type": "array",
+                "maxItems": 3,
+                "items": {
+                  "type": "string",
+                  "pattern": "^case:"
+                }
+              }
+            }
+          },
+          "area": {
+            "type": "string"
+          },
+          "component": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

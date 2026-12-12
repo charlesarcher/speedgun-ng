@@ -1,0 +1,6 @@
+rationale:
+- id: DR-TEST-001
+  rationale: "The design chose one registry seam over a second lookup table because the seam keeps every registration path in one place and the tests drive it without a device. The alternative was a separate table that could drift from the registry and hide a missing entry from the gate that reads it."
+  enforced_by:
+    requirements:
+    - SG-HARN-TEST-001

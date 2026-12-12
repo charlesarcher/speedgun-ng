@@ -34,6 +34,7 @@
 #include "../source/counters/detail/pmu.hpp"
 #include "../source/counters/linux_pmu/counter_limits.hpp"
 #include "../source/counters/linux_pmu/kernel_calls.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/counters_system.hpp"
 
 namespace
@@ -216,11 +217,19 @@ auto decodedRowsKeepTheDeduction() -> void
                                      1,
                                      false,
                                      std::optional<std::size_t> {1U});
-  check(!spent.count.has_value() && spent.source == LimitSource::NONE,
-        "a deduction that leaves no counter publishes nothing (FR-005)");
+  {
+    sg::test::RdctCase cProbeDecodedOneKeepsNone(
+        "counters_limit_fill_test", "probe.decoded_one_keeps_none", failures);
+    check(!spent.count.has_value() && spent.source == LimitSource::NONE,
+          "a deduction that leaves no counter publishes nothing (FR-005)");
+  }
   check(objectLimitSource("cpu") == LimitSource::NONE,
         "no record stands beside an absent figure (FR-040a)");
-  check(gOpenCount == 0, "a device the decode answers pays no open (FR-030)");
+  {
+    sg::test::RdctCase cProbeDecodePaysNoOpen(
+        "counters_limit_fill_test", "probe.decode_pays_no_open", failures);
+    check(gOpenCount == 0, "a device the decode answers pays no open (FR-030)");
+  }
   endScenario();
 }
 
@@ -239,13 +248,21 @@ auto silentDecodeSearchesTheDevice() -> void
       fillDeviceLimit(device, CounterLimitVendor::AMD, 0, false, std::nullopt);
   check(fill.count.value_or(0U) == 6U,
         "a silent decode publishes the figure the search answered (FR-031)");
-  check(fill.source == LimitSource::PROBE,
-        "a searched figure names the search (FR-043)");
+  {
+    sg::test::RdctCase cProbeSilentDecodeSearches(
+        "counters_limit_fill_test", "probe.silent_decode_searches", failures);
+    check(fill.source == LimitSource::PROBE,
+          "a searched figure names the search (FR-043)");
+  }
   check(objectLimitSource("cpu_core") == LimitSource::PROBE,
         "the reader names the search beside the figure (FR-040a)");
-  check(openedWith(41U, 0xC2U),
-        "the search opens the device's own type with the device's own words "
-        "(FR-033, D-9)");
+  {
+    sg::test::RdctCase cProbeOwnTypeAndWords(
+        "counters_limit_fill_test", "probe.own_type_and_words", failures);
+    check(openedWith(41U, 0xC2U),
+          "the search opens the device's own type with the device's own words "
+          "(FR-033, D-9)");
+  }
   check(gGroupMemberOpens > 0, "a search opens group members (FR-012)");
   check(gOpenedFds.size() == gClosedFds.size(),
         "every descriptor the search opened is closed (FR-019)");
@@ -259,9 +276,13 @@ auto silentDecodeSearchesTheDevice() -> void
       fillDeviceLimit(device, CounterLimitVendor::AMD, 0, false, std::nullopt);
   check(again.count.value_or(0U) == 6U,
         "the settled answer survives the second pass (FR-022)");
-  check(gOpenCount == 0,
-        "a second enumerate of one device opens nothing (FR-022, SC-005)");
-  check(paidBefore > 0, "the first pass paid the one search (FR-022)");
+  {
+    sg::test::RdctCase cProbeOneAnswerPerProcess(
+        "counters_limit_fill_test", "probe.one_answer_per_process", failures);
+    check(paidBefore > 0, "the first pass paid the one search (FR-022)");
+    check(gOpenCount == 0,
+          "a second enumerate of one device opens nothing (FR-022, SC-005)");
+  }
   endScenario();
 }
 
@@ -274,8 +295,12 @@ auto searchedFigureTakesNoDeduction() -> void
   const auto device = coreDevice("cpu", 41, true);
   const auto fill =
       fillDeviceLimit(device, CounterLimitVendor::AMD, 1, false, std::nullopt);
-  check(fill.count.value_or(0U) == 6U,
-        "a watchdog of 1 costs a searched figure nothing (FR-042, D-8)");
+  {
+    sg::test::RdctCase cProbeNoWatchdogDeduction(
+        "counters_limit_fill_test", "probe.no_watchdog_deduction", failures);
+    check(fill.count.value_or(0U) == 6U,
+          "a watchdog of 1 costs a searched figure nothing (FR-042, D-8)");
+  }
   check(fill.source == LimitSource::PROBE,
         "the undeducted figure names the search (FR-043)");
   endScenario();
@@ -327,13 +352,17 @@ auto listedEventWithNoWordsPaysNothing() -> void
   device.entries.front().words.clear();
   const auto fill =
       fillDeviceLimit(device, CounterLimitVendor::AMD, 0, false, std::nullopt);
-  check(!fill.count.has_value() && fill.source == LimitSource::NONE,
-        "an entry listed with no words answers no figure and names none "
-        "(FR-034)");
-  check(objectLimitSource("cpu_core") == LimitSource::NONE,
-        "no record stands beside an entry listed with no words (FR-040a)");
-  check(gOpenCount == 0,
-        "an entry listed with no words opens nothing (FR-034)");
+  {
+    sg::test::RdctCase cProbeNoUsableEvent(
+        "counters_limit_fill_test", "probe.no_usable_event", failures);
+    check(!fill.count.has_value() && fill.source == LimitSource::NONE,
+          "an entry listed with no words answers no figure and names none "
+          "(FR-034)");
+    check(objectLimitSource("cpu_core") == LimitSource::NONE,
+          "no record stands beside an entry listed with no words (FR-040a)");
+    check(gOpenCount == 0,
+          "an entry listed with no words opens nothing (FR-034)");
+  }
   endScenario();
 }
 
@@ -376,6 +405,7 @@ auto guardedDevicesPayNothing() -> void
 
 auto main() -> int
 {
+  sg::test::RdctFallback rdctFallback;
   // The order is the device names': one name carries one search for the life
   // of the process (FR-022), so the row that asks for no search at all runs
   // first on `cpu`, and the rows that settle a search come after it. The row

@@ -1,0 +1,25 @@
+tests:
+- id: alpha_test
+  kind: ctest
+  path: test/x.cpp
+  sources:
+  - test/a.cpp
+  cases:
+  - one
+  requirements: []
+- id: beta_test
+  kind: ctest
+  path: test/x.cpp
+  sources:
+  - test/b.cpp
+  cases:
+  - two
+  requirements: []
+- id: gamma_test
+  kind: ctest
+  path: test/x.cpp
+  sources:
+  - test/c.cpp
+  cases:
+  - three
+  requirements: []

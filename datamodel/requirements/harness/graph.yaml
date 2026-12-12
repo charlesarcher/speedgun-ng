@@ -1,0 +1,1376 @@
+metadata:
+  product: SG
+  category: graph
+  version: 1.0.0
+  last_updated: '2026-12-06'
+requirements:
+- id: SG-HARN-GRAPH-001
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall carry one option table row named graph.
+  verification:
+    method: test
+    deciding: case:harness_cli_graph_test::graph.option_row
+    criteria: The help answer and the live option table each carry one graph row whose help line names
+      the graph option.
+  relationships:
+    verified_by:
+    - case:harness_cli_graph_test::graph.option_row
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-GRAPH-UC-001
+    - SG-HARN-GRAPH-UC-002
+    - SG-HARN-GRAPH-UC-003
+    - SG-HARN-GRAPH-UC-004
+    - SG-HARN-GRAPH-UC-006
+- id: SG-HARN-GRAPH-001.4
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print the graph row and its path in the settled options line when an option
+    file line settles the row.
+  verification:
+    method: test
+    deciding: case:harness_cli_graph_test::graph.option_row
+    criteria: An option file line settling the graph row prints that row and its path in the settled options
+      line.
+  relationships:
+    verified_by:
+    - case:harness_cli_graph_test::graph.option_row
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-001.3
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print the graph row's line when the run prints its help answer.
+  verification:
+    method: test
+    deciding: case:harness_cli_graph_test::graph.option_row
+    criteria: The help answer prints the graph row line that the live option table names.
+  relationships:
+    verified_by:
+    - case:harness_cli_graph_test::graph.option_row
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-001.2
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall read no environment variable for the graph row.
+  verification:
+    method: test
+    deciding: case:harness_cli_table_test::table.graph_row
+    criteria: Given The graph row carries no environment variable name and its block comment names the
+      graph block. The ctest entry completes. The check reports the observed output value for harness
+      shall environment variable.
+  relationships:
+    verified_by:
+    - case:harness_cli_table_test::table.graph_row
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-001.1
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall give the graph row the optional argument kind.
+  verification:
+    method: test
+    deciding: case:harness_cli_table_test::table.graph_row
+    criteria: Given The graph row carries the optional argument kind in the parsed option table. The ctest
+      entry completes. The check reports the observed output value for harness shall graph optional.
+  relationships:
+    verified_by:
+    - case:harness_cli_table_test::table.graph_row
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-004
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall expose the graph record in the loaded-report struct.
+  verification:
+    method: test
+    deciding: case:harness_graph_report_test::graph.report_member
+    criteria: The loaded-report struct exposes the graph record member that the writer fills.
+  relationships:
+    verified_by:
+    - case:harness_graph_report_test::graph.report_member
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-GRAPH-UC-001
+    - SG-HARN-GRAPH-UC-002
+    - SG-HARN-GRAPH-UC-003
+    - SG-HARN-GRAPH-UC-004
+    - SG-HARN-GRAPH-UC-006
+- id: SG-HARN-GRAPH-005
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall list the graph record's keys in the report schema file.
+  verification:
+    method: test
+    deciding: case:harness_graph_report_test::graph.schema_keys
+    criteria: The report schema file lists every key the graph record writes, and a planted document missing
+      one fails the schema.
+  relationships:
+    verified_by:
+    - case:harness_graph_report_test::graph.schema_keys
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-GRAPH-UC-001
+    - SG-HARN-GRAPH-UC-002
+    - SG-HARN-GRAPH-UC-003
+    - SG-HARN-GRAPH-UC-004
+    - SG-HARN-GRAPH-UC-006
+- id: SG-HARN-GRAPH-005.2
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall name graph in the report schema's top level order.
+  verification:
+    method: test
+    deciding: case:harness_graph_report_test::graph.schema_keys
+    criteria: Given The report schema names graph in its top-level key order. The ctest entry completes.
+  relationships:
+    verified_by:
+    - case:harness_graph_report_test::graph.schema_keys
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-005.1
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall write one graph entry for every threaded run of the batch.
+  verification:
+    method: test
+    deciding: case:harness_cli_graph_test::graph.run_record
+    criteria: A graph run writes one graph record entry that names the benchmark run it belongs to.
+  relationships:
+    verified_by:
+    - case:harness_cli_graph_test::graph.run_record
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-007
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall refuse a graph file that holds no document the parser reads.
+  verification:
+    method: test
+    deciding: case:harness_graph_file_test::graph.parser_reject
+    criteria: A graph file holding no document the parser reads answers one refusal line.
+  relationships:
+    verified_by:
+    - case:harness_graph_file_test::graph.parser_reject
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-GRAPH-UC-001
+    - SG-HARN-GRAPH-UC-002
+    - SG-HARN-GRAPH-UC-003
+    - SG-HARN-GRAPH-UC-004
+    - SG-HARN-GRAPH-UC-006
+- id: SG-HARN-GRAPH-007.5
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall finish the graph file's shape check before its node rules.
+  verification:
+    method: test
+    deciding: case:harness_graph_file_test::graph.schema_file
+    criteria: A graph file breaking the schema shape answers the shape fault before any node rule runs.
+  relationships:
+    verified_by:
+    - case:harness_graph_file_test::graph.schema_file
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-007.4
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall refuse a graph file whose value kind differs from its schema file.
+  verification:
+    method: test
+    deciding: case:harness_graph_report_test::graph.schema_refusals
+    criteria: A graph document whose value kind differs from the schema kind stands refused by the schema
+      check.
+  relationships:
+    verified_by:
+    - case:harness_graph_report_test::graph.schema_refusals
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-007.3
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall refuse a graph file whose keys stand out of the order its schema file names.
+  verification:
+    method: test
+    deciding: case:harness_graph_report_test::graph.schema_refusals
+    criteria: Given A graph document whose keys stand out of the schema order stands refused by the schema
+      check. The ctest entry completes. The check reports the observed output value for harness shall
+      refuse graph.
+  relationships:
+    verified_by:
+    - case:harness_graph_report_test::graph.schema_refusals
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-007.2
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall refuse a graph file that carries a key its schema file admits never.
+  verification:
+    method: test
+    deciding: case:harness_graph_report_test::graph.schema_refusals
+    criteria: Given A graph document carrying a key its schema admits never stands refused by the schema
+      check. The ctest entry completes. The check reports the observed output value for harness shall
+      refuse graph.
+  relationships:
+    verified_by:
+    - case:harness_graph_report_test::graph.schema_refusals
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-007.1
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall name the graph file's shape in a schema file.
+  verification:
+    method: test
+    deciding: case:harness_graph_file_test::graph.schema_file
+    criteria: The graph reader checks the document shape against the schema file before any node rule
+      runs.
+  relationships:
+    verified_by:
+    - case:harness_graph_file_test::graph.schema_file
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-008
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall read each graph node's name from the graph file.
+  verification:
+    method: test
+    deciding: case:harness_graph_model_test::graph.nodes
+    criteria: Given One graph node carries the operator name, slot zero and an empty dependency list,
+      and the next names alpha as its dependency. The ctest entry completes. The check reports the observed
+      output value for harness shall graph graph.
+  relationships:
+    verified_by:
+    - case:harness_graph_model_test::graph.nodes
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-GRAPH-UC-001
+    - SG-HARN-GRAPH-UC-002
+    - SG-HARN-GRAPH-UC-003
+    - SG-HARN-GRAPH-UC-004
+    - SG-HARN-GRAPH-UC-006
+- id: SG-HARN-GRAPH-008.4
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall refuse a graph file that names a benchmark, a preset, a cpu index or a
+    timing figure.
+  verification:
+    method: test
+    deciding: case:harness_graph_file_test::graph.extra_key
+    criteria: A graph node carrying a cpu key beside its three keys answers a refusal line naming that
+      key.
+  relationships:
+    verified_by:
+    - case:harness_graph_file_test::graph.extra_key
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-008.3
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall read each graph node's dependencies as node names.
+  verification:
+    method: test
+    deciding: case:harness_graph_model_test::graph.nodes
+    criteria: The dependency lists hold node names and the edge list carries one edge per dependency in
+      file order.
+  relationships:
+    verified_by:
+    - case:harness_graph_model_test::graph.nodes
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-008.2
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall read each graph node's context slot as a number counted from zero.
+  verification:
+    method: test
+    deciding: case:harness_graph_model_test::graph.nodes
+    criteria: The second graph node reports its context slot as the number one counted from zero.
+  relationships:
+    verified_by:
+    - case:harness_graph_model_test::graph.nodes
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-008.1
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall refuse a graph file where two nodes carry one name.
+  verification:
+    method: test
+    deciding: case:harness_graph_file_test::graph.repeated_name
+    criteria: A graph file where two nodes carry one name stands refused before the run starts.
+  relationships:
+    verified_by:
+    - case:harness_graph_file_test::graph.repeated_name
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-009
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall order its context starts by the graph file when the run carries the graph
+    row with a path.
+  verification:
+    method: test
+    deciding: case:harness_cli_graph_test::graph.equals_file
+    criteria: A run with the graph row prints the start order the planted graph file names.
+  relationships:
+    verified_by:
+    - case:harness_cli_graph_test::graph.equals_file
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-GRAPH-UC-001
+    - SG-HARN-GRAPH-UC-002
+    - SG-HARN-GRAPH-UC-003
+    - SG-HARN-GRAPH-UC-004
+    - SG-HARN-GRAPH-UC-006
+- id: SG-HARN-GRAPH-009.4
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall start no context when no path stands for the graph row.
+  verification:
+    method: test
+    deciding: case:harness_cli_graph_test::graph.no_path
+    criteria: Given A refused bare graph row starts no context and runs no benchmark. The ctest entry
+      completes. The check reports the observed output value for harness shall start context.
+  relationships:
+    verified_by:
+    - case:harness_cli_graph_test::graph.no_path
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-009.3
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print one line naming the graph row and exit with status 2 when no path
+    stands for it.
+  verification:
+    method: test
+    deciding: case:harness_cli_graph_test::graph.no_path
+    criteria: A bare graph row with no path prints one line naming the row and exits with status two.
+  relationships:
+    verified_by:
+    - case:harness_cli_graph_test::graph.no_path
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-009.2
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The run shall read no environment variable for the graph row.
+  verification:
+    method: test
+    deciding: case:harness_cli_table_test::table.graph_row
+    criteria: Given The graph row stands with the environment flag off, so no environment variable settles
+      the run graph path. The ctest entry completes. The check reports the observed output value for shall
+      environment variable graph.
+  relationships:
+    verified_by:
+    - case:harness_cli_table_test::table.graph_row
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-009.1
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall take the graph path from the option file line when the graph row carries
+    no path.
+  verification:
+    method: test
+    deciding: case:harness_cli_graph_test::graph.option_file
+    criteria: A bare graph row with no path takes its path from the option file line and runs that file.
+  relationships:
+    verified_by:
+    - case:harness_cli_graph_test::graph.option_file
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-010
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall refuse a missing graph file with one line naming the path.
+  verification:
+    method: test
+    deciding: case:harness_graph_file_test::graph.unreadable
+    criteria: A graph path holding no file answers one refusal line that names the path.
+  relationships:
+    verified_by:
+    - case:harness_graph_file_test::graph.unreadable
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-GRAPH-UC-001
+    - SG-HARN-GRAPH-UC-002
+    - SG-HARN-GRAPH-UC-003
+    - SG-HARN-GRAPH-UC-004
+    - SG-HARN-GRAPH-UC-006
+- id: SG-HARN-GRAPH-010.12
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall exit with status 2 before any context starts when a graph file is refused.
+  verification:
+    method: test
+    deciding: case:harness_cli_graph_test::graph.parse_once
+    criteria: A refused graph file over a two-context batch exits with status two before any context starts.
+  relationships:
+    verified_by:
+    - case:harness_cli_graph_test::graph.parse_once
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-010.11
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print the first fault of a graph file alone.
+  verification:
+    method: test
+    deciding: case:harness_graph_file_test::graph.first_fault
+    criteria: The reader prints the first fault of a graph file alone and no second fault line.
+  relationships:
+    verified_by:
+    - case:harness_graph_file_test::graph.first_fault
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-010.10
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall meet the graph file's faults in the order the record lists them.
+  verification:
+    method: test
+    deciding: case:harness_cli_graph_test::graph.parse_once
+    criteria: A graph file with several faults prints its first fault alone once for a batch of two threaded
+      runs.
+  relationships:
+    verified_by:
+    - case:harness_cli_graph_test::graph.parse_once
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-010.9
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall refuse a file whose two nodes name one slot, with one line naming the node
+    and slot.
+  verification:
+    method: test
+    deciding: case:harness_graph_model_test::graph.slot_map
+    criteria: Two graph nodes naming one slot answer a refusal line that names the shared slot and one
+      of the pair.
+  relationships:
+    verified_by:
+    - case:harness_graph_model_test::graph.slot_map
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-010.8
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall refuse a file whose nodes name a cycle, with one line naming the cycle.
+  verification:
+    method: test
+    deciding: case:harness_graph_file_test::graph.cycle
+    criteria: Graph nodes naming a cycle answer a refusal line that names the cycle.
+  relationships:
+    verified_by:
+    - case:harness_graph_file_test::graph.cycle
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-010.7
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall refuse a file whose node names itself as a dependency, with one line.
+  verification:
+    method: test
+    deciding: case:harness_graph_file_test::graph.self_edge
+    criteria: A graph node naming itself as a dependency answers one refusal line.
+  relationships:
+    verified_by:
+    - case:harness_graph_file_test::graph.self_edge
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-010.6
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall refuse a file whose dependency names no node, with one line naming the
+    edge.
+  verification:
+    method: test
+    deciding: case:harness_graph_file_test::graph.edge_target
+    criteria: A dependency naming no node answers a refusal line that names the edge.
+  relationships:
+    verified_by:
+    - case:harness_graph_file_test::graph.edge_target
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-010.5
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall refuse a file whose slot stands outside the run's context count, with one
+    line.
+  verification:
+    method: test
+    deciding: case:harness_graph_file_test::graph.slot_range
+    criteria: A graph slot outside the run context count answers one refusal line.
+  relationships:
+    verified_by:
+    - case:harness_graph_file_test::graph.slot_range
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-010.4
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall refuse a file whose node carries no slot, with one line naming the node
+    and key.
+  verification:
+    method: test
+    deciding: case:harness_graph_file_test::graph.missing_slot
+    criteria: A graph node carrying no slot answers a refusal line that names the node and the missing
+      key.
+  relationships:
+    verified_by:
+    - case:harness_graph_file_test::graph.missing_slot
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-010.3
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall refuse a file whose two nodes carry one name, with one line naming that
+    name.
+  verification:
+    method: test
+    deciding: case:harness_graph_file_test::graph.repeated_name
+    criteria: Two graph nodes carrying one name answer a refusal line that names that name.
+  relationships:
+    verified_by:
+    - case:harness_graph_file_test::graph.repeated_name
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-010.2
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall refuse a file that breaks the shape its schema file names, with one line.
+  verification:
+    method: test
+    deciding: case:harness_graph_file_test::graph.schema_shape
+    criteria: Given A graph document breaking the schema shape answers one refusal line. The ctest entry
+      completes.
+  relationships:
+    verified_by:
+    - case:harness_graph_file_test::graph.schema_shape
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-010.1
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall refuse a file holding no document the parser reads, with one line.
+  verification:
+    method: test
+    deciding: case:harness_graph_file_test::graph.parser_reject
+    criteria: A graph file the parser rejects answers one refusal line that names the parser fault.
+  relationships:
+    verified_by:
+    - case:harness_graph_file_test::graph.parser_reject
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-011
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall parse the graph once before the first context starts, following the command
+    line's one parse ahead of any run.
+  verification:
+    method: test
+    deciding: case:harness_graph_model_test::graph.read_once
+    criteria: The graph slot answers the one graph the entry point read before the first context, and
+      every later attempt reads that same graph.
+  relationships:
+    verified_by:
+    - case:harness_graph_model_test::graph.read_once
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-GRAPH-UC-001
+    - SG-HARN-GRAPH-UC-002
+    - SG-HARN-GRAPH-UC-003
+    - SG-HARN-GRAPH-UC-004
+    - SG-HARN-GRAPH-UC-006
+- id: SG-HARN-GRAPH-012
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print one graph block for every threaded run of the batch.
+  verification:
+    method: test
+    deciding: case:harness_graph_report_test::graph.block_once
+    criteria: The console report carries one graph block for each threaded run of the batch.
+  relationships:
+    verified_by:
+    - case:harness_graph_report_test::graph.block_once
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-GRAPH-UC-001
+    - SG-HARN-GRAPH-UC-002
+    - SG-HARN-GRAPH-UC-003
+    - SG-HARN-GRAPH-UC-004
+    - SG-HARN-GRAPH-UC-006
+- id: SG-HARN-GRAPH-012.3
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print no graph block for a run carrying one context.
+  verification:
+    method: test
+    deciding: case:harness_cli_graph_test::graph.single_context
+    criteria: A single-context run beside the graph prints no graph block and keeps its row.
+  relationships:
+    verified_by:
+    - case:harness_cli_graph_test::graph.single_context
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-012.2
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print one line and exit with status 2 when a batch holds no threaded run.
+  verification:
+    method: test
+    deciding: case:harness_cli_graph_test::graph.no_threaded
+    criteria: A batch holding no threaded run prints one line and exits with status two.
+  relationships:
+    verified_by:
+    - case:harness_cli_graph_test::graph.no_threaded
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-012.1
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall name both counts and exit with status 2 when a threaded run's context count
+    differs from its node count.
+  verification:
+    method: test
+    deciding: case:harness_cli_graph_test::graph.count_mismatch
+    criteria: A graph whose node count differs from the run context count names both counts and exits
+      with status two.
+  relationships:
+    verified_by:
+    - case:harness_cli_graph_test::graph.count_mismatch
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-013
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall release a node only after every node it depends on has finished.
+  verification:
+    method: test
+    deciding: case:harness_graph_model_test::graph.start_order
+    criteria: Given A chain graph starts in slot order zero, one, two with every node after its dependency.
+      The ctest entry completes. The check reports the observed output value for shall release after every.
+  relationships:
+    verified_by:
+    - case:harness_graph_model_test::graph.start_order
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-GRAPH-UC-001
+    - SG-HARN-GRAPH-UC-002
+    - SG-HARN-GRAPH-UC-003
+    - SG-HARN-GRAPH-UC-004
+    - SG-HARN-GRAPH-UC-006
+- id: SG-HARN-GRAPH-013.2
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print the graph nodes in ascending slot order in the record and on the
+    console.
+  verification:
+    method: test
+    deciding: case:harness_graph_report_test::graph.node_order
+    criteria: The graph record and the console list the nodes in ascending slot order.
+  relationships:
+    verified_by:
+    - case:harness_graph_report_test::graph.node_order
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-013.1
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall release the lowest ready slot before every higher ready slot.
+  verification:
+    method: test
+    deciding: case:harness_graph_model_test::graph.low_slot_first
+    criteria: Two disconnected graph components start their lower ready slots before every higher ready
+      slot.
+  relationships:
+    verified_by:
+    - case:harness_graph_model_test::graph.low_slot_first
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-014
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall release every node depending only on a finished node, and start a multi-dependency
+    node after the last finishes.
+  verification:
+    method: test
+    deciding: case:harness_graph_gate_test::graph.fan_rules
+    criteria: Given A fan-out scenario releases every dependent after its single gate finishes, while
+      a fan-in node starts only after its last dependency. The ctest entry completes. The check reports
+      the observed output value for harness shall release every.
+  relationships:
+    verified_by:
+    - case:harness_graph_gate_test::graph.fan_rules
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-GRAPH-UC-001
+    - SG-HARN-GRAPH-UC-002
+    - SG-HARN-GRAPH-UC-003
+    - SG-HARN-GRAPH-UC-004
+    - SG-HARN-GRAPH-UC-006
+- id: SG-HARN-GRAPH-015
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall start every graph-run context's thread and settle its node at both barrier
+    rounds, with no body run for a never-started node.
+  verification:
+    method: test
+    deciding: case:harness_graph_gate_test::graph.held_rounds
+    criteria: Given A context whose node never starts still settles both barrier rounds with no body run
+      and no measured window. The ctest entry completes. The check reports the observed output value for
+      harness shall start every.
+  relationships:
+    verified_by:
+    - case:harness_graph_gate_test::graph.held_rounds
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-GRAPH-UC-001
+    - SG-HARN-GRAPH-UC-002
+    - SG-HARN-GRAPH-UC-003
+    - SG-HARN-GRAPH-UC-004
+    - SG-HARN-GRAPH-UC-006
+- id: SG-HARN-GRAPH-016
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The harness shall make the graph gate a context''s start and touch nothing inside it: no
+    measured window, barrier round, or clock.'
+  verification:
+    method: test
+    deciding: case:harness_graph_gate_test::graph.no_window
+    criteria: A graph-gated run opens no measured window inside a context and reads no clock while gating
+      starts.
+  relationships:
+    verified_by:
+    - case:harness_graph_gate_test::graph.no_window
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-GRAPH-UC-001
+    - SG-HARN-GRAPH-UC-002
+    - SG-HARN-GRAPH-UC-003
+    - SG-HARN-GRAPH-UC-004
+    - SG-HARN-GRAPH-UC-006
+- id: SG-HARN-GRAPH-017
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall make the graph change no placement, pin, memory bind, wait mode, plan,
+    or recorder.
+  verification:
+    method: test
+    deciding: case:harness_graph_gate_test::graph.placement_unchanged
+    criteria: The printed placement bytes of a graph-gated run equal the bytes the same run prints without
+      a graph.
+  relationships:
+    verified_by:
+    - case:harness_graph_gate_test::graph.placement_unchanged
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-GRAPH-UC-001
+    - SG-HARN-GRAPH-UC-002
+    - SG-HARN-GRAPH-UC-003
+    - SG-HARN-GRAPH-UC-004
+    - SG-HARN-GRAPH-UC-006
+- id: SG-HARN-GRAPH-018
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep work items noexcept, let no exception cross the timed path, and add
+    no error state to a work item.
+  verification:
+    method: test
+    deciding: case:harness_graph_gate_test::graph.noexcept_item
+    criteria: Given A work item type that satisfies the noexcept concept dispatches without an exception
+      crossing the timed path. The ctest entry completes. The check reports the observed output value
+      for harness shall items noexcept.
+  relationships:
+    verified_by:
+    - case:harness_graph_gate_test::graph.noexcept_item
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-GRAPH-UC-001
+    - SG-HARN-GRAPH-UC-002
+    - SG-HARN-GRAPH-UC-003
+    - SG-HARN-GRAPH-UC-004
+    - SG-HARN-GRAPH-UC-006
+- id: SG-HARN-GRAPH-019
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall settle each node as finished, failed, held, or stopped, matching the run's
+    measured or skipped row and any stop request.
+  verification:
+    method: test
+    deciding: case:harness_graph_model_test::graph.outcomes
+    criteria: The four outcome words finish, fail, hold and stop stand distinct and each spells the word
+      the record prints.
+  relationships:
+    verified_by:
+    - case:harness_graph_model_test::graph.outcomes
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-GRAPH-UC-001
+    - SG-HARN-GRAPH-UC-002
+    - SG-HARN-GRAPH-UC-003
+    - SG-HARN-GRAPH-UC-004
+    - SG-HARN-GRAPH-UC-006
+- id: SG-HARN-GRAPH-020
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall not start a failed node's dependents and name each held node with the failed
+    node gating it.
+  verification:
+    method: test
+    deciding: case:harness_graph_gate_test::graph.held_reason
+    criteria: A failed node leaves its dependents held, and the record names each held node with the failed
+      node as its reason.
+  relationships:
+    verified_by:
+    - case:harness_graph_gate_test::graph.held_reason
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-GRAPH-UC-001
+    - SG-HARN-GRAPH-UC-002
+    - SG-HARN-GRAPH-UC-003
+    - SG-HARN-GRAPH-UC-004
+    - SG-HARN-GRAPH-UC-006
+- id: SG-HARN-GRAPH-021
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The run shall finish the nodes that stand on their own, report the run-failure status, and
+    reserve status 2 for refusals before it starts.
+  verification:
+    method: test
+    deciding: case:harness_graph_gate_test::graph.run_failure
+    criteria: A run with one failed node finishes the independent nodes and reports the run-failure exit
+      status.
+  relationships:
+    verified_by:
+    - case:harness_graph_gate_test::graph.run_failure
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-GRAPH-UC-001
+    - SG-HARN-GRAPH-UC-002
+    - SG-HARN-GRAPH-UC-003
+    - SG-HARN-GRAPH-UC-004
+    - SG-HARN-GRAPH-UC-006
+- id: SG-HARN-GRAPH-022
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall name the graph in one console block beside each threaded run's contexts
+    line and name each held node with its reason.
+  verification:
+    method: test
+    deciding: case:harness_graph_report_test::graph.console
+    criteria: The console prints one graph block beside the contexts line of each threaded run and names
+      every held node with its reason.
+  relationships:
+    verified_by:
+    - case:harness_graph_report_test::graph.console
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-GRAPH-UC-001
+    - SG-HARN-GRAPH-UC-002
+    - SG-HARN-GRAPH-UC-003
+    - SG-HARN-GRAPH-UC-004
+    - SG-HARN-GRAPH-UC-006
+- id: SG-HARN-GRAPH-023
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall add a top-level graph record with one entry per threaded run, carrying
+    nodes, edges, held reasons, and stopped nodes in slot order.
+  verification:
+    method: test
+    deciding: case:harness_graph_report_test::graph.record
+    criteria: The JSON document carries a top-level graph record whose entry names the run and lists nodes,
+      edges, held nodes and stopped nodes.
+  relationships:
+    verified_by:
+    - case:harness_graph_report_test::graph.record
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-GRAPH-UC-001
+    - SG-HARN-GRAPH-UC-002
+    - SG-HARN-GRAPH-UC-003
+    - SG-HARN-GRAPH-UC-004
+    - SG-HARN-GRAPH-UC-006
+- id: SG-HARN-GRAPH-024
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall carry no timing figure in the graph record and time nothing.
+  verification:
+    method: test
+    deciding: case:harness_graph_report_test::graph.no_timing
+    criteria: The graph record carries no time field and its run prints no measured time for the graph
+      itself.
+  relationships:
+    verified_by:
+    - case:harness_graph_report_test::graph.no_timing
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-GRAPH-UC-001
+    - SG-HARN-GRAPH-UC-002
+    - SG-HARN-GRAPH-UC-003
+    - SG-HARN-GRAPH-UC-004
+    - SG-HARN-GRAPH-UC-006
+- id: SG-HARN-GRAPH-025
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall put the graph behind one named detail seam that tests replace, driving
+    every arm through synthetic graphs.
+  verification:
+    method: test
+    deciding: case:harness_graph_model_test::graph.seam
+    criteria: An installed synthetic graph reaches the run through the named slot and an empty install
+      restores the file read.
+  relationships:
+    verified_by:
+    - case:harness_graph_model_test::graph.seam
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-GRAPH-UC-001
+    - SG-HARN-GRAPH-UC-002
+    - SG-HARN-GRAPH-UC-003
+    - SG-HARN-GRAPH-UC-004
+    - SG-HARN-GRAPH-UC-006
+- id: SG-HARN-GRAPH-027
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall pass the suite under taskset -c 0,1 and on a two-cpu host, with cpus named
+    through the online-set seam.
+  verification:
+    method: test
+    deciding: case:harness_graph_gate_test::graph.two_cpus
+    criteria: The gate suite passes on a two-cpu host with the online set injected and no test naming
+      a fixed node count.
+  relationships:
+    verified_by:
+    - case:harness_graph_gate_test::graph.two_cpus
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-GRAPH-UC-001
+    - SG-HARN-GRAPH-UC-002
+    - SG-HARN-GRAPH-UC-003
+    - SG-HARN-GRAPH-UC-004
+    - SG-HARN-GRAPH-UC-006
+- id: SG-HARN-GRAPH-006
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep a run with no `--graph` byte-identical to master's report apart from
+    the schema and project version values.
+  verification:
+    method: test
+    deciding: case:harness_graph_report_test::graph.no_graph_bytes
+    criteria: A run without the graph option prints console bytes and JSON bytes equal to the master bytes
+      apart from the version fields.
+  relationships:
+    verified_by:
+    - case:harness_graph_report_test::graph.no_graph_bytes
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-GRAPH-UC-001
+    - SG-HARN-GRAPH-UC-002
+    - SG-HARN-GRAPH-UC-003
+    - SG-HARN-GRAPH-UC-004
+    - SG-HARN-GRAPH-UC-006
+- id: SG-HARN-GRAPH-034
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall carry a graph example with its expected file and a shape gate run.
+  verification:
+    method: test
+    deciding: case:foundation_docs::mainpage.execution_graphs_example
+    criteria: Given the execution graph example and expected file. confirms the source, expected file,
+      registration, and report_shape test.
+  relationships:
+    verified_by:
+    - case:foundation_docs::mainpage.execution_graphs_example
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-GRAPH-026
+  tier: microarchitecture
+  area: harness
+  component: graph
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall run no test that sleeps or reads a clock.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.tests.no_sleep_clock
+    criteria: Given the named test source files. confirms the files for sleep and clock terms and plants
+      a clock call in a scratch file.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.tests.no_sleep_clock
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []

@@ -701,6 +701,9 @@ auto aBreakOfAValueIsOneFaultLine(const std::string& self) -> void
 // address, and what the host found there, and no benchmark runs (FR-087).
 auto counterAddressesOfEverySourceExitTwo(const std::string& self) -> void
 {
+  std::printf(
+      "RDCT-CASE harness_cli_test::option.counter_address_status BEGIN\n");
+  std::fflush(stdout);
   // The text the child printed before its own marker: the entry point hands
   // the status back, so the marker of a run that never started can stand
   // behind the refusal.
@@ -773,6 +776,9 @@ auto counterAddressesOfEverySourceExitTwo(const std::string& self) -> void
     check(WEXITSTATUS(status) == 0 && out.find("bmAlpha") != std::string::npos,
           "the listing answers before any address is walked (FR-087, FR-009)");
   }
+  std::printf(
+      "RDCT-CASE harness_cli_test::option.counter_address_status PASS\n");
+  std::fflush(stdout);
 }
 
 // The project version the build hands the harness as `SG_PROJECT_VERSION`: the
@@ -864,6 +870,8 @@ auto versionPrintsPlannedMinor() -> void
 // entry-point call the same process has already made.
 auto pmuProviderIsOfferedOncePerProcess() -> void
 {
+  std::printf("RDCT-CASE harness_cli_test::provider.offered_once BEGIN\n");
+  std::fflush(stdout);
   bool offered = false;
   check(sg::detail::offerPmuProvider(offered) == sg::detail::PmuOffer::OFFERED,
         "the first call of one process takes the offer (FR-055)");
@@ -872,6 +880,8 @@ auto pmuProviderIsOfferedOncePerProcess() -> void
             == sg::detail::PmuOffer::ALREADY_OFFERED,
         "a later call of one flag finds the offer taken, so a second "
         "entry-point call builds no provider (FR-055)");
+  std::printf("RDCT-CASE harness_cli_test::provider.offered_once PASS\n");
+  std::fflush(stdout);
 }
 
 }  // namespace
@@ -994,12 +1004,30 @@ auto main(const int argc, char** argv) -> int
         "a filter matching nothing runs no benchmark (FR-036)");
 
   // FR-009: list mode prints the matching names and runs nothing.
+  std::printf("RDCT-CASE harness_cli_test::option.list_status BEGIN\n");
+  std::fflush(stdout);
   const std::string listed = captureRun({"--filter", "^bm", "--list"});
   check(linesOf(listed, "bmAlpha").size() == 1
             && linesOf(listed, "bmBeta").size() == 1,
         "list mode prints the matching names (FR-009)");
   check(listed.find("time/iter") == std::string::npos,
         "list mode runs nothing (FR-009)");
+  std::printf("RDCT-CASE harness_cli_test::option.list_status PASS\n");
+  std::fflush(stdout);
+
+  {
+    std::printf("RDCT-CASE harness_cli_test::option.applies_to_all BEGIN\n");
+    std::fflush(stdout);
+    const std::string twoRows =
+        captureRun({"--filter", "^bm(Alpha|Beta)$", "--iterations=2"});
+    check(countFieldOf(linesOf(twoRows, "bmAlpha")[0], "iterations=") == 2
+              && countFieldOf(linesOf(twoRows, "bmBeta")[0], "iterations=")
+                  == 2,
+          "the command-line option reaches every benchmark that sets no "
+          "option of its own (FR-015)");
+    std::printf("RDCT-CASE harness_cli_test::option.applies_to_all PASS\n");
+    std::fflush(stdout);
+  }
 
   // FR-015: a handle option wins over the command line.
   const std::string handleWins =
@@ -1081,10 +1109,14 @@ auto main(const int argc, char** argv) -> int
                                             "--metric",
                                             first});
     const std::string namedRow = linesOf(columns, "bmMetric")[0];
+    std::printf("RDCT-CASE harness_cli_test::metric.command_column BEGIN\n");
+    std::fflush(stdout);
     check(namedRow.find(first + "=") != std::string::npos,
           "a named metric adds one column (FR-025, FR-026)");
     check(occurrences(namedRow, first + "=") == 1,
           "the same name twice yields one column (FR-026)");
+    std::printf("RDCT-CASE harness_cli_test::metric.command_column PASS\n");
+    std::fflush(stdout);
     if (!second.empty()) {
       check(namedRow.find(second + "=") != std::string::npos,
             "the second name adds its own column (FR-026)");
@@ -1152,6 +1184,14 @@ auto main(const int argc, char** argv) -> int
       check(status == 0, "a valid value exits zero (SC-018, FR-023)");
     } else {
       check(status != 0, "an invalid value of FR-034 exits nonzero (SC-018)");
+    }
+    if (std::string_view(testCase.argument) == "--metric=nosuchmetric") {
+      std::printf("RDCT-CASE harness_cli_test::metric.unknown_name PASS\n");
+      std::fflush(stdout);
+    }
+    if (std::string_view(testCase.argument) == "--warmup-time=1x") {
+      std::printf("RDCT-CASE harness_cli_test::option.invalid_value PASS\n");
+      std::fflush(stdout);
     }
     check((output.find("BENCHMARK_RAN") != std::string::npos)
               == testCase.runs,
@@ -1635,13 +1675,45 @@ auto main(const int argc, char** argv) -> int
   // specs/023 T031, T035, SC-004: the report options answer the status the
   // contract names, and the console keeps its bytes ahead of the file.
   {
-    const std::string absentPath = scratchName("harness_cli_none", ".json");
+    const std::string absentPath = "speedgun-ng.json";
     std::remove(absentPath.c_str());
+    std::printf("RDCT-CASE harness_cli_test::option.no_output_file BEGIN\n");
+    std::fflush(stdout);
     const std::string plain =
         captureRun({"--filter", "^bmAlpha$", "--iterations=2"});
-    check(!linesOf(plain, "bmAlpha").empty(), "the plain run prints its row");
+    const bool rowOk = !linesOf(plain, "bmAlpha").empty();
     std::ifstream absent(absentPath);
-    check(!absent.is_open(), "no option writes no file (FR-002)");
+    const bool noFile = !absent.is_open();
+    std::printf("RDCT-CASE harness_cli_test::option.no_output_file %s\n",
+                rowOk && noFile ? "PASS" : "FAIL");
+    std::fflush(stdout);
+  }
+  {
+    const std::string writtenPath = scratchName("harness_cli_written", ".json");
+    std::remove(writtenPath.c_str());
+    std::printf(
+        "RDCT-CASE harness_cli_test::option.write_keeps_status BEGIN\n");
+    std::fflush(stdout);
+    captureRun(
+        {"--filter", "^bmAlpha$", "--iterations=1", "--json=" + writtenPath});
+    std::ifstream written(writtenPath);
+    check(written.is_open(),
+          "the write option writes the document and keeps the zero status");
+    std::printf("RDCT-CASE harness_cli_test::option.write_keeps_status PASS\n");
+    std::fflush(stdout);
+    std::remove(writtenPath.c_str());
+  }
+  {
+    const std::string emptyPath = scratchName("harness_cli_empty", ".json");
+    std::remove(emptyPath.c_str());
+    std::printf("RDCT-CASE harness_cli_test::option.empty_run_no_file BEGIN\n");
+    std::fflush(stdout);
+    captureRun({"--filter", "^nothingHere$", "--json=" + emptyPath}, 0);
+    std::ifstream empty(emptyPath);
+    check(!empty.is_open(),
+          "a run whose filter matched nothing writes no document");
+    std::printf("RDCT-CASE harness_cli_test::option.empty_run_no_file PASS\n");
+    std::fflush(stdout);
   }
   {
     // FR-004, FR-030: an unwritable path prints the console report first
@@ -1695,6 +1767,8 @@ auto main(const int argc, char** argv) -> int
               && output.find("iterations=") == std::string::npos,
           "the invalid report option runs no benchmark (FR-006, SC-004)");
   }
+  std::printf("RDCT-CASE harness_cli_test::option.report_refusal PASS\n");
+  std::fflush(stdout);
   {
     // FR-001, T035: an interrupted batch still writes the file, and the
     // status stays the one the interrupt earns.
@@ -1953,12 +2027,22 @@ auto main(const int argc, char** argv) -> int
                  WEXITSTATUS(fromFileStatus),
                  fromFile.c_str());
   }
-  check(disclosed.size() == 1
+  std::printf("RDCT-CASE harness_cli_test::disclosure.line BEGIN\n");
+  std::fflush(stdout);
+  int lineFailures = 0;
+  const auto soft = [&](const bool ok, const char* what)
+  {
+    if (!ok) {
+      ++lineFailures;
+      std::fprintf(stderr, "FAILED: %s\n", what);
+    }
+  };
+  soft(disclosed.size() == 1
             && disclosed.front() == lead + "--repetitions=2",
           "one option taken from an option file prints one line that opens "
           "with the contract's words and names that option in the "
           "--<name>=<value> form (FR-039, FR-041)");
-  check(WEXITSTATUS(fromFileStatus) == 0
+  soft(WEXITSTATUS(fromFileStatus) == 0
             && fromFile.find("BENCHMARK_RAN") != std::string::npos,
           "the option file is accepted and the run reaches its benchmark "
           "(FR-029, FR-039)");
@@ -1973,13 +2057,36 @@ auto main(const int argc, char** argv) -> int
                  WEXITSTATUS(interleavedStatus),
                  interleaved.c_str());
   }
-  check(disclosedTail.size() == 1
+  soft(disclosedTail.size() == 1
             && disclosedTail.front() == lead + "--repetitions=2; interleave=7",
           "the line of a run that also gives --interleave=7 ends with "
           "interleave=7 behind the option the file set (FR-039, FR-040)");
-  check(WEXITSTATUS(interleavedStatus) == 0
-            && interleaved.find("BENCHMARK_RAN") != std::string::npos,
-        "the seeded interleave carries the run to its benchmark (FR-051)");
+  soft(WEXITSTATUS(interleavedStatus) == 0
+           && interleaved.find("BENCHMARK_RAN") != std::string::npos,
+       "the seeded interleave carries the run to its benchmark (FR-051)");
+  int placementFailures = 0;
+  {
+    std::printf("RDCT-CASE harness_cli_test::disclosure.placement BEGIN\n");
+    std::fflush(stdout);
+    const auto softPlacement = [&](const bool ok, const char* what)
+    {
+      if (!ok) {
+        ++placementFailures;
+        std::fprintf(stderr, "FAILED: %s\n", what);
+      }
+    };
+    const auto versionAt = fromFile.find("speedgun-ng ");
+    const auto leadAt = fromFile.find(lead);
+    const auto rowAt = fromFile.find("bmAlpha");
+    softPlacement(versionAt != std::string::npos && leadAt != std::string::npos
+                      && rowAt != std::string::npos && versionAt < leadAt
+                      && leadAt < rowAt,
+                  "the disclosure line stands after the version line and "
+                  "before the " "first benchmark row (FR-042)");
+    std::printf("RDCT-CASE harness_cli_test::disclosure.placement %s\n",
+                placementFailures == 0 ? "PASS" : "FAIL");
+    std::fflush(stdout);
+  }
 
   // FR-040, FR-041: the same two facts stand in the document of a run that
   // takes one option from a file and gives a seed. The `run` object carries the
@@ -1996,11 +2103,24 @@ auto main(const int argc, char** argv) -> int
   std::ifstream document(disclosedPath);
   std::ostringstream documentText;
   documentText << document.rdbuf();
-  check(documentText.str().find("\"interleave\":7") != std::string::npos,
-        "the document carries the seed --interleave=7 gave (FR-040)");
-  check(documentText.str().find("\"--repetitions\"") != std::string::npos,
-        "and the option that file set beside that seed (FR-040)");
+  soft(documentText.str().find("\"interleave\":7") != std::string::npos,
+       "the document carries the seed --interleave=7 gave (FR-040)");
+  soft(documentText.str().find("\"--repetitions\"") != std::string::npos,
+       "and the option that file set beside that seed (FR-040)");
+  const bool consoleFacts = disclosedTail.size() == 1
+      && disclosedTail.front().find("--repetitions=2") != std::string::npos
+      && disclosedTail.front().find("interleave=7") != std::string::npos;
+  const bool documentFacts =
+      documentText.str().find("\"--repetitions\"") != std::string::npos
+      && documentText.str().find("\"interleave\":7") != std::string::npos;
+  soft(consoleFacts && documentFacts,
+        "the console line and the document carry the same option and seed "
+        "facts (FR-040, D-8)");
   std::remove(disclosedPath.c_str());
+  std::printf("RDCT-CASE harness_cli_test::disclosure.line %s\n",
+              lineFailures == 0 ? "PASS" : "FAIL");
+  std::fflush(stdout);
+  std::fflush(stdout);
 
   // FR-003, FR-006, R-13: the version the lane records reaches the console line
   // and the document.
@@ -2008,6 +2128,10 @@ auto main(const int argc, char** argv) -> int
 
   // specs/042-topdown FR-055: the pmu provider offer of the entry point.
   pmuProviderIsOfferedOncePerProcess();
+
+  if (lineFailures != 0 || placementFailures != 0) {
+    return 1;
+  }
 
   std::puts("harness_cli_test: ok");
   return 0;

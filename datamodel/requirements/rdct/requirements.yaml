@@ -1,0 +1,716 @@
+metadata:
+  product: SG
+  category: rdct
+  version: 1.0.0
+  last_updated: '2026-12-06'
+requirements:
+- id: SG-RDCT-REQ-001
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall keep all requirement records under datamodel/requirements/.
+  verification:
+    method: script_gate
+    criteria: Every record loaded by the store tool reports a file path under datamodel/requirements.
+    deciding: case:rdct_store_gate::store_records_root
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::store_records_root
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-002
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall provide a JSON Schema for requirement records.
+  verification:
+    method: script_gate
+    criteria: The requirement schema file is a valid 2020-12 JSON Schema with a requirements property.
+    deciding: case:rdct_store_gate::schema_requirement_records
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::schema_requirement_records
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-003
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall provide a JSON Schema for use-case records.
+  verification:
+    method: script_gate
+    criteria: The use-case schema file is a valid 2020-12 JSON Schema with a usecases property.
+    deciding: case:rdct_store_gate::schema_usecase_records
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::schema_usecase_records
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-004
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall provide a JSON Schema for design-view records.
+  verification:
+    method: script_gate
+    criteria: The design-view schema file is a valid 2020-12 JSON Schema with a views property.
+    deciding: case:rdct_store_gate::schema_design_views
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::schema_design_views
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-005
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall provide a JSON Schema for design-rationale records.
+  verification:
+    method: script_gate
+    criteria: The design-rationale schema file is a valid 2020-12 JSON Schema with a rationale property.
+    deciding: case:rdct_store_gate::schema_design_rationale
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::schema_design_rationale
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-006
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall provide a JSON Schema for test-inventory records.
+  verification:
+    method: script_gate
+    criteria: The test-inventory schema file is a valid 2020-12 JSON Schema with a tests property.
+    deciding: case:rdct_store_gate::schema_test_inventory
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::schema_test_inventory
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-007
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall reject a requirement record that carries an unknown top-level field.
+  verification:
+    method: script_gate
+    criteria: The requirement schema returns an error for a record that holds an extra field named experiment.
+    deciding: case:rdct_store_gate::schema_unknown_field
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::schema_unknown_field
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-008
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall assign one globally unique ID to each requirement.
+  verification:
+    method: script_gate
+    criteria: The store reports zero duplicate identifier values across all stored requirement records.
+    deciding: case:rdct_store_gate::ids_unique
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::ids_unique
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-009
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a requirement is split, the repository shall keep the parent ID on response 1 and add
+    a dotted suffix to later responses.
+  verification:
+    method: script_gate
+    criteria: Every child identifier carrying a dotted number has its parent identifier present in the
+      store.
+    deciding: case:rdct_store_gate::ids_split_children
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::ids_split_children
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-011
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall generate the RDCT SQLite database under build/generated/rdct during
+    the default build.
+  verification:
+    method: test
+    criteria: The rdct_db build target creates a database file that holds every stored requirement.
+    deciding: case:rdct_store_gate::database_build
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::database_build
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-012
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall expose requirements, use cases, design views, design rationale, tests,
+    and baseline errors through the RDCT database.
+  verification:
+    method: test
+    criteria: The generated database contains a separate table for each of the six stored artifact kinds.
+    deciding: case:rdct_store_gate::database_tables
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::database_tables
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-013
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall index requirement statements and rationale for full-text search.
+  verification:
+    method: test
+    criteria: The query command prints an identifier and a statement excerpt for a matching requirement.
+    deciding: case:rdct_store_gate::database_full_text
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::database_full_text
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-014
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall provide query, show, trace, tests, design, orphans, matrix, validate,
+    hierarchy, usecases, baseline, freshness, and sql commands.
+  verification:
+    method: test
+    criteria: The command help output lists each of the thirteen required subcommand names.
+    deciding: case:rdct_store_gate::cli_subcommands
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::cli_subcommands
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-015
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall provide an agent skill that tells agents to query the RDCT database
+    before reading raw YAML.
+  verification:
+    method: script_gate
+    criteria: The skill file names the rdct query command and the YAML store.
+    deciding: case:rdct_store_gate::docs_agent_skill
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::docs_agent_skill
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-016
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall route agents to the RDCT database from its root agent instructions.
+  verification:
+    method: script_gate
+    criteria: The root AGENTS file names the rdct query command and the database.
+    deciding: case:rdct_store_gate::docs_root_agents
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::docs_root_agents
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-017
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall provide child agent instruction files for requirements, views, design
+    rationale, tests, and tools.
+  verification:
+    method: script_gate
+    criteria: Each of the five named directories holds a child AGENTS file on disk.
+    deciding: case:rdct_store_gate::docs_child_agents
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::docs_child_agents
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-018
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall check requirement schema, EARS pattern, forbidden words, and the one-obligation
+    rule.
+  verification:
+    method: script_gate
+    criteria: The checker reports an EARS-SHALL error for a record that carries two shall clauses.
+    deciding: case:rdct_store_gate::gate_schema_ears_words
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::gate_schema_ears_words
+    satisfies:
+    - SG-BLK-RDCT-001
+    decomposes_to:
+    - SG-RDCT-REQ-045
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-019
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall check test existence for test, simulation, and rtl_sim requirements.
+  verification:
+    method: script_gate
+    criteria: The validator reports REQ-TEST for a record whose verifier is absent from the inventory.
+    deciding: case:rdct_store_gate::gate_test_exists
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::gate_test_exists
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-020
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall check that non-test requirements name an existing artifact path.
+  verification:
+    method: script_gate
+    criteria: The validator reports REQ-ARTIFACT for a record whose artifact path is missing.
+    deciding: case:rdct_store_gate::gate_artifact_path
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::gate_artifact_path
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-021
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall check tier location, upward satisfaction, downward coverage, and childless
+    parents.
+  verification:
+    method: script_gate
+    criteria: The hierarchy check reports CHILDLESS for a parent record with no child.
+    deciding: case:rdct_store_gate::gate_hierarchy
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::gate_hierarchy
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-022
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall check the thirteen required fields and the six relationship keys in use cases.
+  verification:
+    method: script_gate
+    criteria: The use-case check reports UC-SCHEMA for a record missing the actors field.
+    deciding: case:rdct_store_gate::gate_usecase_fields
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::gate_usecase_fields
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-023
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall compare rationale citations with the usecases field as sets.
+  verification:
+    method: test
+    criteria: A gate run over a scratch use case with an absent requirement target prints the back-link
+      error and exits non-zero.
+    deciding: case:rdct_store_gate::usecase_backlink
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::usecase_backlink
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-024
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall report requirements, use cases, design views, code paths, tests, and review
+    state in the traceability matrix.
+  verification:
+    method: test
+    criteria: Each matrix entry records the requirement identifier alongside its use cases, design views,
+      rationale, method, and verifier.
+    deciding: case:rdct_store_gate::matrix_fields
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::matrix_fields
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-025
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall not gate the build on the traceability matrix.
+  verification:
+    method: test
+    criteria: The matrix command exits zero and writes a JSON file with one row for each requirement.
+    deciding: case:rdct_store_gate::matrix_report_only
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::matrix_report_only
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-026
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall author design views in PlantUML with a Source or Ref provenance line.
+  verification:
+    method: script_gate
+    criteria: Each view source file holds a provenance comment line that names Source or Ref.
+    deciding: case:rdct_store_gate::design_provenance
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::design_provenance
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-027
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall build design views from shared puml_lib styles and macros.
+  verification:
+    method: script_gate
+    criteria: Each design view source file contains the shared puml_lib include line on disk.
+    deciding: case:rdct_store_gate::design_puml_lib
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::design_puml_lib
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-028
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall forbid obligation wording and require causal closure in design rationale.
+  verification:
+    method: script_gate
+    criteria: Each stored rationale record contains at least forty words and no obligation word.
+    deciding: case:rdct_store_gate::design_rationale_rules
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::design_rationale_rules
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-029
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall check touched features for required design views.
+  verification:
+    method: script_gate
+    criteria: The design check reports no uncovered record for any area in the manifest data.
+    deciding: case:rdct_store_gate::design_area_coverage
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::design_area_coverage
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-030
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall keep every usecases directory in the explicit gate root list.
+  verification:
+    method: script_gate
+    criteria: Each YAML file under datamodel/requirements/usecases appears as a line in the the checked
+      file list.
+    deciding: case:rdct_store_gate::roots_usecases
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::roots_usecases
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-031
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall check every requirements directory in the explicit gate root list.
+  verification:
+    method: script_gate
+    criteria: Every YAML file in the area subdirectories appears as a line in the the checked file list.
+    deciding: case:rdct_store_gate::roots_requirements
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::roots_requirements
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-032
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall record a baseline of pre-existing validation errors.
+  verification:
+    method: script_gate
+    criteria: No file whose name carries baseline or pin exists under the requirements store.
+    deciding: case:rdct_store_gate::baseline_no_pin
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::baseline_no_pin
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-033
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall fail on any new error string outside the baseline.
+  verification:
+    method: script_gate
+    criteria: The baseline check returns exit status one when the validator reports an error string.
+    deciding: case:rdct_store_gate::baseline_zero_tolerance
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::baseline_zero_tolerance
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-034
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall provide a prose gate over requirement statement and rationale text.
+  verification:
+    method: script_gate
+    criteria: A statement carrying an em dash yields a PROSE-EM error from the prose check.
+    deciding: case:rdct_store_gate::gate_prose
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::gate_prose
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-035
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall define RDCT and registry authority in the constitution.
+  verification:
+    method: script_gate
+    criteria: The constitution file text names rdct-gate and calls the registry the authority.
+    deciding: case:rdct_store_gate::docs_constitution
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::docs_constitution
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-036
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall not emit FR bullets for new specs in the spec template.
+  verification:
+    method: script_gate
+    criteria: The spec template file holds no line that starts with an FR bullet.
+    deciding: case:rdct_store_gate::docs_spec_template
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::docs_spec_template
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-038
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall store the RDCT upgrade's own requirements in the programmatic store.
+  verification:
+    method: script_gate
+    criteria: The rdct requirements file holds records for this feature and no feature id bullet.
+    deciding: case:rdct_store_gate::store_feature_records
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::store_feature_records
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-039
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall provide use cases under datamodel/requirements/usecases and per-area
+    usecases directories.
+  verification:
+    method: script_gate
+    criteria: Every use case loaded by the store tool reports a file under the usecases directory.
+    deciding: case:rdct_store_gate::store_usecase_location
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::store_usecase_location
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-040
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall provide design views under datamodel/views with YAML manifests.
+  verification:
+    method: script_gate
+    criteria: Each area directory under datamodel/views contains a the checked file manifest file with
+      at least one view.
+    deciding: case:rdct_store_gate::design_view_location
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::design_view_location
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-041
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall require a four-answer review before a requirement reaches approved,
+    implemented, or verified.
+  verification:
+    method: script_gate
+    criteria: Every approval entry carries scope, decidable, sourced, and cited fields set to pass.
+    deciding: case:rdct_store_gate::approval_four_answers
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::approval_four_answers
+    satisfies:
+    - SG-BLK-RDCT-001
+  area: rdct
+  component: requirements
+- id: SG-RDCT-REQ-042
+  tier: microarchitecture
+  area: rdct
+  component: requirements
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall report requirement coverage over every record in the store.
+  verification:
+    method: test
+    criteria: The coverage command prints one decided-over-total line and a percentage for the run.
+    deciding: case:rdct_store_gate::coverage_reports
+  relationships:
+    satisfies:
+    - SG-BLK-RDCT-001
+    verified_by:
+    - case:rdct_store_gate::coverage_reports
+- id: SG-RDCT-REQ-043
+  tier: microarchitecture
+  area: rdct
+  component: requirements
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall not reference feature specification documents from the store.
+  verification:
+    method: script_gate
+    criteria: No requirement field contains a specification path, FR identifier, or SC identifier.
+    deciding: case:rdct_store_gate::store_no_spec_refs
+  relationships:
+    satisfies:
+    - SG-BLK-RDCT-001
+    verified_by:
+    - case:rdct_store_gate::store_no_spec_refs
+- id: SG-RDCT-REQ-044
+  tier: microarchitecture
+  area: rdct
+  component: requirements
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall name a verifier for every requirement without exemptions.
+  verification:
+    method: script_gate
+    criteria: The static check reports a missing deciding case for a record that omits it.
+    deciding: case:rdct_store_gate::deciding_named
+  relationships:
+    satisfies:
+    - SG-BLK-RDCT-001
+    verified_by:
+    - case:rdct_store_gate::deciding_named
+- id: SG-RDCT-REQ-045
+  tier: microarchitecture
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall check the 60-word cap.
+  verification:
+    method: script_gate
+    criteria: A thirty-word statement form yields an EARS-WORD error from the EARS checker.
+    deciding: case:rdct_store_gate::gate_word_cap
+  relationships:
+    satisfies:
+    - SG-RDCT-REQ-018
+    decomposes_to: []
+    derived_from:
+    - SG-RDCT-REQ-018
+    usecases: []
+    verified_by:
+    - case:rdct_store_gate::gate_word_cap
+  area: rdct
+  component: requirements

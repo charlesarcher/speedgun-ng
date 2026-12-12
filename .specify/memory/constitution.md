@@ -1,4 +1,54 @@
 <!--
+Sync Impact Report (3.1.0, MINOR): Additional Constraints gains the
+Python toolchain rule, and Principle VIII gains its hard gate.
+
+The build and CI run every Python tool from the uv-managed virtual
+environment when developer mode, tests, docs, or the RDCT gate are on. A
+library-only configure needs no Python interpreter. `pyproject.toml` names
+`requires-python`, PyYAML, and
+jsonschema. `uv.lock` pins the resolution, and `uv sync --locked` creates
+`.venv` and installs the dev tools. CMake resolves `RDCT_PYTHON` from the
+cache first and from `${CMAKE_SOURCE_DIR}/.venv/bin/python` second. A
+missing environment fails with "run uv sync". CI installs uv, runs
+`uv sync --locked`, and puts `.venv/bin` on PATH. A system interpreter or
+system Python package is not a dependency.
+
+The amendment adds one constraint and one gate. It removes no obligation
+and weakens none. The version moves MINOR under Governance: a new
+constraint and a new hard gate.
+
+The insertion shifts every line below line 1. A citation naming a line
+number in this file needs re-anchoring; search for the named token.
+-->
+
+<!--
+Sync Impact Report (3.0.0, MAJOR): Principle III becomes R-D-C-T.
+Principle IX makes the requirement registry the authority. Merged specs
+stay immutable. Principle VIII adds rdct-gate. The design rules add the
+no-inline-requirement-ID rule and the design gate.
+
+The change replaces the spec authority with the registry. The change adds
+a non-negotiable traceability stage. The change adds one hard gate.
+
+The new gate is `rdct-gate`. The gate runs the requirement and design
+validators, the deciding-verifier check, the run check against the CTest
+JUnit report, and the mutation-audit record check. The EARS form and the
+verification criteria are zero tolerance, and the database freshness check
+runs beside them. The registry is the authority because those gates hold
+on every record. The traceability matrix is an artifact. The matrix does
+not gate. The gate does not re-run the general test suite.
+
+The design rules state three facts. Design is unconditional for new and
+touched features. Legacy features are grandfathered and converted on
+touch. Design prose carries no requirement IDs inline.
+
+The amendment records three intentional divergences from the forge. A JSON
+Schema exists for use cases. The CI prose gate covers Markdown, C and C++ sources, shell, and CMake files. The RDCT prose validator covers requirement statements alone; use-case flow, design rationale, and notes are outside both scopes. The
+roots-completeness check covers requirement roots and use-case roots. Each
+divergence closes a known forge gap.
+-->
+
+<!--
 Sync Impact Report (2.20.0, MINOR): Principle IV.1 gains the run
 obligation, and Principle VIII names the run gate.
 
@@ -528,11 +578,13 @@ early, communicate intent, narrow the testing surface.
   narrow the surface those gates cover, which is what makes the combination
   achievable.
 
-### III. R-DCUT Design Process
+### III. R-D-C-T Design Process
 
-Every non-trivial feature follows Requirements, Design, Code, Unit Test.
-Spec Kit (IX) is the mandatory vehicle; each stage produces its artifact in
-the canonical location given there.
+Every non-trivial feature follows Requirements, Design, Code, Test, and
+Traceability. Spec Kit (IX) is the mandatory vehicle; each stage produces its
+artifact in the canonical location given there. The programmatic requirement
+registry is the authority for requirement text. The spec carries context and
+links. A merged spec stays immutable.
 
 - **Requirements:** EARS form, "when <trigger>, the <component> shall
   <response>", with the standard variations for ubiquitous, state-driven,
@@ -545,11 +597,20 @@ the canonical location given there.
     contracts (II) before implementation.
   - *Physical:* where it lives; module, namespace, file layout, build
     targets and link relationships, public API surface added.
+  - *Design rules:* design is unconditional for new and touched features.
+    Legacy features are grandfathered and converted on touch. No design
+    waiver exists. Design prose carries no requirement IDs inline. A trace
+    block or a design-rationale record carries `enforced_by.requirements`.
 - **Code:** C++23 (I and the rest), public interface in
   `include/speedgun-ng/`, implementation in `source/`.
-- **Unit Test:** in `test/`, registered with CTest, following VI. Tests
+- **Test:** in `test/`, registered with CTest, following VI. Tests
   accompany the component through the process, arriving with it.
-- **TDD mode:** a permitted execution mode of R-DCUT: tests written and
+- **Traceability:** every requirement names a verifier for its method. A
+  test, simulation, or RTL requirement names test IDs. An inspection,
+  analysis, demonstration, or measurement requirement names an existing
+  artifact. The requirement record lists its use cases, design views, and
+  tests.
+- **TDD mode:** a permitted execution mode of R-D-C-T: tests written and
   observed failing (red) before the implementation that turns them green,
   then the pair refactored. A test passing before its implementation exists
   does not satisfy the requirement. Where a feature uses TDD, `plan.md`
@@ -757,6 +818,11 @@ Every change passes all of the following; each is hard.
   findings on the project tree, and `WarningsAsErrors` in `.clang-tidy`
   makes a finding fail the build (V.1).
 - `format-check` and `spell-check` pass.
+- The uv environment is current when developer mode, tests, docs, or the
+  RDCT gate are on: `uv sync --locked` succeeds, and every such build, test,
+  and gate command runs with the venv interpreter (CMake resolves
+  `RDCT_PYTHON`). A missing environment fails with "run uv sync". A
+  library-only configure needs no Python interpreter.
 - Generated prose satisfies XI: a discourse violation is a defect at lint
   parity. The `prose-lint` job enforces Principle XI and the commit template
   in CI over the pull-request range, and
@@ -798,6 +864,12 @@ Every change passes all of the following; each is hard.
   untraceable silent paths.
 - Build and test results are recorded so regressions over time are visible,
   with a pass/fail verdict per change.
+- RDCT-clean: `rdct-gate` runs the requirement and design validators, the
+  deciding-verifier check, the run check against the CTest JUnit report, the
+  mutation-audit record check, and the database freshness check. The EARS
+  form and the verification criteria are zero tolerance: a finding fails the
+  gate. The traceability matrix is an artifact and does not gate. The gate
+  does not re-run the general test suite.
 - Weakening a gate configuration silently is forbidden. Any exception is a
   P2 (I) with written justification; changing the gate set itself requires a
   constitution amendment.
@@ -829,8 +901,11 @@ workflow runs before code is written. It executes R-DCUT (III):
   closed only against the unoptimized build stays open.
 - A feature going through the workflow MUST produce all four artifacts; a
   missing artifact is a failed feature.
-- Specs live under `specs/NNN-feature-name/`: the directory is the single
-  source of truth for what and why, code for how.
+- Specs live under `specs/NNN-feature-name/`: the directory records intent,
+  decisions, and acceptance context. The programmatic requirement registry
+  under `datamodel/requirements/` is the authority for requirement text.
+  Merged specs stay immutable. New or modified specs link to the registry
+  and emit no FR bullets.
 - `/speckit.clarify` serves ambiguous specs, `/speckit.analyze` cross-artifact
   consistency, where valuable.
 - **Scope:** bug fixes and trivial changes (typo, format, build fix) may
@@ -1191,6 +1266,16 @@ it touches into compliance, the same way XI.1 does.
 - **Build system:** CMake ≥ 3.20, preset-driven configuration.
   `CMakeUserPresets.json` is machine-local and must NEVER be checked into
   source control.
+- **Python toolchain:** every Python tool runs from the uv-managed virtual
+  environment when developer mode, tests, docs, or the RDCT gate are on. A
+  library-only configure needs no Python interpreter. `pyproject.toml`
+  names `requires-python`, PyYAML, and
+  jsonschema. `uv.lock` pins the resolution. `uv sync --locked` creates
+  `.venv` and installs the dev tools. CMake resolves `RDCT_PYTHON` from the
+  cache first and from `${CMAKE_SOURCE_DIR}/.venv/bin/python` second, and a
+  missing environment fails with "run uv sync". CI installs uv, runs
+  `uv sync --locked`, and uses the venv interpreter. A system interpreter or
+  a system Python package is not a dependency.
 - **Licensing:** BSD 3-Clause. All contributed code is compatible, with no
   additional license burden.
 
@@ -1217,6 +1302,8 @@ conflicts, the constitution wins.
 
 | Version | Date | Change |
 | ------- | ---- | ------ |
+| 3.1.0 | 2026-12-09 | Additional Constraints gains the Python toolchain rule: every Python tool runs from the uv-managed `.venv` when developer mode, tests, docs, or the RDCT gate are on, `pyproject.toml` and `uv.lock` carry PyYAML, jsonschema, and the dev tools, CMake resolves `RDCT_PYTHON` from the cache or `.venv/bin/python`, and a missing environment fails with "run uv sync"; Principle VIII gains the `uv sync --locked` gate; specs/056-python-toolchain-uv |
+| 3.0.0 | 2026-12-09 | Principle III becomes R-D-C-T; the registry becomes the authority; rdct-gate lands; design rulings record the CE rule; specs/055-rdct-upgrade |
 | 2.20.0 | 2026-10-14 | IV.1 gains the run obligation: a main-page snippet comes from an example CI builds and runs, so a block the page quotes printed the rows its result sentence names; Principle VIII's page-drift-clean gate names `example_run` and `example_run_fixtures` beside `snippet_compile` and `report_shape`; specs/019-harness-user-counters-and-statistics FR-033, FR-036, research D-14 |
 | 2.19.0 | 2026-10-13 | IV.1 Main-page documentation per feature makes the root `README.md` section, its `example/` region, and its quick-reference rows part of every feature that changes user-visible behavior; the spec and tasks templates gain the "Main-page impact check (IV.1)" checklist line; Principle VIII gains the example compile gate as one hard gate, naming `example_drift`, `example_drift_fixtures`, `snippet_compile`, `report_shape`, `report_shape_fixtures`, the `lint`-job direct step, and the example build obligation; IV.1 states that a main-page example compiles as the page shows it; the drift gate splits an `Owner::member` quick-reference row at `::` and runs the substance scan over the two User-guide pages; specs/018-docs-main-page FR-027 to FR-030 |
 | 2.18.0 | 2026-10-08 | Additional Constraints gains the counters-only rule: every time and counter value outside the counters library comes from `sg::counters`, the bound scope, the counters library, the forbidden time sources, and the single `tools/dbc/overhead.cpp` exception are named, and Principle VIII gains `test/time_source_gate.sh` as a hard gate; specs/015-benchmark-harness-core D-6, FR-038 to FR-043 |
@@ -1243,4 +1330,4 @@ conflicts, the constitution wins.
 | 2.0.0 | 2026-09-06 | redefinition on DBC, R-DCUT, coverage, CI gates |
 | 1.0.0 | 2026-09-06 | initial ratification from repository conventions |
 
-**Version**: 2.20.0 | **Ratified**: 2026-09-06 | **Last Amended**: 2026-10-14
+**Version**: 3.1.0 | **Ratified**: 2026-09-06 | **Last Amended**: 2026-12-09

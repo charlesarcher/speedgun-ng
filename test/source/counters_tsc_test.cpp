@@ -26,6 +26,13 @@
 
 #include "speedgun-ng/counters.hpp"
 
+namespace
+{
+int rdctFailures = 0;
+}  // namespace
+
+#include "detail/rdct_case.hpp"
+
 // The entry publishes exactly where the build executes the instruction
 // (FR-001), so the presence assertions are guarded on the same condition
 // the provider uses.
@@ -110,11 +117,15 @@ auto burnCpu() -> void
 auto testAbsentProvider() -> void
 {
   const auto absent = System::local().tsc();
-  check(!absent.has_value(),
-        "the accessor refuses before any provider is registered (FR-007)");
-  check(absent.error().message.find("no clock provider is registered")
-            != std::string::npos,
-        "the error names the absent provider (FR-007)");
+  {
+    sg::test::RdctCase cTscAbsentProvider(
+        "counters_tsc_test", "tsc.absent_provider", rdctFailures);
+    check(!absent.has_value(),
+          "the accessor refuses before any provider is registered (FR-007)");
+    check(absent.error().message.find("no clock provider is registered")
+              != std::string::npos,
+          "the error names the absent provider (FR-007)");
+  }
   check(absent.error().suggestions.empty(),
         "the absent-provider error carries no catalog suggestion (FR-008)");
 }
@@ -131,11 +142,16 @@ auto testEntryAbsentButProviderPresent() -> void
   check(System::local().registerProvider(std::move(push)).has_value(),
         "a provider seeding no time-stamp entry registers (FR-006)");
   const auto absent = System::local().tsc();
-  check(!absent.has_value(),
-        "the accessor reports the absent entry once a provider seeded the "
-        "machine without one (FR-008)");
-  check(absent.error().message.find("no time-stamp entry") != std::string::npos,
+  {
+    sg::test::RdctCase cTscAbsentEntry(
+        "counters_tsc_test", "tsc.absent_entry", rdctFailures);
+    check(!absent.has_value(),
+          "the accessor reports the absent entry once a provider seeded the "
+          "machine without one (FR-008)");
+    check(
+        absent.error().message.find("no time-stamp entry") != std::string::npos,
         "the error names the absent entry (FR-008)");
+  }
   check(absent.error().suggestions.empty(),
         "the absent-entry error carries no catalog suggestion (FR-008)");
 }
@@ -145,8 +161,12 @@ auto testEntryAbsentButProviderPresent() -> void
 auto registerFixture() -> void
 {
   auto clock = std::make_unique<ClockProvider>();
-  check(System::local().registerProvider(std::move(clock)).has_value(),
-        "the clock provider registers after an accessor call (FR-006)");
+  {
+    sg::test::RdctCase cTscRegistrationAfterLookup(
+        "counters_tsc_test", "tsc.registration_after_lookup", rdctFailures);
+    check(System::local().registerProvider(std::move(clock)).has_value(),
+          "the clock provider registers after an accessor call (FR-006)");
+  }
 
   // A counted source to compose the time-stamp counter against, which is
   // what proves interchangeability, and rules out a private spelling.
@@ -166,9 +186,13 @@ auto testRawEntry() -> void
   const auto entries = machineEntries();
   const auto* raw = findEntry(entries, "tsc");
 #if SG_TEST_HAS_TSC
-  check(raw != nullptr,
-        "the entry publishes wherever the build executes the instruction, "
-        "whatever frequency the platform publishes (FR-001)");
+  {
+    sg::test::RdctCase cTscEntryPublished(
+        "counters_tsc_test", "tsc.entry_published", rdctFailures);
+    check(raw != nullptr,
+    "the entry publishes wherever the build executes the instruction, "
+    "whatever frequency the platform publishes (FR-001)");
+  }
 #else
   check(raw == nullptr,
         "a build without the instruction publishes no entry (FR-001)");
@@ -178,13 +202,26 @@ auto testRawEntry() -> void
   }
   check(raw->mode == ReadMode::FAST_TSC,
         "the entry reports the fast single-instruction read mode (FR-001)");
-  check(raw->avail == Availability::COUNTABLE,
-        "the raw entry is countable (FR-002)");
-  check(raw->unit == Unit::NONE,
-        "the raw entry carries a count, not a duration (FR-002)");
-  check(unitName(raw->unit) == "none",
-        "the unit is the closed token 007 already assigned (FR-002)");
-  check(raw->frequencyHz == 0, "the raw entry attaches no frequency (FR-002)");
+  {
+    sg::test::RdctCase cTscEntryCountable(
+        "counters_tsc_test", "tsc.entry_countable", rdctFailures);
+    check(raw->avail == Availability::COUNTABLE,
+          "the raw entry is countable (FR-002)");
+  }
+  {
+    sg::test::RdctCase cTscUnitNone(
+        "counters_tsc_test", "tsc.unit_none", rdctFailures);
+    check(raw->unit == Unit::NONE,
+          "the raw entry carries a count, not a duration (FR-002)");
+    check(unitName(raw->unit) == "none",
+          "the unit is the closed token 007 already assigned (FR-002)");
+  }
+  {
+    sg::test::RdctCase cTscFrequencyZero(
+        "counters_tsc_test", "tsc.frequency_zero", rdctFailures);
+    check(raw->frequencyHz == 0,
+          "the raw entry attaches no frequency (FR-002)");
+  }
   check(!raw->scaled, "the raw entry attaches no scaled flag (FR-002)");
   check(raw->description.find("raw") != std::string::npos,
         "the description states that the count is raw (FR-002)");
@@ -204,10 +241,14 @@ auto testAccessorMatchesLookup() -> void
   const auto named = machine.counter<Events>("tsc");  // the uniform spelling
   check(named.has_value(),
         "the uniform lookup resolves the same entry (FR-004)");
-  check(direct->name() == named->name(),
-        "both spellings name the same counter (FR-004)");
-  check(direct->description() == named->description(),
-        "both spellings carry the same description (FR-004)");
+  {
+    sg::test::RdctCase cTscAccessorSameCounter(
+        "counters_tsc_test", "tsc.accessor_same_counter", rdctFailures);
+    check(direct->name() == named->name(),
+          "both spellings name the same counter (FR-004)");
+    check(direct->description() == named->description(),
+          "both spellings carry the same description (FR-004)");
+  }
   check(direct->name() == "tsc", "the counter names itself (FR-004)");
   std::printf("accessor and lookup both name '%s'\n",
               std::string(direct->name()).c_str());
@@ -232,8 +273,8 @@ auto testAccessorReadsNothing() -> void
         && after[i].mode == before[i].mode;
   }
   check(identical,
-        "a thousand accessor calls leave every catalog entry unchanged "
-        "(FR-005)");
+    "a thousand accessor calls leave every catalog entry unchanged "
+    "(FR-005)");
 }
 
 // FR-004 at the point that matters: the counter the accessor returns
@@ -273,9 +314,9 @@ auto testCounterComposes() -> void
   const auto perTick = instructions / raw;
   const auto compiled = compile(System::local(), perTick);
   check(
-      compiled.has_value(),
-      "a counted source divided by the time-stamp counter compiles " "(FR-"
-                                                                     "004)");
+    compiled.has_value(),
+    "a counted source divided by the time-stamp counter compiles " "(FR-"
+    "004)");
 
   Scope window {*compiled};
   window.start();
@@ -286,9 +327,9 @@ auto testCounterComposes() -> void
         "the quotient folds to a positive instructions-per-tick ratio "
         "(FR-004)");
   check(
-      sameDouble(folded.runningRatio, 1.0),
-      "the fold discloses ratio 1.0 for an unscaled counted source " "(FR-"
-                                                                     "002)");
+    sameDouble(folded.runningRatio, 1.0),
+    "the fold discloses ratio 1.0 for an unscaled counted source " "(FR-"
+    "002)");
   std::printf("instructions per tick: %.6f, running ratio %.6f, scaled %s\n",
               folded.value,
               folded.runningRatio,
@@ -299,6 +340,7 @@ auto testCounterComposes() -> void
 
 auto main() -> int
 {
+  sg::test::RdctFallback rdctFallback;
   testAbsentProvider();
   testEntryAbsentButProviderPresent();
   registerFixture();

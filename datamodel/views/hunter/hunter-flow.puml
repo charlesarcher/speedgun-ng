@@ -1,0 +1,24 @@
+@startuml
+!include ../../puml_lib/styles/style.puml
+' Source: source/harness/hunt.cpp
+title hunter flow
+participant "runHunt" as RUN ' Code: source/harness/hunt.cpp
+participant "EventCatalog::expand" as EXPAND ' Code: source/harness/hunt.cpp
+participant "EventCatalog::addresses" as ADDR ' Code: source/harness/hunt.cpp
+participant "EventCatalog::split" as SPLIT ' Code: source/harness/hunt.cpp
+participant "planHunt" as PLAN ' Code: source/harness/hunt_plan.cpp
+participant "collectStageSamples" as COLLECT ' Code: source/harness/hunt.cpp
+participant "rankEvents" as RANK ' Code: source/harness/hunt_plan.cpp
+participant "stampRank" as STAMP ' Code: source/harness/hunt_ranks.cpp
+participant "EntryHunt::toCompareRules" as RULES ' Code: source/harness/hunt_plan.cpp
+participant "printHuntRanking" as PRINT ' Code: source/harness/report.cpp
+RUN -> EXPAND : expand the requested event names
+EXPAND -> ADDR : resolve catalog addresses
+ADDR -> SPLIT : partition families into stages
+SPLIT -> PLAN : build the hunt plan
+PLAN -> COLLECT : collect each stage window
+COLLECT -> RANK : rank the event families
+RANK -> STAMP : stamp norm and sensitivity
+STAMP -> RULES : build compare rules
+RULES -> PRINT : print the hunt ranking
+@enduml

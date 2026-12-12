@@ -1,0 +1,216 @@
+metadata:
+  ownership: forge-core
+  domain: quill
+  version: 1.0.0
+  last_updated: '2026-12-06'
+usecases:
+- id: SG-VND-QUILL-UC-001
+  name: The project builds with a pinned, vendored quill
+  scope: vendored.quill
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 009-vendor-quill feature is available.
+  - The developer has the repository source.
+  trigger: A developer clones speedgun-ng with submodules and builds it.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A developer clones speedgun-ng with submodules and builds it.
+  - step: 2
+    actor: developer
+    action: quill's headers compile inside the speedgun-ng library through one internal
+      wrapper unit, and quill's own build configuration is consumed through the project's
+      build.
+  - step: 3
+    actor: developer
+    action: No path through the build selects a different quill, and replacing the
+      pinned sources with a revision that declares a quill version other than 13.0.0
+      fails the build with a readable version diagnostic.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: The vendored, pinned dependency is the foundation every
+      other characteristic sits on.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** the built speedgun-ng static archive, **When** audited, **Then**
+      the archive carries quill''s version tripwire and no quill symbol referenced
+      solely to satisfy a proof, and the separate dependency check links, runs, and
+      exits 0 with a speedgun-ng counter value present in its log output.'
+    failure:
+    - The project builds with a pinned, vendored quill operation fails with an error
+      status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-VND-QUILL-002
+    - SG-VND-QUILL-003
+    - SG-VND-QUILL-004
+    - SG-VND-QUILL-005
+    - SG-VND-QUILL-006
+    - SG-VND-QUILL-007
+    - SG-VND-QUILL-008
+    - SG-VND-QUILL-009
+    - SG-VND-QUILL-010
+    - SG-VND-QUILL-011
+    - SG-VND-QUILL-012
+    - SG-VND-QUILL-013
+    - SG-VND-QUILL-014
+    - SG-VND-QUILL-015
+    - SG-VND-QUILL-016
+    - SG-VND-QUILL-017
+    - SG-VND-QUILL-018
+    - SG-VND-QUILL-019
+    - SG-VND-QUILL-020
+    - SG-VND-QUILL-021
+    - SG-VND-QUILL-022
+    - SG-VND-QUILL-023
+    - SG-VND-QUILL-024
+    - SG-VND-QUILL-025
+    - SG-VND-QUILL-001
+- id: SG-VND-QUILL-UC-002
+  name: Consumers cannot observe quill
+  scope: vendored.quill
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 009-vendor-quill feature is available.
+  - The developer has the repository source.
+  trigger: A downstream project installs speedgun-ng, configures a trivial consumer
+    against it with `find_package(speedgun-ng)` on a machine with quill present, then
+    builds and runs the consumer.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A downstream project installs speedgun-ng, configures a trivial consumer
+      against it with `find_package(speedgun-ng)` on a machine with quill present,
+      then builds and runs the consumer.
+  - step: 2
+    actor: developer
+    action: 'Nothing a consumer can observe mentions quill: installed headers, package
+      files, link interfaces, and exported symbols are all free of it, and the consumer
+      build resolves zero quill.'
+  - step: 3
+    actor: developer
+    action: '**Rationale**: Invisibility is the contract of the feature, the same
+      contract the hwloc, simdjson, HdrHistogram_c, zlib, and yaml-cpp imports carry.'
+  - step: 4
+    actor: developer
+    action: Once quill leaks into an installed artifact, removing it later becomes
+      a breaking change, and a hidden dependency in a published library is a maintenance
+      trap for every downstream user.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a machine with quill present, the vendored submodule in-tree and
+      a system copy optional, **When** a trivial consumer is configured, built, and
+      run against the installed tree, **Then** all three steps exit 0, and the consumer''s
+      configure log and link command resolve zero quill.'
+    failure:
+    - The Consumers cannot observe quill operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-VND-QUILL-002
+    - SG-VND-QUILL-003
+    - SG-VND-QUILL-004
+    - SG-VND-QUILL-005
+    - SG-VND-QUILL-006
+    - SG-VND-QUILL-007
+    - SG-VND-QUILL-008
+    - SG-VND-QUILL-009
+    - SG-VND-QUILL-010
+    - SG-VND-QUILL-011
+    - SG-VND-QUILL-012
+    - SG-VND-QUILL-013
+    - SG-VND-QUILL-014
+    - SG-VND-QUILL-015
+    - SG-VND-QUILL-016
+    - SG-VND-QUILL-017
+    - SG-VND-QUILL-018
+    - SG-VND-QUILL-019
+    - SG-VND-QUILL-020
+    - SG-VND-QUILL-021
+    - SG-VND-QUILL-022
+    - SG-VND-QUILL-023
+    - SG-VND-QUILL-024
+    - SG-VND-QUILL-025
+    - SG-VND-QUILL-001
+- id: SG-VND-QUILL-UC-003
+  name: Re-pinning quill is documented and auditable
+  scope: vendored.quill
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 009-vendor-quill feature is available.
+  - The developer has the repository source.
+  trigger: A maintainer updates the pinned quill by checking out a new tag, committing
+    the submodule pointer, and bumping the version assertion.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A maintainer updates the pinned quill by checking out a new tag, committing
+      the submodule pointer, and bumping the version assertion.
+  - step: 2
+    actor: developer
+    action: One short documentation section states exactly these steps, and the pinned
+      commit recorded in the spec makes the pin auditable.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: Re-pinning is a rare maintenance operation.'
+  - step: 4
+    actor: developer
+    action: Its value is keeping a future update cheap and its history traceable.
+  extensions: []
+  postconditions:
+    success:
+    - The project's own license is permissive with no additional burden requirement,
+      and the vendored license is permissive with attribution carried in-tree, so
+      the two are compatible.
+    failure:
+    - The Re-pinning quill is documented and auditable operation fails with an error
+      status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-VND-QUILL-002
+    - SG-VND-QUILL-003
+    - SG-VND-QUILL-004
+    - SG-VND-QUILL-005
+    - SG-VND-QUILL-006
+    - SG-VND-QUILL-007
+    - SG-VND-QUILL-008
+    - SG-VND-QUILL-009
+    - SG-VND-QUILL-010
+    - SG-VND-QUILL-011
+    - SG-VND-QUILL-012
+    - SG-VND-QUILL-013
+    - SG-VND-QUILL-014
+    - SG-VND-QUILL-015
+    - SG-VND-QUILL-016
+    - SG-VND-QUILL-017
+    - SG-VND-QUILL-018
+    - SG-VND-QUILL-019
+    - SG-VND-QUILL-020
+    - SG-VND-QUILL-021
+    - SG-VND-QUILL-022
+    - SG-VND-QUILL-023
+    - SG-VND-QUILL-024
+    - SG-VND-QUILL-025
+    - SG-VND-QUILL-001

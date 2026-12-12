@@ -75,6 +75,7 @@
 #include <unistd.h>
 
 #include "detail/internal.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters_fake.hpp"
 #include "speedgun-ng/counters_system.hpp"
@@ -82,6 +83,8 @@
 
 namespace
 {
+
+int rdctFailures = 0;
 
 auto fail(const char* what) -> void
 {
@@ -690,19 +693,63 @@ auto main(int argc, char** argv) -> int
   if (argc > 1) {
     const std::string_view mode {argv[1]};
     if (mode == "coreFour") {
-      return childCoreFour();
+      {
+        sg::test::RdctCase cTopologyOneCpuEach("harness_placement_preset_test",
+                                               "topology.one_cpu_each",
+                                               rdctFailures);
+        {
+          sg::test::RdctCase cTopologyCorePreset(
+              "harness_placement_preset_test",
+              "topology.core_preset",
+              rdctFailures);
+          return childCoreFour();
+        }
+      }
     }
     if (mode == "l3Four") {
-      return childL3Four();
+      {
+        sg::test::RdctCase cTopologyContextIndex(
+            "harness_placement_preset_test",
+            "topology.context_index",
+            rdctFailures);
+        {
+          sg::test::RdctCase cTopologyL3Preset("harness_placement_preset_test",
+                                               "topology.l3_preset",
+                                               rdctFailures);
+          return childL3Four();
+        }
+      }
     }
     if (mode == "smtFour") {
-      return childSmtFour();
+      {
+        sg::test::RdctCase cTopologySmtPreset("harness_placement_preset_test",
+                                              "topology.smt_preset",
+                                              rdctFailures);
+        return childSmtFour();
+      }
     }
     if (mode == "compactFour") {
-      return childCompactFour();
+      {
+        sg::test::RdctCase cTopologyNoCpuTwice("harness_placement_preset_test",
+                                               "topology.no_cpu_twice",
+                                               rdctFailures);
+        {
+          sg::test::RdctCase cTopologyCompactPreset(
+              "harness_placement_preset_test",
+              "topology.compact_preset",
+              rdctFailures);
+          return childCompactFour();
+        }
+      }
     }
     if (mode == "singleCore") {
-      return childSingleCore();
+      {
+        sg::test::RdctCase cTopologySingleContext(
+            "harness_placement_preset_test",
+            "topology.single_context",
+            rdctFailures);
+        return childSingleCore();
+      }
     }
     if (mode == "siblingsOff") {
       return childSiblingsOff();
@@ -711,13 +758,28 @@ auto main(int argc, char** argv) -> int
       return childPartialMask();
     }
     if (mode == "determinism") {
-      return childDeterminism();
+      {
+        sg::test::RdctCase cTopologySameCpuTwice(
+            "harness_placement_preset_test",
+            "topology.same_cpu_twice",
+            rdctFailures);
+        return childDeterminism();
+      }
     }
     if (mode == "nonePreset") {
-      return childNonePreset();
+      {
+        sg::test::RdctCase cTopologyNonePreset("harness_placement_preset_test",
+                                               "topology.none_preset",
+                                               rdctFailures);
+        return childNonePreset();
+      }
     }
     if (mode == "threeShapes") {
-      return childThreeShapes();
+      {
+        sg::test::RdctCase cTopologyPresets(
+            "harness_placement_preset_test", "topology.presets", rdctFailures);
+        return childThreeShapes();
+      }
     }
     if (mode == "textGroup") {
       return childTextGroup();
@@ -732,7 +794,13 @@ auto main(int argc, char** argv) -> int
       return childEmptyLayout();
     }
     if (mode == "runnerL3") {
-      return childRunnerL3();
+      {
+        sg::test::RdctCase cTopologyHandlePreset(
+            "harness_placement_preset_test",
+            "topology.handle_preset",
+            rdctFailures);
+        return childRunnerL3();
+      }
     }
     if (mode == "runnerNoPreset") {
       return childRunnerNoPreset();
@@ -775,6 +843,13 @@ auto main(int argc, char** argv) -> int
                 "the no-preset runner scenario ended clean (FR-010, FR-019)"},
   };
   for (const auto& scenario : scenarios) {
+    if (std::string_view {scenario.mode} == "determinism") {
+      sg::test::RdctCase cDistinct(
+          "harness_placement_preset_test", "place.distinct_cpus", rdctFailures);
+      const int status = runChild(argv[0], scenario.mode);
+      check(WIFEXITED(status) && WEXITSTATUS(status) == 0, scenario.what);
+      continue;
+    }
     const int status = runChild(argv[0], scenario.mode);
     check(WIFEXITED(status) && WEXITSTATUS(status) == 0, scenario.what);
   }

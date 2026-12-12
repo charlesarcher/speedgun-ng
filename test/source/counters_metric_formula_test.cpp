@@ -21,7 +21,13 @@
 
 #include "speedgun-ng/counters.hpp"
 
+namespace
+{
+int rdctFailures = 0;
+}  // namespace
+
 #include "detail/metric_fixture.hpp"
+#include "detail/rdct_case.hpp"
 
 namespace
 {
@@ -139,9 +145,13 @@ auto literalFormsScenario() -> void
         "config (FR-003, D-01)");
 
   const auto constant = parsed("#SMT_on");
-  check(at(constant, constant.root).kind == FormulaKind::HOST_CONSTANT
-            && at(constant, constant.root).spelling == "SMT_on",
-        "a hash-prefixed constant names the fact it reads (FR-006)");
+  {
+    sg::test::RdctCase cMetricsHostConstant(
+        "counters_metric_formula_test", "metrics.host_constant", rdctFailures);
+    check(at(constant, constant.root).kind == FormulaKind::HOST_CONSTANT
+              && at(constant, constant.root).spelling == "SMT_on",
+          "a hash-prefixed constant names the fact it reads (FR-006)");
+  }
 }
 
 // T014: the `unit@modifier@` forms, each with its escape.
@@ -211,6 +221,8 @@ auto operatorScenario() -> void
 // T016: the five functions of FR-004.
 auto functionScenario() -> void
 {
+  sg::test::RdctCase cMetricsParserFunctions(
+      "counters_metric_formula_test", "metrics.parser_functions", rdctFailures);
   const auto minimum = parsed("min(a, b)");
   check(at(minimum, minimum.root).kind == FormulaKind::MINIMUM
             && at(minimum, at(minimum, minimum.root).left).kind
@@ -261,6 +273,8 @@ auto functionScenario() -> void
 // T017: the conditional form of FR-005.
 auto conditionalScenario() -> void
 {
+  sg::test::RdctCase cMetricsConditionalForm(
+      "counters_metric_formula_test", "metrics.conditional_form", rdctFailures);
   const auto fact = parsed("a if #SMT_on else b");
   check(
       at(fact, fact.root).kind == FormulaKind::CONDITIONAL
@@ -317,8 +331,14 @@ auto refusalCorpusScenario() -> void
         "an empty expression refuses (FR-007)");
   check(refusalOf("a ? b : c") == MetricRefusal::UNSUPPORTED,
         "a ternary, which the tables never spell, refuses (FR-007)");
-  check(reasonOf("(a + b").find("')'") != std::string::npos,
-        "the reason names what the parse expected (FR-007)");
+  {
+    sg::test::RdctCase cMetricsReasonNamesConstruct(
+        "counters_metric_formula_test",
+        "metrics.reason_names_construct",
+        rdctFailures);
+    check(reasonOf("(a + b").find("')'") != std::string::npos,
+          "the reason names what the parse expected (FR-007)");
+  }
   check(refusalOf("a b") == MetricRefusal::MALFORMED,
         "text after a complete expression refuses (FR-007)");
   check(reasonOf("a b").find("trailing text") != std::string::npos,
@@ -438,8 +458,14 @@ auto loaderContinuesScenario() -> void
       sg::test::fixtureMetric("fourth", "fixture_cycles"),
   };
   const auto table = sg::counters::detail::parseMetricRows(rows);
-  check(table.rows.size() == 4,
-        "every row of the table keeps its place (FR-007)");
+  {
+    sg::test::RdctCase cMetricsRefusedRowKeepsOthers(
+        "counters_metric_formula_test",
+        "metrics.refused_row_keeps_others",
+        rdctFailures);
+    check(table.rows.size() == 4,
+          "every row of the table keeps its place (FR-007)");
+  }
   check(!table.rows[0].parsed
             && table.rows[0].refusal == MetricRefusal::MALFORMED,
         "the first row carries its parse refusal (FR-007)");
@@ -458,9 +484,14 @@ auto loaderContinuesScenario() -> void
 
 auto main() -> int
 {
-  literalFormsScenario();
-  atFormScenario();
-  operatorScenario();
+  sg::test::RdctFallback rdctFallback;
+  {
+    sg::test::RdctCase cMetricsGrammarForms(
+        "counters_metric_formula_test", "metrics.grammar_forms", rdctFailures);
+    literalFormsScenario();
+    atFormScenario();
+    operatorScenario();
+  }
   functionScenario();
   conditionalScenario();
   refusalCorpusScenario();

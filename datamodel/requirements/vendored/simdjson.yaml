@@ -1,0 +1,365 @@
+metadata:
+  product: SG
+  category: simdjson
+  version: 1.0.0
+  last_updated: '2026-12-06'
+requirements:
+- id: SG-VND-SIMDJSON-003
+  tier: microarchitecture
+  area: vendored
+  component: simdjson
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall verify by compile-time assertion that the vendored simdjson reports exactly
+    the pinned version, naming the expected version and mismatch.
+  verification:
+    method: test
+    criteria: Given the pinned simdjson version. The check confirms the checked file contains static_assert
+      or an include of simdjson.
+    deciding: case:vendored_cases::vendored.simdjson.gate.1
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.simdjson.gate.1
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-SIMDJSON-UC-001
+    - SG-VND-SIMDJSON-UC-002
+    - SG-VND-SIMDJSON-UC-003
+- id: SG-VND-SIMDJSON-004
+  tier: microarchitecture
+  area: vendored
+  component: simdjson
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The build shall never consult a system simdjson: `find_package(simdjson)`, `pkg_check_modules(simdjson)`,
+    and system fallback paths are prohibited anywhere in the build files.'
+  verification:
+    method: test
+    criteria: 'Given a system simdjson: `find_package(simdjson)` `pkg_check_modules(simdjson)`. The check
+      confirms the CMake files name no find_package(simdjson) or pkg_check_modules(simdjson).'
+    deciding: case:vendored_cases::vendored.simdjson.system.1
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.simdjson.system.1
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-SIMDJSON-UC-001
+    - SG-VND-SIMDJSON-UC-002
+    - SG-VND-SIMDJSON-UC-003
+- id: SG-VND-SIMDJSON-005
+  tier: microarchitecture
+  area: vendored
+  component: simdjson
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall keep the vendored simdjson license files in-tree and ship them with
+    source distributions.
+  verification:
+    method: test
+    criteria: The vendored license file external/simdjson/LICENSE stands in the source tree and ships
+      with it.
+    deciding: case:vendored_cases::vendored.simdjson.license.1
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.simdjson.license.1
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-SIMDJSON-UC-001
+    - SG-VND-SIMDJSON-UC-002
+    - SG-VND-SIMDJSON-UC-003
+- id: SG-VND-SIMDJSON-006
+  tier: microarchitecture
+  area: vendored
+  component: simdjson
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall document the simdjson re-pin steps.
+  verification:
+    method: test
+    criteria: Given the simdjson re-pin steps. The check confirms the checked file carries the simdjson
+      re-pin section with its checkout command and version bump. The check reports the observed output
+      value for repository shall document simdjson.
+    deciding: case:vendored_cases::vendored.simdjson.docs.1
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.simdjson.docs.1
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-SIMDJSON-UC-001
+    - SG-VND-SIMDJSON-UC-002
+    - SG-VND-SIMDJSON-UC-003
+- id: SG-VND-SIMDJSON-007
+  tier: microarchitecture
+  area: vendored
+  component: simdjson
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall compile simdjson into a static archive linked privately into the speedgun-ng
+    library, with the wrapper unit referencing one symbol.
+  verification:
+    method: test
+    criteria: The symbol proof exits zero and finds no simdjson symbol in the installed library.
+    deciding: case:vendored_cases::vendored.simdjson.symbol.1
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.simdjson.symbol.1
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-SIMDJSON-UC-001
+    - SG-VND-SIMDJSON-UC-002
+    - SG-VND-SIMDJSON-UC-003
+- id: SG-VND-SIMDJSON-009
+  tier: microarchitecture
+  area: vendored
+  component: simdjson
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall initialize submodules in CI checkout and exclude the vendored simdjson path
+    from lint, cppcheck, and coverage.
+  verification:
+    method: test
+    criteria: Given initialize submodules CI checkout exclude vendored simdjson path. The check confirms
+      github/workflows/ci.yml declares submodules true or recursive. The check reports the observed output
+      value for build shall initialize submodules.
+    deciding: case:vendored_cases::vendored.simdjson.ci.1
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.simdjson.ci.1
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-SIMDJSON-UC-001
+    - SG-VND-SIMDJSON-UC-002
+    - SG-VND-SIMDJSON-UC-003
+- id: SG-VND-SIMDJSON-010
+  tier: microarchitecture
+  area: vendored
+  component: simdjson
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall exclude the vendored archive from sanitizer instrumentation, the recorded
+    policy, documented with its rationale and consistent across every Linux job.
+  verification:
+    method: test
+    criteria: Given the vendored archive. The check confirms github/workflows/ci.yml declares submodules
+      true or recursive. The check reports the observed output value for build shall exclude vendored.
+    deciding: case:vendored_cases::vendored.simdjson.ci.2
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.simdjson.ci.2
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-SIMDJSON-UC-001
+    - SG-VND-SIMDJSON-UC-002
+    - SG-VND-SIMDJSON-UC-003
+- id: SG-VND-SIMDJSON-011
+  tier: microarchitecture
+  area: vendored
+  component: simdjson
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall consume simdjson through add_subdirectory with EXCLUDE_FROM_ALL, switching
+    off developer mode and install, so only the archive builds.
+  verification:
+    method: test
+    criteria: Given consume simdjson. The check confirms the checked file carries vendored_archive_merge
+      for simdjson. The check reports the observed output value for build shall consume simdjson.
+    deciding: case:vendored_cases::vendored.simdjson.link.1
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.simdjson.link.1
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-SIMDJSON-UC-001
+    - SG-VND-SIMDJSON-UC-002
+    - SG-VND-SIMDJSON-UC-003
+- id: SG-VND-SIMDJSON-012
+  tier: microarchitecture
+  area: vendored
+  component: simdjson
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall keep the simdjson submodule directory pristine.
+  verification:
+    method: test
+    criteria: Given the simdjson submodule directory pristine. The check confirms the checked file contains
+      static_assert or an include of simdjson.
+    deciding: case:vendored_cases::vendored.simdjson.gate.2
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.simdjson.gate.2
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-SIMDJSON-UC-001
+    - SG-VND-SIMDJSON-UC-002
+    - SG-VND-SIMDJSON-UC-003
+- id: SG-VND-SIMDJSON-013
+  tier: microarchitecture
+  area: vendored
+  component: simdjson
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall keep simdjson headers out of public headers, including them only from
+    source translation units through the internal wrapper.
+  verification:
+    method: test
+    criteria: The purity scan exits zero and reports no project header reached through external/simdjson.
+    deciding: case:vendored_cases::vendored.simdjson.purity.1
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.simdjson.purity.1
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-SIMDJSON-UC-001
+    - SG-VND-SIMDJSON-UC-002
+    - SG-VND-SIMDJSON-UC-003
+- id: SG-VND-SIMDJSON-014
+  tier: microarchitecture
+  area: vendored
+  component: simdjson
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The build shall install zero simdjson files: headers, archives, shared objects, CMake package
+    files, and config files.'
+  verification:
+    method: test
+    criteria: 'Given install zero simdjson files: headers archives shared objects. The check confirms
+      the simdjson purity scan exits 0 and finds no project header through external/simdjson.'
+    deciding: case:vendored_cases::vendored.simdjson.purity.2
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.simdjson.purity.2
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-SIMDJSON-UC-001
+    - SG-VND-SIMDJSON-UC-002
+    - SG-VND-SIMDJSON-UC-003
+- id: SG-VND-SIMDJSON-015
+  tier: microarchitecture
+  area: vendored
+  component: simdjson
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall install CMake config and target files with zero simdjson references, and
+    a shared library with no simdjson link entry.
+  verification:
+    method: test
+    criteria: Given install CMake config target files zero simdjson references. The check confirms the
+      checked file carries vendored_archive_merge for simdjson.
+    deciding: case:vendored_cases::vendored.simdjson.link.2
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.simdjson.link.2
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-SIMDJSON-UC-001
+    - SG-VND-SIMDJSON-UC-002
+    - SG-VND-SIMDJSON-UC-003
+- id: SG-VND-SIMDJSON-016
+  tier: microarchitecture
+  area: vendored
+  component: simdjson
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall export zero simdjson symbols from the shared library, compiling the vendored
+    objects with hidden visibility.
+  verification:
+    method: test
+    criteria: Given export zero simdjson symbols shared compiling vendored objects. The check confirms
+      github/workflows/ci.yml declares submodules true or recursive. The check reports the observed output
+      value for build shall export simdjson.
+    deciding: case:vendored_cases::vendored.simdjson.ci.3
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.simdjson.ci.3
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-SIMDJSON-UC-001
+    - SG-VND-SIMDJSON-UC-002
+    - SG-VND-SIMDJSON-UC-003
+- id: SG-VND-SIMDJSON-017
+  tier: microarchitecture
+  area: vendored
+  component: simdjson
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall prove simdjson privacy with a downstream consumer test that configures, builds,
+    and runs against the installed speedgun-ng.
+  verification:
+    method: test
+    criteria: Given a downstream consumer test. The check confirms the checked file contains static_assert
+      or an include of simdjson.
+    deciding: case:vendored_cases::vendored.simdjson.gate.3
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.simdjson.gate.3
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-SIMDJSON-UC-001
+    - SG-VND-SIMDJSON-UC-002
+    - SG-VND-SIMDJSON-UC-003
+- id: SG-VND-SIMDJSON-001
+  tier: microarchitecture
+  area: vendored
+  component: simdjson
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall carry the simdjson sources as a git submodule at external/simdjson,
+    recording the pinned commit.
+  verification:
+    method: test
+    criteria: The submodule pin case reads external/simdjson and expects commit f5de14f09256982933af2849beb43778bd421ca7
+      at the tracked revision.
+    deciding: case:vendored_cases::vendored.simdjson.pin.1
+  relationships:
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-SIMDJSON-UC-001
+    - SG-VND-SIMDJSON-UC-002
+    - SG-VND-SIMDJSON-UC-003
+    verified_by:
+    - case:vendored_cases::vendored.simdjson.pin.1

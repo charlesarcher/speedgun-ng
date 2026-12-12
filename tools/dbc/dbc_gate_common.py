@@ -16,7 +16,8 @@ die(message, code=EXIT_USAGE)
 load_registry(path)
     Parse the macro registry YAML. Returns a list of dicts with keys
     ``macro``, ``enforcement_function``, ``kind``, ``always_on``.
-    Exits 2 on a missing or invalid registry.
+    Exits 2 on a missing or invalid registry, including an entry whose
+    enforcement function does not match its kind.
 
 registry_kinds(entries)
     Unique contract kinds in first-seen order.
@@ -105,11 +106,22 @@ def load_registry(path: Path) -> list[dict[str, Any]]:
         if name in seen:
             die(f"registry has duplicate entry for {name}")
         seen.add(name)
+        kind = str(raw["kind"])
+        function = str(raw.get("enforcement_function", ""))
+        if not function:
+            die(f"registry entry {name} has no enforcement_function")
+        leaf = function.rsplit("::", 1)[-1]
+        expected = "check" + kind.capitalize()
+        if leaf not in {expected, expected + "Always"}:
+            die(
+                f"registry entry {name} maps kind {kind} to {function}, "
+                f"not {expected}"
+            )
         entries.append(
             {
                 "macro": name,
-                "enforcement_function": str(raw.get("enforcement_function", "")),
-                "kind": str(raw["kind"]),
+                "enforcement_function": function,
+                "kind": kind,
                 "always_on": bool(raw.get("always_on", False)),
             }
         )

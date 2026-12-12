@@ -1,0 +1,374 @@
+metadata:
+  ownership: forge-core
+  domain: registration
+  version: 1.0.0
+  last_updated: '2026-12-06'
+usecases:
+- id: SG-HARN-REGISTRATION-UC-001
+  name: Sweep one function over a family of arguments
+  scope: harness.registration
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 016-harness-registration-and-fixtures feature is available.
+  - The developer has the repository source.
+  trigger: A user registers one benchmark function and states its arguments as a family.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user registers one benchmark function and states its arguments as a
+      family.
+  - step: 2
+    actor: developer
+    action: The family forms are single arguments, an argument vector, a geometric
+      range, and a dense range.
+  - step: 3
+    actor: developer
+    action: Two more forms are a product of lists and a saved list built with the
+      free range helpers.
+  - step: 4
+    actor: developer
+    action: Each instance of the family runs, sees its own argument values through
+      the state, and reports under a name that carries those values.
+  extensions: []
+  postconditions:
+    success:
+    - The violation names the arity.
+    failure:
+    - The Sweep one function over a family of arguments operation fails with an error
+      status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REGISTRATION-001
+    - SG-HARN-REGISTRATION-002
+    - SG-HARN-REGISTRATION-003
+    - SG-HARN-REGISTRATION-004
+    - SG-HARN-REGISTRATION-005
+    - SG-HARN-REGISTRATION-006
+    - SG-HARN-REGISTRATION-007
+    - SG-HARN-REGISTRATION-008
+    - SG-HARN-REGISTRATION-010
+    - SG-HARN-REGISTRATION-011
+    - SG-HARN-REGISTRATION-012
+    - SG-HARN-REGISTRATION-013
+    - SG-HARN-REGISTRATION-014
+    - SG-HARN-REGISTRATION-015
+    - SG-HARN-REGISTRATION-016
+    - SG-HARN-REGISTRATION-017
+    - SG-HARN-REGISTRATION-018
+    - SG-HARN-REGISTRATION-020
+    - SG-HARN-REGISTRATION-021
+    - SG-HARN-REGISTRATION-025
+- id: SG-HARN-REGISTRATION-UC-002
+  name: Name, filter, and list the instances
+  scope: harness.registration
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 016-harness-registration-and-fixtures feature is available.
+  - The developer has the repository source.
+  trigger: A user names argument positions with `argName` and reads the generated
+    instance names.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user names argument positions with `argName` and reads the generated
+      instance names.
+  - step: 2
+    actor: developer
+    action: The H1 filter and list mode select instance names, so the user can run
+      or list exactly one instance of a family.
+  - step: 3
+    actor: developer
+    action: Two instances that would carry one name are a recoverable registration
+      error, and the first registration stays.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: Naming is what makes a family addressable from the command
+      line; it depends on US1 and adds no new run mechanics.'
+  extensions: []
+  postconditions:
+    success:
+    - The later instance does not run, and every other instance runs.
+    failure:
+    - The Name, filter, and list the instances operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REGISTRATION-001
+    - SG-HARN-REGISTRATION-002
+    - SG-HARN-REGISTRATION-003
+    - SG-HARN-REGISTRATION-004
+    - SG-HARN-REGISTRATION-005
+    - SG-HARN-REGISTRATION-006
+    - SG-HARN-REGISTRATION-007
+    - SG-HARN-REGISTRATION-008
+    - SG-HARN-REGISTRATION-010
+    - SG-HARN-REGISTRATION-011
+    - SG-HARN-REGISTRATION-012
+    - SG-HARN-REGISTRATION-013
+    - SG-HARN-REGISTRATION-014
+    - SG-HARN-REGISTRATION-015
+    - SG-HARN-REGISTRATION-016
+    - SG-HARN-REGISTRATION-017
+    - SG-HARN-REGISTRATION-018
+    - SG-HARN-REGISTRATION-020
+    - SG-HARN-REGISTRATION-021
+    - SG-HARN-REGISTRATION-025
+- id: SG-HARN-REGISTRATION-UC-003
+  name: Capture arguments and instantiate templates
+  scope: harness.registration
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 016-harness-registration-and-fixtures feature is available.
+  - The developer has the repository source.
+  trigger: A user registers a function with extra captured parameters under a capture
+    name, as `BENCHMARK_CAPTURE` does.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user registers a function with extra captured parameters under a capture
+      name, as `BENCHMARK_CAPTURE` does.
+  - step: 2
+    actor: user
+    action: The user also registers a function template instantiated over one or more
+      type arguments, as `BENCHMARK_TEMPLATE` does.
+  - step: 3
+    actor: developer
+    action: The capture name and the type list become name segments.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: These are the other two registration forms of F-1; they
+      reuse US1''s instance machinery and add only name forms.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** `SG_BENCHMARK_TEMPLATE(sortOf, int, double)`, **When** the suite
+      runs, **Then** one instance runs named `sortOf<int, double>`.'
+    failure:
+    - The Capture arguments and instantiate templates operation fails with an error
+      status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REGISTRATION-001
+    - SG-HARN-REGISTRATION-002
+    - SG-HARN-REGISTRATION-003
+    - SG-HARN-REGISTRATION-004
+    - SG-HARN-REGISTRATION-005
+    - SG-HARN-REGISTRATION-006
+    - SG-HARN-REGISTRATION-007
+    - SG-HARN-REGISTRATION-008
+    - SG-HARN-REGISTRATION-010
+    - SG-HARN-REGISTRATION-011
+    - SG-HARN-REGISTRATION-012
+    - SG-HARN-REGISTRATION-013
+    - SG-HARN-REGISTRATION-014
+    - SG-HARN-REGISTRATION-015
+    - SG-HARN-REGISTRATION-016
+    - SG-HARN-REGISTRATION-017
+    - SG-HARN-REGISTRATION-018
+    - SG-HARN-REGISTRATION-020
+    - SG-HARN-REGISTRATION-021
+    - SG-HARN-REGISTRATION-025
+- id: SG-HARN-REGISTRATION-UC-004
+  name: Fixtures and suite grouping
+  scope: harness.registration
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 016-harness-registration-and-fixtures feature is available.
+  - The developer has the repository source.
+  trigger: A user derives a class from the fixture base, overrides `setUp` and `tearDown`,
+    and defines benchmark methods with the fixture macros.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user derives a class from the fixture base, overrides `setUp` and `tearDown`,
+      and defines benchmark methods with the fixture macros.
+  - step: 2
+    actor: developer
+    action: The fixture pair runs around each run in the untimed region, so its work
+      never enters the reported time.
+  - step: 3
+    actor: developer
+    action: Each instance carries a suite name and a case name.
+  - step: 4
+    actor: developer
+    action: A fixture instance takes the fixture class as its suite.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** `SG_BENCHMARK_DEFINE_F` defining a method and `SG_BENCHMARK_REGISTER_F`
+      registering it later, **When** the suite runs, **Then** the instance runs named
+      `FixtureClass/Method`.'
+    failure:
+    - The Fixtures and suite grouping operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REGISTRATION-001
+    - SG-HARN-REGISTRATION-002
+    - SG-HARN-REGISTRATION-003
+    - SG-HARN-REGISTRATION-004
+    - SG-HARN-REGISTRATION-005
+    - SG-HARN-REGISTRATION-006
+    - SG-HARN-REGISTRATION-007
+    - SG-HARN-REGISTRATION-008
+    - SG-HARN-REGISTRATION-010
+    - SG-HARN-REGISTRATION-011
+    - SG-HARN-REGISTRATION-012
+    - SG-HARN-REGISTRATION-013
+    - SG-HARN-REGISTRATION-014
+    - SG-HARN-REGISTRATION-015
+    - SG-HARN-REGISTRATION-016
+    - SG-HARN-REGISTRATION-017
+    - SG-HARN-REGISTRATION-018
+    - SG-HARN-REGISTRATION-020
+    - SG-HARN-REGISTRATION-021
+    - SG-HARN-REGISTRATION-025
+- id: SG-HARN-REGISTRATION-UC-005
+  name: Setup and teardown callbacks
+  scope: harness.registration
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 016-harness-registration-and-fixtures feature is available.
+  - The developer has the repository source.
+  trigger: A user attaches setup and teardown callbacks to a registration handle.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user attaches setup and teardown callbacks to a registration handle.
+  - step: 2
+    actor: developer
+    action: Each callback runs around each run, in the untimed region, at the points
+      the cited revision uses, and receives a state carrying the instance arguments.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: The callback pair is the last registration option of F-1;
+      it depends on US1 and touches no report shape.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: Attach counting callbacks, run on the fake provider
+      with warm-up and repetitions, and check the call counts and the scripted clock
+      deltas.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a setup callback reading `range(0)`, **When** it runs for an instance
+      with arguments, **Then** it reads that instance''s argument.'
+    failure:
+    - The Setup and teardown callbacks operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REGISTRATION-001
+    - SG-HARN-REGISTRATION-002
+    - SG-HARN-REGISTRATION-003
+    - SG-HARN-REGISTRATION-004
+    - SG-HARN-REGISTRATION-005
+    - SG-HARN-REGISTRATION-006
+    - SG-HARN-REGISTRATION-007
+    - SG-HARN-REGISTRATION-008
+    - SG-HARN-REGISTRATION-010
+    - SG-HARN-REGISTRATION-011
+    - SG-HARN-REGISTRATION-012
+    - SG-HARN-REGISTRATION-013
+    - SG-HARN-REGISTRATION-014
+    - SG-HARN-REGISTRATION-015
+    - SG-HARN-REGISTRATION-016
+    - SG-HARN-REGISTRATION-017
+    - SG-HARN-REGISTRATION-018
+    - SG-HARN-REGISTRATION-020
+    - SG-HARN-REGISTRATION-021
+    - SG-HARN-REGISTRATION-025
+- id: SG-HARN-REGISTRATION-UC-006
+  name: Disabled benchmarks, examples, and documentation
+  scope: harness.registration
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 016-harness-registration-and-fixtures feature is available.
+  - The developer has the repository source.
+  trigger: A family name with the `DISABLED_` prefix registers and never runs; the
+    filter and list mode treat it as the cited revision does.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A family name with the `DISABLED_` prefix registers and never runs; the
+      filter and list mode treat it as the cited revision does.
+  - step: 2
+    actor: developer
+    action: The example suite gains one argument family, one fixture, and one templated
+      benchmark.
+  - step: 3
+    actor: developer
+    action: A new harness documentation page holds a section for each capability.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: The prefix is a run gate over surface US1 to US5 already
+      build; examples and documentation follow the code.'
+  extensions: []
+  postconditions:
+    success:
+    - '- A setup or teardown callback attached twice: the last attachment wins, one
+      callback stored per slot.'
+    failure:
+    - The Disabled benchmarks, examples, and documentation operation fails with an
+      error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REGISTRATION-001
+    - SG-HARN-REGISTRATION-002
+    - SG-HARN-REGISTRATION-003
+    - SG-HARN-REGISTRATION-004
+    - SG-HARN-REGISTRATION-005
+    - SG-HARN-REGISTRATION-006
+    - SG-HARN-REGISTRATION-007
+    - SG-HARN-REGISTRATION-008
+    - SG-HARN-REGISTRATION-010
+    - SG-HARN-REGISTRATION-011
+    - SG-HARN-REGISTRATION-012
+    - SG-HARN-REGISTRATION-013
+    - SG-HARN-REGISTRATION-014
+    - SG-HARN-REGISTRATION-015
+    - SG-HARN-REGISTRATION-016
+    - SG-HARN-REGISTRATION-017
+    - SG-HARN-REGISTRATION-018
+    - SG-HARN-REGISTRATION-020
+    - SG-HARN-REGISTRATION-021
+    - SG-HARN-REGISTRATION-025

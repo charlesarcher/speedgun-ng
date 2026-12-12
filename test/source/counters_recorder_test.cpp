@@ -30,6 +30,13 @@
 
 namespace
 {
+int rdctFailures = 0;
+}  // namespace
+
+#include "detail/rdct_case.hpp"
+
+namespace
+{
 
 auto fail(const char* what) -> void
 {
@@ -62,11 +69,17 @@ using sg::counters::System;
 using Events = Dim<0, 1>;
 using TimeDim = Dim<1, 0>;
 
-static_assert(
-    std::is_trivially_copyable_v<RecorderHandle<sg::counters::HardStop>>,
-    "the hard_stop recorder handle is a copyable cursor (FR-029)");
-static_assert(std::is_trivially_copyable_v<RecorderHandle<sg::counters::Ring>>,
-              "the ring recorder handle is a copyable cursor (FR-029)");
+auto testHandleTraits() -> void
+{
+  sg::test::RdctCase cRecorderTriviallyCopyable(
+      "counters_recorder_test", "recorder.trivially_copyable", rdctFailures);
+  static_assert(
+      std::is_trivially_copyable_v<RecorderHandle<sg::counters::HardStop>>,
+      "the hard_stop recorder handle is a copyable cursor (FR-029)");
+  static_assert(
+      std::is_trivially_copyable_v<RecorderHandle<sg::counters::Ring>>,
+      "the ring recorder handle is a copyable cursor (FR-029)");
+}
 
 constexpr std::uint64_t kWrapBase = UINT64_MAX - 9;
 
@@ -102,7 +115,11 @@ auto testHardStopExtent() -> void
 {
   const auto sc = ipcScenario("cyc0", "ins0");
   auto rec = sc.compiled.recorder(4);
-  check(rec.capacity() == 4, "hard_stop recorder reports its capacity");
+  {
+    sg::test::RdctCase cRecorderCapacityColumns(
+        "counters_recorder_test", "recorder.capacity_columns", rdctFailures);
+    check(rec.capacity() == 4, "hard_stop recorder reports its capacity");
+  }
   check(!rec.wrapped() && rec.dropped() == 0, "a fresh recorder is empty");
   for (int i = 0; i < 4; ++i) {
     rec.sample();
@@ -118,22 +135,34 @@ auto testHardStopExtent() -> void
   const auto instructions = sc.ipc.raw(rec.view(), "package-1/core-3", "ins0");
   check(cycles.has_value() && instructions.has_value(),
         "the full recorder exposes both retained columns (FR-020)");
-  check(cycles->count == 4 && cycles->points[0] == 100
-            && cycles->points[1] == 300 && cycles->points[2] == 600
-            && cycles->points[3] == 1000,
-        "a full hard_stop recorder retains exactly its capacity window "
-        "(FR-027)");
+  {
+    sg::test::RdctCase cRecorderCumulativePoints(
+        "counters_recorder_test", "recorder.cumulative_points", rdctFailures);
+    check(cycles->count == 4 && cycles->points[0] == 100
+              && cycles->points[1] == 300 && cycles->points[2] == 600
+              && cycles->points[3] == 1000,
+          "a full hard_stop recorder retains exactly its capacity window "
+          "(FR-027)");
+  }
   check(instructions->points[0] == 1000 && instructions->points[1] == 3100
             && instructions->points[2] == 5200
             && instructions->points[3] == 7300,
         "the second member's column is retained whole (FR-027)");
   const auto pairs = sc.ipc.foldPairs(rec.view());
-  check(pairs.size() == 3, "four points fold into three intervals (FR-018)");
+  {
+    sg::test::RdctCase cRecorderAdjacentIntervals(
+        "counters_recorder_test", "recorder.adjacent_intervals", rdctFailures);
+    check(pairs.size() == 3, "four points fold into three intervals (FR-018)");
+  }
   check(sameDouble(pairs[0].value, 10.5) && sameDouble(pairs[1].value, 7.0)
             && sameDouble(pairs[2].value, 5.25),
         "per-interval folds are exact: 2100/200, 2100/300, 2100/400 (FR-018)");
-  check(sameDouble(sc.ipc.fold(rec.view()).value, 7.0),
-        "first-to-last fold spans endpoints: 6300/900 (FR-018)");
+  {
+    sg::test::RdctCase cRecorderFirstToLastFold(
+        "counters_recorder_test", "recorder.first_to_last_fold", rdctFailures);
+    check(sameDouble(sc.ipc.fold(rec.view()).value, 7.0),
+          "first-to-last fold spans endpoints: 6300/900 (FR-018)");
+  }
 }
 
 auto testRingOverflow() -> void
@@ -144,14 +173,28 @@ auto testRingOverflow() -> void
     rec.sample();
   }
   check(rec.count() == 2, "a ring never exceeds capacity (FR-025)");
-  check(rec.wrapped(), "the ring promotes to wrapped (FR-028)");
-  check(rec.dropped() == 2, "two samples were overwritten (FR-028)");
+  {
+    sg::test::RdctCase cRecorderWrappedFlag(
+        "counters_recorder_test", "recorder.wrapped_flag", rdctFailures);
+    check(rec.wrapped(), "the ring promotes to wrapped (FR-028)");
+  }
+  {
+    sg::test::RdctCase cRecorderDroppedCount(
+        "counters_recorder_test", "recorder.dropped_count", rdctFailures);
+    check(rec.dropped() == 2, "two samples were overwritten (FR-028)");
+  }
   const auto whole = sc.ipc.fold(rec.view());
   check(sameDouble(whole.value, 5.25),
         "the wrapped fold reads the retained window: 2100/400 (FR-028)");
   const auto pairs = sc.ipc.foldPairs(rec.view());
-  check(pairs.size() == 1 && sameDouble(pairs[0].value, 5.25),
-        "a retained window of two folds into one interval (FR-018)");
+  {
+    sg::test::RdctCase cRecorderRetainedWindowFold(
+        "counters_recorder_test",
+        "recorder.retained_window_fold",
+        rdctFailures);
+    check(pairs.size() == 1 && sameDouble(pairs[0].value, 5.25),
+          "a retained window of two folds into one interval (FR-018)");
+  }
   // The raw view of a wrapped recorder spans the oldest to the newest
   // retained row, physically at `dropped % stride` (FR-020, FR-028).
   // Two samples were dropped, so the retained rows sit at physical
@@ -169,12 +212,90 @@ auto testRingOverflow() -> void
 auto testRingCapacityGuard() -> void
 {
   const auto sc = ipcScenario("cyc1", "ins1");
-  check(!sc.compiled.recorder(3, sg::counters::ring).has_value(),
-        "ring capacity 3 is rejected (FR-025)");
+  {
+    sg::test::RdctCase cRecorderRingCapacityGuard(
+        "counters_recorder_test", "recorder.ring_capacity_guard", rdctFailures);
+    check(!sc.compiled.recorder(3, sg::counters::ring).has_value(),
+          "ring capacity 3 is rejected (FR-025)");
+  }
   check(!sc.compiled.recorder(0, sg::counters::ring).has_value(),
         "ring capacity 0 is rejected (FR-025)");
-  check(sc.compiled.recorder(4, sg::counters::ring).has_value(),
-        "ring capacity 4 is accepted (FR-025)");
+  {
+    sg::test::RdctCase cRecorderRingMint(
+        "counters_recorder_test", "recorder.ring_mint", rdctFailures);
+    check(sc.compiled.recorder(4, sg::counters::ring).has_value(),
+          "ring capacity 4 is accepted (FR-025)");
+  }
+}
+
+// FR-047: one sampling action writes one cumulative raw point per managed
+// leaf, and the sink's own signature carries the integer alone.
+auto testOnePointPerLeafAction() -> void
+{
+  const auto sc = ipcScenario("point_cycles", "point_instructions");
+  auto rec = sc.compiled.recorder(3);
+  rec.sample();
+  rec.sample();
+  rec.sample();
+  const auto cycles =
+      sc.ipc.raw(rec.view(), "package-1/core-3", "point_cycles");
+  const auto instructions =
+      sc.ipc.raw(rec.view(), "package-1/core-3", "point_instructions");
+  {
+    sg::test::RdctCase cRecorderOnePointPerLeafAction(
+        "counters_recorder_test",
+        "recorder.one_point_per_leaf_action",
+        rdctFailures);
+    check(cycles.has_value() && instructions.has_value()
+              && cycles->count == 3 && instructions->count == 3
+              && cycles->points[0] == 100 && cycles->points[1] == 300
+              && cycles->points[2] == 600 && instructions->points[0] == 1000
+              && instructions->points[1] == 3100
+              && instructions->points[2] == 5200,
+          "three sampling actions write one cumulative point per managed leaf, "
+          "in the order the script supplied (FR-047)");
+    static_assert(std::is_same_v<decltype(&sg::counters::PointSink::put),
+                                 void (sg::counters::PointSink::*)(
+                                     std::uint64_t) noexcept>,
+                  "the sink takes the point integer alone (FR-047)");
+  }
+}
+
+// FR-032, FR-036: a fixed-iteration per-thread loop builds every plan in
+// the untimed setup, samples once per chunk, and folds each interval as a
+// per-iteration counter input.
+auto testEmbeddedLoop() -> void
+{
+  sg::test::RdctCase cRecorderEmbeddedLoop(
+      "counters_recorder_test", "recorder.embedded_loop", rdctFailures);
+  constexpr int kChunk = 1;
+  const auto sc = ipcScenario("loop_cycles", "loop_instructions");
+  auto rec = sc.compiled.recorder(5 / kChunk + 1);
+  for (int action = 0; action < 5; ++action) {
+    rec.sample();
+  }
+  const auto pairs = sc.ipc.foldPairs(rec.view());
+  check(pairs.size() == 4,
+        "a recorder minted for a known iteration count yields one result per "
+        "chunk (FR-032)");
+  check(sameDouble(pairs[0].value, 10.5) && sameDouble(pairs[1].value, 7.0)
+            && sameDouble(pairs[2].value, 5.25)
+            && sameDouble(pairs[3].value, 4.4),
+        "every folded interval is the per-iteration counter input the loop "
+        "carries (FR-032, FR-036)");
+
+  std::thread worker(
+      []()
+      {
+        const auto own = ipcScenario("thread_cycles", "thread_instructions");
+        auto cursor = own.compiled.recorder(2);
+        cursor.sample();
+        cursor.sample();
+        check(sameDouble(own.ipc.fold(cursor.view()).value, 10.5),
+              "a second thread compiles and folds its own plan over the same "
+              "handles (FR-032, FR-036)");
+      });
+  worker.join();
 }
 
 auto testIndependentCursors() -> void
@@ -186,10 +307,14 @@ auto testIndependentCursors() -> void
   auto second = sc.compiled.recorder(2);
   second.sample();
   second.sample();
-  check(sameDouble(sc.ipc.fold(first.view()).value, 10.5),
-        "the first cursor holds actions one and two (FR-029)");
-  check(sameDouble(sc.ipc.fold(second.view()).value, 5.25),
-        "the second cursor holds actions three and four (FR-029)");
+  {
+    sg::test::RdctCase cRecorderIndependentCursors(
+        "counters_recorder_test", "recorder.independent_cursors", rdctFailures);
+    check(sameDouble(sc.ipc.fold(first.view()).value, 10.5),
+          "the first cursor holds actions one and two (FR-029)");
+    check(sameDouble(sc.ipc.fold(second.view()).value, 5.25),
+          "the second cursor holds actions three and four (FR-029)");
+  }
 }
 
 auto testWrapThroughRecorder() -> void
@@ -209,8 +334,12 @@ auto testWrapThroughRecorder() -> void
   rec.sample();
   check(sameDouble(ratio.fold(rec.view(), 0, 1).value, 15.0),
         "the earlier interval survives a later sample");
-  check(sameDouble(ratio.fold(rec.view(), 1, 2).value, 15.0),
-        "the post-wrap interval folds plainly (FR-013)");
+  {
+    sg::test::RdctCase cRecorderSubrangeFold(
+        "counters_recorder_test", "recorder.subrange_fold", rdctFailures);
+    check(sameDouble(ratio.fold(rec.view(), 1, 2).value, 15.0),
+          "the post-wrap interval folds plainly (FR-013)");
+  }
 }
 
 // The disclosure column beside each count. A measured action carries the
@@ -219,6 +348,8 @@ auto testWrapThroughRecorder() -> void
 // entry's value beside it, so a caller tells the two apart (FR-007).
 auto testDisclosureColumn() -> void
 {
+  sg::test::RdctCase cRecorderAvailabilitySurface(
+      "counters_recorder_test", "recorder.availability_surface", rdctFailures);
   const auto core = coreObject();
   const auto cycles = *core.counter<Events>("cyc3");
   const auto instructions = *core.counter<Events>("ins3");
@@ -262,9 +393,18 @@ auto testDisclosureColumn() -> void
             && instructionsView->availability == countable,
         "a raw view publishes the countability value beside its counts, read "
         "from the field and naming no column index (FR-004, FR-005, SC-003)");
-  check(cyclesView->points[2] == 0 && cyclesView->availability == countable,
-        "PointsView.availability names the window end point. An interior "
-        "gap leaves a zero in points and leaves the field countable");
+  {
+    sg::test::RdctCase cRecorderDisclosureColumn(
+        "counters_recorder_test", "recorder.disclosure_column", rdctFailures);
+    static_assert(
+        std::is_same_v<decltype(&sg::counters::PointSink::put),
+                       void (sg::counters::PointSink::*)(std::uint64_t) noexcept>,
+        "the disclosure rides the sink that takes one integer point "
+        "(FR-012)");
+    check(cyclesView->points[2] == 0 && cyclesView->availability == countable,
+          "PointsView.availability names the window end point. An interior "
+          "gap leaves a zero in points and leaves the field countable");
+  }
 
   // The three gap windows FR-001 names, over the scripted counts above.
   // A window whose end point is the gap, a window whose start point is the
@@ -272,8 +412,14 @@ auto testDisclosureColumn() -> void
   // are cumulative, so the inside window's two end points are both
   // measured and the delta between them is the real interval.
   const auto endPointGap = ipc.fold(rec.view(), 1, 2);
-  check(endPointGap.availability == gap,
-        "a window whose end point is the gap discloses the gap (FR-001)");
+  {
+    sg::test::RdctCase cRecorderGroupGapDisclosure(
+        "counters_recorder_test",
+        "recorder.group_gap_disclosure",
+        rdctFailures);
+    check(endPointGap.availability == gap,
+          "a window whose end point is the gap discloses the gap (FR-001)");
+  }
   const auto startPointGap = ipc.fold(rec.view(), 2, 3);
   check(startPointGap.availability == gap,
         "a window whose start point is the gap discloses the gap (FR-001)");
@@ -335,8 +481,12 @@ auto testSamplingActionProperties() -> void
 {
   const auto sc = ipcScenario("cyc0", "ins0");
   auto rec = sc.compiled.recorder(4);
-  static_assert(noexcept(rec.sample()),
-                "one sampling action is noexcept (FR-008)");
+  {
+    sg::test::RdctCase cRecorderSampleNoexcept(
+        "counters_recorder_test", "recorder.sample_noexcept", rdctFailures);
+    static_assert(noexcept(rec.sample()),
+                  "one sampling action is noexcept (FR-008)");
+  }
   rec.sample();
   rec.sample();
 
@@ -346,9 +496,13 @@ auto testSamplingActionProperties() -> void
   const auto& readonly = sc.compiled;
   auto second = readonly.recorder(2);
   second.sample();
-  check(second.count() == 1,
-        "a sampling action writes only the recorder it was handed, so the "
-        "compiled plan carries no lock the action takes (FR-008)");
+  {
+    sg::test::RdctCase cRecorderActionIsolation(
+        "counters_recorder_test", "recorder.action_isolation", rdctFailures);
+    check(second.count() == 1,
+          "a sampling action writes only the recorder it was handed, so the "
+          "compiled plan carries no lock the action takes (FR-008)");
+  }
 }
 
 // Catalog resolution and plan compile are safe from any number of threads
@@ -439,12 +593,20 @@ auto testConcurrentResolution() -> void
     worker.join();
   }
 
-  check(failures.load() == 0,
-        "concurrent resolution and concurrent plan compile both succeed on "
-        "every thread (FR-010, FR-011)");
-  check(compiles.load() == kThreadCount * kRounds,
-        "every thread compiled its own plan while the others compiled and "
-        "resolved beside it (FR-011)");
+  {
+    sg::test::RdctCase cRecorderConcurrentReads(
+        "counters_recorder_test", "recorder.concurrent_reads", rdctFailures);
+    check(failures.load() == 0,
+          "concurrent resolution and concurrent plan compile both succeed on "
+          "every thread (FR-010, FR-011)");
+  }
+  {
+    sg::test::RdctCase cRecorderConcurrentCompiles(
+        "counters_recorder_test", "recorder.concurrent_compiles", rdctFailures);
+    check(compiles.load() == kThreadCount * kRounds,
+          "every thread compiled its own plan while the others compiled and "
+          "resolved beside it (FR-011)");
+  }
 }
 
 auto registerEverything() -> void
@@ -522,6 +684,22 @@ auto registerEverything() -> void
     provider->setPoints("package-1/core-3", cyclesName, {100, 300, 600}, 0);
     provider->setPoints("package-1/core-3", instrName, {1000, 3100, 5200}, 0);
   }
+  // Dedicated pairs for the scenarios that read exact points, because the
+  // scripted playback of one leaf is handed to the next window and a shared
+  // leaf would start a scenario past its script.
+  for (const auto& [cyclesName, instrName] :
+       {std::pair {"point_cycles", "point_instructions"},
+        std::pair {"loop_cycles", "loop_instructions"},
+        std::pair {"thread_cycles", "thread_instructions"}})
+  {
+    provider->addCounter("package-1/core-3", cyclesName, "ops", "loop cycles");
+    provider->addCounter(
+        "package-1/core-3", instrName, "ops", "loop instructions");
+    provider->setPoints(
+        "package-1/core-3", cyclesName, {100, 300, 600, 1000, 1500}, 0);
+    provider->setPoints(
+        "package-1/core-3", instrName, {1000, 3100, 5200, 7300, 9500}, 0);
+  }
   provider->addCounter("machine", "wrap", "ops", "counter that wraps");
   provider->setPoints("machine", "wrap", {kWrapBase, 5, 20, 40}, 0);
   provider->addCounter("machine", "tick", "ops", "denominator ticks");
@@ -595,6 +773,8 @@ auto testSelfMoveAssignment() -> void
 // is what a runner without one still executes (FR-032).
 auto testSampleOverheadCalibration() -> void
 {
+  sg::test::RdctCase cRecorderOverheadFloor(
+      "counters_recorder_test", "recorder.overhead_floor", rdctFailures);
   auto sc = ipcScenario("cyc0", "ins0");
   const double low = sc.compiled.sampleOverheadNsMin();
   const double mid = sc.compiled.sampleOverheadNsMedian();
@@ -679,14 +859,24 @@ auto testRefusedLeafRefusesItsFold() -> void
     rec.sample();
   }
   const auto gap = sg::counters::Availability::GAP;
-  const auto endPointGap = quotient.fold(rec.view(), 0, 1);
-  check(endPointGap.availability == gap && sameDouble(endPointGap.value, 0.0),
-        "a fold whose end point is the marked action answers no value, so the "
-        "count the read never produced reaches no delta (FR-001, FR-006)");
   const auto startPointGap = quotient.fold(rec.view(), 1, 2);
-  check(startPointGap.availability == gap,
-        "a fold whose start point is the marked action answers no value "
-        "(FR-001)");
+  {
+    sg::test::RdctCase cRecorderStartGapField(
+        "counters_recorder_test", "recorder.start_gap_field", rdctFailures);
+    check(startPointGap.availability == gap,
+          "a fold whose start point is the marked action answers no value "
+          "(FR-001)");
+  }
+  const auto endPointGap = quotient.fold(rec.view(), 0, 1);
+  {
+    sg::test::RdctCase cRecorderFoldGapNoDelta(
+        "counters_recorder_test", "recorder.fold_gap_no_delta", rdctFailures);
+    check(endPointGap.availability == gap
+              && sameDouble(endPointGap.value, 0.0),
+          "a fold whose end point is the marked action answers no value, so "
+          "the count the read never produced reaches no delta "
+          "(FR-001, FR-006)");
+  }
   const auto spanning = quotient.fold(rec.view(), 0, 2);
   const auto instrView =
       quotient.raw(rec.view(), "package-1/core-3", "kept_instr");
@@ -714,17 +904,21 @@ auto testRefusedLeafRefusesItsFold() -> void
 
 auto main() -> int
 {
+  sg::test::RdctFallback rdctFallback;
   registerEverything();
   testConcurrentResolution();
+  testHandleTraits();
   testHardStopExtent();
   testRingOverflow();
   testRingCapacityGuard();
+  testOnePointPerLeafAction();
+  testEmbeddedLoop();
   testIndependentCursors();
   testWrapThroughRecorder();
   testSelfMoveAssignment();
+  testRefusedLeafRefusesItsFold();
   testDisclosureColumn();
   testMeasuredZeroIsAValue();
-  testRefusedLeafRefusesItsFold();
   testMixedProviderDisclosure();
   testSamplingActionProperties();
   testSampleOverheadCalibration();

@@ -4,6 +4,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+permissions:
+  contents: read
+
 on:
   push:
     branches:
@@ -19,19 +22,20 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
-      with: { submodules: true }
-
-    - uses: actions/setup-python@v5
-      with: { python-version: "3.12" }
+      with: { submodules: true, fetch-depth: 0 }
+    - uses: astral-sh/setup-uv@v6
+      with:
+        python-version: "3.12"
+    - name: Sync the uv environment
+      run: |
+        uv sync --locked
+        echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
 
     # The main-page drift gate, run from the source tree alone: this job
     # configures no build and builds no example, which is the tree the scan
     # has to clear on its own (specs/018-docs-main-page FR-035).
     - name: Example drift gate
-      run: python3 tools/docs/example_drift.py .
-
-    - name: Install codespell and clang-format 18
-      run: pip3 install codespell 'clang-format==18.1.8'
+      run: .venv/bin/python tools/docs/example_drift.py .
 
     - name: Lint
       run: cmake -D FORMAT_COMMAND=clang-format -P cmake/lint.cmake
@@ -44,6 +48,111 @@ jobs:
     - name: Spell check
       if: always()
       run: cmake -P cmake/spell.cmake
+
+  library-only:
+    needs: [lint]
+    runs-on: ubuntu-26.04
+
+    steps:
+    - uses: actions/checkout@v4
+      with: { submodules: true, fetch-depth: 0 }
+
+    - name: Install autotools
+      run: sudo apt-get update -q && sudo apt-get install autoconf automake libtool patch -q -y
+
+    - name: Poison Python on PATH
+      run: |
+        mkdir -p poison
+        for tool in python python3 uv pip; do
+          printf '#!/bin/sh\necho poisoned >&2\nexit 127\n' > "poison/$tool"
+          chmod +x "poison/$tool"
+        done
+        echo "$PWD/poison" >> "$GITHUB_PATH"
+
+    - name: Assert no environment
+      run: test ! -e .venv
+
+    - name: Configure, build, and install without Python
+      run: |
+        cmake -S . -B build-lib -D CMAKE_BUILD_TYPE=Release -D speedgun-ng_DEVELOPER_MODE=OFF -D BUILD_EXAMPLES=OFF
+        cmake --build build-lib -j
+        cmake --install build-lib --prefix "$PWD/prefix"
+        test -d prefix/lib/cmake/speedgun-ng
+
+    - name: Developer mode fails without Python
+      run: |
+        set +e
+        cmake -S . -B build-dev -D CMAKE_BUILD_TYPE=Release -D speedgun-ng_DEVELOPER_MODE=ON -D BUILD_EXAMPLES=OFF > developer.log 2>&1
+        rc=$?
+        set -e
+        cat developer.log
+        test "$rc" -ne 0
+        grep -q "run uv sync" developer.log
+
+  rdct-gate:
+    runs-on: ubuntu-26.04
+    needs: [lint]
+
+    steps:
+    - uses: actions/checkout@v4
+      with: { submodules: recursive }
+
+    - uses: astral-sh/setup-uv@v6
+      with:
+        python-version: "3.12"
+    - name: Sync the uv environment
+      run: |
+        uv sync --locked
+        echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+
+    - name: Install ccache and doxygen
+      run: |
+        sudo apt-get update -q
+        sudo apt-get install -y -q ccache doxygen lcov
+
+    - name: Configure the build tree
+      run: cmake --preset=ci-ubuntu
+
+    - name: Build the RDCT database
+      run: .venv/bin/python tools/rdct/rdct build
+
+    - name: Validate the registry
+      run: .venv/bin/python tools/rdct/rdct verify
+
+    - name: Validate the EARS form
+      run: .venv/bin/python tools/rdct/check_ears.py --store datamodel/requirements --schemas datamodel/schemas
+
+    - name: Validate design views
+      run: .venv/bin/python tools/rdct/rdct_design.py
+
+    - name: Check deciding cases
+      run: .venv/bin/python tools/rdct/rdct_deciding.py
+
+    - name: Check criteria and use cases
+      run: .venv/bin/python tools/rdct/rdct_criteria.py --check
+
+    - name: Check for pin and baseline files
+      run: .venv/bin/python tools/rdct/rdct_pins.py
+
+    - name: Sweep the registry
+      run: .venv/bin/python tools/rdct/rdct_sweep.py --fail
+
+    - name: Validate the process requirements
+      run: .venv/bin/python tools/rdct/rdct_process.py
+
+    - name: Check the mutation audit
+      run: .venv/bin/python tools/rdct/rdct_mutation_audit.py
+
+    - name: Generate the traceability matrix
+      run: |
+        .venv/bin/python tools/rdct/rdct matrix --format csv
+        .venv/bin/python tools/rdct/rdct matrix --format json
+
+    - name: Check database freshness
+      run: .venv/bin/python tools/rdct/rdct freshness
+
+    - name: Run a query check
+      run: .venv/bin/python tools/rdct/rdct query --q harness
 
   coverage:
     needs: [lint]
@@ -63,7 +172,14 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
-      with: { submodules: true }
+      with: { submodules: true, fetch-depth: 0 }
+    - uses: astral-sh/setup-uv@v6
+      with:
+        python-version: "3.12"
+    - name: Sync the uv environment
+      run: |
+        uv sync --locked
+        echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
 
     # The Ubuntu image ships docker-clean, an apt hook that
     # deletes the .deb files in the archives after dpkg and
@@ -85,7 +201,7 @@ jobs:
 
     - name: Install LCov
       run: sudo apt-get update -q
-        && sudo apt-get install lcov ccache doxygen python3-yaml autoconf automake libtool patch -q -y
+        && sudo apt-get install lcov ccache doxygen autoconf automake libtool patch -q -y
 
     - name: Record compiler version
       run: ${CXX:-c++} --version | head -n 1 > .ccache-cxx-version
@@ -115,7 +231,10 @@ jobs:
 
     - name: Test
       working-directory: build/coverage
-      run: ctest -j 1 --output-on-failure --no-tests=error
+      run: ctest -j 1 --output-on-failure --no-tests=error --test-output-size-passed 50000 --test-output-size-failed 50000 --output-junit "$PWD/ctest-junit.xml"
+
+    - name: Check the RDCT run
+      run: .venv/bin/python tools/rdct/rdct coverage --require 100 --junit build/coverage/ctest-junit.xml
 
     - name: Process coverage info
       run: cmake --build build/coverage -t coverage
@@ -157,7 +276,14 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
-      with: { submodules: true }
+      with: { submodules: true, fetch-depth: 0 }
+    - uses: astral-sh/setup-uv@v6
+      with:
+        python-version: "3.12"
+    - name: Sync the uv environment
+      run: |
+        uv sync --locked
+        echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
 
     # The Ubuntu image ships docker-clean, an apt hook that
     # deletes the .deb files in the archives after dpkg and
@@ -177,9 +303,9 @@ jobs:
         key: apt-${{ github.job }}-ubuntu-26.04-${{ hashFiles('.github/workflows/ci.yml') }}
         restore-keys: apt-${{ github.job }}-ubuntu-26.04-
 
-    - name: Install clang, Doxygen, and python3-yaml
+    - name: Install clang, Doxygen, and lcov
       run: sudo apt-get update -q
-        && sudo apt-get install clang ccache doxygen python3-yaml lcov autoconf automake libtool patch -q -y
+        && sudo apt-get install clang ccache doxygen lcov autoconf automake libtool patch -q -y
 
     - name: Record compiler version
       run: ${CXX:-c++} --version | head -n 1 > .ccache-cxx-version
@@ -240,7 +366,14 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
-      with: { submodules: true }
+      with: { submodules: true, fetch-depth: 0 }
+    - uses: astral-sh/setup-uv@v6
+      with:
+        python-version: "3.12"
+    - name: Sync the uv environment
+      run: |
+        uv sync --locked
+        echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
 
     # The Ubuntu image ships docker-clean, an apt hook that
     # deletes the .deb files in the archives after dpkg and
@@ -260,9 +393,9 @@ jobs:
         key: apt-${{ github.job }}-ubuntu-26.04-${{ hashFiles('.github/workflows/ci.yml') }}
         restore-keys: apt-${{ github.job }}-ubuntu-26.04-
 
-    - name: Install clang, Doxygen, and python3-yaml
+    - name: Install clang, Doxygen, and lcov
       run: sudo apt-get update -q
-        && sudo apt-get install clang ccache doxygen python3-yaml lcov autoconf automake libtool patch -q -y
+        && sudo apt-get install clang ccache doxygen lcov autoconf automake libtool patch -q -y
 
     - name: Record compiler version
       run: ${CXX:-c++} --version | head -n 1 > .ccache-cxx-version
@@ -332,7 +465,14 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
-      with: { submodules: true }
+      with: { submodules: true, fetch-depth: 0 }
+    - uses: astral-sh/setup-uv@v6
+      with:
+        python-version: "3.12"
+    - name: Sync the uv environment
+      run: |
+        uv sync --locked
+        echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
 
     # The Ubuntu image ships docker-clean, an apt hook that
     # deletes the .deb files in the archives after dpkg and
@@ -354,7 +494,7 @@ jobs:
 
     - name: Install analyzers
       run: sudo apt-get update -q
-        && sudo apt-get install clang-tidy cppcheck ccache doxygen python3-yaml lcov autoconf automake libtool patch -q -y
+        && sudo apt-get install clang-tidy cppcheck ccache doxygen lcov autoconf automake libtool patch -q -y
 
     - name: Record compiler version
       run: ${CXX:-c++} --version | head -n 1 > .ccache-cxx-version
@@ -464,7 +604,14 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
-      with: { submodules: true }
+      with: { submodules: true, fetch-depth: 0 }
+    - uses: astral-sh/setup-uv@v6
+      with:
+        python-version: "3.12"
+    - name: Sync the uv environment
+      run: |
+        uv sync --locked
+        echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
     # The Ubuntu image ships docker-clean, an apt hook that
     # deletes the .deb files in the archives after dpkg and
     # after apt-get update, so the directory holds nothing to
@@ -483,10 +630,10 @@ jobs:
         key: apt-${{ github.job }}-ubuntu-26.04-${{ hashFiles('.github/workflows/ci.yml') }}
         restore-keys: apt-${{ github.job }}-ubuntu-26.04-
 
-    - name: Install Doxygen and python3-yaml
+    - name: Install Doxygen, lcov, ccache, and autotools
       run: >-
         sudo apt-get update -q &&
-        sudo apt-get install ccache doxygen python3-yaml lcov autoconf automake libtool patch -y -q
+        sudo apt-get install ccache doxygen lcov autoconf automake libtool patch -y -q
     - name: Record compiler version
       run: ${CXX:-c++} --version | head -n 1 > .ccache-cxx-version
     - name: Restore ccache
@@ -557,10 +704,23 @@ jobs:
         fi
         echo "PASS: the manifest names the platform C and C++ runtime alone"
     - name: Check vendored pmu-events integrity
-      run: python3 tools/pmu_events/update_pmu_events.py --check
+      run: .venv/bin/python tools/pmu_events/update_pmu_events.py --check
     - name: Test
       working-directory: build
-      run: ctest --output-on-failure --no-tests=error -C Release -j "$(nproc)"
+      run: ctest --output-on-failure --no-tests=error -C Release -j "$(nproc)" --test-output-size-passed 50000 --test-output-size-failed 50000 --output-junit "$PWD/ctest-junit.xml"
+    - name: Verify the RDCT run
+      run: .venv/bin/python tools/rdct/rdct verify-run --junit build/ctest-junit.xml
+
+    - name: Upload the test JUnit
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: ctest-junit-test
+        path: build/ctest-junit.xml
+        retention-days: 14
+
+    - name: Measure RDCT coverage
+      run: .venv/bin/python tools/rdct/rdct coverage --require 100 --junit build/ctest-junit.xml
     # The committed-record check of the 031 ruling (R-9): the gate runs the
     # reader over the records under validation/ against the schema under
     # docs/schema. It writes no record and reads no host, so it stands free
@@ -586,17 +746,23 @@ jobs:
       image: rockylinux/rockylinux:10
       options: --cap-add SYS_NICE
 
+    defaults:
+      run:
+        shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+
     env:
+      PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
       CCACHE_DIR: ${{ github.workspace }}/.ccache
       CCACHE_KEY_PREFIX: ccache-${{ github.job }}-ci-rocky
       CCACHE_MAXSIZE: 768MB
-      DNF_BOOTSTRAP: tar zstd
-      DNF_PACKAGES: gcc-c++ cmake git python3 python3-pip python3-pyyaml make doxygen lcov gzip diffutils ccache autoconf automake libtool patch
+      DNF_BOOTSTRAP: tar zstd bash
+      DNF_PACKAGES: gcc-c++ cmake git make doxygen lcov gzip diffutils ccache autoconf automake libtool patch curl
 
     steps:
     # actions/cache unpacks its archive with tar and zstd, so those two go in
     # ahead of it. keepcache=1 leaves the RPMs under /var/cache/dnf for it.
     - name: Install dnf bootstrap packages
+      shell: sh
       run: |
         set -euo pipefail
         sed -i '/^\[main\]/a keepcache=1' /etc/dnf/dnf.conf
@@ -620,19 +786,39 @@ jobs:
         dnf -y install epel-release || \
           dnf -y install https://dl.fedoraproject.org/pub/epel/epel-release-latest-10.noarch.rpm
         dnf -y install $DNF_PACKAGES
+    - uses: actions/checkout@v4
+      with: { submodules: true, fetch-depth: 0 }
+    - name: Mark the workspace safe for git
+      run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+    - uses: astral-sh/setup-uv@v6
+      with:
+        python-version: "3.12"
+    - name: Sync the uv environment
+      run: |
+        uv sync --locked
+        echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+    - name: Restore the system PATH
+      run: echo "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" >> "$GITHUB_PATH"
+    - name: Install CMake 4.5.1
+      run: |
+        set -euo pipefail
         # The preset schema bump (specs/054-ci-cmake45-compat) needs cmake
         # >= 4.5, which the Rocky 10 dnf package and the PyPI cmake wheel
-        # both fall short of (the PyPI wheel tops out at 4.4.5). The
-        # official Kitware binary tarball provides 4.5.1; the container
-        # image and the dnf stack are unchanged.
-        python3 -c 'import urllib.request; urllib.request.urlretrieve("https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-linux-x86_64.tar.gz", "/tmp/cmake-4.5.1.tar.gz")'
-        tar -xzf /tmp/cmake-4.5.1.tar.gz -C /opt
-        ln -sf /opt/cmake-4.5.1-linux-x86_64/bin/cmake /usr/local/bin/cmake
-        ln -sf /opt/cmake-4.5.1-linux-x86_64/bin/ctest /usr/local/bin/ctest
-        rm -f /tmp/cmake-4.5.1.tar.gz
-        cmake --version
-    - uses: actions/checkout@v4
-      with: { submodules: true }
+        # both fall short of. The official Kitware tarball provides 4.5.1.
+        uv run --no-sync python - <<'PY'
+        import io
+        import tarfile
+        import urllib.request
+
+        url = "https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-linux-x86_64.tar.gz"
+        with urllib.request.urlopen(url) as response:
+            data = response.read()
+        with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as archive:
+            archive.extractall("/opt")
+        PY
+        /usr/bin/ln -sf /opt/cmake-4.5.1-linux-x86_64/bin/cmake /usr/local/bin/cmake
+        /usr/bin/ln -sf /opt/cmake-4.5.1-linux-x86_64/bin/ctest /usr/local/bin/ctest
+        /usr/local/bin/cmake --version
     - name: Record compiler version
       run: ${CXX:-c++} --version | head -n 1 > .ccache-cxx-version
     - name: Restore ccache
@@ -668,7 +854,12 @@ jobs:
       run: cmake --install build --config Release --prefix prefix
     - name: Test
       working-directory: build
-      run: ctest --output-on-failure --no-tests=error -C Release -j "$(nproc)"
+      run: ctest --output-on-failure --no-tests=error -C Release -j "$(nproc)" --test-output-size-passed 50000 --test-output-size-failed 50000 --output-junit "$PWD/ctest-junit.xml"
+    - name: Verify the RDCT run
+      run: .venv/bin/python tools/rdct/rdct verify-run --junit build/ctest-junit.xml
+
+    - name: Measure RDCT coverage
+      run: .venv/bin/python tools/rdct/rdct coverage --require 100 --junit build/ctest-junit.xml
     - name: Save ccache
       if: github.event_name == 'push'
       uses: actions/cache/save@v4
@@ -687,7 +878,14 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
-      with: { submodules: true }
+      with: { submodules: true, fetch-depth: 0 }
+    - uses: astral-sh/setup-uv@v6
+      with:
+        python-version: "3.12"
+    - name: Sync the uv environment
+      run: |
+        uv sync --locked
+        echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
     # The Ubuntu image ships docker-clean, an apt hook that
     # deletes the .deb files in the archives after dpkg and
     # after apt-get update, so the directory holds nothing to
@@ -709,7 +907,7 @@ jobs:
     - name: Install autotools and audit tools
       run: >-
         sudo apt-get update -q &&
-        sudo apt-get install autoconf automake libtool patch doxygen python3-yaml lcov ccache -q -y
+        sudo apt-get install autoconf automake libtool patch doxygen lcov ccache -q -y
     - name: Record compiler version
       run: ${CXX:-c++} --version | head -n 1 > .ccache-cxx-version
     - name: Restore ccache
@@ -830,7 +1028,14 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
-      with: { submodules: true }
+      with: { submodules: true, fetch-depth: 0 }
+    - uses: astral-sh/setup-uv@v6
+      with:
+        python-version: "3.12"
+    - name: Sync the uv environment
+      run: |
+        uv sync --locked
+        echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
     # The Ubuntu image ships docker-clean, an apt hook that
     # deletes the .deb files in the archives after dpkg and
     # after apt-get update, so the directory holds nothing to
@@ -852,7 +1057,7 @@ jobs:
     - name: Install autotools, libhwloc-dev, libsimdjson-dev, zlib1g-dev, and build tools
       run: >-
         sudo apt-get update -q &&
-        sudo apt-get install autoconf automake libtool patch libhwloc-dev libsimdjson-dev zlib1g-dev doxygen python3-yaml lcov ccache -q -y
+        sudo apt-get install autoconf automake libtool patch libhwloc-dev libsimdjson-dev zlib1g-dev doxygen lcov ccache -q -y
     - name: Record compiler version
       run: ${CXX:-c++} --version | head -n 1 > .ccache-cxx-version
     - name: Restore ccache
@@ -1028,7 +1233,14 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
-      with: { submodules: true }
+      with: { submodules: true, fetch-depth: 0 }
+    - uses: astral-sh/setup-uv@v6
+      with:
+        python-version: "3.12"
+    - name: Sync the uv environment
+      run: |
+        uv sync --locked
+        echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
 
     # The Ubuntu image ships docker-clean, an apt hook that
     # deletes the .deb files in the archives after dpkg and
@@ -1048,9 +1260,9 @@ jobs:
         key: apt-${{ github.job }}-ubuntu-26.04-${{ hashFiles('.github/workflows/ci.yml') }}
         restore-keys: apt-${{ github.job }}-ubuntu-26.04-
 
-    - name: Install Doxygen and python3-yaml
+    - name: Install Doxygen, lcov, ccache, and autotools
       run: sudo apt-get update -q
-        && sudo apt-get install doxygen python3-yaml lcov autoconf automake libtool patch ccache -q -y
+        && sudo apt-get install doxygen lcov autoconf automake libtool patch ccache -q -y
 
     - name: Record compiler version
       run: ${CXX:-c++} --version | head -n 1 > .ccache-cxx-version
@@ -1264,7 +1476,14 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
-      with: { submodules: true }
+      with: { submodules: true, fetch-depth: 0 }
+    - uses: astral-sh/setup-uv@v6
+      with:
+        python-version: "3.12"
+    - name: Sync the uv environment
+      run: |
+        uv sync --locked
+        echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
 
     # The Ubuntu image ships docker-clean, an apt hook that
     # deletes the .deb files in the archives after dpkg and
@@ -1284,9 +1503,9 @@ jobs:
         key: apt-${{ github.job }}-ubuntu-26.04-${{ hashFiles('.github/workflows/ci.yml') }}
         restore-keys: apt-${{ github.job }}-ubuntu-26.04-
 
-    - name: Install Doxygen and python3-yaml
+    - name: Install Doxygen, lcov, ccache, and autotools
       run: sudo apt-get update -q
-        && sudo apt-get install doxygen python3-yaml lcov autoconf automake libtool patch ccache -q -y
+        && sudo apt-get install doxygen lcov autoconf automake libtool patch ccache -q -y
 
     - name: Record compiler version
       run: ${CXX:-c++} --version | head -n 1 > .ccache-cxx-version
@@ -1355,6 +1574,13 @@ jobs:
           set -euo pipefail
           sudo rm -f /etc/apt/apt.conf.d/docker-clean
           sudo chown -R "$(id -un)" /var/cache/apt/archives
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Sync the uv environment
+        run: |
+          uv sync --locked
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
 
       - name: Restore apt package cache
         uses: actions/cache@v4
@@ -1363,8 +1589,8 @@ jobs:
           key: apt-${{ github.job }}-ubuntu-26.04-${{ hashFiles('.github/workflows/ci.yml') }}
           restore-keys: apt-${{ github.job }}-ubuntu-26.04-
 
-      - name: Install PyYAML, Doxygen, and lcov
-        run: sudo apt-get update -q && sudo apt-get install -q -y python3-yaml doxygen lcov autoconf automake libtool patch ccache
+      - name: Install Doxygen, lcov, ccache, and autotools
+        run: sudo apt-get update -q && sudo apt-get install -q -y doxygen lcov autoconf automake libtool patch ccache
       - name: Resolve range
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -1432,38 +1658,24 @@ jobs:
           key: ${{ steps.ccache.outputs.cache-primary-key }}
 
   docs:
-    # Deploy docs only when builds succeed
+    # Build docs on every event; the deploy job publishes from master only.
     needs: [sanitize, static-analysis, test, test-rocky]
 
     runs-on: ubuntu-26.04
 
-    # To enable, first you have to create an orphaned gh-pages branch:
-    #
-    #    git switch --orphan gh-pages
-    #    git commit --allow-empty -m "Initial commit"
-    #    git push -u origin gh-pages
-    #
-    # Edit the charlesarcher placeholder below to your GitHub name, so this action
-    # runs only in your repository and no one else's fork. After these, delete
-    # this comment and the last line in the conditional below.
-    # If you do not wish to use GitHub Pages for deploying documentation, then
-    # simply delete this job similarly to the coverage one.
-    if: github.ref == 'refs/heads/master'
-      && github.event_name == 'push'
-      && github.repository_owner == 'charlesarcher'
-
     permissions:
-      contents: write
+      contents: read
 
     steps:
     - uses: actions/checkout@v4
-      with: { submodules: true }
-
-    - uses: actions/setup-python@v5
-      with: { python-version: "3.12" }
-
-    - name: Install m.css dependencies
-      run: pip3 install jinja2 Pygments
+      with: { submodules: true, fetch-depth: 0 }
+    - uses: astral-sh/setup-uv@v6
+      with:
+        python-version: "3.12"
+    - name: Sync the uv environment
+      run: |
+        uv sync --locked
+        echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
 
     # The Ubuntu image ships docker-clean, an apt hook that
     # deletes the .deb files in the archives after dpkg and
@@ -1491,8 +1703,30 @@ jobs:
       run: cmake "-DPROJECT_SOURCE_DIR=$PWD" "-DPROJECT_BINARY_DIR=$PWD/build"
         -P cmake/docs_ci.cmake
 
+    - name: Upload docs
+      uses: actions/upload-artifact@v4
+      with:
+        name: docs-html
+        path: build/docs/html
+
+  docs-deploy:
+    needs: [docs]
+    if: github.ref == 'refs/heads/master' && github.event_name == 'push' && github.repository_owner == 'charlesarcher'
+
+    runs-on: ubuntu-26.04
+
+    permissions:
+      contents: write
+
+    steps:
+    - name: Download docs
+      uses: actions/download-artifact@v4
+      with:
+        name: docs-html
+        path: docs-html
+
     - name: Deploy docs
       uses: peaceiris/actions-gh-pages@v4
       with:
         github_token: ${{ secrets.GITHUB_TOKEN }}
-        publish_dir: build/docs/html
+        publish_dir: docs-html

@@ -1,0 +1,201 @@
+metadata:
+  ownership: forge-core
+  domain: naming
+  version: 1.0.0
+  last_updated: '2026-12-06'
+usecases:
+- id: SG-FND-NAMING-UC-001
+  name: One naming law
+  scope: foundation.naming
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 014-identifier-naming-camelcase feature is available.
+  - The developer has the repository source.
+  trigger: The maintainer opens the constitution and finds every naming rule, the
+    constant spelling, and the full exception list in that text.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: The maintainer opens the constitution and finds every naming rule, the
+      constant spelling, and the full exception list in that text.
+  - step: 2
+    actor: developer
+    action: A configuration file, a documentation page, and a spec hold no naming
+      rule on their own authority.
+  - step: 3
+    actor: developer
+    action: A later harness author reads the same text and uses it.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: The harness is the next feature.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** the Governance section, **When** the amendment lands, **Then** the
+      file carries a Sync Impact Report, a version lineage row, a new version, and
+      a new Last Amended date.'
+    failure:
+    - The One naming law operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-FND-NAMING-005
+    - SG-FND-NAMING-006
+    - SG-FND-NAMING-009
+    - SG-FND-NAMING-010
+    - SG-FND-NAMING-011
+    - SG-FND-NAMING-012
+    - SG-FND-NAMING-014
+    - SG-FND-NAMING-015
+    - SG-FND-NAMING-020
+- id: SG-FND-NAMING-UC-002
+  name: Rename without a behavior change
+  scope: foundation.naming
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 014-identifier-naming-camelcase feature is available.
+  - The developer has the repository source.
+  trigger: The maintainer renames every identifier the project owns.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: The maintainer renames every identifier the project owns.
+  - step: 2
+    actor: developer
+    action: A caller uses the new spellings.
+  - step: 3
+    actor: developer
+    action: Counter readings, catalog names, messages, and machine code stay the same
+      after symbol names are normalized.
+  - step: 4
+    actor: developer
+    action: The name check reports zero findings, and a finding fails the build.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a string literal whose text once matched an identifier, **When**
+      the rename completes, **Then** that literal keeps its text.'
+    failure:
+    - The Rename without a behavior change operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-FND-NAMING-005
+    - SG-FND-NAMING-006
+    - SG-FND-NAMING-009
+    - SG-FND-NAMING-010
+    - SG-FND-NAMING-011
+    - SG-FND-NAMING-012
+    - SG-FND-NAMING-014
+    - SG-FND-NAMING-015
+    - SG-FND-NAMING-020
+- id: SG-FND-NAMING-UC-003
+  name: A reader can migrate
+  scope: foundation.naming
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 014-identifier-naming-camelcase feature is available.
+  - The developer has the repository source.
+  trigger: A downstream reader sees a new project version and a higher shared-object
+    version.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A downstream reader sees a new project version and a higher shared-object
+      version.
+  - step: 2
+    actor: developer
+    action: The reader opens the rename map and finds every shipped-header spelling
+      that changed.
+  - step: 3
+    actor: developer
+    action: A package request for 0.4 rejects a 0.5 package.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: The rename breaks the public API and the ABI on the 0.x
+      line.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a package request for version 0.4, **When** the consumer resolves
+      a 0.5 package, **Then** the request rejects that package.'
+    failure:
+    - The A reader can migrate operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-FND-NAMING-005
+    - SG-FND-NAMING-006
+    - SG-FND-NAMING-009
+    - SG-FND-NAMING-010
+    - SG-FND-NAMING-011
+    - SG-FND-NAMING-012
+    - SG-FND-NAMING-014
+    - SG-FND-NAMING-015
+    - SG-FND-NAMING-020
+- id: SG-FND-NAMING-UC-004
+  name: Stale sentences match the live rule
+  scope: foundation.naming
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 014-identifier-naming-camelcase feature is available.
+  - The developer has the repository source.
+  trigger: A reader of the live overhead page no longer meets the name of a removed
+    probe.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A reader of the live overhead page no longer meets the name of a removed
+      probe.
+  - step: 2
+    actor: developer
+    action: A reader of the follow-up specification meets the hand-kept shared-object
+      rule, and the successor log records the closed-directory edit.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: The two sentences are documentation.'
+  - step: 4
+    actor: developer
+    action: They do not block the rename.
+  extensions: []
+  postconditions:
+    success:
+    - That match updates with those functions.
+    failure:
+    - The Stale sentences match the live rule operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-FND-NAMING-005
+    - SG-FND-NAMING-006
+    - SG-FND-NAMING-009
+    - SG-FND-NAMING-010
+    - SG-FND-NAMING-011
+    - SG-FND-NAMING-012
+    - SG-FND-NAMING-014
+    - SG-FND-NAMING-015
+    - SG-FND-NAMING-020

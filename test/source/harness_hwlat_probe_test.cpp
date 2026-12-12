@@ -35,6 +35,7 @@
 #include "../../source/detail/proc_root.hpp"
 #include "detail/jitter_probe.hpp"
 #include "detail/latency_counters.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters_fake.hpp"
 #include "speedgun-ng/counters_system.hpp"
@@ -681,6 +682,8 @@ auto theWindowRows() -> void
       [&](const auto& states)
       {
         const auto& state = states.at(0);
+        sg::test::RdctCase cHwlatLatch(
+            "harness_hwlat_probe_test", "hwlat.latch", failures);
         const auto& latch = sg::detail::latchSnapshotOf(state);
         const auto pre = sg::detail::gapStatsOf(latch);
         const auto run = sg::detail::gapStatsOf(state);
@@ -1756,27 +1759,46 @@ auto theDetectorNameRow() -> void
 
 SG_BENCHMARK(bmQuiet);
 
+// One case name covers the checks of its scenarios, so the helper runs them
+// all and prints one BEGIN and one verdict for the case.
+template<typename... Bodies>
+auto runHwlatProbe(const char* token, Bodies... bodies) -> void
+{
+  const int before = failures;
+  std::printf("RDCT-CASE %s BEGIN\n", token);
+  (bodies(), ...);
+  std::printf("RDCT-CASE %s %s\n", token, failures == before ? "PASS" : "FAIL");
+  std::fflush(stdout);
+}
+
 auto main() -> int
 {
-  theRiseRows();
-  theWindowRows();
-  theNmiRows();
-  theNmiRowGoneAtTheClosingEdge();
-  theAbsentNodeRows();
-  theNoRightsRows();
-  theShortNodeRows();
-  theVendorRows();
-  theNoNmiRows();
-  theOncePerSourceRows();
-  theAbsentNodeRunDisclosesItsSourceOnce();
-  theBufferRows();
-  theEdgeRows();
-  theStandingMethodRows();
-  theLateNodeRows();
-  theNodeThatAnswersFromTheFirstGapOnward();
-  theFallingNodeRows();
-  theItemFoldRows();
-  theDetectorNameRow();
+  runHwlatProbe("harness_hwlat_probe_test::hwlat.marks", &theRiseRows);
+  runHwlatProbe("harness_hwlat_probe_test::hwlat.window",
+                &theWindowRows,
+                &theItemFoldRows);
+  runHwlatProbe("harness_hwlat_probe_test::hwlat.nmi",
+                &theNmiRows,
+                &theNmiRowGoneAtTheClosingEdge,
+                &theNoNmiRows);
+  runHwlatProbe("harness_hwlat_probe_test::hwlat.absent",
+                &theAbsentNodeRows,
+                &theNoRightsRows,
+                &theShortNodeRows);
+  runHwlatProbe("harness_hwlat_probe_test::hwlat.vendor", &theVendorRows);
+  runHwlatProbe("harness_hwlat_probe_test::hwlat.once",
+                &theOncePerSourceRows,
+                &theAbsentNodeRunDisclosesItsSourceOnce);
+  runHwlatProbe("harness_hwlat_probe_test::hwlat.buffer", &theBufferRows);
+  runHwlatProbe("harness_hwlat_probe_test::hwlat.edge",
+                &theEdgeRows,
+                &theLateNodeRows,
+                &theNodeThatAnswersFromTheFirstGapOnward,
+                &theFallingNodeRows);
+  runHwlatProbe("harness_hwlat_probe_test::hwlat.standing",
+                &theStandingMethodRows);
+  runHwlatProbe("harness_hwlat_probe_test::hwlat.detector_name",
+                &theDetectorNameRow);
   std::printf(failures == 0 ? "ok\n" : "%d checks failed\n", failures);
   return failures == 0 ? 0 : 1;
 }

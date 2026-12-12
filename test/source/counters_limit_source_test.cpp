@@ -32,6 +32,13 @@
 
 namespace
 {
+int rdctFailures = 0;
+}  // namespace
+
+#include "detail/rdct_case.hpp"
+
+namespace
+{
 
 using sg::counters::FakeProvider;
 using sg::counters::LimitSource;
@@ -129,10 +136,15 @@ auto clearLeavesNoRecordScenario() -> void
   recordLimitSource("cpu", LimitSource::DECODE);
   recordLimitSource("cpu_atom", LimitSource::PROBE);
   clearLimitSources();
-  check(objectLimitSource("cpu") == LimitSource::NONE,
-        "a cleared path answers NONE (FR-040a)");
-  check(objectLimitSource("cpu_atom") == LimitSource::NONE,
-        "a second cleared path answers NONE (FR-040a)");
+  {
+    sg::test::RdctCase cProbeClearErasesSource("counters_limit_source_test",
+                                               "probe.clear_erases_source",
+                                               rdctFailures);
+    check(objectLimitSource("cpu") == LimitSource::NONE,
+          "a cleared path answers NONE (FR-040a)");
+    check(objectLimitSource("cpu_atom") == LimitSource::NONE,
+          "a second cleared path answers NONE (FR-040a)");
+  }
   recordLimitSource("cpu", LimitSource::PROBE);
   check(objectLimitSource("cpu") == LimitSource::PROBE,
         "a record written after the clear answers its own source (FR-043)");
@@ -202,23 +214,31 @@ auto publishedLimitAndSourceAgreeScenario() -> void
   check(imc.has_value(), "the catalog holds the scripted imc object (FR-002)");
 
   recordLimitSource("cpu", LimitSource::PROBE);
-  const auto cpuLimit = cpu->programmableCounters();
-  check(cpuLimit.has_value(),
-        "the scripted cpu object publishes a limit (FR-005)");
-  check(objectLimitSource("cpu") == LimitSource::PROBE,
-        "a path with a published limit answers its recorded source (FR-040a)");
+  {
+    sg::test::RdctCase cProbeLimitFieldAndCount("counters_limit_source_test",
+                                                "probe.limit_field_and_count",
+                                                rdctFailures);
+    const auto cpuLimit = cpu->programmableCounters();
+    check(cpuLimit.has_value(),
+          "the scripted cpu object publishes a limit (FR-005)");
+    check(objectLimitSource("cpu") == LimitSource::PROBE,
+          "a path with a published limit answers its recorded source "
+          "(FR-040a)");
 
-  const auto imcLimit = imc->programmableCounters();
-  check(imcLimit == std::nullopt,
-        "the scripted imc object publishes no limit (FR-005)");
-  check(objectLimitSource("uncore_imc_0") == LimitSource::NONE,
-        "the accessor answers NONE where the limit answers no value (FR-040a)");
+    const auto imcLimit = imc->programmableCounters();
+    check(imcLimit == std::nullopt,
+          "the scripted imc object publishes no limit (FR-005)");
+    check(objectLimitSource("uncore_imc_0") == LimitSource::NONE,
+          "the accessor answers NONE where the limit answers no value "
+          "(FR-040a)");
+  }
 }
 
 }  // namespace
 
 auto main() -> int
 {
+  sg::test::RdctFallback rdctFallback;
   registerEverything();
   recordedDecodeScenario();
   recordedProbeScenario();

@@ -39,6 +39,8 @@
 namespace
 {
 
+int manualFailures = 0;
+
 auto fail(const char* what) -> void
 {
   std::fprintf(stderr, "HARNESS PRECHECK TEST FAIL: %s\n", what);
@@ -536,6 +538,8 @@ auto main(int argc, char** argv) -> int
   // one gap per cpu (the standing shape, re-pinned beside the serial
   // one).
   {
+    std::printf("RDCT-CASE harness_precheck_test::precheck.serial BEGIN\n");
+    std::fflush(stdout);
     const auto cpus = pickCpus(2);
     sg::JitterProbeOptions options;
     options.cpus = cpus;
@@ -547,12 +551,26 @@ auto main(int argc, char** argv) -> int
     probe.start();
     sg::detail::installTestReader(nullptr);
     const auto& states = probe.states();
-    check(states.size() == 2, "the serial run measures both cpus (FR-009)");
-    for (const auto& state : states) {
-      check(state.kept == 0,
-            "the serial window re-reads the jump as its baseline "
-            "(FR-009, R-06)");
+    bool ok = states.size() == 2;
+    if (!ok) {
+      std::fprintf(stderr,
+                   "HARNESS PRECHECK TEST FAIL: the serial run measures both "
+                   "cpus (FR-009)\n");
     }
+    for (const auto& state : states) {
+      if (state.kept != 0) {
+        ok = false;
+        std::fprintf(stderr,
+                     "HARNESS PRECHECK TEST FAIL: the serial window re-reads "
+                     "the jump as its baseline (FR-009, R-06)\n");
+      }
+    }
+    if (!ok) {
+      ++manualFailures;
+    }
+    std::printf("RDCT-CASE harness_precheck_test::precheck.serial %s\n",
+                ok ? "PASS" : "FAIL");
+    std::fflush(stdout);
   }
   {
     const auto cpus = pickCpus(2);
@@ -629,6 +647,8 @@ auto main(int argc, char** argv) -> int
       std::printf("the full-run refusal scenario: SKIPPED (the mask "
                   "holds fewer than four cpus)\n");
     } else {
+      std::printf("RDCT-CASE harness_precheck_test::precheck.strict BEGIN\n");
+      std::fflush(stdout);
       // The scenario runs in a fresh exec of this binary: layout()
       // caches the read once per process, and the parent's scenarios
       // read the host layout before this one stands installed, so the
@@ -689,6 +709,8 @@ auto main(int argc, char** argv) -> int
             "the refusal names the option and the cpu (FR-014)");
       check(refusalOut.find("bmPinned") == std::string::npos,
             "no benchmark row prints beside the refusal (FR-014)");
+      std::printf("RDCT-CASE harness_precheck_test::precheck.strict PASS\n");
+      std::fflush(stdout);
     }
   }
 
@@ -882,6 +904,9 @@ auto main(int argc, char** argv) -> int
   // standing idle resolution takes over the plans; a skipped group
   // stands carried beside (T007, FR-010, R-01).
   {
+    std::printf(
+        "RDCT-CASE harness_precheck_test::precheck.measured_set BEGIN\n");
+    std::fflush(stdout);
     const auto set = sg::detail::precheckMeasuredSet(
         twoGroupLayout(), std::vector<std::uint32_t> {2, 0});
     const std::vector<std::uint32_t> expected {0, 2, 1, 3};
@@ -890,6 +915,9 @@ auto main(int argc, char** argv) -> int
           "ascending (FR-010, R-01)");
     check(set.skippedGroups.empty(),
           "a plan that leaves cpus free skips no group (FR-010)");
+    std::printf(
+        "RDCT-CASE harness_precheck_test::precheck.measured_set PASS\n");
+    std::fflush(stdout);
   }
   {
     const auto set = sg::detail::precheckMeasuredSet(
@@ -918,11 +946,15 @@ auto main(int argc, char** argv) -> int
   // resolves under it, and the default stands restored at the guard's
   // scope exit.
   {
+    std::printf("RDCT-CASE harness_precheck_test::precheck.file_root BEGIN\n");
+    std::fflush(stdout);
     const auto root = fakeRoot();
     const ProcRootGuard guard(root);
     const auto resolved = sg::detail::procRootPath("proc/interrupts");
     check(resolved == root / "proc" / "interrupts",
           "the installed root resolves the pre-check reads (FR-019)");
+    std::printf("RDCT-CASE harness_precheck_test::precheck.file_root PASS\n");
+    std::fflush(stdout);
   }
   {
     const auto restored = sg::detail::procRootPath("proc/interrupts");
@@ -939,6 +971,8 @@ auto main(int argc, char** argv) -> int
     const auto cpus = pickCpus(2);
     auto record = noisyRecord(cpus);
     const auto block = capturePrecheck(record);
+    std::printf("RDCT-CASE harness_precheck_test::precheck.warning BEGIN\n");
+    std::fflush(stdout);
     const auto firstWarning = block.find(
         "warning: cpu " + std::to_string(cpus.at(0))
         + " gapsPerSecond 12.50 maxNs " + std::to_string(1000 + cpus.at(0)));
@@ -951,6 +985,10 @@ auto main(int argc, char** argv) -> int
           "figures (FR-012)");
     check(firstWarning < secondWarning,
           "the warnings stand in cpu order (FR-012)");
+    std::printf("RDCT-CASE harness_precheck_test::precheck.warning PASS\n");
+    std::fflush(stdout);
+    std::printf("RDCT-CASE harness_precheck_test::precheck.pinning BEGIN\n");
+    std::fflush(stdout);
     const auto pinning =
         block.find("pinning candidates: cpu " + std::to_string(cpus.at(1))
                    + " 3.25 cpu " + std::to_string(cpus.at(0)) + " 12.50");
@@ -961,6 +999,11 @@ auto main(int argc, char** argv) -> int
           "the pinning line stands after the warnings (R-07)");
     check(block.find("precheck candidates: none") != std::string::npos,
           "a record whose cpus stand all planned states none (FR-010)");
+    std::printf("RDCT-CASE harness_precheck_test::precheck.pinning PASS\n");
+    std::fflush(stdout);
+    std::printf(
+        "RDCT-CASE harness_precheck_test::precheck.candidates_silent BEGIN\n");
+    std::fflush(stdout);
 
     sg::PrecheckCpuRecord candidate;
     candidate.cpu = cpus.at(0) + 7;
@@ -973,6 +1016,9 @@ auto main(int argc, char** argv) -> int
                              + std::to_string(candidate.cpu))
               == std::string::npos,
           "the pinning line names no candidate (FR-013)");
+    std::printf(
+        "RDCT-CASE harness_precheck_test::precheck.candidates_silent PASS\n");
+    std::fflush(stdout);
   }
   {
     const auto cpus = pickCpus(2);
@@ -998,6 +1044,9 @@ auto main(int argc, char** argv) -> int
   // count, and a source that stands missing, unreadable or unparsable
   // stands the figure absent for that source alone.
   {
+    std::printf(
+        "RDCT-CASE harness_precheck_test::precheck.attribution BEGIN\n");
+    std::fflush(stdout);
     const auto rootDir = fakeRoot();
     const ProcRootGuard guard(rootDir);
     const auto procDir = rootDir / "proc";
@@ -1051,6 +1100,8 @@ auto main(int argc, char** argv) -> int
     check(delta1.switches.has_value() && *delta1.switches == 0
               && delta1.schedules.has_value() && *delta1.schedules == 3,
           "each cpu's schedstat line stands its own deltas (FR-016)");
+    std::printf("RDCT-CASE harness_precheck_test::precheck.attribution PASS\n");
+    std::fflush(stdout);
   }
   {
     // The root stands cleared before the read: the fake root names the
@@ -1071,6 +1122,10 @@ auto main(int argc, char** argv) -> int
     check(!host.isolcpus.has_value() && !host.nohzFull.has_value()
               && !host.rcuNocbs.has_value(),
           "a missing command line stands the settings unstated " "(FR-017)");
+    std::printf("RDCT-CASE harness_precheck_test::precheck.absent BEGIN\n");
+    std::fflush(stdout);
+    std::printf("RDCT-CASE harness_precheck_test::precheck.absent PASS\n");
+    std::fflush(stdout);
   }
 
   // T015, FR-018: every unparsable shape stands the figure absent for
@@ -1426,6 +1481,9 @@ auto main(int argc, char** argv) -> int
   // command line's three settings, the governor file per cpu, the IRQ
   // affinity list form with the mask fallback.
   {
+    std::printf(
+        "RDCT-CASE harness_precheck_test::precheck.host_settings BEGIN\n");
+    std::fflush(stdout);
     // The root stands cleared before the read: the fake root names
     // the pid, so the scenarios of one process share the directory,
     // and this scenario's figures stand the files it writes alone
@@ -1505,6 +1563,9 @@ auto main(int argc, char** argv) -> int
               && namesBoth(host.irqAffinity.at(1).second),
           "each measured cpu names every irq that names it, the mask "
           "form beside the list form (FR-017)");
+    std::printf(
+        "RDCT-CASE harness_precheck_test::precheck.host_settings PASS\n");
+    std::fflush(stdout);
   }
 
   // T015, FR-018: the console block prints `not available` for every
@@ -1548,5 +1609,5 @@ auto main(int argc, char** argv) -> int
 
   check(std::fprintf(stdout, "harness_precheck_test: ok\n") > 0,
         "the run prints");
-  return 0;
+  return manualFailures == 0 ? 0 : 1;
 }

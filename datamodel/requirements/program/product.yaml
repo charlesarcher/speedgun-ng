@@ -1,0 +1,22 @@
+metadata:
+  product: SG
+  category: product
+  version: 1.0.0
+  last_updated: '2026-12-06'
+requirements:
+- id: SG-PROG-PROD-001
+  tier: program
+  type: functional
+  ears_pattern: ubiquitous
+  statement: The repository shall expose a C++23 benchmark API for a consumer to compile, link, and
+    run without a device.
+  verification:
+    method: test
+    criteria: A C++23 translation unit that includes the benchmark header compiles
+      with only the public include directory.
+    deciding: case:rdct_program_gate::product_consumer_api
+  area: program
+  component: product
+  relationships:
+    verified_by:
+    - case:rdct_program_gate::product_consumer_api

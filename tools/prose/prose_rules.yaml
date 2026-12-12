@@ -145,3 +145,11 @@ rules:
     scope: [markdown, c-comment, shell-comment, cmake-comment,
             commit-title, commit-body]
     message: a performance claim carries a number, a platform, and a distribution
+
+  - id: XI6.HOME-PATH
+    family: XI.6
+    constitution: Principle XI.6
+    kind: regex
+    pattern: "(?:[/]home[/][A-Za-z0-9._-]+/|\\$HOME/|[/]Users/)"
+    scope: [markdown, c-comment, shell-comment, cmake-comment]
+    message: use a path relative to the repository root or build tree

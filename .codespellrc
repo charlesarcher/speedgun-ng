@@ -10,7 +10,7 @@ check-hidden =
 # per-lane trees a developer stands beside build to keep two builds of one
 # checkout apart; a CI runner carries build alone, so the wider pattern
 # skips vendored text no CI job reads.
-skip = */.git,*/build,*/build-*,*/build-tidy,*/build-shared,*/prefix,*/node_modules,*/.omo,*/external
+skip = */.git,*/build,*/build-*,*/build-tidy,*/build-shared,*/prefix,*/node_modules,*/.omo,*/external,*/.venv,*/ears_baseline.txt,uv.lock
 # False positives from Spec Kit's vendored shell scripts
 # (.specify/scripts/bash/common.sh): "unparseable" is valid English and
 # "strat" is a shell variable (short for strategy).
@@ -51,5 +51,10 @@ skip = */.git,*/build,*/build-*,*/build-tidy,*/build-shared,*/prefix,*/node_modu
 # concurrency group stopped (.github/workflows/ci.yml concurrency block);
 # records that quote the API value cannot drop the double l, and prose keeps
 # the American spelling the rest of this file uses (specs/030-ci-speedup).
-ignore-words-list = unparseable,strat,sur,analogue,ba,copyable,deque,stdio,behaviour,judgement,licence,serialisation,organisation,onother,nowns,compilability,unexpect,cancelled,stoll
+# "NAM" is the naming category code in specs/055-rdct-upgrade/clarify.md:85.
+# "ro" is the SQLite read-only URI mode in tools/rdct/rdct:140.
+# "warmup" is the --warmup-time option and the calib.warmup case name;
+# codespell proposes "warm up" or "warm-up", which would break the flag
+# and the case token.
+ignore-words-list = unparseable,strat,sur,analogue,ba,copyable,deque,stdio,behaviour,judgement,licence,serialisation,organisation,onother,nowns,compilability,unexpect,cancelled,stoll,nam,ro,warmup
 quiet-level = 2

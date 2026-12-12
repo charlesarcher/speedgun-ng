@@ -1,0 +1,81 @@
+# Schema for the EARS grammar table. JSON Schema draft 2020-12 written in YAML:
+# JSON Schema is a data model, not a file format, so any validator that reads
+# YAML applies it unchanged. tools/rdct/check_ears.py validates ears-grammar.yaml
+# against this file on every run, so a typo in the grammar fails the build.
+$schema: 'https://json-schema.org/draft/2020-12/schema'
+$id: 'https://speedgun-ng.example/schemas/ears-grammar.schema.json'
+title: 'EARS grammar table'
+type: 'object'
+additionalProperties: false
+required: ['title', 'source', 'generic_syntax', 'cardinality', 'local_tightening', 'classes', 'system_placeholder', 'system_registry', 'vocabulary']
+properties:
+  $schema: {type: 'string'}
+  title: {type: 'string', minLength: 1}
+  source:
+    type: 'array'
+    minItems: 1
+    items:
+      type: 'object'
+      additionalProperties: false
+      required: ['role', 'url']
+      properties:
+        role: {enum: ['author', 'reference', 'variant-rejected', 'tutorial-rejected', 'tooling-adopted']}
+        url: {type: 'string', pattern: '^https://'}
+        note: {type: 'string'}
+  generic_syntax: {type: 'string', minLength: 20}
+  cardinality:
+    type: 'object'
+    additionalProperties: false
+    required: ['precondition', 'trigger', 'system_name', 'system_response']
+    properties:
+      precondition: {type: 'string'}
+      trigger: {type: 'string'}
+      system_name: {type: 'string'}
+      system_response: {type: 'string'}
+  local_tightening:
+    type: 'object'
+    additionalProperties: false
+    required: ['rationale', 'max_words', 'max_shall', 'max_chars', 'single_sentence', 'forbidden_modalities']
+    properties:
+      rationale: {type: 'string', minLength: 10}
+      max_words: {type: 'integer', minimum: 5, maximum: 60}
+      max_shall: {type: 'integer', minimum: 1, maximum: 3}
+      max_chars: {type: 'integer', minimum: 40}
+      single_sentence: {type: 'boolean'}
+      forbidden_modalities: {type: 'array', minItems: 1, items: {type: 'string', minLength: 2}}
+  classes:
+    type: 'object'
+    additionalProperties: false
+    required: ['ubiquitous', 'state_driven', 'event_driven', 'optional_feature', 'unwanted_behavior', 'complex']
+    properties:
+      ubiquitous:        {$ref: '#/$defs/class'}
+      state_driven:      {$ref: '#/$defs/class'}
+      event_driven:      {$ref: '#/$defs/class'}
+      optional_feature:  {$ref: '#/$defs/class'}
+      unwanted_behavior: {$ref: '#/$defs/class'}
+      complex:           {$ref: '#/$defs/class'}
+  system_placeholder: {type: 'string', minLength: 3}
+  system_registry:
+    type: 'object'
+    additionalProperties: false
+    required: ['path', 'rule']
+    properties: {path: {type: 'string'}, rule: {type: 'string'}}
+  vocabulary:
+    type: 'object'
+    additionalProperties: false
+    required: ['aliases', 'ambiguous_words', 'ambiguous_phrases']
+    properties:
+      aliases: {type: 'object', additionalProperties: {type: 'string', minLength: 3}}
+      ambiguous_words: {type: 'array', minItems: 10, items: {type: 'string', minLength: 2}}
+      ambiguous_phrases: {type: 'array', minItems: 1, items: {type: 'string', minLength: 2}}
+$defs:
+  class:
+    type: 'object'
+    additionalProperties: false
+    required: ['canonical', 'keyword', 'min_keywords', 'preface_clause', 'pattern']
+    properties:
+      canonical: {type: 'string', minLength: 10}
+      keyword: {type: 'string', minLength: 1}
+      min_keywords: {type: 'integer', minimum: 0, maximum: 4}
+      preface_clause: {type: ['string', 'null']}
+      pattern: {type: 'string', minLength: 10}

@@ -95,11 +95,14 @@
 #include <unistd.h>
 
 #include "detail/internal.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/execution_context.hpp"
 
 namespace
 {
+
+int rdctFailures = 0;
 
 auto fail(const char* what) -> void
 {
@@ -1125,8 +1128,44 @@ auto main(int argc, char** argv) -> int
     fail("unknown scenario mode");
   }
 
-  for (const auto& scenario : children) {
-    check(runChildScenario(argv[0], scenario.name) == 0, scenario.name);
+  {
+    sg::test::RdctCase cWalk(
+        "harness_numa_placement_test", "place.walk", rdctFailures);
+    for (std::size_t index = 0; index < 4; ++index) {
+      check(runChildScenario(argv[0], children[index].name) == 0,
+            children[index].name);
+    }
+  }
+  {
+    sg::test::RdctCase cBinder(
+        "harness_numa_placement_test", "place.binder", rdctFailures);
+    for (std::size_t index = 4; index < 9; ++index) {
+      check(runChildScenario(argv[0], children[index].name) == 0,
+            children[index].name);
+    }
+  }
+  {
+    sg::test::RdctCase cPlan(
+        "harness_numa_placement_test", "place.plan", rdctFailures);
+    for (std::size_t index = 9; index < 14; ++index) {
+      check(runChildScenario(argv[0], children[index].name) == 0,
+            children[index].name);
+    }
+  }
+  {
+    sg::test::RdctCase cPredicate(
+        "harness_numa_placement_test", "place.predicate", rdctFailures);
+    check(runChildScenario(argv[0], children[14].name) == 0, children[14].name);
+  }
+  {
+    sg::test::RdctCase cFieldText(
+        "harness_numa_placement_test", "place.field_text", rdctFailures);
+    check(runChildScenario(argv[0], children[15].name) == 0, children[15].name);
+  }
+  {
+    sg::test::RdctCase cBindStart(
+        "harness_numa_placement_test", "place.bind_start", rdctFailures);
+    check(runChildScenario(argv[0], children[16].name) == 0, children[16].name);
   }
 
   // The run scenarios fork one child each: this process installs no
@@ -1141,8 +1180,37 @@ auto main(int argc, char** argv) -> int
       Scenario {"refuseStart", &scenarioRefuseStart},
       Scenario {"refuseNoMemory", &scenarioRefuseNoMemory},
       Scenario {"refuseUnfittable", &scenarioRefuseUnfittable}};
-  for (const auto& scenario : captured) {
-    check(scenario.run() == 0, scenario.name);
+  {
+    sg::test::RdctCase cField(
+        "harness_numa_placement_test", "place.field", rdctFailures);
+    check(captured[0].run() == 0, captured[0].name);
+  }
+  check(captured[1].run() == 0, captured[1].name);
+  {
+    sg::test::RdctCase cBypass(
+        "harness_numa_placement_test", "place.bind_bypass", rdctFailures);
+    check(captured[2].run() == 0, captured[2].name);
+  }
+  {
+    sg::test::RdctCase cOneNode(
+        "harness_numa_placement_test", "place.one_node", rdctFailures);
+    check(captured[3].run() == 0, captured[3].name);
+  }
+  {
+    sg::test::RdctCase cRefusal(
+        "harness_numa_placement_test", "place.refusal", rdctFailures);
+    check(captured[4].run() == 0, captured[4].name);
+    check(captured[5].run() == 0, captured[5].name);
+  }
+  {
+    sg::test::RdctCase cNoMemory(
+        "harness_numa_placement_test", "place.no_memory_refusal", rdctFailures);
+    check(captured[6].run() == 0, captured[6].name);
+  }
+  {
+    sg::test::RdctCase cFit(
+        "harness_numa_placement_test", "place.fit", rdctFailures);
+    check(captured[7].run() == 0, captured[7].name);
   }
 
   std::printf("harness_numa_placement_test: all scenarios passed\n");

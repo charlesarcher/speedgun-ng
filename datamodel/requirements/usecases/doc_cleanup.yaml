@@ -1,0 +1,185 @@
+metadata:
+  ownership: forge-core
+  domain: cleanup
+  version: 1.0.0
+  last_updated: '2026-12-06'
+usecases:
+- id: SG-DOC-CLEANUP-UC-001
+  name: The drift is eliminated
+  scope: docs.cleanup
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 053-file-level-cleanup feature is available.
+  - The developer has the repository source.
+  trigger: 'The developer inspects the tree and finds the file-level drift gone: no
+    tracked scratch captures, no `.gitkeep` files in populated directories, no `.cmake`
+    file that breaks the `lower_case_with_underscores` convention, no `ExportedClass`
+    skeleton.'
+  main_flow:
+  - step: 1
+    actor: developer
+    action: 'The developer inspects the tree and finds the file-level drift gone:
+      no tracked scratch captures, no `.gitkeep` files in populated directories, no
+      `.cmake` file that breaks the `lower_case_with_underscores` convention, no `ExportedClass`
+      skeleton.'
+  - step: 2
+    actor: developer
+    action: '**Rationale**: This is the request itself.'
+  - step: 3
+    actor: developer
+    action: The audits found the drift; the feature removes it.
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: `git ls-files` over the four areas the cleanup
+      touches reports nothing, and the tree carries no `ExportedClass`.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** the tree after the cleanup, **When** the host-record suites run,
+      **Then** the tree stays clean: the captures regenerate under `.gitignore`''s
+      rule and no capture is tracked.'
+    failure:
+    - The drift is eliminated operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-DOC-CLEANUP-001
+    - SG-DOC-CLEANUP-002
+    - SG-DOC-CLEANUP-003
+    - SG-DOC-CLEANUP-004
+    - SG-DOC-CLEANUP-005
+    - SG-DOC-CLEANUP-006
+    - SG-DOC-CLEANUP-007
+    - SG-DOC-CLEANUP-008
+    - SG-DOC-CLEANUP-009
+    - SG-DOC-CLEANUP-010
+    - SG-DOC-CLEANUP-011
+    - SG-DOC-CLEANUP-012
+    - SG-DOC-CLEANUP-013
+    - SG-DOC-CLEANUP-014
+    - SG-DOC-CLEANUP-015
+    - SG-DOC-CLEANUP-016
+- id: SG-DOC-CLEANUP-UC-002
+  name: The gates stay green
+  scope: docs.cleanup
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 053-file-level-cleanup feature is available.
+  - The developer has the repository source.
+  trigger: The developer builds and tests the tree after the cleanup, and every gate
+    the repository carries passes (the build, ctest, the format, spell, prose, time-source,
+    DBC and example-drift gates).
+  main_flow:
+  - step: 1
+    actor: developer
+    action: The developer builds and tests the tree after the cleanup, and every gate
+      the repository carries passes (the build, ctest, the format, spell, prose, time-source,
+      DBC and example-drift gates).
+  - step: 2
+    actor: developer
+    action: '**Rationale**: The request asks for a cleanup.'
+  - step: 3
+    actor: developer
+    action: A cleanup that regresses the build or a gate is not a cleanup.
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: a full build, ctest, and the machine gates all
+      exit zero after the cleanup.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** the final state, **When** the downstream-consumer job builds the
+      consumer program against the installed package, **Then** it links, registers,
+      reports and prints the catalog as before; no `ExportedClass` in the program,
+      the same entry-point and catalog checks.'
+    failure:
+    - The gates stay green operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-DOC-CLEANUP-001
+    - SG-DOC-CLEANUP-002
+    - SG-DOC-CLEANUP-003
+    - SG-DOC-CLEANUP-004
+    - SG-DOC-CLEANUP-005
+    - SG-DOC-CLEANUP-006
+    - SG-DOC-CLEANUP-007
+    - SG-DOC-CLEANUP-008
+    - SG-DOC-CLEANUP-009
+    - SG-DOC-CLEANUP-010
+    - SG-DOC-CLEANUP-011
+    - SG-DOC-CLEANUP-012
+    - SG-DOC-CLEANUP-013
+    - SG-DOC-CLEANUP-014
+    - SG-DOC-CLEANUP-015
+    - SG-DOC-CLEANUP-016
+- id: SG-DOC-CLEANUP-UC-003
+  name: The references are complete
+  scope: docs.cleanup
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 053-file-level-cleanup feature is available.
+  - The developer has the repository source.
+  trigger: The developer searches the tree for every renamed module and the removed
+    skeleton, and every live file names the new path or carries no reference to the
+    removed names.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: The developer searches the tree for every renamed module and the removed
+      skeleton, and every live file names the new path or carries no reference to
+      the removed names.
+  - step: 2
+    actor: developer
+    action: '**Rationale**: A rename that leaves one stale reference anywhere (a comment,
+      a doc, a CI step) is a broken rename.'
+  - step: 3
+    actor: developer
+    action: '**Independent Test**: a grep over the tracked live files for each old
+      module name and the old skeleton names reports zero hits.'
+  - step: 4
+    actor: developer
+    action: '**Acceptance Scenarios**: 1.'
+  extensions: []
+  postconditions:
+    success:
+    - The cleanup must strip both in the same change.
+    failure:
+    - The references are complete operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-DOC-CLEANUP-001
+    - SG-DOC-CLEANUP-002
+    - SG-DOC-CLEANUP-003
+    - SG-DOC-CLEANUP-004
+    - SG-DOC-CLEANUP-005
+    - SG-DOC-CLEANUP-006
+    - SG-DOC-CLEANUP-007
+    - SG-DOC-CLEANUP-008
+    - SG-DOC-CLEANUP-009
+    - SG-DOC-CLEANUP-010
+    - SG-DOC-CLEANUP-011
+    - SG-DOC-CLEANUP-012
+    - SG-DOC-CLEANUP-013
+    - SG-DOC-CLEANUP-014
+    - SG-DOC-CLEANUP-015
+    - SG-DOC-CLEANUP-016

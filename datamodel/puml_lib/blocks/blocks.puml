@@ -1,0 +1,2 @@
+' Shared block definitions for speedgun-ng diagrams.
+!include ../styles/style.puml

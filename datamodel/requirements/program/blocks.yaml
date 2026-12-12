@@ -1,0 +1,125 @@
+metadata:
+  product: SG
+  category: blocks
+  version: 1.0.0
+  last_updated: '2026-12-06'
+requirements:
+- id: SG-BLK-FND-001
+  tier: block
+  type: functional
+  ears_pattern: ubiquitous
+  statement: The repository shall provide the component requirements for foundation.
+  verification:
+    method: script_gate
+    criteria: The store lists at least one foundation record whose satisfies field
+      names the block.
+    deciding: case:rdct_program_gate::block_foundation
+  relationships:
+    satisfies:
+    - SG-PROG-FND-001
+    verified_by:
+    - case:rdct_program_gate::block_foundation
+  area: program
+  component: blocks
+- id: SG-BLK-VND-001
+  tier: block
+  type: functional
+  ears_pattern: ubiquitous
+  statement: The repository shall provide the component requirements for vendored.
+  verification:
+    method: script_gate
+    criteria: The store lists at least one vendored record whose satisfies field names
+      the block.
+    deciding: case:rdct_program_gate::block_vendored
+  relationships:
+    satisfies:
+    - SG-PROG-VND-001
+    verified_by:
+    - case:rdct_program_gate::block_vendored
+  area: program
+  component: blocks
+- id: SG-BLK-CNT-001
+  tier: block
+  type: functional
+  ears_pattern: ubiquitous
+  statement: The repository shall provide the component requirements for counters.
+  verification:
+    method: script_gate
+    criteria: The store lists at least one counters record whose satisfies field names
+      the block.
+    deciding: case:rdct_program_gate::block_counters
+  relationships:
+    satisfies:
+    - SG-PROG-CNT-001
+    verified_by:
+    - case:rdct_program_gate::block_counters
+  area: program
+  component: blocks
+- id: SG-BLK-HARN-001
+  tier: block
+  type: functional
+  ears_pattern: ubiquitous
+  statement: The repository shall provide the component requirements for harness.
+  verification:
+    method: script_gate
+    criteria: The store lists at least one harness record whose satisfies field names
+      the block.
+    deciding: case:rdct_program_gate::block_harness
+  relationships:
+    satisfies:
+    - SG-PROG-HARN-001
+    verified_by:
+    - case:rdct_program_gate::block_harness
+  area: program
+  component: blocks
+- id: SG-BLK-HUNT-001
+  tier: block
+  type: functional
+  ears_pattern: ubiquitous
+  statement: The repository shall provide the component requirements for hunter.
+  verification:
+    method: script_gate
+    criteria: The store lists at least one hunter record whose satisfies field names
+      the block.
+    deciding: case:rdct_program_gate::block_hunter
+  relationships:
+    satisfies:
+    - SG-PROG-HUNT-001
+    verified_by:
+    - case:rdct_program_gate::block_hunter
+  area: program
+  component: blocks
+- id: SG-BLK-DOC-001
+  tier: block
+  type: functional
+  ears_pattern: ubiquitous
+  statement: The repository shall provide the component requirements for docs.
+  verification:
+    method: script_gate
+    criteria: The store lists at least one docs record whose satisfies field names
+      the block.
+    deciding: case:rdct_program_gate::block_docs
+  relationships:
+    satisfies:
+    - SG-PROG-DOC-001
+    verified_by:
+    - case:rdct_program_gate::block_docs
+  area: program
+  component: blocks
+- id: SG-BLK-RDCT-001
+  tier: block
+  type: functional
+  ears_pattern: ubiquitous
+  statement: The repository shall provide the component requirements for rdct.
+  verification:
+    method: script_gate
+    criteria: The store lists at least one rdct record whose satisfies field names
+      the block.
+    deciding: case:rdct_program_gate::block_rdct
+  relationships:
+    satisfies:
+    - SG-PROG-RDCT-001
+    verified_by:
+    - case:rdct_program_gate::block_rdct
+  area: program
+  component: blocks

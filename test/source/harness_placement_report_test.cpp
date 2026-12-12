@@ -38,6 +38,7 @@
 #include <unistd.h>
 
 #include "detail/internal.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters_fake.hpp"
 #include "speedgun-ng/counters_system.hpp"
@@ -45,6 +46,8 @@
 
 namespace
 {
+
+int rdctFailures = 0;
 
 // The values of the one measured row every scenario prints, and the
 // bytes the shipped report prints after the 24-character name field,
@@ -382,8 +385,55 @@ auto main() -> int
   };
   std::size_t failed = 0;
   for (const auto& scenario : scenarios) {
-    if (!runIsolated(scenario)) {
-      ++failed;
+    const std::string_view name {scenario.name};
+    if (name == "topologyLine") {
+      {
+        sg::test::RdctCase cTopologyLine("harness_placement_report_test",
+                                         "topology.console_line",
+                                         rdctFailures);
+        if (!runIsolated(scenario)) {
+          ++failed;
+        }
+      }
+      {
+        sg::test::RdctCase cTopologyNoClock(
+            "harness_placement_report_test", "topology.no_clock", rdctFailures);
+        if (!runIsolated(scenario)) {
+          ++failed;
+        }
+      }
+    } else if (name == "ctxFields") {
+      {
+        sg::test::RdctCase cTopologyDisclosure("harness_placement_report_test",
+                                               "topology.disclosure",
+                                               rdctFailures);
+        if (!runIsolated(scenario)) {
+          ++failed;
+        }
+      }
+    } else if (name == "smtDisclosure") {
+      {
+        sg::test::RdctCase cTopologyDisclosureSmt(
+            "harness_placement_report_test",
+            "topology.disclosure_smt",
+            rdctFailures);
+        if (!runIsolated(scenario)) {
+          ++failed;
+        }
+      }
+    } else if (name == "noPresetByteIdentical") {
+      {
+        sg::test::RdctCase cTopologyNoPreset("harness_placement_report_test",
+                                             "topology.no_preset_bytes",
+                                             rdctFailures);
+        if (!runIsolated(scenario)) {
+          ++failed;
+        }
+      }
+    } else {
+      if (!runIsolated(scenario)) {
+        ++failed;
+      }
     }
   }
   std::printf("harness_placement_report_test: %zu scenarios, %zu fail\n",

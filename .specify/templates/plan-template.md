@@ -103,6 +103,20 @@ ios/ or android/
 **Structure Decision**: [Document the selected structure and reference the real
 directories captured above]
 
+## Registry Links
+
+Requirement content lives in `datamodel/requirements/` and is named by `SG-` IDs.
+Design links use `datamodel/design_rationale/` and `datamodel/views/`.
+The plan does not point at `specs/` for requirement content.
+
+## Design Views
+
+List the `.puml` views and their `diagrams.yaml` manifests.
+State the requirement-to-design-to-code-to-test chain.
+Re-check the design gate after Phase 1.
+Design prose carries no requirement IDs inline.
+A design-rationale record carries `enforced_by.requirements`.
+
 ## Complexity Tracking
 
 > **Fill ONLY if Constitution Check has violations that must be justified**

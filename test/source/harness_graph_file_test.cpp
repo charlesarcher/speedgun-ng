@@ -88,6 +88,7 @@
 #include <filesystem>
 #include <fstream>
 #include <initializer_list>
+#include <map>
 #include <span>
 #include <string>
 #include <string_view>
@@ -97,6 +98,7 @@
 
 #include "detail/graph.hpp"
 #include "detail/internal.hpp"
+#include "detail/rdct_case.hpp"
 
 // The reader of the graph file. `source/harness/graph_file.cpp` (T009)
 // defines it; this block carries its own declaration for this translation
@@ -457,8 +459,9 @@ auto repeatedNameRefuses() -> void
   const auto answer = sg::detail::readGraphFile(path, std::span(kRunOfTwo));
   const std::string fault =
       refusalOf(answer, "a repeated node name stands refused (FR-010 rule 4)");
-  faultNames(
-      fault, {"a", "twice"}, "the line names the repeated name (FR-008)");
+  faultNames(fault,
+             {"the node name 'a' stands twice"},
+             "the line names the repeated name (FR-008)");
 }
 
 // FR-010 rule 5: one node carries no slot. The schema file names `slot` as
@@ -734,9 +737,80 @@ auto main(const int argc, char** argv) -> int
     }
     fail("the scenario name is not one of this file's list");
   }
-  for (const auto& scenario : scenarios()) {
-    scenario.body();
+  int rdctFailures = 0;
+  auto run = [](std::string_view name)
+  {
+    for (const auto& scenario : scenarios()) {
+      if (scenario.name == name) {
+        scenario.body();
+        return;
+      }
+    }
+    fail("the scenario name is not one of this file's list");
+  };
+  {
+    sg::test::RdctCase cGraphUnreadable(
+        "harness_graph_file_test", "graph.unreadable", rdctFailures);
+    run("unreadableFileRefuses");
   }
+  {
+    sg::test::RdctCase cGraphParserReject(
+        "harness_graph_file_test", "graph.parser_reject", rdctFailures);
+    run("parserRejectRefuses");
+  }
+  {
+    sg::test::RdctCase cGraphSchemaShape(
+        "harness_graph_file_test", "graph.schema_shape", rdctFailures);
+    run("schemaShapeBreakRefuses");
+  }
+  {
+    sg::test::RdctCase cGraphSchemaFile(
+        "harness_graph_file_test", "graph.schema_file", rdctFailures);
+    run("readerChecksShapeAgainstSchemaFile");
+  }
+  {
+    sg::test::RdctCase cGraphRepeatedName(
+        "harness_graph_file_test", "graph.repeated_name", rdctFailures);
+    run("repeatedNameRefuses");
+  }
+  {
+    sg::test::RdctCase cGraphMissingSlot(
+        "harness_graph_file_test", "graph.missing_slot", rdctFailures);
+    run("missingSlotRefuses");
+  }
+  {
+    sg::test::RdctCase cGraphSlotRange(
+        "harness_graph_file_test", "graph.slot_range", rdctFailures);
+    run("slotOutOfRangeRefuses");
+  }
+  {
+    sg::test::RdctCase cGraphEdgeTarget(
+        "harness_graph_file_test", "graph.edge_target", rdctFailures);
+    run("edgeNamesNoNodeRefuses");
+  }
+  {
+    sg::test::RdctCase cGraphSelfEdge(
+        "harness_graph_file_test", "graph.self_edge", rdctFailures);
+    run("selfEdgeRefuses");
+  }
+  {
+    sg::test::RdctCase cGraphCycle(
+        "harness_graph_file_test", "graph.cycle", rdctFailures);
+    run("cycleRefuses");
+  }
+  {
+    sg::test::RdctCase cGraphFirstFault(
+        "harness_graph_file_test", "graph.first_fault", rdctFailures);
+    run("firstFaultPrintsAlone");
+  }
+  {
+    sg::test::RdctCase cGraphExtraKey(
+        "harness_graph_file_test", "graph.extra_key", rdctFailures);
+    run("fileCarriesNoExtraKeys");
+  }
+  run("negativeSlotRefuses");
+  run("unsatisfiableDependencyRefuses");
+  run("nodeOrderOtherThanSlots");
   std::filesystem::remove_all(plantDirectory());
   std::printf("harness_graph_file_test: ok\n");
   return 0;

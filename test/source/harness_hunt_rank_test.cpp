@@ -64,10 +64,16 @@
 
 #include "detail/hunt_fixture.hpp"
 #include "detail/hunt_ranks.hpp"
+#include "detail/rdct_case.hpp"
 #include "detail/statistics.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters_core.hpp"
 #include "speedgun-ng/hunt.hpp"
+
+namespace
+{
+int rdctFailures = 0;
+}  // namespace
 
 // ---------------------------------------------------------------------------
 // The family surface of specs/040-hunter-sensitivity (T018, FR-001, FR-002;
@@ -341,47 +347,53 @@ auto checkRecordShape(const sg::hunt::EntryHunt& result,
 // from both.
 auto normInstr() -> void
 {
-  const auto device = deviceIndex(sg::test::kHuntCpu);
-  auto collected = sg::hunt::EventSamples {};
-  collected.address =
-      sg::test::huntAddress(sg::test::kHuntCpu, sg::test::huntEvent(3));
-  for (std::size_t pass = 0; pass < kWindows; ++pass) {
-    const auto scale = static_cast<std::uint64_t>(1) << pass;
-    collected.samples.push_back(window(pass,
-                                       sg::test::huntValue(3),
-                                       sg::test::huntInstr(device) * scale,
-                                       sg::test::huntCycle(device) * scale,
-                                       kOneIteration));
-  }
-  const auto options = optionsFor(sg::hunt::HuntNorm::INSTR);
-  const auto result = sg::hunt::rankEvents({collected}, options, std::nullopt);
+  {
+    sg::test::RdctCase cRankNormInstr(
+        "harness_hunt_rank_test", "rank.norm_instr", rdctFailures);
 
-  check(result.entries.size() == 1, "one address gives one ranked entry");
-  const auto& entry = result.entries.front();
-  check(entry.address == collected.address, "the entry names the address");
-  check(entry.samples == kWindows, "every window contributed a rate");
-  const auto stats = summaryOf(ratesOf(collected, sg::hunt::HuntNorm::INSTR));
-  check(sameDouble(entry.rate, stats.median),
-        "the rate is the statisticsOf median of the per-pass instr rates");
+    const auto device = deviceIndex(sg::test::kHuntCpu);
+    auto collected = sg::hunt::EventSamples {};
+    collected.address =
+        sg::test::huntAddress(sg::test::kHuntCpu, sg::test::huntEvent(3));
+    for (std::size_t pass = 0; pass < kWindows; ++pass) {
+      const auto scale = static_cast<std::uint64_t>(1) << pass;
+      collected.samples.push_back(window(pass,
+                                         sg::test::huntValue(3),
+                                         sg::test::huntInstr(device) * scale,
+                                         sg::test::huntCycle(device) * scale,
+                                         kOneIteration));
+    }
+    const auto options = optionsFor(sg::hunt::HuntNorm::INSTR);
+    const auto result =
+        sg::hunt::rankEvents({collected}, options, std::nullopt);
 
-  // The pooled figure a ranker that normalized after summing would report, and
-  // the median over the cycle anchor of the same windows: the per-pass `instr`
-  // median is neither, so a rate built from the wrong anchor or the wrong order
-  // of operations cannot match it.
-  std::uint64_t anchorSum = 0;
-  std::uint64_t eventSum = 0;
-  for (const auto& row : collected.samples) {
-    anchorSum += *row.anchorInstr;
-    eventSum += row.eventValue;
+    check(result.entries.size() == 1, "one address gives one ranked entry");
+    const auto& entry = result.entries.front();
+    check(entry.address == collected.address, "the entry names the address");
+    check(entry.samples == kWindows, "every window contributed a rate");
+    const auto stats = summaryOf(ratesOf(collected, sg::hunt::HuntNorm::INSTR));
+    check(sameDouble(entry.rate, stats.median),
+          "the rate is the statisticsOf median of the per-pass instr rates");
+
+    // The pooled figure a ranker that normalized after summing would report,
+    // and the median over the cycle anchor of the same windows: the per-pass
+    // `instr` median is neither, so a rate built from the wrong anchor or the
+    // wrong order of operations cannot match it.
+    std::uint64_t anchorSum = 0;
+    std::uint64_t eventSum = 0;
+    for (const auto& row : collected.samples) {
+      anchorSum += *row.anchorInstr;
+      eventSum += row.eventValue;
+    }
+    const auto pooled = static_cast<double>(eventSum)
+        / static_cast<double>(anchorSum) * kRateScale;
+    const auto cycleStats =
+        summaryOf(ratesOf(collected, sg::hunt::HuntNorm::CYCLE));
+    check(!sameDouble(entry.rate, pooled),
+          "the rate normalizes per pass before pooling");
+    check(!sameDouble(entry.rate, cycleStats.median),
+          "the instr rate divides by the instructions anchor");
   }
-  const auto pooled = static_cast<double>(eventSum)
-      / static_cast<double>(anchorSum) * kRateScale;
-  const auto cycleStats =
-      summaryOf(ratesOf(collected, sg::hunt::HuntNorm::CYCLE));
-  check(!sameDouble(entry.rate, pooled),
-        "the rate normalizes per pass before pooling");
-  check(!sameDouble(entry.rate, cycleStats.median),
-        "the instr rate divides by the instructions anchor");
 }
 
 // `cycle` divides by the `cpu-cycles` reading of the same pass, over the very
@@ -390,30 +402,36 @@ auto normInstr() -> void
 // its own.
 auto normCycle() -> void
 {
-  const auto device = deviceIndex(sg::test::kHuntCpu);
-  auto collected = sg::hunt::EventSamples {};
-  collected.address =
-      sg::test::huntAddress(sg::test::kHuntCpu, sg::test::huntEvent(3));
-  for (std::size_t pass = 0; pass < kWindows; ++pass) {
-    const auto scale = static_cast<std::uint64_t>(pass + 1);
-    collected.samples.push_back(window(pass,
-                                       sg::test::huntValue(3),
-                                       sg::test::huntInstr(device) * scale,
-                                       sg::test::huntCycle(device) * scale,
-                                       kOneIteration));
-  }
-  const auto options = optionsFor(sg::hunt::HuntNorm::CYCLE);
-  const auto result = sg::hunt::rankEvents({collected}, options, std::nullopt);
+  {
+    sg::test::RdctCase cRankNormCycle(
+        "harness_hunt_rank_test", "rank.norm_cycle", rdctFailures);
 
-  const auto& entry = entryOf(result, collected.address);
-  const auto stats = summaryOf(ratesOf(collected, sg::hunt::HuntNorm::CYCLE));
-  check(sameDouble(entry.rate, stats.median),
-        "the rate is the statisticsOf median of the per-pass cycle rates");
-  check(entry.samples == kWindows, "every window contributed a rate");
-  const auto instrStats =
-      summaryOf(ratesOf(collected, sg::hunt::HuntNorm::INSTR));
-  check(!sameDouble(entry.rate, instrStats.median),
-        "the cycle rate divides by the cycles anchor");
+    const auto device = deviceIndex(sg::test::kHuntCpu);
+    auto collected = sg::hunt::EventSamples {};
+    collected.address =
+        sg::test::huntAddress(sg::test::kHuntCpu, sg::test::huntEvent(3));
+    for (std::size_t pass = 0; pass < kWindows; ++pass) {
+      const auto scale = static_cast<std::uint64_t>(pass + 1);
+      collected.samples.push_back(window(pass,
+                                         sg::test::huntValue(3),
+                                         sg::test::huntInstr(device) * scale,
+                                         sg::test::huntCycle(device) * scale,
+                                         kOneIteration));
+    }
+    const auto options = optionsFor(sg::hunt::HuntNorm::CYCLE);
+    const auto result =
+        sg::hunt::rankEvents({collected}, options, std::nullopt);
+
+    const auto& entry = entryOf(result, collected.address);
+    const auto stats = summaryOf(ratesOf(collected, sg::hunt::HuntNorm::CYCLE));
+    check(sameDouble(entry.rate, stats.median),
+          "the rate is the statisticsOf median of the per-pass cycle rates");
+    check(entry.samples == kWindows, "every window contributed a rate");
+    const auto instrStats =
+        summaryOf(ratesOf(collected, sg::hunt::HuntNorm::INSTR));
+    check(!sameDouble(entry.rate, instrStats.median),
+          "the cycle rate divides by the cycles anchor");
+  }
 }
 
 // `iter` reports the raw median per iteration: no anchor enters the figure, so
@@ -421,34 +439,40 @@ auto normCycle() -> void
 // median if the ranker read them.
 auto normIter() -> void
 {
-  const auto device = deviceIndex(sg::test::kHuntCpu);
-  auto collected = sg::hunt::EventSamples {};
-  collected.address =
-      sg::test::huntAddress(sg::test::kHuntCpu, sg::test::huntEvent(2));
-  for (std::size_t pass = 0; pass < kWindows; ++pass) {
-    const auto scale = static_cast<std::uint64_t>(pass + 1);
-    collected.samples.push_back(window(pass,
-                                       sg::test::huntValue(2),
-                                       sg::test::huntInstr(device),
-                                       sg::test::huntCycle(device),
-                                       sg::test::kHuntValueStep * scale));
+  {
+    sg::test::RdctCase cRankNormIter(
+        "harness_hunt_rank_test", "rank.norm_iter", rdctFailures);
+
+    const auto device = deviceIndex(sg::test::kHuntCpu);
+    auto collected = sg::hunt::EventSamples {};
+    collected.address =
+        sg::test::huntAddress(sg::test::kHuntCpu, sg::test::huntEvent(2));
+    for (std::size_t pass = 0; pass < kWindows; ++pass) {
+      const auto scale = static_cast<std::uint64_t>(pass + 1);
+      collected.samples.push_back(window(pass,
+                                         sg::test::huntValue(2),
+                                         sg::test::huntInstr(device),
+                                         sg::test::huntCycle(device),
+                                         sg::test::kHuntValueStep * scale));
+    }
+    const auto options = optionsFor(sg::hunt::HuntNorm::ITER);
+    const auto result =
+        sg::hunt::rankEvents({collected}, options, std::nullopt);
+
+    const auto& entry = entryOf(result, collected.address);
+    const auto stats = summaryOf(ratesOf(collected, sg::hunt::HuntNorm::ITER));
+    check(sameDouble(entry.rate, stats.median),
+          "the rate is the statisticsOf median of the per-iteration figures");
+    check(!sameDouble(entry.rate, stats.median * kRateScale),
+          "the iter rate carries no per-thousand scale");
+
+    // The anchors are laid on the same windows for the contrast: an anchor-read
+    // rate over them answers a different median.
+    const auto anchorStats =
+        summaryOf(ratesOf(collected, sg::hunt::HuntNorm::INSTR));
+    check(!sameDouble(entry.rate, anchorStats.median),
+          "the iter rate reads no anchor");
   }
-  const auto options = optionsFor(sg::hunt::HuntNorm::ITER);
-  const auto result = sg::hunt::rankEvents({collected}, options, std::nullopt);
-
-  const auto& entry = entryOf(result, collected.address);
-  const auto stats = summaryOf(ratesOf(collected, sg::hunt::HuntNorm::ITER));
-  check(sameDouble(entry.rate, stats.median),
-        "the rate is the statisticsOf median of the per-iteration figures");
-  check(!sameDouble(entry.rate, stats.median * kRateScale),
-        "the iter rate carries no per-thousand scale");
-
-  // The anchors are laid on the same windows for the contrast: an anchor-read
-  // rate over them answers a different median.
-  const auto anchorStats =
-      summaryOf(ratesOf(collected, sg::hunt::HuntNorm::INSTR));
-  check(!sameDouble(entry.rate, anchorStats.median),
-        "the iter rate reads no anchor");
 }
 
 // ---------------------------------------------------------------------------
@@ -667,34 +691,43 @@ auto disclosureExcluded() -> void
 // (I-6). Four windows make the median the even-count one.
 auto statisticsAgreement() -> void
 {
-  const auto device = deviceIndex(sg::test::kHuntCpu);
-  const auto anchor = sg::test::huntInstr(device);
-  auto collected = sg::hunt::EventSamples {};
-  collected.address =
-      sg::test::huntAddress(sg::test::kHuntCpu, sg::test::huntEvent(7));
-  const std::size_t kEventIndices[] = {1, 4, 9, 2};
-  for (std::size_t pass = 0; pass < std::size(kEventIndices); ++pass) {
-    collected.samples.push_back(window(pass,
-                                       sg::test::huntValue(kEventIndices[pass]),
-                                       anchor,
-                                       sg::test::huntCycle(device),
-                                       kOneIteration));
-  }
-  const auto options = optionsFor(sg::hunt::HuntNorm::INSTR);
-  const auto result = sg::hunt::rankEvents({collected}, options, std::nullopt);
+  {
+    sg::test::RdctCase cRankStatisticsSummary(
+        "harness_hunt_rank_test", "rank.statistics_summary", rdctFailures);
 
-  const auto& entry = entryOf(result, collected.address);
-  const auto stats = summaryOf(ratesOf(collected, sg::hunt::HuntNorm::INSTR));
-  check(entry.samples == std::size(kEventIndices), "every window contributed");
-  check(stats.samples == entry.samples, "the summary read the same list");
-  check(sameDouble(entry.rate, stats.median),
-        "the rate is the median of the one statisticsOf call");
-  check(sameDouble(entry.cv, kPercentScale * stats.coefficientOfVariation),
+    const auto device = deviceIndex(sg::test::kHuntCpu);
+    const auto anchor = sg::test::huntInstr(device);
+    auto collected = sg::hunt::EventSamples {};
+    collected.address =
+        sg::test::huntAddress(sg::test::kHuntCpu, sg::test::huntEvent(7));
+    const std::size_t kEventIndices[] = {1, 4, 9, 2};
+    for (std::size_t pass = 0; pass < std::size(kEventIndices); ++pass) {
+      collected.samples.push_back(
+          window(pass,
+                 sg::test::huntValue(kEventIndices[pass]),
+                 anchor,
+                 sg::test::huntCycle(device),
+                 kOneIteration));
+    }
+    const auto options = optionsFor(sg::hunt::HuntNorm::INSTR);
+    const auto result =
+        sg::hunt::rankEvents({collected}, options, std::nullopt);
+
+    const auto& entry = entryOf(result, collected.address);
+    const auto stats = summaryOf(ratesOf(collected, sg::hunt::HuntNorm::INSTR));
+    check(entry.samples == std::size(kEventIndices),
+          "every window contributed");
+    check(stats.samples == entry.samples, "the summary read the same list");
+    check(sameDouble(entry.rate, stats.median),
+          "the rate is the median of the one statisticsOf call");
+    check(
+        sameDouble(entry.cv, kPercentScale * stats.coefficientOfVariation),
         "the cv is one hundred times the coefficientOfVariation of that call");
-  check(stats.coefficientOfVariation > 0.0, "the list carries a deviation");
-  check(!sameDouble(entry.cv, stats.coefficientOfVariation),
-        "the record carries the percent form of the ratio");
-  check(entry.repeated, "more than one window makes the event repeated");
+    check(stats.coefficientOfVariation > 0.0, "the list carries a deviation");
+    check(!sameDouble(entry.cv, stats.coefficientOfVariation),
+          "the record carries the percent form of the ratio");
+    check(entry.repeated, "more than one window makes the event repeated");
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -708,50 +741,57 @@ auto statisticsAgreement() -> void
 // one-decimal rounding is the row a comparison on a rounded value fails.
 auto noiseThreshold() -> void
 {
-  const auto collected = []
   {
-    auto event = sg::hunt::EventSamples {};
-    event.address =
-        sg::test::huntAddress(sg::test::kHuntCpu, sg::test::huntEvent(1));
-    const std::size_t indices[] = {0, 1, 3};
-    for (std::size_t pass = 0; pass < std::size(indices); ++pass) {
-      event.samples.push_back(window(pass,
-                                     sg::test::huntValue(indices[pass]),
-                                     std::nullopt,
-                                     std::nullopt,
-                                     sg::test::kHuntValueStep));
+    sg::test::RdctCase cRankNoiseThreshold(
+        "harness_hunt_rank_test", "rank.noise_threshold", rdctFailures);
+
+    const auto collected = []
+    {
+      auto event = sg::hunt::EventSamples {};
+      event.address =
+          sg::test::huntAddress(sg::test::kHuntCpu, sg::test::huntEvent(1));
+      const std::size_t indices[] = {0, 1, 3};
+      for (std::size_t pass = 0; pass < std::size(indices); ++pass) {
+        event.samples.push_back(window(pass,
+                                       sg::test::huntValue(indices[pass]),
+                                       std::nullopt,
+                                       std::nullopt,
+                                       sg::test::kHuntValueStep));
+      }
+      return event;
+    }();
+    const auto stats = summaryOf(ratesOf(collected, sg::hunt::HuntNorm::ITER));
+    const auto percent = kPercentScale * stats.coefficientOfVariation;
+    // The one-decimal rounding of the same figure, the print of the `cv=`
+    // column.
+    const auto rounded = std::round(percent * 10.0) / 10.0;
+    check(!sameDouble(rounded, percent),
+          "the threshold rows need an unrounded figure");
+    const auto between = (percent + rounded) / 2.0;
+
+    struct Row
+    {
+      double noise;
+      bool noisy;
+    };
+
+    const Row rows[] = {
+        Row {percent, false},
+        Row {percent * 1.001, false},
+        Row {percent * 0.999, true},
+        Row {between, false},
+    };
+    for (const auto& row : rows) {
+      const auto options = optionsFor(
+          sg::hunt::HuntNorm::ITER, sg::hunt::HuntRank::RATE, 20, row.noise);
+      const auto result =
+          sg::hunt::rankEvents({collected}, options, std::nullopt);
+      const auto& entry = entryOf(result, collected.address);
+      check(sameDouble(entry.cv, percent),
+            "the record cv is the derived figure");
+      check(entry.noisy == row.noisy,
+            "noisy reads the unrounded cv against noise");
     }
-    return event;
-  }();
-  const auto stats = summaryOf(ratesOf(collected, sg::hunt::HuntNorm::ITER));
-  const auto percent = kPercentScale * stats.coefficientOfVariation;
-  // The one-decimal rounding of the same figure, the print of the `cv=` column.
-  const auto rounded = std::round(percent * 10.0) / 10.0;
-  check(!sameDouble(rounded, percent),
-        "the threshold rows need an unrounded figure");
-  const auto between = (percent + rounded) / 2.0;
-
-  struct Row
-  {
-    double noise;
-    bool noisy;
-  };
-
-  const Row rows[] = {
-      Row {percent, false},
-      Row {percent * 1.001, false},
-      Row {percent * 0.999, true},
-      Row {between, false},
-  };
-  for (const auto& row : rows) {
-    const auto options = optionsFor(
-        sg::hunt::HuntNorm::ITER, sg::hunt::HuntRank::RATE, 20, row.noise);
-    const auto result =
-        sg::hunt::rankEvents({collected}, options, std::nullopt);
-    const auto& entry = entryOf(result, collected.address);
-    check(sameDouble(entry.cv, percent), "the record cv is the derived figure");
-    check(entry.noisy == row.noisy,
-          "noisy reads the unrounded cv against noise");
   }
 }
 
@@ -859,40 +899,47 @@ auto rankCvOrder() -> void
 // numbered rows are the two clean ones under any reading of the rule.
 auto topLimit() -> void
 {
-  const auto device = deviceIndex(sg::test::kHuntCpu);
-  const auto first =
-      repeatedEvent(1, device, sg::test::huntValue(20), kOneIteration);
-  const auto second =
-      repeatedEvent(6, device, sg::test::huntValue(10), kOneIteration);
-  const auto third =
-      repeatedEvent(14, device, sg::test::huntValue(5), kOneIteration);
-  const auto flat = windowsOf(
-      8,
-      {sg::test::huntValue(0), sg::test::huntValue(30), sg::test::huntValue(0)},
-      kOneIteration);
-  auto lone = windowsOf(0, {sg::test::huntValue(0)}, 2);
+  {
+    sg::test::RdctCase cRankNoisyTopExcluded(
+        "harness_hunt_rank_test", "rank.noisy_top_excluded", rdctFailures);
 
-  const auto options =
-      optionsFor(sg::hunt::HuntNorm::ITER, sg::hunt::HuntRank::RATE, kTopLimit);
-  const auto result = sg::hunt::rankEvents(
-      {lone, flat, third, second, first}, options, std::nullopt);
+    const auto device = deviceIndex(sg::test::kHuntCpu);
+    const auto first =
+        repeatedEvent(1, device, sg::test::huntValue(20), kOneIteration);
+    const auto second =
+        repeatedEvent(6, device, sg::test::huntValue(10), kOneIteration);
+    const auto third =
+        repeatedEvent(14, device, sg::test::huntValue(5), kOneIteration);
+    const auto flat = windowsOf(8,
+                                {sg::test::huntValue(0),
+                                 sg::test::huntValue(30),
+                                 sg::test::huntValue(0)},
+                                kOneIteration);
+    auto lone = windowsOf(0, {sg::test::huntValue(0)}, 2);
 
-  check(result.entries.size() == 5, "every address holds one ranked record");
-  check(result.top == kTopLimit, "the record states the --hunt-top it used");
-  const auto firstRank = entryOf(result, first.address).rank;
-  const auto secondRank = entryOf(result, second.address).rank;
-  check(firstRank.has_value() && *firstRank == 1, "the best rate ranks first");
-  check(secondRank.has_value() && *secondRank == 2,
-        "the second rate ranks second");
-  check(!entryOf(result, third.address).rank.has_value(),
-        "an event beyond --hunt-top carries no rank");
-  const auto& flatEntry = entryOf(result, flat.address);
-  check(flatEntry.noisy, "the flat event stands above the noise threshold");
-  check(!flatEntry.rank.has_value(), "a noisy event carries no rank");
-  const auto& loneEntry = entryOf(result, lone.address);
-  check(!loneEntry.repeated, "one window makes the event unrepeated");
-  check(!loneEntry.rank.has_value(), "an unrepeated event carries no rank");
-  checkRecordShape(result, options);
+    const auto options = optionsFor(
+        sg::hunt::HuntNorm::ITER, sg::hunt::HuntRank::RATE, kTopLimit);
+    const auto result = sg::hunt::rankEvents(
+        {lone, flat, third, second, first}, options, std::nullopt);
+
+    check(result.entries.size() == 5, "every address holds one ranked record");
+    check(result.top == kTopLimit, "the record states the --hunt-top it used");
+    const auto firstRank = entryOf(result, first.address).rank;
+    const auto secondRank = entryOf(result, second.address).rank;
+    check(firstRank.has_value() && *firstRank == 1,
+          "the best rate ranks first");
+    check(secondRank.has_value() && *secondRank == 2,
+          "the second rate ranks second");
+    check(!entryOf(result, third.address).rank.has_value(),
+          "an event beyond --hunt-top carries no rank");
+    const auto& flatEntry = entryOf(result, flat.address);
+    check(flatEntry.noisy, "the flat event stands above the noise threshold");
+    check(!flatEntry.rank.has_value(), "a noisy event carries no rank");
+    const auto& loneEntry = entryOf(result, lone.address);
+    check(!loneEntry.repeated, "one window makes the event unrepeated");
+    check(!loneEntry.rank.has_value(), "an unrepeated event carries no rank");
+    checkRecordShape(result, options);
+  }
 }
 
 // One sample is reported, never summarized: `cv` is 0.0, the event is
@@ -1044,41 +1091,47 @@ auto entryOrder() -> void
 // handed over in reverse order answer the same table, field for field.
 auto pureRepeat() -> void
 {
-  const auto device = deviceIndex(sg::test::kHuntCpu);
-  auto collected = std::vector<sg::hunt::EventSamples> {
-      repeatedEvent(1, device, sg::test::huntValue(8), kOneIteration),
-      windowsOf(3,
-                {sg::test::huntValue(0),
-                 sg::test::huntValue(30),
-                 sg::test::huntValue(0)},
-                kOneIteration),
-      windowsOf(0, {sg::test::huntValue(0)}, 2),
-  };
-  const auto options = optionsFor(sg::hunt::HuntNorm::ITER);
-  const auto first = sg::hunt::rankEvents(collected, options, std::nullopt);
-  const auto second = sg::hunt::rankEvents(collected, options, std::nullopt);
-  auto reversed =
-      std::vector<sg::hunt::EventSamples>(collected.rbegin(), collected.rend());
-  const auto third = sg::hunt::rankEvents(reversed, options, std::nullopt);
+  {
+    sg::test::RdctCase cRankEqualTable(
+        "harness_hunt_rank_test", "rank.equal_table", rdctFailures);
 
-  check(first.entries.size() == second.entries.size(),
-        "two calls over equal arguments answer the same count");
-  for (const auto& other : {second, third}) {
-    check(other.entries.size() == first.entries.size(),
-          "the table does not depend on the order of the argument list");
-    check(other.skipped.size() == first.skipped.size(),
-          "the skipped list repeats across calls");
-    for (std::size_t index = 0; index < first.entries.size(); ++index) {
-      const auto& lhs = first.entries[index];
-      const auto& rhs = other.entries[index];
-      check(lhs.address == rhs.address, "the order of the table repeats");
-      check(sameDouble(lhs.rate, rhs.rate), "the rate repeats bit for bit");
-      check(sameDouble(lhs.cv, rhs.cv), "the cv repeats bit for bit");
-      check(lhs.samples == rhs.samples, "the sample count repeats");
-      check(lhs.noisy == rhs.noisy, "the noise mark repeats");
-      check(lhs.repeated == rhs.repeated, "the repeat mark repeats");
-      check(lhs.multiplexed == rhs.multiplexed, "the multiplexed mark repeats");
-      check(lhs.rank == rhs.rank, "the rank repeats");
+    const auto device = deviceIndex(sg::test::kHuntCpu);
+    auto collected = std::vector<sg::hunt::EventSamples> {
+        repeatedEvent(1, device, sg::test::huntValue(8), kOneIteration),
+        windowsOf(3,
+                  {sg::test::huntValue(0),
+                   sg::test::huntValue(30),
+                   sg::test::huntValue(0)},
+                  kOneIteration),
+        windowsOf(0, {sg::test::huntValue(0)}, 2),
+    };
+    const auto options = optionsFor(sg::hunt::HuntNorm::ITER);
+    const auto first = sg::hunt::rankEvents(collected, options, std::nullopt);
+    const auto second = sg::hunt::rankEvents(collected, options, std::nullopt);
+    auto reversed = std::vector<sg::hunt::EventSamples>(collected.rbegin(),
+                                                        collected.rend());
+    const auto third = sg::hunt::rankEvents(reversed, options, std::nullopt);
+
+    check(first.entries.size() == second.entries.size(),
+          "two calls over equal arguments answer the same count");
+    for (const auto& other : {second, third}) {
+      check(other.entries.size() == first.entries.size(),
+            "the table does not depend on the order of the argument list");
+      check(other.skipped.size() == first.skipped.size(),
+            "the skipped list repeats across calls");
+      for (std::size_t index = 0; index < first.entries.size(); ++index) {
+        const auto& lhs = first.entries[index];
+        const auto& rhs = other.entries[index];
+        check(lhs.address == rhs.address, "the order of the table repeats");
+        check(sameDouble(lhs.rate, rhs.rate), "the rate repeats bit for bit");
+        check(sameDouble(lhs.cv, rhs.cv), "the cv repeats bit for bit");
+        check(lhs.samples == rhs.samples, "the sample count repeats");
+        check(lhs.noisy == rhs.noisy, "the noise mark repeats");
+        check(lhs.repeated == rhs.repeated, "the repeat mark repeats");
+        check(lhs.multiplexed == rhs.multiplexed,
+              "the multiplexed mark repeats");
+        check(lhs.rank == rhs.rank, "the rank repeats");
+      }
     }
   }
 }
@@ -1110,6 +1163,8 @@ auto pureRepeat() -> void
 // leaves the order as the single fact under test.
 auto counterSetRankOrder() -> void
 {
+  sg::test::RdctCase rdctCase(
+      "harness_hunt_rank_test", "rank.to_counter_set", rdctFailures);
   const auto record = []
   {
     auto hunt = sg::hunt::EntryHunt {};
@@ -1306,6 +1361,8 @@ auto surfaceDefaultFields() -> void
 // line texts.
 auto surfaceCompareRules() -> void
 {
+  sg::test::RdctCase rdctCase(
+      "harness_hunt_rank_test", "rank.to_compare_rules", rdctFailures);
   const auto record = []
   {
     auto hunt = sg::hunt::EntryHunt {};
@@ -1324,25 +1381,37 @@ auto surfaceCompareRules() -> void
 // the two files that hold all four emit functions.
 auto emitBytesStandUnderAreas() -> void
 {
-  auto record = sg::hunt::EntryHunt {};
-  record.entries = {rankRow(14, std::size_t {3}),
-                    rankRow(2, std::size_t {1}),
-                    rankRow(11, std::size_t {4}),
-                    rankRow(9, std::size_t {2})};
+  {
+    sg::test::RdctCase cRankEmitAreaInvariant(
+        "harness_hunt_rank_test", "rank.emit_area_invariant", rdctFailures);
 
-  const auto setBefore = record.toCounterSet(record.entries.size());
-  const auto rulesBefore = record.toCompareRules(kWideTop, 10.0);
-  for (auto& entry : record.entries) {
-    entry.topdownArea = "backend_bound > memory_bound";
+    auto record = sg::hunt::EntryHunt {};
+    record.entries = {rankRow(14, std::size_t {3}),
+                      rankRow(2, std::size_t {1}),
+                      rankRow(11, std::size_t {4}),
+                      rankRow(9, std::size_t {2})};
+
+    const auto setBefore = record.toCounterSet(record.entries.size());
+    const auto rulesBefore = record.toCompareRules(kWideTop, 10.0);
+    for (auto& entry : record.entries) {
+      entry.topdownArea = "backend_bound > memory_bound";
+    }
+
+    const auto setAfter = record.toCounterSet(record.entries.size());
+    const auto rulesAfter = record.toCompareRules(kWideTop, 10.0);
+    if (setAfter != setBefore) {
+      std::fprintf(stderr,
+                 "HARNESS HUNT RANK TEST FAIL: the emitted set stands byte "
+                 "for byte under an area on every row\n");
+      ++rdctFailures;
+    }
+    if (rulesAfter != rulesBefore) {
+      std::fprintf(stderr,
+                 "HARNESS HUNT RANK TEST FAIL: the emitted rule lines stand "
+                 "byte for byte under an area on every row\n");
+      ++rdctFailures;
+    }
   }
-
-  const auto setAfter = record.toCounterSet(record.entries.size());
-  const auto rulesAfter = record.toCompareRules(kWideTop, 10.0);
-  check(setAfter == setBefore,
-        "the emitted set stands byte for byte under an area on every row");
-  check(rulesAfter == rulesBefore,
-        "the emitted rule lines stand byte for byte under an area on every "
-        "row");
 }
 
 // ---------------------------------------------------------------------------
@@ -2418,6 +2487,9 @@ auto rankDeltaOrder() -> void
 // no gap, so the noisy event stands out of the ranked set entirely.
 auto rankNoisyUnranked() -> void
 {
+  sg::test::RdctCase cRankNoisyUnranked(
+      "harness_hunt_rank_test", "rank.noisy_unranked", rdctFailures);
+
   const std::string kLoud {"event.loud"};
   const std::string kFirst {"event.first"};
   const std::string kSecond {"event.second"};
@@ -2619,6 +2691,7 @@ struct Scenario
 
 auto main(const int argc, char** argv) -> int
 {
+  sg::test::RdctFallback rdctFallback;
   const auto& list = scenarios();
   // One name selects one scenario through `argv[1]`, so a name that stands
   // twice would hide the scenario it repeats.
@@ -2643,5 +2716,5 @@ auto main(const int argc, char** argv) -> int
     scenario.body();
   }
   std::printf("harness_hunt_rank_test: ok\n");
-  return 0;
+  return rdctFailures == 0 ? 0 : 1;
 }

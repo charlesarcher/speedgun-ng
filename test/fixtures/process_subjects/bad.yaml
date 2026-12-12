@@ -1,0 +1,40 @@
+requirements:
+- id: SG-SCRATCH-BAD-001
+  reason: The row records a lane figure for the branch allowance.
+  statement: The library shall return one value.
+- id: SG-SCRATCH-BAD-002
+  lane_step: push
+  reason: The row records a lane figure for the branch allowance.
+  statement: The branch shall push the file test/source/probe.cpp.
+- id: SG-SCRATCH-BAD-003
+  lane_step: push
+  reason: The row records a lane figure for the branch allowance.
+  statement: The branch shall push with --iterations=1.
+- id: SG-SCRATCH-BAD-004
+  lane_step: push
+  reason: The row records a lane figure for the branch allowance.
+  statement: The branch shall push and exit 0.
+- id: SG-SCRATCH-BAD-005
+  lane_step: push
+  reason: The row records a lane figure for the branch allowance.
+  statement: The branch shall push and print the result.
+- id: SG-SCRATCH-BAD-006
+  lane_step: push
+  reason: The branch shall push once with force-with-lease and prove the remote with git ls-remote.
+  statement: The branch shall push once with force-with-lease and prove the remote with git ls-remote.
+- id: SG-SCRATCH-BAD-007
+  lane_step: push
+  reason: The row records a lane figure for the branch allowance.
+  statement: The library shall push the branch.
+- id: SG-SCRATCH-BAD-008
+  lane_step: push
+  reason: The row records a lane figure for the branch allowance.
+  statement: The branch shall merge.
+- id: SG-SCRATCH-BAD-009
+  lane_step: push
+  reason: This row governs the lane step in which the branch pushes.
+  statement: The branch shall push once.
+- id: SG-SCRATCH-BAD-010
+  lane_step: push
+  reason: The row records a lane figure for the branch allowance.
+  statement: The branch shall push and run the checks.

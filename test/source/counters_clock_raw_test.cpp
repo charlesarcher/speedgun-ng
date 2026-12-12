@@ -32,6 +32,15 @@
 
 #include "speedgun-ng/counters.hpp"
 
+#include "speedgun-ng/counters_fake.hpp"
+
+namespace
+{
+int rdctFailures = 0;
+}  // namespace
+
+#include "detail/rdct_case.hpp"
+
 #if defined(__x86_64__) || defined(__i386__)
 #  define SG_TEST_HAS_TSC 1
 #  include <x86intrin.h>
@@ -60,6 +69,7 @@ using sg::counters::ClockProvider;
 using sg::counters::compile;
 using sg::counters::Dim;
 using sg::counters::Expression;
+using sg::counters::FakeProvider;
 using sg::counters::ReadMode;
 using sg::counters::System;
 
@@ -129,9 +139,39 @@ auto tscRateHz() -> double
 // them lower than the one before it, the smallest non-zero step inside the
 // resolution the platform reports, and the per-sampling-action cost
 // distribution bracketed by timestamp-counter reads (R-006).
+// FR-003: one sample of the leaf is the clock's cumulative nanosecond
+// count. A scripted fake provider fixes the value, so the check needs no
+// real clock and no time window.
+auto testEpochNanoseconds() -> void
+{
+  sg::test::RdctCase cClockRawEpochNs(
+      "counters_clock_raw_test", "clock.raw_epoch_ns", rdctFailures);
+  constexpr std::uint64_t kScriptedNanoseconds = 1234567890123456789ULL;
+  System fake;
+  auto provider = std::make_unique<FakeProvider>();
+  provider->addCounter(
+      "machine", "monotonic_raw", "nanoseconds", "scripted clock");
+  provider->setPoints("machine", "monotonic_raw", {kScriptedNanoseconds});
+  check(fake.registerProvider(std::move(provider)).has_value(),
+        "the fake clock provider registers (FR-003)");
+  const auto machine = fake.object("machine");
+  check(machine.has_value(), "the fake clock seeds the machine object");
+  const auto raw = machine->counter<TimeDim>("monotonic_raw");
+  check(raw.has_value(), "the fake leaf resolves by its canonical address");
+  const Expression<TimeDim> scripted {*raw};
+  auto compiled = compile(fake, scripted);
+  check(compiled.has_value(), "a plan over the fake leaf compiles");
+  auto recorder = compiled->recorder(1);
+  recorder.sample();
+  check(recorder.mColumns[0] == kScriptedNanoseconds,
+        "a sample returns the scripted cumulative nanosecond count (FR-003)");
+}
+
 auto testMonotonicAndCost(const sg::counters::Plan& compiled,
                           const std::uint64_t resolutionBound) -> void
 {
+  sg::test::RdctCase cClockNoOracle(
+      "counters_clock_raw_test", "clock.no_oracle", rdctFailures);
   auto recorder = compiled.recorder(kReads);
   std::vector<std::uint64_t> costs;
   costs.reserve(kReads);
@@ -171,9 +211,19 @@ auto testMonotonicAndCost(const sg::counters::Plan& compiled,
     previous = value;
   }
 
-  check(decreases == 0,
-        "no sample is lower than the sample before it on the same thread, "
-        "over ten million consecutive reads (FR-006)");
+  {
+    sg::test::RdctCase cClockCumulativePoints(
+        "counters_clock_raw_test", "clock.cumulative_points", rdctFailures);
+    check(decreases == 0,
+          "no sample is lower than the sample before it on the same thread, "
+          "over ten million consecutive reads (FR-006)");
+  }
+  {
+    sg::test::RdctCase cClockMonotonicSamples(
+        "counters_clock_raw_test", "clock.monotonic_samples", rdctFailures);
+    check(decreases == 0,
+          "consecutive samples never decrease over ten million reads (FR-006)");
+  }
   check(smallestStep > 0,
         "at least one of ten million reads advanced the clock (FR-008)");
   // A back-to-back sampling loop leaves consecutive samples tens of
@@ -340,6 +390,8 @@ auto sampleLeaf(const char* leaf, const std::size_t reads) -> std::uint64_t
 // so every clause in `counters_clock.hpp` has a test behind it here.
 auto testPerLeafOrder(const Expression<TimeDim>& elapsed) -> void
 {
+  sg::test::RdctCase cClockOrderGuarantees(
+      "counters_clock_raw_test", "clock.order_guarantees", rdctFailures);
   // `machine/monotonic` and `machine/monotonic_raw`: a sample does not
   // fall below an earlier sample taken on the same thread.
   for (const char* leaf : {"monotonic", "monotonic_raw"}) {
@@ -368,10 +420,14 @@ auto testPerLeafOrder(const Expression<TimeDim>& elapsed) -> void
   std::thread worker {[&workerFirst]
                       { workerFirst = sampleLeaf("thread_cpu", 1); }};
   worker.join();
-  check(workerFirst < mainThreadSample,
-        "a new thread's first sample of the per-thread clock falls below an "
-        "earlier sample taken on another thread, which the documented "
-        "guarantee permits (FR-030)");
+  {
+    sg::test::RdctCase cClockNewThreadMayFall(
+        "counters_clock_raw_test", "clock.new_thread_may_fall", rdctFailures);
+    check(workerFirst < mainThreadSample,
+          "a new thread's first sample of the per-thread clock falls below "
+          "an earlier sample taken on another thread, which the documented "
+          "guarantee permits (FR-030)");
+  }
 
   // `machine/process_cpu`: non-decreasing across the process's threads,
   // because the counter belongs to the process.
@@ -389,6 +445,7 @@ auto testPerLeafOrder(const Expression<TimeDim>& elapsed) -> void
 
 auto main() -> int
 {
+  sg::test::RdctFallback rdctFallback;
   auto clock = std::make_unique<ClockProvider>();
   check(System::local().registerProvider(std::move(clock)).has_value(),
         "the clock provider registers");
@@ -400,23 +457,35 @@ auto main() -> int
   // architecture guard, because the platform serves this clock on every
   // supported target.
   const auto raw = machine->counter<TimeDim>("monotonic_raw");
-  check(raw.has_value(),
-        "machine/monotonic_raw resolves on every supported build (FR-001, "
-        "FR-005)");
+  {
+    sg::test::RdctCase cClockPublishedEveryBuild(
+        "counters_clock_raw_test", "clock.published_every_build", rdctFailures);
+    check(raw.has_value(),
+          "machine/monotonic_raw resolves on every supported build (FR-001, "
+          "FR-005)");
+  }
   check(raw->name() == "monotonic_raw", "the leaf names itself (FR-001)");
-  check(raw->address() == "machine/monotonic_raw",
-        "the canonical address composes to machine/monotonic_raw (FR-001)");
+  {
+    sg::test::RdctCase cClockRawLeafAddress(
+        "counters_clock_raw_test", "clock.raw_leaf_address", rdctFailures);
+    check(raw->address() == "machine/monotonic_raw",
+          "the canonical address composes to machine/monotonic_raw (FR-001)");
+  }
 
   // FR-002: the existing unit token and the read mode every clock counter
   // carries, with no new enumerator in either closed vocabulary.
-  check(raw->unitToken() == "nanoseconds",
-        "the leaf reports the unit token nanoseconds (FR-002)");
-  const auto entries = machine->counters();
-  const auto* entry = findEntry(entries, "monotonic_raw");
-  check(entry != nullptr, "the catalog lists the leaf (FR-002)");
-  check(entry->mode == ReadMode::SYSCALL,
-        "the leaf reports the read mode every existing clock counter "
-        "carries (FR-002)");
+  {
+    sg::test::RdctCase cClockRawUnitAndMode(
+        "counters_clock_raw_test", "clock.raw_unit_and_mode", rdctFailures);
+    check(raw->unitToken() == "nanoseconds",
+          "the leaf reports the unit token nanoseconds (FR-002)");
+    const auto entries = machine->counters();
+    const auto* entry = findEntry(entries, "monotonic_raw");
+    check(entry != nullptr, "the catalog lists the leaf (FR-002)");
+    check(entry->mode == ReadMode::SYSCALL,
+          "the leaf reports the read mode every existing clock counter "
+          "carries (FR-002)");
+  }
 
   const Expression<TimeDim> elapsed {*raw};
   auto compiled = compile(System::local(), elapsed);
@@ -424,6 +493,7 @@ auto main() -> int
         "a plan over the nanosecond-rate counter compiles (FR-001)");
 
   const std::uint64_t resolutionBound = platformResolutionNs();
+  testEpochNanoseconds();
   testMonotonicAndCost(*compiled, resolutionBound);
   testMonotonicAcrossProcessors(elapsed);
   testPerLeafOrder(elapsed);

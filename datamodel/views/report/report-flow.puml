@@ -1,0 +1,21 @@
+@startuml
+!include ../../puml_lib/styles/style.puml
+' Source: tools/docs/example_drift.py
+title report flow
+participant "example_drift.scan_blocks" as SCAN ' Code: tools/docs/example_drift.py
+participant "example_drift.compare" as COMPARE ' Code: tools/docs/example_drift.py
+participant "snippet_compile" as COMPILE ' Code: test/CMakeLists.txt
+participant "example_run" as RUN ' Code: test/CMakeLists.txt
+participant "report_shape.main" as SHAPE ' Code: tools/docs/report_shape.py
+participant "prose_gate.main" as PROSE ' Code: tools/prose/prose_gate.py
+participant "cmake/docs.cmake" as DOXY ' Code: cmake/docs.cmake
+participant "docs/pages/harness.md" as PAGE ' Code: docs/pages/harness.md
+PAGE -> SCAN : read the marked regions
+SCAN -> COMPARE : compare page block with example region
+COMPARE -> COMPILE : compile the marked snippet
+COMPILE -> RUN : run the example target
+RUN -> SHAPE : check the captured output shape
+SHAPE -> PROSE : lint the page prose
+PROSE -> DOXY : accept the page
+DOXY -> PAGE : render the page
+@enduml

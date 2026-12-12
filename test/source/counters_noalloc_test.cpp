@@ -24,6 +24,13 @@
 
 namespace
 {
+int rdctFailures = 0;
+}  // namespace
+
+#include "detail/rdct_case.hpp"
+
+namespace
+{
 
 std::atomic<bool> counting {false};
 std::atomic<long long> allocations {0};
@@ -242,6 +249,7 @@ auto operator delete[](void* p,
 
 auto main() -> int
 {
+  sg::test::RdctFallback rdctFallback;
   auto provider = std::make_unique<FakeProvider>();
   provider->addObject("package-1/core-3", "cpu3", "core", "third core");
   provider->addCounter(
@@ -270,8 +278,12 @@ auto main() -> int
   counting.store(false);
 
   check(rec->count() == 16, "ring recorder filled to capacity (FR-026)");
-  check(allocations.load() == 0,
-        "sampling performed zero heap allocations (FR-026)");
+  {
+    sg::test::RdctCase cRecorderNoAllocation(
+        "counters_noalloc_test", "recorder.no_allocation", rdctFailures);
+    check(allocations.load() == 0,
+          "sampling performed zero heap allocations (FR-026)");
+  }
 
   // The counter covers every replaceable form, so arm it and take one
   // allocation of each form that is not the plain one: three

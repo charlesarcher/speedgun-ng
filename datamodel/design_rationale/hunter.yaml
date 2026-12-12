@@ -1,0 +1,14 @@
+rationale:
+- id: DR-HUNTER-001
+  title: Family stages with a stored baseline
+  rationale: Hunter plans stages over event families and ranks whole families, then
+    applies the stored norm and sensitivity stamps. We rejected ranking individual
+    event codes and rerunning the search per metric. Family grouping keeps the candidate
+    set small enough for one pass, and the stored baseline keeps a noisy event from
+    claiming a rank on one run.
+  enforced_by:
+    requirements:
+    - SG-BLK-HUNT-001
+    - SG-PROG-HUNT-001
+  citations:
+  - datamodel/requirements/

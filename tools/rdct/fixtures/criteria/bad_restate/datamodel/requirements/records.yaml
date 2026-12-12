@@ -1,0 +1,10 @@
+metadata:
+  product: SG
+  category: test
+  version: 1.0.0
+  last_updated: '2026-12-08'
+requirements:
+- id: SG-TEST-ALPHA-001
+  verification:
+    criteria: "The system shall run a benchmark and print a result."
+  statement: "The system shall run a benchmark and print a result."

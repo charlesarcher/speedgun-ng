@@ -1,0 +1,6 @@
+shared:
+- case: case:alpha_test::one
+  records:
+  - SG-TEST-SHARE-001
+  - SG-TEST-SHARE-002
+  justification: "Both records use the same case."

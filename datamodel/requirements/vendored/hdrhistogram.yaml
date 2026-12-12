@@ -1,0 +1,581 @@
+metadata:
+  product: SG
+  category: hdrhistogram
+  version: 1.0.0
+  last_updated: '2026-12-06'
+requirements:
+- id: SG-VND-HDRHISTOGRAM-003
+  tier: microarchitecture
+  area: vendored
+  component: hdrhistogram
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall abort with a message naming the submodule init command when either vendored
+    directory is empty.
+  verification:
+    method: test
+    criteria: Given a message naming the submodule init command. The check confirms the build names the
+      git submodule update command for an empty vendored tree.
+    deciding: case:vendored_cases::vendored.hdrhistogram.empty.1
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hdrhistogram.empty.1
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HDRHISTOGRAM-UC-001
+    - SG-VND-HDRHISTOGRAM-UC-002
+    - SG-VND-HDRHISTOGRAM-UC-003
+- id: SG-VND-HDRHISTOGRAM-004
+  tier: microarchitecture
+  area: vendored
+  component: hdrhistogram
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall verify by compile-time assertion that both vendored HdrHistogram_c and zlib
+    report their pinned versions, naming any mismatch.
+  verification:
+    method: test
+    criteria: Given the pinned HdrHistogram_c and zlib versions. The check confirms the checked file contains
+      static_assert or an include of hdrhistogram_c.
+    deciding: case:vendored_cases::vendored.hdrhistogram.gate.1
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hdrhistogram.gate.1
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HDRHISTOGRAM-UC-001
+    - SG-VND-HDRHISTOGRAM-UC-002
+    - SG-VND-HDRHISTOGRAM-UC-003
+- id: SG-VND-HDRHISTOGRAM-005
+  tier: microarchitecture
+  area: vendored
+  component: hdrhistogram
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall never consult a system HdrHistogram_c through find_package, pkg_check_modules,
+    or any equivalent or fallback path.
+  verification:
+    method: test
+    criteria: Given a system HdrHistogram_c. The check confirms the CMake files name no find_package(hdrhistogram_c)
+      or pkg_check_modules(hdrhistogram_c).
+    deciding: case:vendored_cases::vendored.hdrhistogram.system.1
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hdrhistogram.system.1
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HDRHISTOGRAM-UC-001
+    - SG-VND-HDRHISTOGRAM-UC-002
+    - SG-VND-HDRHISTOGRAM-UC-003
+- id: SG-VND-HDRHISTOGRAM-006
+  tier: microarchitecture
+  area: vendored
+  component: hdrhistogram
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall keep the vendored HdrHistogram_c and zlib license files in-tree and
+    ship them with source distributions.
+  verification:
+    method: test
+    criteria: The vendored license file the checked file stands in the source tree and ships with it.
+    deciding: case:vendored_cases::vendored.hdrhistogram.license.1
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hdrhistogram.license.1
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HDRHISTOGRAM-UC-001
+    - SG-VND-HDRHISTOGRAM-UC-002
+    - SG-VND-HDRHISTOGRAM-UC-003
+- id: SG-VND-HDRHISTOGRAM-007
+  tier: microarchitecture
+  area: vendored
+  component: hdrhistogram
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall document one re-pinning section per vendored dependency.
+  verification:
+    method: test
+    criteria: Given one re-pinning section per vendored dependency. The check confirms the checked file
+      carries the hdrhistogram_c re-pin section with its checkout command and version bump. The check
+      reports the observed output value for repository shall document pinning.
+    deciding: case:vendored_cases::vendored.hdrhistogram.docs.1
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hdrhistogram.docs.1
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HDRHISTOGRAM-UC-001
+    - SG-VND-HDRHISTOGRAM-UC-002
+    - SG-VND-HDRHISTOGRAM-UC-003
+- id: SG-VND-HDRHISTOGRAM-008
+  tier: microarchitecture
+  area: vendored
+  component: hdrhistogram
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall compile HdrHistogram_c into a static archive linked privately into the speedgun-ng
+    library, with the wrapper unit referencing one symbol.
+  verification:
+    method: test
+    criteria: The symbol proof exits zero and finds no hdrhistogram_c symbol in the installed library.
+    deciding: case:vendored_cases::vendored.hdrhistogram.symbol.1
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hdrhistogram.symbol.1
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HDRHISTOGRAM-UC-001
+    - SG-VND-HDRHISTOGRAM-UC-002
+    - SG-VND-HDRHISTOGRAM-UC-003
+- id: SG-VND-HDRHISTOGRAM-009
+  tier: microarchitecture
+  area: vendored
+  component: hdrhistogram
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall keep every existing Linux job green with submodules fetched and also build
+    on macOS.
+  verification:
+    method: test
+    criteria: Given every existing Linux job green. The check confirms github/workflows/ci.yml declares
+      submodules true or recursive. The check reports the observed output value for build shall every
+      existing.
+    deciding: case:vendored_cases::vendored.hdrhistogram.ci.1
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hdrhistogram.ci.1
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HDRHISTOGRAM-UC-001
+    - SG-VND-HDRHISTOGRAM-UC-002
+    - SG-VND-HDRHISTOGRAM-UC-003
+- id: SG-VND-HDRHISTOGRAM-010
+  tier: microarchitecture
+  area: vendored
+  component: hdrhistogram
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall initialize submodules in CI checkout and exclude the vendored HdrHistogram_c
+    and zlib paths from lint, cppcheck, spell-check, and coverage.
+  verification:
+    method: test
+    criteria: Given initialize submodules CI checkout exclude vendored HdrHistogram_c zlib. The check
+      confirms github/workflows/ci.yml declares submodules true or recursive. The check reports the observed
+      output value for build shall initialize submodules.
+    deciding: case:vendored_cases::vendored.hdrhistogram.ci.2
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hdrhistogram.ci.2
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HDRHISTOGRAM-UC-001
+    - SG-VND-HDRHISTOGRAM-UC-002
+    - SG-VND-HDRHISTOGRAM-UC-003
+- id: SG-VND-HDRHISTOGRAM-011
+  tier: microarchitecture
+  area: vendored
+  component: hdrhistogram
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall exclude the vendored HdrHistogram_c and zlib archives from sanitizer instrumentation,
+    consistently across every Linux job.
+  verification:
+    method: test
+    criteria: Given the vendored HdrHistogram_c. The check confirms github/workflows/ci.yml declares submodules
+      true or recursive. The check reports the observed output value for build shall exclude vendored.
+    deciding: case:vendored_cases::vendored.hdrhistogram.ci.3
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hdrhistogram.ci.3
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HDRHISTOGRAM-UC-001
+    - SG-VND-HDRHISTOGRAM-UC-002
+    - SG-VND-HDRHISTOGRAM-UC-003
+- id: SG-VND-HDRHISTOGRAM-012
+  tier: microarchitecture
+  area: vendored
+  component: hdrhistogram
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall consume HdrHistogram_c through add_subdirectory with EXCLUDE_FROM_ALL, switching
+    off shared, test, example, and install options while keeping logging enabled.
+  verification:
+    method: test
+    criteria: The submodule pin case reads external/hdrhistogram_c and expects commit 18c7a324383dded1451d15621cd018b0048057d0
+      at the tracked revision.
+    deciding: case:vendored_cases::vendored.hdrhistogram.pin.3
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hdrhistogram.pin.3
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HDRHISTOGRAM-UC-001
+    - SG-VND-HDRHISTOGRAM-UC-002
+    - SG-VND-HDRHISTOGRAM-UC-003
+- id: SG-VND-HDRHISTOGRAM-013
+  tier: microarchitecture
+  area: vendored
+  component: hdrhistogram
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall suppress every remaining vendored install rule, so no vendored tree installs
+    into CMAKE_INSTALL_PREFIX or adds an exported target.
+  verification:
+    method: test
+    criteria: The purity scan exits zero and reports no project header reached through external/hdrhistogram_c.
+    deciding: case:vendored_cases::vendored.hdrhistogram.purity.1
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hdrhistogram.purity.1
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HDRHISTOGRAM-UC-001
+    - SG-VND-HDRHISTOGRAM-UC-002
+    - SG-VND-HDRHISTOGRAM-UC-003
+- id: SG-VND-HDRHISTOGRAM-014
+  tier: microarchitecture
+  area: vendored
+  component: hdrhistogram
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall keep both submodule directories pristine by configuring and building HdrHistogram_c
+    and zlib out of tree.
+  verification:
+    method: test
+    criteria: Given both HdrHistogram_c and zlib submodule directories. The check confirms the checked
+      file contains static_assert or an include of hdrhistogram_c.
+    deciding: case:vendored_cases::vendored.hdrhistogram.gate.2
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hdrhistogram.gate.2
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HDRHISTOGRAM-UC-001
+    - SG-VND-HDRHISTOGRAM-UC-002
+    - SG-VND-HDRHISTOGRAM-UC-003
+- id: SG-VND-HDRHISTOGRAM-015
+  tier: microarchitecture
+  area: vendored
+  component: hdrhistogram
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall link HdrHistogram_c and zlib on Linux and macOS unconditionally.
+  verification:
+    method: test
+    criteria: Given link HdrHistogram_c zlib Linux macOS unconditionally. The check confirms the checked
+      file carries vendored_archive_merge for hdrhistogram_c. The check reports the observed output value
+      for build shall HdrHistogram Linux.
+    deciding: case:vendored_cases::vendored.hdrhistogram.link.1
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hdrhistogram.link.1
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HDRHISTOGRAM-UC-001
+    - SG-VND-HDRHISTOGRAM-UC-002
+    - SG-VND-HDRHISTOGRAM-UC-003
+- id: SG-VND-HDRHISTOGRAM-016
+  tier: microarchitecture
+  area: vendored
+  component: hdrhistogram
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall keep HdrHistogram_c and zlib headers out of public headers, including
+    them only from source translation units through the internal wrapper.
+  verification:
+    method: test
+    criteria: Given HdrHistogram_c and zlib headers in public headers. The check confirms the hdrhistogram_c
+      purity scan exits 0 and finds no project header through external/hdrhistogram_c.
+    deciding: case:vendored_cases::vendored.hdrhistogram.purity.2
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hdrhistogram.purity.2
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HDRHISTOGRAM-UC-001
+    - SG-VND-HDRHISTOGRAM-UC-002
+    - SG-VND-HDRHISTOGRAM-UC-003
+- id: SG-VND-HDRHISTOGRAM-017
+  tier: microarchitecture
+  area: vendored
+  component: hdrhistogram
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The build shall install zero HdrHistogram_c files: headers, archives, shared objects, CMake
+    package files, config files, and pkg-config files.'
+  verification:
+    method: test
+    criteria: 'Given install zero HdrHistogram_c files: headers archives shared objects. The check confirms
+      the hdrhistogram_c purity scan exits 0 and finds no project header through external/hdrhistogram_c.'
+    deciding: case:vendored_cases::vendored.hdrhistogram.purity.3
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hdrhistogram.purity.3
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HDRHISTOGRAM-UC-001
+    - SG-VND-HDRHISTOGRAM-UC-002
+    - SG-VND-HDRHISTOGRAM-UC-003
+- id: SG-VND-HDRHISTOGRAM-018
+  tier: microarchitecture
+  area: vendored
+  component: hdrhistogram
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall install CMake config and target files with zero HdrHistogram_c references,
+    and a shared library with no HdrHistogram_c link entry.
+  verification:
+    method: test
+    criteria: Given install CMake config target files zero HdrHistogram_c references. The check confirms
+      the checked file carries vendored_archive_merge for hdrhistogram_c.
+    deciding: case:vendored_cases::vendored.hdrhistogram.link.2
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hdrhistogram.link.2
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HDRHISTOGRAM-UC-001
+    - SG-VND-HDRHISTOGRAM-UC-002
+    - SG-VND-HDRHISTOGRAM-UC-003
+- id: SG-VND-HDRHISTOGRAM-019
+  tier: microarchitecture
+  area: vendored
+  component: hdrhistogram
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall export zero HdrHistogram_c symbols from the shared library, compiling the
+    vendored objects with hidden visibility.
+  verification:
+    method: test
+    criteria: Given export zero HdrHistogram_c symbols shared compiling vendored objects. The check confirms
+      github/workflows/ci.yml declares submodules true or recursive. The check reports the observed output
+      value for build shall export HdrHistogram.
+    deciding: case:vendored_cases::vendored.hdrhistogram.ci.4
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hdrhistogram.ci.4
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HDRHISTOGRAM-UC-001
+    - SG-VND-HDRHISTOGRAM-UC-002
+    - SG-VND-HDRHISTOGRAM-UC-003
+- id: SG-VND-HDRHISTOGRAM-020
+  tier: microarchitecture
+  area: vendored
+  component: hdrhistogram
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall prove HdrHistogram_c privacy with a downstream consumer test that configures,
+    builds, and runs against the installed speedgun-ng.
+  verification:
+    method: test
+    criteria: Given a downstream consumer test. The check confirms the checked file contains static_assert
+      or an include of hdrhistogram_c.
+    deciding: case:vendored_cases::vendored.hdrhistogram.gate.3
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hdrhistogram.gate.3
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HDRHISTOGRAM-UC-001
+    - SG-VND-HDRHISTOGRAM-UC-002
+    - SG-VND-HDRHISTOGRAM-UC-003
+- id: SG-VND-HDRHISTOGRAM-021
+  tier: microarchitecture
+  area: vendored
+  component: hdrhistogram
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall flag any exported symbol whose name starts with hdr_ in the shared-build
+    symbol audit.
+  verification:
+    method: test
+    criteria: Given flag any exported symbol whose name starts hdr_. The check confirms the hdrhistogram_c
+      purity scan exits 0 and finds no project header through external/hdrhistogram_c.
+    deciding: case:vendored_cases::vendored.hdrhistogram.purity.4
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hdrhistogram.purity.4
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HDRHISTOGRAM-UC-001
+    - SG-VND-HDRHISTOGRAM-UC-002
+    - SG-VND-HDRHISTOGRAM-UC-003
+- id: SG-VND-HDRHISTOGRAM-022
+  tier: microarchitecture
+  area: vendored
+  component: hdrhistogram
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall resolve no zlib from the host, linking only the vendored pinned zlib and
+    naming no system zlib in installed artifacts.
+  verification:
+    method: test
+    criteria: Given no zlib. The check confirms the CMake files name no find_package(hdrhistogram_c) or
+      pkg_check_modules(hdrhistogram_c).
+    deciding: case:vendored_cases::vendored.hdrhistogram.system.2
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hdrhistogram.system.2
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HDRHISTOGRAM-UC-001
+    - SG-VND-HDRHISTOGRAM-UC-002
+    - SG-VND-HDRHISTOGRAM-UC-003
+- id: SG-VND-HDRHISTOGRAM-023
+  tier: microarchitecture
+  area: vendored
+  component: hdrhistogram
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall use the pinned HdrHistogram source without network access.
+  verification:
+    method: test
+    criteria: Given the pinned HdrHistogram source. The check confirms the checked file contains static_assert
+      or an include of hdrhistogram_c.
+    deciding: case:vendored_cases::vendored.hdrhistogram.gate.4
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hdrhistogram.gate.4
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HDRHISTOGRAM-UC-001
+    - SG-VND-HDRHISTOGRAM-UC-002
+    - SG-VND-HDRHISTOGRAM-UC-003
+- id: SG-VND-HDRHISTOGRAM-024
+  tier: microarchitecture
+  area: vendored
+  component: hdrhistogram
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall compile the vendored zlib objects with hidden visibility, so no inflate,
+    deflate, compress, or uncompress symbol appears in a shared build.
+  verification:
+    method: test
+    criteria: Given the vendored zlib objects. The check confirms the hdrhistogram_c symbol proof exits
+      0 and finds no exported hdrhistogram_c symbol in the installed library.
+    deciding: case:vendored_cases::vendored.hdrhistogram.symbol.2
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hdrhistogram.symbol.2
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HDRHISTOGRAM-UC-001
+    - SG-VND-HDRHISTOGRAM-UC-002
+    - SG-VND-HDRHISTOGRAM-UC-003
+- id: SG-VND-HDRHISTOGRAM-001
+  tier: microarchitecture
+  area: vendored
+  component: hdrhistogram
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall carry the HdrHistogram_c sources as a git submodule at external/hdrhistogram_c,
+    recording the pinned commit.
+  verification:
+    method: test
+    criteria: Given the HdrHistogram_c sources. The check confirms git ls-tree HEAD reports the pinned
+      commit for external/hdrhistogram_c and external/zlib.
+    deciding: case:vendored_cases::vendored.hdrhistogram.pin.1
+  relationships:
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HDRHISTOGRAM-UC-001
+    - SG-VND-HDRHISTOGRAM-UC-002
+    - SG-VND-HDRHISTOGRAM-UC-003
+    verified_by:
+    - case:vendored_cases::vendored.hdrhistogram.pin.1
+- id: SG-VND-HDRHISTOGRAM-002
+  tier: microarchitecture
+  area: vendored
+  component: hdrhistogram
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall carry the zlib sources as a git submodule at external/zlib, recording
+    the pinned commit.
+  verification:
+    method: test
+    criteria: Given the zlib sources. The check confirms git ls-tree HEAD reports the pinned commit for
+      external/hdrhistogram_c and external/zlib.
+    deciding: case:vendored_cases::vendored.hdrhistogram.pin.2
+  relationships:
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HDRHISTOGRAM-UC-001
+    - SG-VND-HDRHISTOGRAM-UC-002
+    - SG-VND-HDRHISTOGRAM-UC-003
+    verified_by:
+    - case:vendored_cases::vendored.hdrhistogram.pin.2

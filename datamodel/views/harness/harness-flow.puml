@@ -1,0 +1,26 @@
+@startuml
+!include ../../puml_lib/styles/style.puml
+' Source: source/harness/runner.cpp
+title harness flow
+participant "registry()" as REG ' Code: source/harness/registry.cpp
+participant "Runner::run" as RUN ' Code: source/harness/runner.cpp
+participant "State" as STATE ' Code: include/speedgun-ng/benchmark.hpp
+participant "State::openWindow" as OPEN ' Code: include/speedgun-ng/benchmark.hpp
+participant "State::takeChunkSample" as CHUNK ' Code: include/speedgun-ng/benchmark.hpp
+participant "State::pauseTiming" as PAUSE ' Code: include/speedgun-ng/benchmark.hpp
+participant "State::resumeTiming" as RESUME ' Code: include/speedgun-ng/benchmark.hpp
+participant "State::takeExitSample" as EXIT ' Code: include/speedgun-ng/benchmark.hpp
+participant "printResult" as PRINT ' Code: source/harness/report.cpp
+participant "writeReport" as WRITE ' Code: source/harness/json_report.cpp
+participant "compareReports" as COMPARE ' Code: source/harness/compare.cpp
+REG -> RUN : ordered benchmark entries
+RUN -> STATE : one state per instance
+STATE -> OPEN : open the measured window
+OPEN -> CHUNK : sample each chunk
+CHUNK -> PAUSE : a scoped pause request
+PAUSE -> RESUME : close the pause pair
+RESUME -> EXIT : take the exit sample
+EXIT -> PRINT : render result rows
+EXIT -> WRITE : write the JSON document
+PRINT -> COMPARE : compare two reports
+@enduml

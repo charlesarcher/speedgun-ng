@@ -588,11 +588,13 @@ auto scenarioSpinWait() -> int
   installEntryRecord();
   const sg::ContextPolicy policy {.waitMode = sg::WaitMode::SPIN,
                                   .placement = sg::PlacementSlot::noPin()};
-  sg::ExecutionContext context {policy};
+  // The context starts its thread at construction, so the node and its item
+  // stand before that start and the thread creation orders every read of them.
   sg::ContextBarrier barrier {2};
   Observer observer;
   const ArriveItem item {&observer, &barrier};
   sg::WorkNode<ArriveItem> node {item};
+  sg::ExecutionContext context {policy};
   sg::dispatch(context, node);
 
   const Bracket bracket =
@@ -631,14 +633,16 @@ auto scenarioYieldWait() -> int
   installEntryRecord();
   const sg::ContextPolicy policy {.waitMode = sg::WaitMode::YIELD,
                                   .placement = sg::PlacementSlot::noPin()};
-  sg::ExecutionContext context {policy};
-  check(context.policy().waitMode == sg::WaitMode::YIELD,
-        "the participant's own policy names the YIELD wait mode it must wait "
-        "in (FR-007, FR-014)");
+  // The context starts its thread at construction, so the node and its item
+  // stand before that start and the thread creation orders every read of them.
   sg::ContextBarrier barrier {2};
   Observer observer;
   const ArriveItem item {&observer, &barrier};
   sg::WorkNode<ArriveItem> node {item};
+  sg::ExecutionContext context {policy};
+  check(context.policy().waitMode == sg::WaitMode::YIELD,
+        "the participant's own policy names the YIELD wait mode it must wait "
+        "in (FR-007, FR-014)");
   sg::dispatch(context, node);
 
   const Bracket bracket =
@@ -691,10 +695,10 @@ auto scenarioInsideOutside() -> int
   std::atomic<bool> insideArrived {false};
   std::atomic<bool> insideSawContext {false};
   bool outsideSawContext = true;
-  sg::ExecutionContext context;
   const UngatedArriveItem item {
       &legalityBarrier, &insideArrived, &insideSawContext};
   sg::WorkNode<UngatedArriveItem> node {item};
+  sg::ExecutionContext context;
   sg::dispatch(context, node);
   std::thread outside {[&legalityBarrier, &insideArrived, &outsideSawContext]
                        {

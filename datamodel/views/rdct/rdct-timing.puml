@@ -1,0 +1,20 @@
+@startuml
+!include ../../puml_lib/styles/style.puml
+' Ref: cmake/rdct.cmake
+title rdct timing
+participant "cmake/rdct.cmake" as CMAKE ' Code: cmake/rdct.cmake
+participant "rdct_validate.main" as VALID ' Code: tools/rdct/rdct_validate.py
+participant "check_ears.main" as EARS ' Code: tools/rdct/check_ears.py
+participant "rdct_criteria.main" as CRIT ' Code: tools/rdct/rdct_criteria.py
+participant "rdct_design.main" as DESIGN ' Code: tools/rdct/rdct_design.py
+participant "rdct_db.build" as DB ' Code: tools/rdct/rdct_db.py
+participant "rdct coverage" as COVER ' Code: tools/rdct/rdct_coverage.py
+CMAKE -> VALID : configure the schema gate
+VALID -> EARS : one registry read
+EARS -> CRIT : derive the clause set
+CRIT -> DESIGN : check the criteria
+DESIGN -> DB : check the design links
+DB -> COVER : build the database
+COVER -> CMAKE : report the gate result
+note over DB : one gate run over the checked-in store
+@enduml

@@ -1,0 +1,12 @@
+metadata:
+  product: SG
+  category: test
+  version: 1.0.0
+  last_updated: '2026-12-08'
+usecases:
+- id: SG-TEST-ALPHA-UC-001
+  name: Test use case
+  postconditions:
+    success: []
+    failure:
+    - "The benchmark path reports an error."

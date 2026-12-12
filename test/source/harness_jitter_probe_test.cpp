@@ -27,9 +27,12 @@
 
 #include "detail/internal.hpp"
 #include "detail/jitter_probe.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters_fake.hpp"
 #include "speedgun-ng/counters_system.hpp"
+
+static int rdctFailures = 0;
 
 namespace
 {
@@ -820,15 +823,19 @@ auto main() -> int
   // E-05: one per-cpu state carries the pre-sized buffer of gapCount
   // 16-byte records, and the stop flag reads false (E-04, E-05). The
   // cpu index is synthetic data; no pin happens here (FR-040).
-  sg::detail::ProbeCpuState state;
-  state.cpu = 3;
-  state.buffer.resize(sg::kDefaultGapCount);
-  check(state.buffer.size() == sg::kDefaultGapCount,
-        "the buffer pre-sizes to gapCount records (E-05, FR-009)");
-  check(sizeof(sg::detail::GapRecord) == 16,
-        "each record stands 16 bytes (E-04)");
-  check(!state.stop.load(),
-        "the stop flag stands readable and false (E-05, FR-005)");
+  {
+    sg::test::RdctCase rdctCase1(
+        "harness_jitter_probe_test", "jitter.buffer_pre_size", rdctFailures);
+    sg::detail::ProbeCpuState state;
+    state.cpu = 3;
+    state.buffer.resize(sg::kDefaultGapCount);
+    check(state.buffer.size() == sg::kDefaultGapCount,
+          "the buffer pre-sizes to gapCount records (E-05, FR-009)");
+    check(sizeof(sg::detail::GapRecord) == 16,
+          "each record stands 16 bytes (E-04)");
+    check(!state.stop.load(),
+          "the stop flag stands readable and false (E-05, FR-005)");
+  }
 
   // E-06: the window record carries the TSC edges and the indexes that
   // name the attempt (R-04, FR-022).
@@ -1049,29 +1056,34 @@ auto main() -> int
     for (int index = 0; index < 4; ++index) {
       points.push_back(points.back() + 500);  // four gaps of 500
     }
-    runSeries(loopOptions,
-              points,
-              1,
-              1150,
-              [](const auto& states)
-              {
-                const auto& probed = states.at(0);
-                check(probed.kept == 2,
-                      "the buffer keeps its first two gaps (E-05, FR-010)");
-                check(probed.droppedGaps == 2,
-                      "the buffer-full path counts the drops (FR-010)");
-                check(probed.droppedTotalNs == 1000,
-                      "the dropped total keeps (FR-010)");
-                check(probed.droppedMaxNs == 500,
-                      "the dropped max keeps (FR-010)");
-                const auto fold = sg::detail::gapStatsOf(probed);
-                check(fold.gapCount == 2 && fold.minNs == 500
-                          && fold.maxNs == 500 && fold.medianNs == 500
-                          && fold.totalNs == 1000 && fold.p90Ns == 500
-                          && fold.p99Ns == 500 && fold.p999Ns == 500
-                          && fold.p9999Ns == 500 && fold.droppedGaps == 2,
-                      "the fold reads the kept records only (FR-010, D-6)");
-              });
+    runSeries(
+        loopOptions,
+        points,
+        1,
+        1150,
+        [](const auto& states)
+        {
+          const auto& probed = states.at(0);
+          check(probed.kept == 2,
+                "the buffer keeps its first two gaps (E-05, FR-010)");
+          {
+            sg::test::RdctCase cJitterDroppedGaps("harness_jitter_probe_test",
+                                                  "jitter.dropped_gaps",
+                                                  rdctFailures);
+            check(probed.droppedGaps == 2,
+                  "the buffer-full path counts the drops (FR-010)");
+          }
+          check(probed.droppedTotalNs == 1000,
+                "the dropped total keeps (FR-010)");
+          check(probed.droppedMaxNs == 500, "the dropped max keeps (FR-010)");
+          const auto fold = sg::detail::gapStatsOf(probed);
+          check(fold.gapCount == 2 && fold.minNs == 500 && fold.maxNs == 500
+                    && fold.medianNs == 500 && fold.totalNs == 1000
+                    && fold.p90Ns == 500 && fold.p99Ns == 500
+                    && fold.p999Ns == 500 && fold.p9999Ns == 500
+                    && fold.droppedGaps == 2,
+                "the fold reads the kept records only (FR-010, D-6)");
+        });
   }
 
   // FR-002, R-05: the whole-run fold fills the sixteen fields: the

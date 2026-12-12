@@ -418,22 +418,39 @@ auto theResampleStepStandsAtTheMedian() -> void
 
 }  // namespace
 
+// One case name covers the checks of its scenarios, so the helper runs them
+// all and prints one BEGIN and one verdict for the case.
+template<typename... Bodies>
+auto runSpectrum(const char* token, Bodies... bodies) -> void
+{
+  const int before = sg::test::failures;
+  std::printf("RDCT-CASE %s BEGIN\n", token);
+  (bodies(), ...);
+  std::printf("RDCT-CASE %s %s\n",
+              token,
+              sg::test::failures == before ? "PASS" : "FAIL");
+  std::fflush(stdout);
+}
+
 auto main() -> int
 {
-  aPureToneNamesItsPeriod();
-  twoTonesRankStrongestFirst();
-  aConstantSeriesAnswersAnEmptyList();
-  aNonzeroConstantAnswersAnEmptyList();
-  oneSampleAnswersAnEmptyList();
-  theCapReadsEveryPoint();
-  aLongerSeriesDisclosesTheSkippedCount();
-  sixTonesKeepFiveEntries();
-  theMedianStandsOverBinsOneToHalf();
-  aBinBelowTheThresholdStandsDropped();
-  theResampleAveragesEachBin();
-  anEmptyBinTakesThePreviousSample();
-  theTrailingOpenBinTakesItsOwnMean();
-  theResampleStepStandsAtTheMedian();
+  runSpectrum("harness_spectrum_test::spectrum.transform",
+              &aPureToneNamesItsPeriod);
+  runSpectrum("harness_spectrum_test::spectrum.periods",
+              &twoTonesRankStrongestFirst,
+              &aConstantSeriesAnswersAnEmptyList,
+              &aNonzeroConstantAnswersAnEmptyList,
+              &oneSampleAnswersAnEmptyList,
+              &theCapReadsEveryPoint,
+              &aLongerSeriesDisclosesTheSkippedCount,
+              &sixTonesKeepFiveEntries,
+              &theMedianStandsOverBinsOneToHalf,
+              &aBinBelowTheThresholdStandsDropped);
+  runSpectrum("harness_spectrum_test::spectrum.resample",
+              &theResampleAveragesEachBin,
+              &anEmptyBinTakesThePreviousSample,
+              &theTrailingOpenBinTakesItsOwnMean,
+              &theResampleStepStandsAtTheMedian);
   std::printf(sg::test::failures == 0 ? "ok\n" : "%d checks failed\n",
               sg::test::failures);
   return sg::test::failures == 0 ? 0 : 1;

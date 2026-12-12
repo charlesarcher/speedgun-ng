@@ -1,0 +1,24 @@
+@startuml
+!include ../../puml_lib/styles/style.puml
+' Source: source/counters/system.cpp
+title counters block
+class System ' Code: include/speedgun-ng/counters_system.hpp
+class Object ' Code: include/speedgun-ng/counters_system.hpp
+class ProviderIface ' Code: include/speedgun-ng/counters_provider.hpp
+class PmuProvider ' Code: include/speedgun-ng/counters_pmu.hpp
+class FakeProvider ' Code: include/speedgun-ng/counters_fake.hpp
+class PushProvider ' Code: include/speedgun-ng/counters_push.hpp
+class RecorderHandle ' Code: include/speedgun-ng/counters_measurement.hpp
+class Expression ' Code: include/speedgun-ng/counters_measurement.hpp
+class MetricView ' Code: include/speedgun-ng/counters_metrics.hpp
+class TopdownTree ' Code: include/speedgun-ng/counters_topdown.hpp
+System --> Object : enumerate the tree
+Object --> ProviderIface : resolve leaves
+ProviderIface <|-- PmuProvider
+ProviderIface <|-- FakeProvider
+ProviderIface <|-- PushProvider
+System --> RecorderHandle : compile a plan
+RecorderHandle --> Expression : fold the points
+Expression --> MetricView : answer a metric
+Object --> TopdownTree : select a group
+@enduml

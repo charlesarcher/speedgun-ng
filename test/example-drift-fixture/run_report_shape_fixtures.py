@@ -200,7 +200,10 @@ FTQ_RUN = tuple(line.replace("method: fwq", "method: ftq") for line in FWQ_RUN)
 FAILURES: list[str] = []
 
 
-def check(case: str, ok: bool, detail: str = "") -> None:
+def check(case: str, ok: bool, detail: str = "", rdct: tuple[str, ...] = ()) -> None:
+    for token in rdct:
+        print(f"RDCT-CASE {token} BEGIN")
+        print(f"RDCT-CASE {token} {'PASS' if ok else 'FAIL'}")
     if ok:
         print(f"PASS {case}")
         return
@@ -214,7 +217,8 @@ def golden_pairs() -> None:
     other[1] = "iterations=2097152"
     check("a digit-run change folds equal",
           mask(" ".join(digits)) == mask(" ".join(other)),
-          f"{mask(' '.join(digits))!r} against {mask(' '.join(other))!r}")
+          f"{mask(' '.join(digits))!r} against {mask(' '.join(other))!r}",
+          rdct=("report_shape_fixtures::digit_difference",))
 
     spread = STDOUT[1].replace("real  time/iter", "real time/iter")
     check("a whitespace-run change folds equal",
@@ -223,7 +227,8 @@ def golden_pairs() -> None:
 
     renamed = STDOUT[1].replace("real time/iter", "wall time/iter")
     check("a header rename folds different",
-          mask(STDOUT[1]) != mask(renamed), "both folded to the same shape")
+          mask(STDOUT[1]) != mask(renamed), "both folded to the same shape",
+          rdct=("report_shape_fixtures::column_missing_or_renamed",))
 
     wider = STDOUT[1].replace("iterations=1048576", "iterations=10485760")
     check("a width-only change folds equal",
@@ -244,6 +249,11 @@ def golden_pairs() -> None:
     renamed_field = STDOUT[0].replace("build=Release", "built=Release")
     check("a renamed build field folds different",
           mask(STDOUT[0]) != mask(renamed_field), "both folded to the same shape")
+
+    check("a cpu index with no space folds to the spaced form",
+          mask("warning: cpu16 noisePercent 37.03 maxValue 4914")
+          == mask("warning: cpu 16 noisePercent 37.03 maxValue 4914"),
+          "the cpu index kept two shapes")
 
     # The fit column's value is the class the run chose, so a build that measures
     # differently may print another class for the same program.

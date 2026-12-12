@@ -76,11 +76,24 @@
 //                            (specs/023 E-02, FR-025)
 // ============================================================================
 
+// RDCT case declarations for the static gate:
+// RDCT-CASE
+// harness_topdown_report_test::tdreport.agaterulewithnonodetoreadanswersoneline
+// RDCT-CASE
+// harness_topdown_report_test::tdreport.arunwithouttheoptionwritesnokey
+// RDCT-CASE harness_topdown_report_test::tdreport.thegatereadsonenodeofeachtree
+// RDCT-CASE
+// harness_topdown_report_test::tdreport.therecordcarriesrefusedrowsandnamesanunsupportedhost
+// RDCT-CASE harness_topdown_report_test::tdreport.therecordroundtrips
+// RDCT-CASE
+// harness_topdown_report_test::tdreport.thewrittentreepassestheschemawiththekeyafterhunt
+
 #include <array>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <initializer_list>
 #include <limits>
 #include <optional>
@@ -96,6 +109,7 @@
 #include "detail/internal.hpp"
 #include "detail/json_fixture.hpp"
 #include "detail/json_report.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters_core.hpp"
 #include "speedgun-ng/counters_topdown.hpp"
@@ -690,8 +704,8 @@ auto theRecordRoundTrips() -> void
   result.topdown = want;
   const auto text = writeDocument(kTreeDocument, result);
   check(text.find("\"topdown\":{") != std::string::npos,
-        "the entry of a run that carries a record writes the topdown object"
-        " (FR-032)");
+        "the entry of a run that carries a record writes the topdown object "
+        "(FR-032)");
 
   const auto got = loadedRecord(kTreeDocument);
   const auto difference = recordDifference(got, want);
@@ -705,22 +719,22 @@ auto theRecordRoundTrips() -> void
             && got.files[0].manifestHash
                 == "0a1b2c3d4e5f60718293a4b5c6d7e8f901234567",
         "the first file entry keeps its name and its manifest_hash pair "
-        "(FR-015," " FR-032)");
+        "(FR-015, FR-032)");
   check(got.files[1].name == "fetch_and_execution_metrics.json"
             && got.files[1].manifestHash
-                   == "f9e8d7c6b5a4938271605f4e3d2c1b0a98765432",
-        "the second file entry keeps its name and its manifest_hash pair"
-        " (FR-015, FR-032)");
+                == "f9e8d7c6b5a4938271605f4e3d2c1b0a98765432",
+        "the second file entry keeps its name and its manifest_hash pair "
+        "(FR-015, FR-032)");
   check(got.askedLevel == kAskedLevel && got.level == kShownLevel,
-        "the level the run asked for and the level the table holds both read"
-        " back (FR-020, FR-032)");
+        "the level the run asked for and the level the table holds both read "
+        "back (FR-020, FR-032)");
   check(got.nodes[kLevelTwoChild].parent == "backend_bound"
             && got.nodes[kLevelTwoChild].level == 2,
         "a level-2 node reads back with its parent and its own level (FR-032)");
   check(!got.nodes[kLevelTwoGap].value.has_value()
             && got.nodes[kLevelTwoGap].availability == Availability::GAP,
-        "a gap node reads back with no value and the gap availability (FR-030,"
-        " FR-032)");
+        "a gap node reads back with no value and the gap availability (FR-030, "
+        "FR-032)");
   check(got.nodes[kBackendBound].threshold == "> 20 %"
             && got.nodes[kBadSpeculation].threshold.empty(),
         "the threshold text of each row reads back unchanged (FR-017, FR-032)");
@@ -730,11 +744,11 @@ auto theRecordRoundTrips() -> void
       "the refused row reads back with its kind word and its reason (FR-033)");
   check(text.find("\"value\":52.5") != std::string::npos
             && text.find("\"value\":null") != std::string::npos,
-        "the writer spells a counted value as a number and a gap as null"
-        " (FR-030, FR-032)");
+        "the writer spells a counted value as a number and a gap as null "
+        "(FR-030, FR-032)");
   check(text.find("\"availability\":\"GAP\"") != std::string::npos,
-        "the writer spells the availability with the standing word of the"
-        " counter columns (FR-030)");
+        "the writer spells the availability with the standing word of the "
+        "counter columns (FR-030)");
 
   const auto plain = unsupportedRecord();
   auto refused = makeResult("bmTopdownUnsupported");
@@ -744,13 +758,13 @@ auto theRecordRoundTrips() -> void
             && unsupportedText.find("\"files\":[]") != std::string::npos
             && unsupportedText.find("\"nodes\":[]") != std::string::npos
             && unsupportedText.find("\"refused\":[]") != std::string::npos,
-        "an unsupported host writes the key with its reason and three empty"
-        " arrays (FR-033, D-14)");
+        "an unsupported host writes the key with its reason and three empty "
+        "arrays (FR-033, D-14)");
   const auto back = loadedRecord(kUnsupportedDocument);
-  check(!back.supported && back.reason == plain.reason
-            && back.files.empty() && back.nodes.empty() && back.refused.empty(),
-        "the unsupported record reads back unsupported, with its reason and"
-        " empty arrays (FR-033, FR-034)");
+  check(!back.supported && back.reason == plain.reason && back.files.empty()
+            && back.nodes.empty() && back.refused.empty(),
+        "the unsupported record reads back unsupported, with its reason and "
+        "empty arrays (FR-033, FR-034)");
   check(back.askedLevel == kAskedLevel && back.level == 0,
         "the unsupported record keeps the level the run asked for (FR-020)");
 
@@ -764,11 +778,10 @@ auto theRecordRoundTrips() -> void
   const auto refusedRead = sg::loadReport(kWrongKindDocument);
   checked(!refusedRead.has_value()
               && refusedRead.error()
-                         == "/benchmarks/0/topdown: expected an object, found "
-                            "array",
+                  == "/benchmarks/0/topdown: expected an object, found array",
           "a topdown key of the wrong kind names the kind it carries: "
-          + (refusedRead.has_value() ? std::string("it loaded")
-                                     : refusedRead.error()));
+              + (refusedRead.has_value() ? std::string("it loaded")
+                                         : refusedRead.error()));
 }
 
 // T053: a document that holds no topdown key loads, and leaves the member
@@ -777,8 +790,8 @@ auto aDocumentWithoutTheKeyLoads() -> void
 {
   const auto text = writeDocument(kPlainDocument, makeResult("bmTopdownPlain"));
   check(text.find("\"topdown\"") == std::string::npos,
-        "the entry of a run that carries no record writes no topdown key"
-        " (FR-035)");
+        "the entry of a run that carries no record writes no topdown key "
+        "(FR-035)");
   const auto loaded = sg::loadReport(kPlainDocument);
   if (!loaded.has_value()) {
     failed("a document with no topdown key stopped loading: " + loaded.error());
@@ -787,8 +800,8 @@ auto aDocumentWithoutTheKeyLoads() -> void
     failed("the loaded document holds no single entry");
   }
   check(!loaded->results.front().topdown.has_value(),
-        "a document with no topdown key loads with the member disengaged"
-        " (FR-035)");
+        "a document with no topdown key loads with the member disengaged "
+        "(FR-035)");
   const auto clean = sg::detail::checkReport(SG_SCHEMA_PATH, text);
   if (!clean.has_value()) {
     failed("a document with no topdown key disagrees with the schema: "
@@ -830,17 +843,17 @@ auto aRunWithoutTheOptionWritesNoKey() -> void
   const auto value = at + key.size();
   check(tail.substr(value).starts_with("false}]}")
             || tail.substr(value).starts_with("true}]}"),
-        "the entry closes on spreadWarning, so no key stands after it (FR-035,"
-        " SC-06)");
+        "the entry closes on spreadWarning, so no key stands after it (FR-035, "
+        "SC-06)");
   check(text.starts_with("{\"schemaVersion\":\"1.17\""),
-        "the option-less document stamps the minor 1.17, the one difference"
-        " this feature makes to its bytes (FR-035, FR-036,"
-        " specs/046-hunter-topdown FR-023, specs/041-counter-probe FR-051)");
+        "the option-less document stamps the minor 1.17, the one difference "
+        "this feature makes to its bytes (FR-035, FR-036, "
+        "specs/046-hunter-topdown FR-023, specs/041-counter-probe FR-051)");
   const auto clean = sg::detail::checkReport(SG_SCHEMA_PATH, text);
   if (!clean.has_value()) {
-    failed("the document of a run that names no option disagrees with the"
-           " schema: "
-           + clean.error());
+    failed(
+        "the document of a run that names no option disagrees with the schema: "
+        + clean.error());
   }
 }
 
@@ -862,8 +875,8 @@ auto theWrittenTreePassesTheSchemaWithTheKeyAfterHunt() -> void
   const auto huntAt = keyAt(text, "hunt");
   const auto topdownAt = keyAt(text, "topdown");
   checked(spreadAt < huntAt && huntAt < topdownAt,
-          "the entry writes hunt, then topdown, after the last standing key of"
-          " the entry before this feature");
+          "the entry writes hunt, then topdown, after the last standing key of "
+          "the entry before this feature");
   const auto record = objectBody(text, topdownAt);
   const auto recordGap = orderGap(record, kRecordKeys);
   if (!recordGap.empty()) {
@@ -885,23 +898,25 @@ auto theWrittenTreePassesTheSchemaWithTheKeyAfterHunt() -> void
     failed("the refused item order disagrees with the schema: " + refusedGap);
   }
   checked(text.rfind("}}]}") == text.size() - 4,
-          "the topdown object closes the entry, the entry closes the"
-          " benchmarks array, and the array closes the document");
+          "the topdown object closes the entry, the entry closes the "
+          "benchmarks array, and the array closes the document");
 }
 
 // The one line each of the four refusals answers, spelled as the answer table
 // of `contracts/topdown-selection.md` states it. The record carries this text
 // in `reason`, so a later reader of the document learns why the tree stands
 // absent (FR-033, FR-040, SC-04).
-constexpr std::string_view kUnknownVendorReason {
-    "topdown: NoSuchVendorXXXXX family 999 model 999: no vendored table "
-    "carries " "this vendor"};
+constexpr std::
+    string_view
+        kUnknownVendorReason {
+            "topdown: NoSuchVendorXXXXX family 999 model 999: no vendored "
+            "table " "carries this vendor"};
 constexpr std::string_view kArmReason {
     "topdown: Arm 0x410fd490: no Arm table is vendored"};
 constexpr std::string_view kHybridReason {
     "topdown: GenuineIntel family 6 model 151 stepping 2: the selected table "
-    "'arch/x86/alderlake/' publishes rows for two core scopes, and this feature "
-    "makes no claim for a hybrid part"};
+    "'arch/x86/alderlake/' publishes rows for two core scopes, and this "
+    "feature makes no claim for a hybrid part"};
 constexpr std::string_view kNoRowsReason {
     "topdown: AuthenticAMD family 25 model 15: the selected table "
     "'arch/x86/amdzen3/' holds no row of any top-down group"};
@@ -979,18 +994,18 @@ auto theRecordCarriesRefusedRowsAndNamesAnUnsupportedHost() -> void
   const auto rowGap = orderGap(firstItem(body, "refused"), kRefusedKeys);
   checked(rowGap.empty(),
           "the first refused item carries name, kind and reason in the order "
-          "the" " schema states"
+          "the schema states"
               + rowGap);
   checked(body.find("\"name\":\"topdown.intel.frontend_l1_bound\"")
-              != std::string_view::npos
+                  != std::string_view::npos
               && body.find("\"kind\":\"UNRESOLVED\"") != std::string_view::npos
               && body.find("\"name\":\"topdown.intel.bad_arity\"")
-                     != std::string_view::npos
+                  != std::string_view::npos
               && body.find("\"kind\":\"MALFORMED\"") != std::string_view::npos
               && body.find("the row names a metric no other row")
-                     != std::string_view::npos
+                  != std::string_view::npos
               && body.find("a helper call of two arguments")
-                     != std::string_view::npos,
+                  != std::string_view::npos,
           "the refused array carries the name, the UPPER SNAKE kind and the "
           "reason of each row of the record (FR-033)");
   const auto refusedRows = loadedRecord(kRefusedRowsDocument);
@@ -1021,8 +1036,7 @@ auto theRecordCarriesRefusedRowsAndNamesAnUnsupportedHost() -> void
                 && record.files.empty() && record.directory.empty()
                 && record.level == 0,
             std::string {"the record of "} + item.what
-                + " carries no node, no refused row, no file and no directory "
-                  "(FR-033)");
+                + " carries no node, no refused row, no file and no directory (FR-033)");
 
     const auto hostText = writeDocument(kNoSourceDocument, run.result);
     const auto reasonKey = "\"reason\":\"" + std::string {item.reason} + "\"";
@@ -1031,12 +1045,10 @@ auto theRecordCarriesRefusedRowsAndNamesAnUnsupportedHost() -> void
                 && hostText.find("\"nodes\":[]") != std::string::npos
                 && hostText.find("\"refused\":[]") != std::string::npos,
             std::string {"the document of "} + item.what
-                + " writes supported false, its reason and two empty arrays "
-                  "(FR-033, FR-034)");
+                + " writes supported false, its reason and two empty arrays (FR-033, FR-034)");
     checked(hostText.find("\"files\":[]") != std::string::npos,
             std::string {"the document of "} + item.what
-                + " names no contributing file either, the third array the "
-                  "record's invariant closes (FR-033)");
+                + " names no contributing file either, the third array the record's invariant closes (FR-033)");
     const auto hostClean = sg::detail::checkReport(SG_SCHEMA_PATH, hostText);
     if (!hostClean.has_value()) {
       failed(std::string {"the document of "} + item.what
@@ -1047,8 +1059,7 @@ auto theRecordCarriesRefusedRowsAndNamesAnUnsupportedHost() -> void
                 && back.nodes.empty()
                 && back.refused.empty() && back.files.empty(),
             std::string {"the document of "} + item.what
-                + " reads back unsupported with its reason and its empty arrays "
-                  "(FR-034)");
+                + " reads back unsupported with its reason and its empty arrays (FR-034)");
   }
 }
 
@@ -1152,15 +1163,15 @@ auto theGateReadsOneNodeOfEachTree() -> void
                kGateLevelOneBaseline,
                kGateLevelOneContender,
                sg::CompareState::REGRESSED,
-               "the level-1 rule reads backend_bound in both reports, and the"
-               " fall past its bound answers REGRESSED (FR-037, SC-13)");
+               "the level-1 rule reads backend_bound in both reports, and the "
+               "fall past its bound answers REGRESSED (FR-037, SC-13)");
   checkGateRow(answer->entries[1],
                kLevelTwoRule,
                kGateLevelTwoBaseline,
                kGateLevelTwoContender,
                sg::CompareState::OK,
-               "the dotted rule reads the deeper node in both reports, and the"
-               " rise inside its bound answers OK (FR-037, SC-13)");
+               "the dotted rule reads the deeper node in both reports, and the "
+               "rise inside its bound answers OK (FR-037, SC-13)");
   check(!answer->passed,
         "the row that regressed moves the verdict of the pair (FR-037)");
 }
@@ -1197,12 +1208,12 @@ auto aGateRuleWithNoNodeToReadAnswersOneLine() -> void
 
   const auto [baseline, treeless] =
       gatePair(kGateBaselineDocument, kGateTreelessDocument);
-  checkGateFault(baseline,
-                 treeless,
-                 kLevelOneRule,
-                 missingText(kLevelOneRule, kLevelOneValue, "contender"),
-                 "a contender with no topdown object stops the comparison"
-                 " (FR-039, D-14)");
+  checkGateFault(
+      baseline,
+      treeless,
+      kLevelOneRule,
+      missingText(kLevelOneRule, kLevelOneValue, "contender"),
+      "a contender with no topdown object stops the comparison (FR-039, D-14)");
 
   const auto [plain, contender] =
       gatePair(kGateTreelessDocument, kGateBaselineDocument);
@@ -1210,8 +1221,8 @@ auto aGateRuleWithNoNodeToReadAnswersOneLine() -> void
                  contender,
                  kLevelOneRule,
                  missingText(kLevelOneRule, kLevelOneValue, "baseline"),
-                 "a baseline written without the option stops the comparison"
-                 " naming the baseline report (FR-035, FR-039)");
+                 "a baseline written without the option stops the comparison "
+                 "naming the baseline report (FR-035, FR-039)");
 
   const auto [whole, gapped] =
       gatePair(kGateBaselineDocument, kGateGapDocument);
@@ -1219,8 +1230,8 @@ auto aGateRuleWithNoNodeToReadAnswersOneLine() -> void
                  gapped,
                  kLevelOneRule,
                  missingText(kLevelOneRule, kLevelOneValue, "contender"),
-                 "a node the merge left as a gap stops the comparison naming"
-                 " the contender report (FR-030, FR-038)");
+                 "a node the merge left as a gap stops the comparison naming "
+                 "the contender report (FR-030, FR-038)");
 }
 
 // One scenario of the suite with the name the verdict line prints.
@@ -1300,8 +1311,8 @@ auto metricPositionsNameColumnsAnswersEachArm() -> void
   check(sg::detail::metricPositionsNameColumns({0, 1}, result),
         "two positions naming the two labels of the run answer true");
   check(!sg::detail::metricPositionsNameColumns({0, 2}, result),
-        "a position standing past the last label of the run answers false"
-        " (E-17)");
+        "a position standing past the last label of the run answers false "
+        "(E-17)");
 }
 
 // The second bound reads its answer through `rowsHoldOneEntryPerLabel`. Each of
@@ -1309,17 +1320,16 @@ auto metricPositionsNameColumnsAnswersEachArm() -> void
 // count arm answers twice (FR-032, specs/021 FR-010, FR-023).
 auto rowsHoldOneEntryPerLabelAnswersEachArm() -> void
 {
-  check(sg::detail::rowsHoldOneEntryPerLabel({rowAtWidths(0, 0, 0)},
-                                             kStripLabels,
-                                             kStripGridWidth),
-        "a row that carries no metric value, no statistic and no grid answers"
-        " true (specs/021 FR-023)");
+  check(sg::detail::rowsHoldOneEntryPerLabel(
+            {rowAtWidths(0, 0, 0)}, kStripLabels, kStripGridWidth),
+        "a row that carries no metric value, no statistic and no grid answers "
+        "true (specs/021 FR-023)");
   check(sg::detail::rowsHoldOneEntryPerLabel(
             {rowAtWidths(kStripLabels, kStripLabels, kStripGridWidth)},
             kStripLabels,
             kStripGridWidth),
-        "a row at the two labels and at the grid width of the two time slots"
-        " answers true");
+        "a row at the two labels and at the grid width of the two time slots "
+        "answers true");
   check(!sg::detail::rowsHoldOneEntryPerLabel(
             {rowAtWidths(kStripLabels + 1, kStripLabels, kStripGridWidth)},
             kStripLabels,
@@ -1336,13 +1346,13 @@ auto rowsHoldOneEntryPerLabelAnswersEachArm() -> void
             kStripGridWidth),
         "a percentile grid of another count answers false");
   check(!sg::detail::rowsHoldOneEntryPerLabel(
-             {rowAtWidths(kStripLabels, kStripLabels, kStripGridWidth),
-              rowAtWidths(0, 0, 0),
-              rowAtWidths(0, kStripLabels + 1, 0)},
-             kStripLabels,
-             kStripGridWidth),
-        "the walk over the rows of a run stops at the row whose statistic"
-        " field stands at another count");
+            {rowAtWidths(kStripLabels, kStripLabels, kStripGridWidth),
+             rowAtWidths(0, 0, 0),
+             rowAtWidths(0, kStripLabels + 1, 0)},
+            kStripLabels,
+            kStripGridWidth),
+        "the walk over the rows of a run stops at the row whose statistic "
+        "field stands at another count");
 }
 
 // The retained chunk ledgers of a run answer through `rawColumnsHoldGridWidth`
@@ -1366,17 +1376,18 @@ auto contextColumnsHoldGridWidthAnswersEachArm() -> void
         "a run with no threaded context answers true over no ledger");
   check(sg::detail::contextColumnsHoldGridWidth(
             {{rawAtWidth(0), rawAtWidth(kStripGridWidth)}}, kStripGridWidth),
-        "the empty ledger and the ledger at the grid width of one context"
-        " answer true");
+        "the empty ledger and the ledger at the grid width of one context "
+        "answer true");
   check(!sg::detail::contextColumnsHoldGridWidth(
-             {{rawAtWidth(kStripGridWidth)}, {rawAtWidth(1)}}, kStripGridWidth),
-        "the walk over the contexts of a run stops at the context whose ledger"
-        " stands at another count");
+            {{rawAtWidth(kStripGridWidth)}, {rawAtWidth(1)}}, kStripGridWidth),
+        "the walk over the contexts of a run stops at the context whose ledger "
+        "stands at another count");
 }
 
 struct Scenario
 {
   const char* name;
+  const char* caseName;
   void (*body)();
 };
 
@@ -1412,32 +1423,66 @@ auto runIsolated(const Scenario& scenario) -> bool
 
 auto main() -> int
 {
-  const std::vector<Scenario> scenarios = {
-      {"theRecordRoundTrips", theRecordRoundTrips},
-      {"aDocumentWithoutTheKeyLoads", aDocumentWithoutTheKeyLoads},
-      {"aRunWithoutTheOptionWritesNoKey", aRunWithoutTheOptionWritesNoKey},
+  // clang-format off
+const std::vector<Scenario> scenarios = {
+      {"theRecordRoundTrips",
+       "harness_topdown_report_test::tdreport.therecordroundtrips",
+       theRecordRoundTrips},
+      {"aDocumentWithoutTheKeyLoads", "", aDocumentWithoutTheKeyLoads},
+      {"aRunWithoutTheOptionWritesNoKey",
+       "harness_topdown_report_test::tdreport." "arunwithouttheopti" "onwr" "it"
+                                                                            "es"
+                                                                            "no"
+                                                                            "ke"
+                                                                            "y",
+       aRunWithoutTheOptionWritesNoKey},
       {"theWrittenTreePassesTheSchemaWithTheKeyAfterHunt",
+       "harness_topdown_report_test::tdreport." "thewrittentreepass" "esth" "es"
+                                                                            "ch" "emaw" "iththeke" "yafterhu" "nt",
        theWrittenTreePassesTheSchemaWithTheKeyAfterHunt},
       {"theRecordCarriesRefusedRowsAndNamesAnUnsupportedHost",
+       "harness_topdown_report_test::tdreport." "therecordcarriesre" "fuse" "dr"
+                                                                            "ow" "sand" "namesanu" "nsupport" "edh" "os" "t",
        theRecordCarriesRefusedRowsAndNamesAnUnsupportedHost},
-      {"theGateReadsOneNodeOfEachTree", theGateReadsOneNodeOfEachTree},
+      {"theGateReadsOneNodeOfEachTree",
+       "harness_topdown_report_test::tdreport." "thegatereadsonenod" "eofe" "ac"
+                                                                            "ht"
+                                                                            "re"
+                                                                            "e",
+       theGateReadsOneNodeOfEachTree},
       {"aGateRuleWithNoNodeToReadAnswersOneLine",
+       "harness_topdown_report_test::tdreport." "agaterulewithnonod" "etor" "ea"
+                                                                            "da" "nswe" "rsonelin" "e",
        aGateRuleWithNoNodeToReadAnswersOneLine},
       {"aNonFiniteNodeFigureWritesNoFigure",
+       "",
        aNonFiniteNodeFigureWritesNoFigure},
       {"metricPositionsNameColumnsAnswersEachArm",
+       "",
        metricPositionsNameColumnsAnswersEachArm},
       {"rowsHoldOneEntryPerLabelAnswersEachArm",
+       "",
        rowsHoldOneEntryPerLabelAnswersEachArm},
       {"rawColumnsHoldGridWidthAnswersEachArm",
+       "",
        rawColumnsHoldGridWidthAnswersEachArm},
       {"contextColumnsHoldGridWidthAnswersEachArm",
+       "",
        contextColumnsHoldGridWidthAnswersEachArm},
   };
+  // clang-format on
+
   std::size_t failedScenarios = 0;
   for (const auto& scenario : scenarios) {
+    std::optional<sg::test::RdctCase> cScenario;
+    if (scenario.caseName[0] != '\0') {
+      const char* const caseName = std::strchr(scenario.caseName, ':') + 2;
+      cScenario.emplace(
+          "harness_topdown_report_test", caseName, sg::test::failures);
+    }
     if (!runIsolated(scenario)) {
       ++failedScenarios;
+      ++sg::test::failures;
     }
   }
   if (failedScenarios != 0) {

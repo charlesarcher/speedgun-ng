@@ -127,6 +127,7 @@ PER_CPU_LINE = (
 # each of them stands, and the program owns no shape there.
 NO_CANDIDATES = "precheck candidates: none"
 HOST_CONDITION = (
+    re.compile(r"^warning: cpu # .*$"),
     re.compile(r"^jitter: skipped L# group\(s\) #"),
     re.compile(r"^warning: spinning contexts oversubscribed \(# spin, # cpus\)$"),
     re.compile(r"^jitter: (?:SMI|NMI) count not available$"),
@@ -153,6 +154,8 @@ CPU_WORD = ("tsc", "fwq", "ftq")
 # the key there.
 ABSENT_MARK = "not available"
 ABSENT_TOKEN = "\x00"
+CPU_INDEX = re.compile(r"\bcpu\s*#")
+PINNING_TAIL = re.compile(r"^(pinning candidates:) .*$")
 
 
 def mask(line: str) -> str:
@@ -176,6 +179,8 @@ def mask(line: str) -> str:
     folded = ATTRIBUTION_VALUE.sub(r"\1 # \2", folded)
     folded = SCHEDSTAT_VALUE.sub(r"\1 #, \2 # \3", folded)
     folded = TRACER_FIGURE_VALUE.sub(r"\1 \2: #", folded)
+    folded = PINNING_TAIL.sub(r"\1 #", folded)
+    folded = CPU_INDEX.sub("cpu #", folded)
     # Two field paddings are dropped rather than collapsed: a value wide enough
     # to consume the padding after an equals sign, or after the open paren of the
     # coefficient field of a fit row, prints without it.
@@ -380,6 +385,9 @@ def main(argv: list[str]) -> int:
     findings.extend(compare(block, run.stdout.splitlines()))
     for line in findings:
         print(line)
+    if args.example == "jitter_probe":
+        print("RDCT-CASE report_shape_jitter_sample::sample BEGIN")
+        print("RDCT-CASE report_shape_jitter_sample::sample " + ("FAIL" if findings else "PASS"))
     return 1 if findings else 0
 
 

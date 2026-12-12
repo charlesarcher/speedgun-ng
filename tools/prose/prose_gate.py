@@ -108,6 +108,7 @@ INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
 URL_RE = re.compile(r"(?:https?|ftp)://|www\.")
 PATH_TOKEN_RE = re.compile(r"(?<![\w/.-])((?:[\w.+-]+/)+[\w.+-]*)")
 SHELL_COMMAND_RE = re.compile(r"^\s*\$\s")
+HOME_PATH_RE = re.compile(r"(?:[/]home[/][A-Za-z0-9._-]+/|\$HOME/|[/]Users/)")
 BLOCKQUOTE_RE = re.compile(r"^\s*>")
 # Row 8, markdown only: thematic breaks, table delimiter rows, and bare
 # HTML comment delimiters are markup structure (FR-004, row 8 of the
@@ -891,7 +892,7 @@ def evaluate_unit(
     if (
         INLINE_CODE_RE.search(unit_text)
         or URL_RE.search(unit_text)
-        or path_like(unit_text)
+        or (path_like(unit_text) and not HOME_PATH_RE.search(unit_text))
         or SHELL_COMMAND_RE.match(unit_text)
         or BLOCKQUOTE_RE.match(unit_text)
     ):

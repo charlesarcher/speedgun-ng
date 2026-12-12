@@ -1228,6 +1228,7 @@ struct Case
 {
   const char* name;
   void (*body)(const std::string& self);
+  const char* token;
 };
 
 // The twelve named scenarios: the ten the table of the plan names, then the
@@ -1235,25 +1236,42 @@ struct Case
 auto allCases() -> const std::vector<Case>&
 {
   static const std::vector<Case> kCases {
-      Case {.name = "unknownDeviceRawLine", .body = unknownDeviceRawLine},
-      Case {.name = "wideLeafWidthLine", .body = wideLeafWidthLine},
+      Case {.name = "unknownDeviceRawLine",
+            .body = unknownDeviceRawLine,
+            .token = "harness_raw_events_test::raw.absent_device"},
+      Case {.name = "wideLeafWidthLine",
+            .body = wideLeafWidthLine,
+            .token = "harness_raw_events_test::raw.width"},
       Case {.name = "wideLeafBeatsAbsentDevice",
-            .body = wideLeafBeatsAbsentDevice},
+            .body = wideLeafBeatsAbsentDevice,
+            .token = "harness_raw_events_test::raw.width_before_device"},
       Case {.name = "refusedProbeListedAsLines",
-            .body = refusedProbeListedAsLines},
-      Case {.name = "scopeRefusedRawLine", .body = scopeRefusedRawLine},
+            .body = refusedProbeListedAsLines,
+            .token = "harness_raw_events_test::raw.availability"},
+      Case {.name = "scopeRefusedRawLine",
+            .body = scopeRefusedRawLine,
+            .token = "harness_raw_events_test::raw.scope"},
       Case {.name = "refusedRawEndsRunBeforeMeasurement",
-            .body = refusedRawEndsRunBeforeMeasurement},
+            .body = refusedRawEndsRunBeforeMeasurement,
+            .token = "harness_raw_events_test::raw.run_ends"},
       Case {.name = "duplicateRawAddressTwoColumns",
-            .body = duplicateRawAddressTwoColumns},
+            .body = duplicateRawAddressTwoColumns,
+            .token = "harness_raw_events_test::raw.duplicate"},
       Case {.name = "rawColumnDisclosesEverywhere",
-            .body = rawColumnDisclosesEverywhere},
+            .body = rawColumnDisclosesEverywhere,
+            .token = "harness_raw_events_test::raw.disclosure"},
       Case {.name = "limitLineCountsRawColumn",
-            .body = limitLineCountsRawColumn},
-      Case {.name = "rawRunConsoleAndJson", .body = rawRunConsoleAndJson},
-      Case {.name = "absentPmuPathRawRefusal", .body = absentPmuPathRawRefusal},
+            .body = limitLineCountsRawColumn,
+            .token = "harness_raw_events_test::raw.limit"},
+      Case {.name = "rawRunConsoleAndJson",
+            .body = rawRunConsoleAndJson,
+            .token = "harness_raw_events_test::raw.console_json"},
+      Case {.name = "absentPmuPathRawRefusal",
+            .body = absentPmuPathRawRefusal,
+            .token = "harness_raw_events_test::raw.absent_path"},
       Case {.name = "libraryRouteKeepsAbsentColumn",
-            .body = libraryRouteKeepsAbsentColumn},
+            .body = libraryRouteKeepsAbsentColumn,
+            .token = "harness_raw_events_test::raw.library_column"},
   };
   return kCases;
 }
@@ -1294,9 +1312,15 @@ auto main(int argc, char** argv) -> int
   const std::string self = argv[0];
   for (const auto& entry : allCases()) {
     gScenario = entry.name;
+    const auto before = gFailures.size();
+    std::printf("RDCT-CASE %s BEGIN\n", entry.token);
     std::printf("case %s\n", entry.name);
     std::fflush(stdout);
     entry.body(self);
+    std::printf("RDCT-CASE %s %s\n",
+                entry.token,
+                gFailures.size() == before ? "PASS" : "FAIL");
+    std::fflush(stdout);
   }
   if (!gFailures.empty()) {
     std::printf("harness_raw_events_test: %zu FAILED CHECKS\n",

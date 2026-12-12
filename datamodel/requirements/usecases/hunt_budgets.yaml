@@ -1,0 +1,350 @@
+metadata:
+  ownership: forge-core
+  domain: budgets
+  version: 1.0.0
+  last_updated: '2026-12-06'
+usecases:
+- id: SG-HUNT-BUDGETS-UC-001
+  name: Get the full verdict on a push inside 15 minutes
+  scope: hunter.budgets
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 030-ci-speedup feature is available.
+  - The developer has the repository source.
+  trigger: A contributor pushes a branch and waits for the CI verdict.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A contributor pushes a branch and waits for the CI verdict.
+  - step: 2
+    actor: developer
+    action: Today the wait is 28 to 47 minutes, because every job compiles two translation
+      units at a time on a four-vCPU runner, the test job runs the analyzers inside
+      its own build, and nothing is reused between runs.
+  - step: 3
+    actor: developer
+    action: After this change the same push answers with every gate still in place,
+      and the wait stops at 15 minutes with a warm cache.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: This is the request''s headline number and the roadmap
+      item''s reason to exist.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a master push, **When** the run finishes, **Then** the recorded table
+      names each job''s wall time and each build and test step time next to the base
+      reading of the same job.'
+    failure:
+    - The Get the full verdict on a push inside 15 minutes operation fails with an
+      error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HUNT-BUDGETS-029
+    - SG-HUNT-BUDGETS-043
+- id: SG-HUNT-BUDGETS-UC-002
+  name: Run one local pre-push command inside 5 minutes
+  scope: hunter.budgets
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 030-ci-speedup feature is available.
+  - The developer has the repository source.
+  trigger: A contributor runs `tools/ci/prepush.sh` on a host under test before pushing.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A contributor runs `tools/ci/prepush.sh` on a host under test before pushing.
+  - step: 2
+    actor: developer
+    action: The script runs the same checks the `lint` job runs, the prose gate, a
+      cached build, and the quick test tier twice, once with the whole cpu set and
+      once pinned to two cpus, and prints the time of each step.
+  - step: 3
+    actor: developer
+    action: A bad option exits 2.
+  - step: 4
+    actor: developer
+    action: The `--full` form adds the slow tier, the consumer release build and the
+      tsan configure and link.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** `--full`, **When** the script runs, **Then** the slow tier, the `consumer-release`
+      build and the tsan configure and link also report a time.'
+    failure:
+    - The Run one local pre-push command inside 5 minutes operation fails with an
+      error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements: []
+- id: SG-HUNT-BUDGETS-UC-003
+  name: Read the analyzer verdict as its own job
+  scope: hunter.budgets
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 030-ci-speedup feature is available.
+  - The developer has the repository source.
+  trigger: A reviewer opens a run and finds `static-analysis` as a job of its own,
+    with the finding set the analyzers produce.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A reviewer opens a run and finds `static-analysis` as a job of its own,
+      with the finding set the analyzers produce.
+  - step: 2
+    actor: developer
+    action: The `test` job configures the analyzer-free preset and spends its time
+      running tests.
+  - step: 3
+    actor: developer
+    action: Both analyzers still read every project translation unit the default build
+      compiles, under the same flags and header filter, and a finding fails the job.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: It is the largest single saving on the current tree (2277
+      s of `test` build at the base reading), and it moves a gate onto a new job,
+      so it carries the highest verification duty.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a run of the branch, **When** its `test` job is read, **Then** the
+      job carries its install, install-tree audit, pmu-events and test steps and no
+      analyzer build.'
+    failure:
+    - The Read the analyzer verdict as its own job operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements: []
+- id: SG-HUNT-BUDGETS-UC-004
+  name: See one matrix row per cell and per compiler
+  scope: hunter.budgets
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 030-ci-speedup feature is available.
+  - The developer has the repository source.
+  trigger: A contributor who breaks a contract semantic sees which cell broke in which
+    compiler's job.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A contributor who breaks a contract semantic sees which cell broke in
+      which compiler's job.
+  - step: 2
+    actor: developer
+    action: Today one entry runs five serial configures inside one job and three jobs
+      pay for the same work twice over.
+  - step: 3
+    actor: developer
+    action: After the split, each cell is one entry, five in all, and the matrix runs
+      in the three lanes that name distinct compilers.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: It is the biggest `ctest` saving (the entry holds 308
+      to 323 s of a 315 to 333 s step on three jobs) and it changes which jobs run
+      which entries, so AC-4 has to account for every difference.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** four matrix entries running at the same time, **When** the job is
+      read, **Then** no entry starts more compile jobs than its `JOBS` value and `PROCESSORS`
+      equals that value.'
+    failure:
+    - The See one matrix row per cell and per compiler operation fails with an error
+      status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements: []
+- id: SG-HUNT-BUDGETS-UC-005
+  name: Pick the quick tier locally while CI keeps everything
+  scope: hunter.budgets
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 030-ci-speedup feature is available.
+  - The developer has the repository source.
+  trigger: A contributor chooses a tier.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A contributor chooses a tier.
+  - step: 2
+    actor: developer
+    action: '`test/CMakeLists.txt` holds one list that gives every entry `quick` or
+      `slow`, `test_tier_labels` proves the two labels partition the suite with no
+      overlap and no gap, and CI passes no label filter at all.'
+  - step: 3
+    actor: developer
+    action: '**Rationale**: The 5-minute local number depends on it, and a wrong partition
+      would quietly drop a test from a tier.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: Run `ctest -N -L quick` and `ctest -N -L slow`,
+      compare the union with `ctest -N`, and read `test_tier_labels` fail on a planted
+      overlap.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a slow entry, **When** the list is read, **Then** that entry carries
+      a written reason.'
+    failure:
+    - The Pick the quick tier locally while CI keeps everything operation fails with
+      an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements: []
+- id: SG-HUNT-BUDGETS-UC-006
+  name: See a slow test fail in its own change
+  scope: hunter.budgets
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 030-ci-speedup feature is available.
+  - The developer has the repository source.
+  trigger: An entry that outruns its budget fails where it was written.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: An entry that outruns its budget fails where it was written.
+  - step: 2
+    actor: developer
+    action: The registration sets a 300 s budget on every entry that holds none, keeps
+      every lower value, and lists each exception with the measured per-lane number
+      that justifies it.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: It keeps the speed-ups from hiding a new slow test, which
+      is how the base tree reached a 2277 s build step unnoticed.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: Read the budget of every entry against the measured
+      per-entry times of the branch runs, and read the exceptions list against those
+      numbers.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** an entry whose `TIMEOUT` master sets to 120 s, **When** the new registration
+      runs, **Then** that entry keeps 120 s.'
+    failure:
+    - The See a slow test fail in its own change operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements: []
+- id: SG-HUNT-BUDGETS-UC-007
+  name: Keep a toolchain install from owning a job
+  scope: hunter.budgets
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 030-ci-speedup feature is available.
+  - The developer has the repository source.
+  trigger: An install step costs 991 s on master one day and 32 s another day, and
+    nobody can predict which.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: An install step costs 991 s on master one day and 32 s another day, and
+      nobody can predict which.
+  - step: 2
+    actor: developer
+    action: The rocky lane keeps its dnf package cache and the Ubuntu lanes keep their
+      apt archives in a cache keyed on the package list, so a restore feeds the installer
+      from local files.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: It removes the widest variance from the wall clock, and
+      it is the one saving that depends on a mirror''s mood.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: Read the install-step time of each run of the branch,
+      and read a run where the cache restore missed.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a cache whose key matches no prior save, **When** the job runs, **Then**
+      the verdict is unchanged and the install step carries its time.'
+    failure:
+    - The Keep a toolchain install from owning a job operation fails with an error
+      status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements: []
+- id: SG-HUNT-BUDGETS-UC-008
+  name: Cancel the run a new push superseded
+  scope: hunter.budgets
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 030-ci-speedup feature is available.
+  - The developer has the repository source.
+  trigger: 'Two pushes to one pull request leave one run standing: the newer.'
+  main_flow:
+  - step: 1
+    actor: developer
+    action: 'Two pushes to one pull request leave one run standing: the newer.'
+  - step: 2
+    actor: developer
+    action: A master run is never canceled, so a recorded master measurement never
+      vanishes.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: It is a small workflow key, and it protects the measurement
+      of every other story from canceled and re-queued runs.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: Push twice to a pull-request branch in quick succession
+      and read both run statuses, then read a master run''s status.'
+  extensions: []
+  postconditions:
+    success:
+    - '- A `clang-format` other than 18.1.8 formats differently and would write a
+      diff CI rejects: the script stops first.'
+    failure:
+    - The Cancel the run a new push superseded operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:

@@ -171,7 +171,7 @@ cases:
     title: "runner: document quit flag recheck policy"
     body:
       - "Explain the change in a short sentence."
-      - "The worker loop must recheck the quit flag before sleeping again to avoid"
+      - "The worker loop must recheck the quit flag before waiting again, to avoid"
     footer: "Approved-by: charlesarcher"
     expect:
       exit: 1

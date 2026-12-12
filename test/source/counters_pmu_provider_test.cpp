@@ -36,6 +36,7 @@
 
 #include "../source/counters/linux_pmu/kernel_calls.hpp"
 #include "../source/counters/linux_pmu/pmu_ident.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/counters_core.hpp"
 #include "speedgun-ng/counters_provider.hpp"
 
@@ -498,6 +499,8 @@ auto kernelAliasWinsScenario() -> void
   writeCoreDevice(root);
   gDevicesRoot = root;
   writeParanoid("2\n");
+  sg::test::RdctCase rdctIdentity(
+      "counters_pmu_provider_test", "pmu.identity_merge", failures);
   // The identity a pinned row matches stands in for the host's own: the
   // vendored table merges its core row on every host, so the assertions
   // below hold wherever the test runs (FR-001, FR-013).
@@ -521,7 +524,11 @@ auto kernelAliasWinsScenario() -> void
       break;
     }
   }
-  check(!vendored.empty(), "the vendored table merges a core row");
+  {
+    sg::test::RdctCase cPmuTableSelected(
+        "counters_pmu_provider_test", "pmu.table_selected", failures);
+    check(!vendored.empty(), "the vendored table merges a core row");
+  }
 
   // The second enumeration carries a kernel alias of the same name:
   // the alias wins, the entry count for the name stays at one, and the
@@ -538,10 +545,15 @@ auto kernelAliasWinsScenario() -> void
       won = entry.description;
     }
   }
-  check(found == 1, "the kernel alias wins the name conflict (FR-037)");
-  check(
-      won.find("kernel event configuration: ") == 0,
-      "the winning entry describes itself with the kernel's text " "(FR-037)");
+  {
+    sg::test::RdctCase cPmuKernelAliasWins(
+        "counters_pmu_provider_test", "pmu.kernel_alias_wins", failures);
+    check(found == 1, "the kernel alias wins the name conflict (FR-037)");
+    check(
+        won.find("kernel event configuration: ") == 0,
+        "the winning entry describes itself with the kernel's text " "(FR-"
+                                                                     "037)");
+  }
   resetFixture();
 }
 
@@ -550,6 +562,8 @@ auto kernelAliasWinsScenario() -> void
 /// text, and the empty selection merges nothing (FR-001, FR-038).
 auto noRowIdentityScenario() -> void
 {
+  sg::test::RdctCase rdctCase(
+      "counters_pmu_provider_test", "pmu.no_row_identity", failures);
   auto calls = scriptedCalls();
   resetFixture();
   const auto root = freshRoot();
@@ -659,9 +673,13 @@ auto errnoMatrixScenario() -> void
       if (entry.name == "enabled" || entry.name == "running") {
         continue;
       }
-      check(entry.avail == expected,
-            "the probe settles the state the refused open's errno names "
-            "(FR-021)");
+      {
+        sg::test::RdctCase cPmuErrnoState(
+            "counters_pmu_provider_test", "pmu.errno_state", failures);
+        check(entry.avail == expected,
+              "the probe settles the state the refused open's errno names "
+              "(FR-021)");
+      }
     }
     resetFixture();
   }
@@ -722,6 +740,7 @@ auto sinkCopyScenario() -> void
 
 auto main() -> int
 {
+  sg::test::RdctFallback rdctFallback;
   paranoidReadScenario();
   deviceDiscoveryScenario();
   refusedCpuProbeKeepsTheSettledCount();

@@ -58,6 +58,13 @@
 #include "speedgun-ng/counters_system.hpp"
 #include "speedgun-ng/dbc.hpp"  // SG_CONTRACTS_SEMANTIC
 
+namespace
+{
+int rdctFailures = 0;
+}  // namespace
+
+#include "detail/rdct_case.hpp"
+
 #ifndef SG_SEAM_TABLE_DIR
 #  error "SG_SEAM_TABLE_DIR must name the fixture root (test/CMakeLists.txt)"
 #endif
@@ -318,6 +325,8 @@ auto fixtureScenario() -> void
 // up as a difference (FR-007, FR-008, FR-009, FR-023).
 auto timeRecipeScenario() -> void
 {
+  sg::test::RdctCase cPmuTimeRecipe(
+      "counters_linux_pmu_seam_test", "pmu.time_recipe", rdctFailures);
   using sg::counters::detail::EventTimeFields;
   using sg::counters::detail::fastTimePair;
 
@@ -465,6 +474,8 @@ auto timeRecipeScenario() -> void
 // decode masks to, and the seqlock comparison that closes the window.
 auto pageGateScenario() -> void
 {
+  sg::test::RdctCase cPmuPageGate(
+      "counters_linux_pmu_seam_test", "pmu.page_gate", rdctFailures);
   using sg::counters::detail::fastCounterWidth;
   using sg::counters::detail::fastIndexValid;
   using sg::counters::detail::fastPairStable;
@@ -708,13 +719,18 @@ auto decodeScenario() -> void
             == FastReadVerdict::NOT_ALLOWED,
         "a page indexing no counter refuses the read, so the instruction is "
         "never issued for it");
-  value = 0xdeadbeef;
-  check(sg::counters::detail::fastDecode(
-            7, 9, 1, 1, 0x1234, 0, kRnpmcCounterWidth, value)
-                == FastReadVerdict::UNSTABLE
-            && value == 0,
-        "a sequence that moved reports instability and writes a zero count, "
-        "so no value read before the move survives into the point");
+  {
+    sg::test::RdctCase cPmuMovingSequenceZeroes("counters_linux_pmu_seam_test",
+                                                "pmu.moving_sequence_zeroes",
+                                                rdctFailures);
+    value = 0xdeadbeef;
+    check(sg::counters::detail::fastDecode(
+              7, 9, 1, 1, 0x1234, 0, kRnpmcCounterWidth, value)
+                  == FastReadVerdict::UNSTABLE
+              && value == 0,
+          "a sequence that moved reports instability and writes a zero count, "
+          "so no value read before the move survives into the point");
+  }
   check(sg::counters::detail::fastDecode(
             7, 7, 1, 1, 0x10, -16, kRnpmcCounterWidth, value)
                 == FastReadVerdict::OK
@@ -740,6 +756,8 @@ auto decodeScenario() -> void
 // no point carries a width mask (FR-004).
 auto decodeRecipeScenario() -> void
 {
+  sg::test::RdctCase cPmuDecodeRecipe(
+      "counters_linux_pmu_seam_test", "pmu.decode_recipe", rdctFailures);
   std::uint64_t value = 0;
 
   // The capability gate, clear.
@@ -1100,12 +1118,16 @@ auto fastContextLifetimeScenario() -> void
     lifecycleCycle();
   }
 
-  check(gReleasedFds == static_cast<std::size_t>(kCycles),
-        "10,000 open and destroy cycles release every descriptor the loop "
-        "acquired (FR-013, FR-014)");
-  check(gReleasedMaps == static_cast<std::size_t>(kCycles),
-        "10,000 open and destroy cycles release every mapping the loop "
-        "acquired (FR-013, FR-014)");
+  {
+    sg::test::RdctCase cPmuDestroyReleases(
+        "counters_linux_pmu_seam_test", "pmu.destroy_releases", rdctFailures);
+    check(gReleasedFds == static_cast<std::size_t>(kCycles),
+          "10,000 open and destroy cycles release every descriptor the loop "
+          "acquired (FR-013, FR-014)");
+    check(gReleasedMaps == static_cast<std::size_t>(kCycles),
+          "10,000 open and destroy cycles release every mapping the loop "
+          "acquired (FR-013, FR-014)");
+  }
 }
 
 // A partial open, where a later member fails: the members the window
@@ -1139,10 +1161,14 @@ auto fastContextPartialOpenScenario() -> void
     // A later member fails here, so the window is never published and the
     // array releases what it holds.
   }
-  check(gReleasedFds == 64U,
-        "a partial open releases every descriptor it acquired (FR-014)");
-  check(gReleasedMaps == 64U,
-        "a partial open releases every mapping it acquired (FR-014)");
+  {
+    sg::test::RdctCase cPmuPartialOpenRelease(
+        "counters_linux_pmu_seam_test", "move.partial_open", rdctFailures);
+    check(gReleasedFds == 64U,
+          "a partial open releases every descriptor it acquired (FR-014)");
+    check(gReleasedMaps == 64U,
+          "a partial open releases every mapping it acquired (FR-014)");
+  }
 }
 
 // A plan destroyed before it was opened releases nothing and fails no
@@ -1157,9 +1183,14 @@ auto destroyBeforeOpenScenario() -> void
     sg::counters::detail::FastContext unopened;
     sg::counters::detail::fastContextClose(unopened);
   }
-  check(gReleasedFds == 0U && gReleasedMaps == 0U,
-        "a context destroyed before it was opened releases nothing and "
-        "fails no check (FR-015)");
+  {
+    sg::test::RdctCase cPmuDestroyBeforeOpen("counters_linux_pmu_seam_test",
+                                             "pmu.destroy_before_open",
+                                             rdctFailures);
+    check(gReleasedFds == 0U && gReleasedMaps == 0U,
+          "a context destroyed before it was opened releases nothing and "
+          "fails no check (FR-015)");
+  }
 }
 
 // A move construction transfers the descriptor and the mapping and leaves
@@ -1167,6 +1198,9 @@ auto destroyBeforeOpenScenario() -> void
 // releases nothing the process can observe (FR-003, FR-006).
 auto moveFromDestructionScenario() -> void
 {
+  std::printf(
+      "RDCT-CASE counters_linux_pmu_seam_test::move.construction BEGIN\n");
+  std::fflush(stdout);
   const InstalledCalls installed {lifecycleCalls()};
   gReleasedFds = 0;
   gReleasedMaps = 0;
@@ -1212,6 +1246,9 @@ auto moveFromDestructionScenario() -> void
   check(gReleasedMaps == 1U,
         "the target's destruction releases its mapping exactly once "
         "(FR-002, FR-003)");
+  std::printf(
+      "RDCT-CASE counters_linux_pmu_seam_test::move.construction PASS\n");
+  std::fflush(stdout);
 }
 
 // A move assignment releases the target's own pair exactly once before it
@@ -1220,6 +1257,9 @@ auto moveFromDestructionScenario() -> void
 // exit (FR-002, FR-006).
 auto moveAssignmentReleaseScenario() -> void
 {
+  std::printf(
+      "RDCT-CASE counters_linux_pmu_seam_test::move.assignment BEGIN\n");
+  std::fflush(stdout);
   const InstalledCalls installed {lifecycleCalls()};
   gReleasedFds = 0;
   gReleasedMaps = 0;
@@ -1258,6 +1298,8 @@ auto moveAssignmentReleaseScenario() -> void
       gReleasedMaps == 2U,
       "the array's destruction releases every mapping exactly once " "(FR-"
                                                                      "002)");
+  std::printf("RDCT-CASE counters_linux_pmu_seam_test::move.assignment PASS\n");
+  std::fflush(stdout);
 }
 
 // The copy operations stand deleted (FR-006), so an accidental copy fails
@@ -1369,6 +1411,8 @@ auto encodableRows(const std::string& directory,
 // obligation never become encoding fields (FR-016, FR-017).
 auto intelEncodableRowsScenario() -> void
 {
+  sg::test::RdctCase cPmuEncodableRows(
+      "counters_linux_pmu_seam_test", "pmu.encodable_rows", rdctFailures);
   const auto device = syntheticCoreDevice();
 
   struct Expectation
@@ -1578,27 +1622,30 @@ auto intelEncodableRowsScenario() -> void
           "a mapped key encodes where the device publishes that format "
           "(FR-011)");
   }
-  for (const auto* row : {spellAny, spellPort, spellFc}) {
-    if (row == nullptr) {
-      continue;
+  {
+    sg::test::RdctCase cPmuMappedMaskKeys(
+        "counters_linux_pmu_seam_test", "pmu.mapped_mask_keys", rdctFailures);
+    for (const auto* row : {spellAny, spellPort, spellFc}) {
+      if (row == nullptr) {
+        continue;
+      }
+      std::vector<std::pair<int, std::uint64_t>> words;
+      check(pmuComposeConfig(row->fields, device.formats, words),
+            "a row carrying a mapped mask key encodes where the device "
+            "publishes that format (FR-011)");
     }
-    std::vector<std::pair<int, std::uint64_t>> words;
-    check(pmuComposeConfig(row->fields, device.formats, words),
-          "a row carrying a mapped mask key encodes where the device "
-          "publishes that format (FR-011)");
-  }
-  PmuDevice bare;
-  bare.formats.emplace_back("event", device.formats.front().second);
-  for (const auto* row : {spellAny, spellPort, spellFc}) {
-    if (row == nullptr) {
-      continue;
+    PmuDevice bare;
+    bare.formats.emplace_back("event", device.formats.front().second);
+    for (const auto* row : {spellAny, spellPort, spellFc}) {
+      if (row == nullptr) {
+        continue;
+      }
+      std::vector<std::pair<int, std::uint64_t>> words;
+      check(!pmuComposeConfig(row->fields, bare.formats, words),
+            "a mapped key the device publishes no format of leaves the row "
+            "not encodable (FR-011)");
     }
-    std::vector<std::pair<int, std::uint64_t>> words;
-    check(!pmuComposeConfig(row->fields, bare.formats, words),
-          "a mapped key the device publishes no format of leaves the row "
-          "not encodable (FR-011)");
   }
-
   // A register value encodes into the format its own index names, and a
   // pair of indices publishes under its first index alone. The kernel's own
   // generator takes the first index of a pair, so the two spellings of the
@@ -1637,69 +1684,73 @@ auto intelEncodableRowsScenario() -> void
     wordsByRow.emplace(row.name, std::move(words));
   }
 
-  // The filter lands in the register the index names, and nowhere else.
-  // The offcore register is config1, so its value is the high word.
-  const auto config1Of =
-      [&wordsByRow](const std::string& name) -> std::optional<std::uint64_t>
   {
-    for (const auto& [word, value] : wordsByRow.at(name)) {
-      if (word == 1) {
-        return value;
+    sg::test::RdctCase cPmuRegisterFilter(
+        "counters_linux_pmu_seam_test", "pmu.register_filter", rdctFailures);
+    // The filter lands in the register the index names, and nowhere else.
+    // The offcore register is config1, so its value is the high word.
+    const auto config1Of =
+        [&wordsByRow](const std::string& name) -> std::optional<std::uint64_t>
+    {
+      for (const auto& [word, value] : wordsByRow.at(name)) {
+        if (word == 1) {
+          return value;
+        }
       }
+      return std::nullopt;
+    };
+    check(config1Of("filt_offcore").value_or(0) == 0x11,
+          "the offcore register value reaches the config1 word its index names "
+          "(FR-010)");
+    check(config1Of("filt_ldlat").value_or(0) == 0x3,
+          "the load-latency register value reaches config1 (FR-010)");
+    check(config1Of("filt_frontend").value_or(0) == 0x7,
+          "the frontend register value reaches config1 (FR-010)");
+    check(config1Of("filt_single").value_or(0) == 0x31
+              && config1Of("filt_lower").value_or(0) == 0x41,
+          "the single index resolves under either spelling the tree uses "
+          "(FR-010, D-05)");
+
+    // A pair publishes under its first index alone, so the two spellings of
+    // one pair differ in nothing at all.
+    check(wordsByRow.at("filt_pair_spaced") == wordsByRow.at("filt_pair_tight"),
+          "a pair of indices publishes under its first index alone, so the two "
+          "spellings of one pair encode identically (FR-010, D-05)");
+    check(config1Of("filt_pair_spaced").value_or(0) == 0x21,
+          "the pair's value encodes through the format its first index names "
+          "(FR-010)");
+
+    // A register value of zero encodes no filter, so the row's only encoded
+    // word is its base event.
+    check(config1Of("filt_zero").has_value() == false,
+          "a register value of zero encodes no filter (FR-010, D-05)");
+
+    // A non-zero register value whose index names no format publishes
+    // `not_encodable`. An index outside the map, and a value with no index,
+    // both name no format. A zero value encodes no filter (FR-010, D-05).
+    const std::string unknown = writeFixture("unknown_index.json", R"([
+    {"EventName":"filt_unknown","EventCode":"0x01","MSRValue":"0x5",
+     "MSRIndex":"0x999","BriefDescription":"an index the kernel map does not name"},
+    {"EventName":"filt_no_index","EventCode":"0x01","MSRValue":"0x5",
+     "BriefDescription":"a non-zero value with no index"},
+    {"EventName":"filt_zero_no_index","EventCode":"0x01","MSRValue":"0x0",
+     "BriefDescription":"a zero value with no index encodes no filter"}
+  ])");
+    std::vector<PmuTableEntry> unknownTable;
+    sg::counters::detail::pmuParseTableFile(unknown, unknownTable);
+    for (const auto& row : unknownTable) {
+      std::vector<std::pair<int, std::uint64_t>> words;
+      const bool encodes = pmuComposeConfig(row.fields, device.formats, words);
+      if (row.name == "filt_zero_no_index") {
+        check(encodes,
+              "a register value of zero with no index encodes the base event "
+              "(FR-010)");
+        continue;
+      }
+      check(!encodes,
+            "a non-zero register value whose index names no format publishes "
+            "not_encodable (FR-010)");
     }
-    return std::nullopt;
-  };
-  check(config1Of("filt_offcore").value_or(0) == 0x11,
-        "the offcore register value reaches the config1 word its index names "
-        "(FR-010)");
-  check(config1Of("filt_ldlat").value_or(0) == 0x3,
-        "the load-latency register value reaches config1 (FR-010)");
-  check(config1Of("filt_frontend").value_or(0) == 0x7,
-        "the frontend register value reaches config1 (FR-010)");
-  check(config1Of("filt_single").value_or(0) == 0x31
-            && config1Of("filt_lower").value_or(0) == 0x41,
-        "the single index resolves under either spelling the tree uses "
-        "(FR-010, D-05)");
-
-  // A pair publishes under its first index alone, so the two spellings of
-  // one pair differ in nothing at all.
-  check(wordsByRow.at("filt_pair_spaced") == wordsByRow.at("filt_pair_tight"),
-        "a pair of indices publishes under its first index alone, so the two "
-        "spellings of one pair encode identically (FR-010, D-05)");
-  check(config1Of("filt_pair_spaced").value_or(0) == 0x21,
-        "the pair's value encodes through the format its first index names "
-        "(FR-010)");
-
-  // A register value of zero encodes no filter, so the row's only encoded
-  // word is its base event.
-  check(config1Of("filt_zero").has_value() == false,
-        "a register value of zero encodes no filter (FR-010, D-05)");
-
-  // A non-zero register value whose index names no format publishes
-  // `not_encodable`. An index outside the map, and a value with no index,
-  // both name no format. A zero value encodes no filter (FR-010, D-05).
-  const std::string unknown = writeFixture("unknown_index.json", R"([
-  {"EventName":"filt_unknown","EventCode":"0x01","MSRValue":"0x5",
-   "MSRIndex":"0x999","BriefDescription":"an index the kernel map does not name"},
-  {"EventName":"filt_no_index","EventCode":"0x01","MSRValue":"0x5",
-   "BriefDescription":"a non-zero value with no index"},
-  {"EventName":"filt_zero_no_index","EventCode":"0x01","MSRValue":"0x0",
-   "BriefDescription":"a zero value with no index encodes no filter"}
-])");
-  std::vector<PmuTableEntry> unknownTable;
-  sg::counters::detail::pmuParseTableFile(unknown, unknownTable);
-  for (const auto& row : unknownTable) {
-    std::vector<std::pair<int, std::uint64_t>> words;
-    const bool encodes = pmuComposeConfig(row.fields, device.formats, words);
-    if (row.name == "filt_zero_no_index") {
-      check(encodes,
-            "a register value of zero with no index encodes the base event "
-            "(FR-010)");
-      continue;
-    }
-    check(!encodes,
-          "a non-zero register value whose index names no format publishes "
-          "not_encodable (FR-010)");
   }
 
   // The index parser's remaining arms: an upper-case hex prefix, a decimal
@@ -1823,6 +1874,8 @@ auto intelEncodableRowsScenario() -> void
   sg::counters::detail::pmuParseTableFile(constraint, constraintTable);
   for (const auto& row : constraintTable) {
     std::vector<std::pair<int, std::uint64_t>> words;
+    sg::test::RdctCase cPmuConstraintKeys(
+        "counters_linux_pmu_seam_test", "pmu.constraint_keys", rdctFailures);
     check(pmuComposeConfig(row.fields, device.formats, words),
           "a counter-constraint key and a deprecation key carry no encoding "
           "obligation, so the row beside them still encodes (FR-012, FR-013, "
@@ -2041,8 +2094,13 @@ auto devicePlacementScenario() -> void
   // A core-scoped row, empty scope and `core` alike, reaches every core
   // device and no uncore device.
   for (const auto* scope : {"", "core"}) {
-    check(scopeReaches("cpu", scope),
-          "a core-scoped row reaches the core device (FR-019)");
+    {
+      sg::test::RdctCase cPmuCoreRowReachesCore("counters_linux_pmu_seam_test",
+                                                "pmu.core_row_reaches_core",
+                                                rdctFailures);
+      check(scopeReaches("cpu", scope),
+            "a core-scoped row reaches the core device (FR-019)");
+    }
     check(scopeReaches("cpu_core", scope) && scopeReaches("cpu_atom", scope),
           "a core-scoped row reaches every core device a hybrid host "
           "publishes (FR-019)");
@@ -2058,8 +2116,13 @@ auto devicePlacementScenario() -> void
                                                                      "019)");
   check(scopeReaches("imc", "iMC"),
         "the kernel's bare device spelling reaches the same class (FR-019)");
-  check(!scopeReaches("cpu", "iMC"),
-        "no uncore row appears under the core device (FR-019)");
+  {
+    sg::test::RdctCase cPmuCoreExcludesUncore("counters_linux_pmu_seam_test",
+                                              "pmu.core_excludes_uncore",
+                                              rdctFailures);
+    check(!scopeReaches("cpu", "iMC"),
+          "no uncore row appears under the core device (FR-019)");
+  }
   check(!scopeReaches("uncore_arb", "iMC"),
         "a row scoped to one uncore class reaches no other (FR-019)");
 
@@ -2121,11 +2184,15 @@ auto devicePlacementScenario() -> void
   // Each instance of one class is reached, and an instance reaches no unit
   // naming another class. A plan that read instance zero alone would
   // understate the class, so every instance has to receive the rows (D-08).
-  check(scopeReaches("uncore_cha_0", "CHA")
-            && scopeReaches("uncore_cha_1", "CHA")
-            && !scopeReaches("uncore_cha_1", "iMC"),
-        "every instance of one class receives that class's rows and no other "
-        "class's (FR-015, D-08)");
+  {
+    sg::test::RdctCase cPmuUncoreInstances(
+        "counters_linux_pmu_seam_test", "pmu.uncore_instances", rdctFailures);
+    check(scopeReaches("uncore_cha_0", "CHA")
+              && scopeReaches("uncore_cha_1", "CHA")
+              && !scopeReaches("uncore_cha_1", "iMC"),
+          "every instance of one class receives that class's rows and no "
+          "other class's (FR-015, D-08)");
+  }
   check(!scopeReaches("uncore_cha_0", "DFPMC")
             && !scopeReaches("amd_df", "iMC")
             && !scopeReaches("amd_umc_0", "L3PMC"),
@@ -2160,10 +2227,15 @@ auto devicePlacementScenario() -> void
 
   // A row scoped to a class this host publishes nothing for reaches no
   // device, so it stays out of the catalog and runs no probe.
-  check(!scopeReaches("cpu", "never_published")
-            && !scopeReaches("uncore_imc", "never_published"),
-        "a row scoped to an absent device class stays out of the catalog "
-        "(FR-019)");
+  {
+    sg::test::RdctCase cPmuAbsentDeviceScope("counters_linux_pmu_seam_test",
+                                             "pmu.absent_device_scope",
+                                             rdctFailures);
+    check(!scopeReaches("cpu", "never_published")
+              && !scopeReaches("uncore_imc", "never_published"),
+          "a row scoped to an absent device class stays out of the catalog "
+          "(FR-019)");
+  }
 }
 
 // A row is published `not_encodable` only where the running kernel's
@@ -2173,6 +2245,8 @@ auto devicePlacementScenario() -> void
 // event and the refusal is decided by the fields alone.
 auto encodingRefusalScenario() -> void
 {
+  sg::test::RdctCase cPmuNotEncodableArms(
+      "counters_linux_pmu_seam_test", "pmu.not_encodable_arms", rdctFailures);
   const auto device = syntheticCoreDevice();
   const std::string path = writeFixture("encoding_refusal.json", R"([
   {"EventName":"needs_absent","EventCode":"0x01","SliceId":3,
@@ -2208,9 +2282,15 @@ auto encodingRefusalScenario() -> void
         "a row whose fields the device publishes never reports "
         "not_encodable (FR-018)");
   const auto* sampling = findRow(table, "sampling_only");
-  check(sampling != nullptr && encodes(*sampling),
-        "a row carrying only keys with no encoding obligation encodes, so "
-        "FR-016 does not cost the row its count (FR-016, FR-018)");
+  {
+    sg::test::RdctCase cPmuSamplingKeysNoEncoding(
+        "counters_linux_pmu_seam_test",
+        "pmu.sampling_keys_no_encoding",
+        rdctFailures);
+    check(sampling != nullptr && encodes(*sampling),
+          "a row carrying only keys with no encoding obligation encodes, so "
+          "FR-016 does not cost the row its count (FR-016, FR-018)");
+  }
 }
 
 // The open-refusal arm of `fast_context_open`, reached without a host
@@ -2322,6 +2402,14 @@ auto mapfileScenario() -> void
   // FR-013).
   const InstalledCalls installed {pinnedIdentityCalls()};
   const auto identified = sg::counters::detail::pmuIdentCurrent();
+  {
+    sg::test::RdctCase cPmuIdentityWords(
+        "counters_linux_pmu_seam_test", "pmu.identity_words", rdctFailures);
+    check(identified.vendor == "AuthenticAMD" && identified.family == 26
+              && identified.model == 8,
+          "the decode reads the CPUID words from the one installed seam "
+          "field (FR-001)");
+  }
   std::printf("seam ident: vendor='%s' family=%d model=%d\n",
               identified.vendor.c_str(),
               identified.family,
@@ -2478,6 +2566,8 @@ auto mapfileRowScenario() -> void
 // model-55 part matches neither row and selects no event table at all.
 auto steppingDefectScenario() -> void
 {
+  sg::test::RdctCase cPmuSteppingBoundary(
+      "counters_linux_pmu_seam_test", "pmu.stepping_boundary", rdctFailures);
   const PmuIdent boundary {
       .vendor = "GenuineIntel", .family = 6, .model = 0x55, .stepping = 3};
   const PmuIdent skylake {
@@ -2595,6 +2685,9 @@ auto steppingDefectScenario() -> void
 // row without one still matches the plain key (T009, T010; FR-034, FR-036).
 auto mapfileSweepScenario() -> void
 {
+  sg::test::RdctCase cPmuMapfileSteppingSweep("counters_linux_pmu_seam_test",
+                                              "pmu.mapfile_stepping_sweep",
+                                              rdctFailures);
   const sg::counters::detail::EmbeddedDir* dir =
       sg::counters::detail::embeddedFindDir("arch/x86");
   check(dir != nullptr, "the vendored tree embeds the mapping file");
@@ -2892,11 +2985,15 @@ auto tableArrayScenario() -> void
   check(partial != nullptr && partial->fields.empty(),
         "a scalar that parses only part of its digits carries no config");
   const auto* freeKey = findRow(table, "ev_free_key");
-  check(freeKey != nullptr
-            && fieldsOf(*freeKey)
-                == "event=1,umask=2,umask_ext=128,cmask=3,Edge=1"
-            && freeKey->unit == "DFPMC",
-        "the extended mask, free numeric keys, and the scope label parse");
+  {
+    sg::test::RdctCase cPmuEncodingKeys(
+        "counters_linux_pmu_seam_test", "pmu.encoding_keys", rdctFailures);
+    check(freeKey != nullptr
+              && fieldsOf(*freeKey)
+                  == "event=1,umask=2,umask_ext=128,cmask=3,Edge=1"
+              && freeKey->unit == "DFPMC",
+          "the extended mask, free numeric keys, and the scope label parse");
+  }
   const auto* lower = findRow(table, "ev_umask_lower");
   check(lower != nullptr && fieldsOf(*lower) == "event=1,umask=4",
         "the lowercase mask spelling maps to the umask field");
@@ -2924,11 +3021,15 @@ auto tableArrayScenario() -> void
   const auto* briefNumber = findRow(table, "ev_brief_number");
   check(briefNumber != nullptr && briefNumber->description.empty(),
         "a row whose every description candidate is non-string has none");
-  check(findRow(table, "metric_expr") == nullptr
-            && findRow(table, "m") != nullptr
-            && findRow(table, "m")->metricName == "m",
-        "a row carrying a metric formula enters as a definition row (FR-001, "
-        "T025)");
+  {
+    sg::test::RdctCase cPmuMetricFormulaRow(
+        "counters_linux_pmu_seam_test", "pmu.metric_formula_row", rdctFailures);
+    check(findRow(table, "metric_expr") == nullptr
+              && findRow(table, "m") != nullptr
+              && findRow(table, "m")->metricName == "m",
+          "a row carrying a metric formula enters as a definition row "
+          "(FR-001, T025)");
+  }
   const auto* metricNamed = findRow(table, "metric_name");
   check(metricNamed != nullptr && metricNamed->metricName.empty()
             && fieldsOf(*metricNamed) == "event=1",
@@ -3572,6 +3673,8 @@ auto readModeSelectionScenario() -> void
   using sg::counters::Availability;
   using sg::counters::detail::entryReadSelectionFor;
 
+  sg::test::RdctCase cPmuReadModeSelection(
+      "counters_linux_pmu_seam_test", "pmu.read_mode_selection", rdctFailures);
   const auto fastCountable =
       entryReadSelectionFor(Availability::COUNTABLE, true);
   check(fastCountable.mode == sg::counters::ReadMode::FAST_RDPMC,
@@ -3608,6 +3711,8 @@ auto readModeSelectionScenario() -> void
 // (FR-036).
 auto embeddedRegistryScenario() -> void
 {
+  sg::test::RdctCase cPmuEmbeddedTables(
+      "counters_linux_pmu_seam_test", "pmu.embedded_tables", rdctFailures);
   using sg::counters::detail::embeddedFileBytes;
   using sg::counters::detail::embeddedFindDir;
 
@@ -3707,6 +3812,8 @@ auto offcoreEventCodeScenario() -> void
 // assertion rejects.
 auto perDeviceFastPlanScenario() -> void
 {
+  sg::test::RdctCase cPmuPerDeviceMode(
+      "counters_linux_pmu_seam_test", "pmu.per_device_mode", rdctFailures);
   PmuState state = syntheticState();
   PmuDevice refused = state.devices.front();
   refused.path = "uncore";
@@ -3732,16 +3839,23 @@ auto perDeviceFastPlanScenario() -> void
         "the refused device records no gap");
 
   const Target where {};
-  check(sg::counters::detail::pmuOpenFastWindow(
-            state, leafSetOf({"cpu/fast", "uncore/uncore_count"}), where)
-            == nullptr,
-        "a plan over a refused device opens no fast window");
+  {
+    sg::test::RdctCase cPmuFastWindowOnlyFast("counters_linux_pmu_seam_test",
+                                              "pmu.fast_window_only_fast",
+                                              rdctFailures);
+    check(sg::counters::detail::pmuOpenFastWindow(
+              state, leafSetOf({"cpu/fast", "uncore/uncore_count"}), where)
+              == nullptr,
+          "a plan over a refused device opens no fast window");
+  }
   check(state.devices.back().entries.front().avail == Availability::COUNTABLE,
         "the refused device stays countable. The open records no gap");
 }
 
 auto hybridDeviceScopeScenario() -> void
 {
+  sg::test::RdctCase cPmuDeviceScopeData(
+      "counters_linux_pmu_seam_test", "pmu.device_scope_data", rdctFailures);
   const std::filesystem::path root(SG_SEAM_TABLE_DIR);
   std::error_code code;
   for (const auto* name : {"cpu_core", "cpu_atom"}) {
@@ -4189,6 +4303,8 @@ auto deviceScopeProbeScenario() -> void
 // FR-022, FR-046).
 auto settledTargetMaskScenario() -> void
 {
+  sg::test::RdctCase cPmuTargetBits(
+      "counters_linux_pmu_seam_test", "pmu.target_bits", rdctFailures);
   using sg::counters::kTargetCpuBit;
   using sg::counters::kTargetThreadBit;
   using sg::counters::TargetMask;
@@ -4305,6 +4421,9 @@ auto settledTargetMaskScenario() -> void
 // that answer as not_encodable (FR-021, FR-022, FR-024, FR-046).
 auto availabilityGateScenario() -> void
 {
+  sg::test::RdctCase cPmuCpuTargetScopeGate("counters_linux_pmu_seam_test",
+                                            "pmu.cpu_target_scope_gate",
+                                            rdctFailures);
   using sg::counters::TargetKind;
   using sg::counters::detail::availabilityGatePasses;
 
@@ -4553,12 +4672,16 @@ auto pmuIdentDecodeScenario() -> void
   using sg::counters::Target;
   using sg::counters::TargetKind;
   using sg::counters::detail::leaderPid;
-  const Target pinned {TargetKind::CPU, 3};
-  check(leaderPid(pinned) == std::pair<pid_t, int> {-1, 3},
-        "a cpu-pinned target binds cpu 3 for every task");
-  const Target threaded {TargetKind::THREAD, 5};
-  check(leaderPid(threaded) == std::pair<pid_t, int> {0, -1},
-        "a thread-bound target counts the calling thread");
+  const Target pinned {TargetKind::CPU, 1};
+  {
+    sg::test::RdctCase cPmuTargetBinding(
+        "counters_linux_pmu_seam_test", "pmu.target_binding", rdctFailures);
+    check(leaderPid(pinned) == std::pair<pid_t, int> {-1, 1},
+          "a cpu-pinned target binds cpu 1 for every task");
+    const Target threaded {TargetKind::THREAD, 5};
+    check(leaderPid(threaded) == std::pair<pid_t, int> {0, -1},
+          "a thread-bound target counts the calling thread");
+  }
 }
 
 // The scripted kernel stands a descriptor and a page in wherever the
@@ -4715,8 +4838,10 @@ auto scriptedKernelScenario() -> void
 
 auto main() -> int
 {
+  sg::test::RdctFallback rdctFallback;
   availabilityGateScenario();
   clockDisclosureScenario();
+  fastContextPartialOpenScenario();
   fixtureScenario();
   formatScenario();
   composeScenario();
@@ -4729,7 +4854,6 @@ auto main() -> int
   groupShortReadScenario();
   migratedThreadScenario();
   fastContextLifetimeScenario();
-  fastContextPartialOpenScenario();
   destroyBeforeOpenScenario();
   moveFromDestructionScenario();
   moveAssignmentReleaseScenario();

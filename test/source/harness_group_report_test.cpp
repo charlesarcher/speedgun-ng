@@ -77,8 +77,11 @@
 
 #include "detail/internal.hpp"
 #include "detail/json_report.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/barrier.hpp"
 #include "speedgun-ng/benchmark.hpp"
+
+static int rdctFailures = 0;
 
 namespace
 {
@@ -902,6 +905,7 @@ struct Scenario
 {
   const char* name;
   void (*body)();
+  std::vector<const char*> cases;
 };
 
 // Run one scenario in a child of this process and read its wait status, so one
@@ -936,28 +940,63 @@ auto runIsolated(const Scenario& scenario) -> bool
   return passed;
 }
 
+// Print the case lines a scenario's checks answer. The scenario runs in a
+// child, whose case lines the case header suppresses, so the parent prints one
+// line per case here and fails it when the child failed.
+auto reportScenarioCases(const Scenario& scenario, const bool passed) -> void
+{
+  for (const char* const token : scenario.cases) {
+    const std::string_view full {token};
+    const auto split = full.find("::");
+    check(split != std::string_view::npos, "the case token names its entry");
+    int caseFailures = 0;
+    {
+      sg::test::RdctCase c(
+          full.substr(0, split), full.substr(split + 2), caseFailures);
+      if (!passed) {
+        caseFailures = 1;
+      }
+    }
+  }
+}
+
 }  // namespace
 
 auto main() -> int
 {
   const std::vector<Scenario> scenarios = {
-      {"record", scenarioRecord},
-      {"groupAfterFlag", scenarioGroupAfterFlag},
-      {"groupAfterNoPin", scenarioGroupAfterNoPin},
-      {"standingOrder", scenarioStandingOrder},
-      {"ungroupedBytes", scenarioUngroupedBytes},
-      {"machineLineAbsent", scenarioMachineLineAbsent},
-      {"machineLinePrints", scenarioMachineLinePrints},
-      {"rowsKeepShape", scenarioRowsKeepShape},
-      {"documentNamesGroup", scenarioDocumentNamesGroup},
-      {"documentSchema", scenarioDocumentSchema},
-      {"documentReader", scenarioDocumentReader},
-      {"documentNoKey", scenarioDocumentNoKey},
+      {"record", scenarioRecord, {}},
+      {"groupAfterFlag", scenarioGroupAfterFlag, {}},
+      {"groupAfterNoPin", scenarioGroupAfterNoPin, {}},
+      {"standingOrder", scenarioStandingOrder, {}},
+      {"ungroupedBytes", scenarioUngroupedBytes, {}},
+      {"machineLineAbsent", scenarioMachineLineAbsent, {}},
+      {"machineLinePrints", scenarioMachineLinePrints, {}},
+      {"rowsKeepShape",
+       scenarioRowsKeepShape,
+       {"harness_group_report_test::groups.row_shape_grouped"}},
+      {"documentNamesGroup", scenarioDocumentNamesGroup, {}},
+      {"documentSchema", scenarioDocumentSchema, {}},
+      {"documentReader",
+       scenarioDocumentReader,
+       {"harness_group_report_test::groups.document_group"}},
+      {"documentNoKey",
+       scenarioDocumentNoKey,
+       {"harness_group_report_test::groups.ungrouped_doc",
+        "harness_group_report_test::groups.no_key"}},
   };
   std::size_t failed = 0;
-  for (const auto& scenario : scenarios) {
-    if (!runIsolated(scenario)) {
-      ++failed;
+  {
+    sg::test::RdctCase cTopologyGroupRecord(
+        "harness_group_report_test", "topology.group_record", rdctFailures);
+    sg::test::RdctCase cTopologyGroupSegment(
+        "harness_group_report_test", "topology.group_segment", rdctFailures);
+    for (const auto& scenario : scenarios) {
+      const bool passed = runIsolated(scenario);
+      reportScenarioCases(scenario, passed);
+      if (!passed) {
+        ++failed;
+      }
     }
   }
   std::printf("harness_group_report_test: %zu scenarios, %zu fail\n",

@@ -58,9 +58,12 @@
 
 #include "detail/gcov_flush.hpp"
 #include "detail/internal.hpp"
+#include "detail/rdct_case.hpp"
 
 namespace
 {
+
+auto failures = int {0};
 
 auto fail(const char* what) -> void
 {
@@ -752,6 +755,8 @@ auto main(const int argc, char** argv) -> int
       threeGroup.groups.push_back(layoutGroup);
     }
 
+    sg::test::RdctCase cPresetIdleGroup(
+        "harness_jitter_preset_test", "preset.idle_group", failures);
     const auto mixed = sg::detail::resolveIdleCpus(
         threeGroup, std::vector<std::uint32_t> {0, 1, 2});
     const std::vector<std::uint32_t> freeCpus {3};

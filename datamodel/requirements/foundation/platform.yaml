@@ -1,0 +1,502 @@
+metadata:
+  product: SG
+  category: platform
+  version: 1.0.0
+  last_updated: '2026-12-06'
+requirements:
+- id: SG-FND-PLATFORM-001
+  tier: microarchitecture
+  area: foundation
+  component: platform
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall make the constitution's hard gate list name Linux alone as the platform
+    it builds on.
+  verification:
+    method: script_gate
+    criteria: Given the constitution's hard gate list name Linux alone. The check confirms the gate reads
+      the checked file and requires VIII names Linux supported and VIII names the unsupported pair.
+    deciding: case:foundation_gate::platform_hard_gate_linux
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PLATFORM-UC-001
+    - SG-FND-PLATFORM-UC-002
+    - SG-FND-PLATFORM-UC-003
+    - SG-FND-PLATFORM-UC-004
+    verified_by:
+    - case:foundation_gate::platform_hard_gate_linux
+- id: SG-FND-PLATFORM-002
+  tier: microarchitecture
+  area: foundation
+  component: platform
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall make the constitution's supported-platform definition name Linux alone.
+  verification:
+    method: script_gate
+    criteria: Given the constitution's supported-platform definition name Linux alone. The check confirms
+      the gate reads the checked file and requires definition names Linux toolchains and definition names
+      the supported platform.
+    deciding: case:foundation_gate::platform_supported_definition
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PLATFORM-UC-001
+    - SG-FND-PLATFORM-UC-002
+    - SG-FND-PLATFORM-UC-003
+    - SG-FND-PLATFORM-UC-004
+    verified_by:
+    - case:foundation_gate::platform_supported_definition
+- id: SG-FND-PLATFORM-003
+  tier: microarchitecture
+  area: foundation
+  component: platform
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall make the constitution's per-feature release-build clause name only the
+    Linux release preset.
+  verification:
+    method: script_gate
+    criteria: Given the constitution's per-feature release-build clause name. The check confirms the gate
+      reads the checked file and requires IX names ci-ubuntu and IX names no unsupported preset.
+    deciding: case:foundation_gate::platform_release_preset
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PLATFORM-UC-001
+    - SG-FND-PLATFORM-UC-002
+    - SG-FND-PLATFORM-UC-003
+    - SG-FND-PLATFORM-UC-004
+    verified_by:
+    - case:foundation_gate::platform_release_preset
+- id: SG-FND-PLATFORM-004
+  tier: microarchitecture
+  area: foundation
+  component: platform
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall keep no macOS-runner entry in the constitution's Open deferrals block,
+    retiring the macOS build task.
+  verification:
+    method: script_gate
+    criteria: Given no macOS-runner entry. The check confirms the gate reads the checked file and requires
+      Open deferrals block present and Open deferrals block carries no macOS entry.
+    deciding: case:foundation_gate::platform_open_deferrals
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PLATFORM-UC-001
+    - SG-FND-PLATFORM-UC-002
+    - SG-FND-PLATFORM-UC-003
+    - SG-FND-PLATFORM-UC-004
+    verified_by:
+    - case:foundation_gate::platform_open_deferrals
+- id: SG-FND-PLATFORM-005
+  tier: microarchitecture
+  area: foundation
+  component: platform
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall record the amendment in the version lineage table, bump the constitution
+    version, and update its Last Amended date.
+  verification:
+    method: script_gate
+    criteria: Given the platform amendment text. The check confirms the gate reads the checked file and
+      requires one 2.11.0 lineage row and row carries the rationale.
+    deciding: case:foundation_gate::platform_amendment_lineage
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PLATFORM-UC-001
+    - SG-FND-PLATFORM-UC-002
+    - SG-FND-PLATFORM-UC-003
+    - SG-FND-PLATFORM-UC-004
+    verified_by:
+    - case:foundation_gate::platform_amendment_lineage
+- id: SG-FND-PLATFORM-006
+  tier: microarchitecture
+  area: foundation
+  component: platform
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall follow the constitution's existing pattern by keeping earlier reports
+    and adding a new superseding report.
+  verification:
+    method: script_gate
+    criteria: The constitution states that the 2.11.0 report supersedes the 2.7.0 and 2.8.0 reports.
+    deciding: case:foundation_gate::platform_supersession
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PLATFORM-UC-001
+    - SG-FND-PLATFORM-UC-002
+    - SG-FND-PLATFORM-UC-003
+    - SG-FND-PLATFORM-UC-004
+    verified_by:
+    - case:foundation_gate::platform_supersession
+- id: SG-FND-PLATFORM-007
+  tier: microarchitecture
+  area: foundation
+  component: platform
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall name by directory each merged spec whose platform decision the amendment
+    supersedes.
+  verification:
+    method: script_gate
+    criteria: Given each merged spec whose platform decision the amendment. The check confirms the 2.11.0
+      report names the five merged vendor specifications by directory.
+    deciding: case:foundation_gate::platform_merged_specs
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PLATFORM-UC-001
+    - SG-FND-PLATFORM-UC-002
+    - SG-FND-PLATFORM-UC-003
+    - SG-FND-PLATFORM-UC-004
+    verified_by:
+    - case:foundation_gate::platform_merged_specs
+- id: SG-FND-PLATFORM-008
+  tier: microarchitecture
+  area: foundation
+  component: platform
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall state the on-ramp for a future port and the presets it restores.
+  verification:
+    method: script_gate
+    criteria: Given the on-ramp. The check confirms the on-ramp sentence lists flags-appleclang, flags-msvc,
+      ci-darwin, and ci-win64.
+    deciding: case:foundation_gate::platform_port_onramp
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PLATFORM-UC-001
+    - SG-FND-PLATFORM-UC-002
+    - SG-FND-PLATFORM-UC-003
+    - SG-FND-PLATFORM-UC-004
+    verified_by:
+    - case:foundation_gate::platform_port_onramp
+- id: SG-FND-PLATFORM-009
+  tier: microarchitecture
+  area: foundation
+  component: platform
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall carry no preset naming macOS, Windows, Xcode, Visual Studio, AppleClang,
+    or MSVC.
+  verification:
+    method: script_gate
+    criteria: Given no preset naming macOS Windows Xcode Visual Studio. The check confirms the checked
+      file names no macOS, Windows, Xcode, Visual Studio, AppleClang, or MSVC preset. The check reports
+      the observed output value for build shall carry preset.
+    deciding: case:foundation_gate::platform_presets_absent
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PLATFORM-UC-001
+    - SG-FND-PLATFORM-UC-002
+    - SG-FND-PLATFORM-UC-003
+    - SG-FND-PLATFORM-UC-004
+    verified_by:
+    - case:foundation_gate::platform_presets_absent
+- id: SG-FND-PLATFORM-010
+  tier: microarchitecture
+  area: foundation
+  component: platform
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall leave every remaining preset valid, resolving every inherits and include
+    reference across all surviving presets.
+  verification:
+    method: script_gate
+    criteria: Given every remaining preset valid resolving every inherits. The check confirms every surviving
+      preset resolves and no inherits array names a removed preset. The check reports the observed output
+      value for build shall leave every.
+    deciding: case:foundation_gate::platform_presets_valid
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PLATFORM-UC-001
+    - SG-FND-PLATFORM-UC-002
+    - SG-FND-PLATFORM-UC-003
+    - SG-FND-PLATFORM-UC-004
+    verified_by:
+    - case:foundation_gate::platform_presets_valid
+- id: SG-FND-PLATFORM-011
+  tier: microarchitecture
+  area: foundation
+  component: platform
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall keep the CI job set unchanged, since the CI matrix is already Linux-only.
+  verification:
+    method: script_gate
+    criteria: Given the CI job set unchanged since the CI. The check confirms the CI workflow lists only
+      Ubuntu runners and no macOS or Windows runner. The check reports the observed output value for build
+      shall unchanged since.
+    deciding: case:foundation_gate::platform_ci_linux_only
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PLATFORM-UC-001
+    - SG-FND-PLATFORM-UC-002
+    - SG-FND-PLATFORM-UC-003
+    - SG-FND-PLATFORM-UC-004
+    verified_by:
+    - case:foundation_gate::platform_ci_linux_only
+- id: SG-FND-PLATFORM-012
+  tier: microarchitecture
+  area: foundation
+  component: platform
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall make README state that Linux is the supported platform and that no macOS
+    or Windows build is offered.
+  verification:
+    method: script_gate
+    criteria: The README platform text names Linux supported and macOS and Windows unsupported.
+    deciding: case:foundation_gate::platform_docs_platform
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PLATFORM-UC-001
+    - SG-FND-PLATFORM-UC-002
+    - SG-FND-PLATFORM-UC-003
+    - SG-FND-PLATFORM-UC-004
+    verified_by:
+    - case:foundation_gate::platform_docs_platform
+- id: SG-FND-PLATFORM-013
+  tier: microarchitecture
+  area: foundation
+  component: platform
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall give README's vendored-autotools bootstrap section Debian-family and
+    RPM-family instructions and remove the macOS package-manager instruction.
+  verification:
+    method: script_gate
+    criteria: The README bootstrap section carries apt-get and dnf instructions and no brew install.
+    deciding: case:foundation_gate::platform_docs_bootstrap
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PLATFORM-UC-001
+    - SG-FND-PLATFORM-UC-002
+    - SG-FND-PLATFORM-UC-003
+    - SG-FND-PLATFORM-UC-004
+    verified_by:
+    - case:foundation_gate::platform_docs_bootstrap
+- id: SG-FND-PLATFORM-014
+  tier: microarchitecture
+  area: foundation
+  component: platform
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall make the vendored-autotools diagnostics name Linux alone as the supported
+    platform, keeping the port on-ramp sentence and Debian/RPM lines.
+  verification:
+    method: script_gate
+    criteria: The autotools module abort names Linux alone and carries Debian-family and RPM-family lines.
+    deciding: case:foundation_gate::platform_autotools_diagnostics
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PLATFORM-UC-001
+    - SG-FND-PLATFORM-UC-002
+    - SG-FND-PLATFORM-UC-003
+    - SG-FND-PLATFORM-UC-004
+    verified_by:
+    - case:foundation_gate::platform_autotools_diagnostics
+- id: SG-FND-PLATFORM-015
+  tier: microarchitecture
+  area: foundation
+  component: platform
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall make the agent instructions name Linux presets only and no unsupported
+    platform in the CI line.
+  verification:
+    method: script_gate
+    criteria: Given the agent instructions name Linux presets. The check confirms the gate reads the checked
+      file and requires AGENTS names Linux presets and AGENTS names no unsupported preset.
+    deciding: case:foundation_gate::platform_agents_presets
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PLATFORM-UC-001
+    - SG-FND-PLATFORM-UC-002
+    - SG-FND-PLATFORM-UC-003
+    - SG-FND-PLATFORM-UC-004
+    verified_by:
+    - case:foundation_gate::platform_agents_presets
+- id: SG-FND-PLATFORM-016
+  tier: microarchitecture
+  area: foundation
+  component: platform
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall claim no macOS or Windows platform outside the merged specification
+    tree, external/, and build/.
+  verification:
+    method: script_gate
+    criteria: Given no macOS. The check confirms no positive macOS or Windows support claim stands outside
+      the merged tree, external/, and build/. The check reports the observed output value for repository
+      shall claim macOS.
+    deciding: case:foundation_gate::platform_no_support_claim
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PLATFORM-UC-001
+    - SG-FND-PLATFORM-UC-002
+    - SG-FND-PLATFORM-UC-003
+    - SG-FND-PLATFORM-UC-004
+    verified_by:
+    - case:foundation_gate::platform_no_support_claim
+- id: SG-FND-PLATFORM-018
+  tier: microarchitecture
+  area: foundation
+  component: platform
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall keep a platform version, vendor product, or string-origin comment where
+    removal makes it less accurate.
+  verification:
+    method: script_gate
+    criteria: Given a platform version vendor product. The check confirms the gate reads the checked file
+      and finds cachyos, Ryzen.
+    deciding: case:foundation_docs::platform.reference_host_comment
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PLATFORM-UC-001
+    - SG-FND-PLATFORM-UC-002
+    - SG-FND-PLATFORM-UC-003
+    - SG-FND-PLATFORM-UC-004
+    verified_by:
+    - case:foundation_docs::platform.reference_host_comment
+- id: SG-FND-PLATFORM-019
+  tier: microarchitecture
+  area: foundation
+  component: platform
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall change no file under the merged specification tree except this specification's
+    own new files.
+  verification:
+    method: script_gate
+    criteria: The platform test reports the Linux and macOS difference without a spec path.
+    deciding: case:foundation_docs::platform.merged_platform_text
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PLATFORM-UC-001
+    - SG-FND-PLATFORM-UC-002
+    - SG-FND-PLATFORM-UC-003
+    - SG-FND-PLATFORM-UC-004
+    verified_by:
+    - case:foundation_docs::platform.merged_platform_text
+- id: SG-FND-PLATFORM-020
+  tier: microarchitecture
+  area: foundation
+  component: platform
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall carry no WIN32 or APPLE branch token in the contract header.
+  verification:
+    method: script_gate
+    criteria: Given the contract header. compiles the checked file with _WIN32 and __APPLE__ set and The
+      check confirms no WIN32 or APPLE branch token in the header.
+    deciding: case:foundation_docs::platform.header_no_platform_branch
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PLATFORM-UC-001
+    - SG-FND-PLATFORM-UC-002
+    - SG-FND-PLATFORM-UC-003
+    - SG-FND-PLATFORM-UC-004
+    verified_by:
+    - case:foundation_docs::platform.header_no_platform_branch
+- id: SG-FND-PLATFORM-021
+  tier: microarchitecture
+  area: foundation
+  component: platform
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall bring a developer's ignored CMakeUserPresets presets into line with
+    the committed set so the dev preset keeps working.
+  verification:
+    method: script_gate
+    criteria: Given a developer's ignored CMakeUserPresets presets. The check confirms the gate reads
+      .gitignore and finds CMakeUserPresets.
+    deciding: case:foundation_docs::platform.presets_gitignored
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PLATFORM-UC-001
+    - SG-FND-PLATFORM-UC-002
+    - SG-FND-PLATFORM-UC-003
+    - SG-FND-PLATFORM-UC-004
+    verified_by:
+    - case:foundation_docs::platform.presets_gitignored

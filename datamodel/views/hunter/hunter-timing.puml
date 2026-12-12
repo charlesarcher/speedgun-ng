@@ -1,0 +1,21 @@
+@startuml
+!include ../../puml_lib/styles/style.puml
+' Ref: source/harness/hunt_plan.cpp
+title hunter timing
+participant "runHunt" as RUN ' Code: source/harness/hunt.cpp
+participant "splitStages" as SPLIT ' Code: source/harness/hunt_plan.cpp
+participant "collectStageSamples" as COLLECT ' Code: source/harness/hunt.cpp
+participant "HuntSampleState" as STATE ' Code: include/speedgun-ng/hunt.hpp
+participant "HuntSample" as SAMPLE ' Code: include/speedgun-ng/hunt.hpp
+participant "rankEvents" as RANK ' Code: source/harness/hunt_plan.cpp
+participant "stampRank" as STAMP ' Code: source/harness/hunt_ranks.cpp
+participant "printHuntPlan" as PRINT ' Code: source/harness/report.cpp
+RUN -> SPLIT : split families into stage bounds
+SPLIT -> COLLECT : request one stage window
+COLLECT -> STATE : open the sampled stage
+STATE -> SAMPLE : record one event sample
+SAMPLE -> RANK : close the stage and rank
+RANK -> STAMP : stamp the family rank
+STAMP -> PRINT : print the hunt plan
+note over COLLECT : one request-response for a stage sample
+@enduml

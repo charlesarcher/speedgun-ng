@@ -78,6 +78,14 @@ target_include_directories(dbc_standalone_test PRIVATE ${CMAKE_SOURCE_DIR}/inclu
 target_compile_features(dbc_standalone_test PRIVATE cxx_std_23)
 add_test(NAME dbc_standalone_test COMMAND dbc_standalone_test)
 
+# Contract-semantic shape gate: compiles scratch probes against the public
+# contract header under each evaluation semantic and asserts the behavior the
+# foundation contract records state. Every assertion prints an RDCT-CASE line.
+add_test(
+  NAME dbc_semantic_shapes
+  COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/dbc_semantic_shapes.sh ${CMAKE_SOURCE_DIR}
+)
+
 # Dependency scan (T031 / FR-033 / SC-009): asserts the library target has
 # zero external runtime dependencies (no find_package/FetchContent/external
 # target_link_libraries on speedgun-ng_speedgun-ng). Registered so it is
@@ -90,6 +98,8 @@ add_test(
 # hwloc proof scripts (feature 003-vendor-hwloc, T008; FR-004/FR-007,
 # SC-009/SC-011): purity scan and the nm symbol-isolation proof. Same
 # pure-grep-script registration pattern as dbc_dependency_scan.
+add_test(NAME prepush_fixture COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/prepush_fixture.sh)
+
 add_test(NAME hwloc_purity_scan COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/../tools/hwloc/hwloc_purity_scan.sh ${CMAKE_SOURCE_DIR})
 add_test(NAME hwloc_nm_proof COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/../tools/hwloc/hwloc_nm_proof.sh ${CMAKE_SOURCE_DIR} ${CMAKE_BINARY_DIR})
 
@@ -185,6 +195,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
       dbc_matrix_on_o2
       dbc_matrix_observe_off_o0
       PROPERTIES PROCESSORS ${SPEEDGUN_TEST_JOBS}
+      ENVIRONMENT "RDCT_PYTHON=${RDCT_PYTHON}"
     )
   endif()
 
@@ -259,7 +270,7 @@ endif()
 add_test(
   NAME dbc_gate_fixtures
   COMMAND
-    python3
+    ${RDCT_PYTHON}
     ${CMAKE_CURRENT_SOURCE_DIR}/dbc-gate-fixture/run_gate_fixtures.py
     --gate both
     --registry ${CMAKE_SOURCE_DIR}/tools/dbc/macros.yaml
@@ -276,7 +287,7 @@ add_test(
 add_test(
     NAME prose_gate_fixtures
     COMMAND
-      python3
+      ${RDCT_PYTHON}
       ${CMAKE_CURRENT_SOURCE_DIR}/prose-gate-fixture/run_prose_gate_fixtures.py
       --check both
       --out ${CMAKE_BINARY_DIR}/prose-gate-fixtures
@@ -291,6 +302,28 @@ set_tests_properties(
     prose_gate_fixtures PROPERTIES
     ENVIRONMENT
       "GIT_CONFIG_COUNT=1;GIT_CONFIG_KEY_0=safe.directory;GIT_CONFIG_VALUE_0=${CMAKE_SOURCE_DIR}"
+)
+
+# Static foundation gate (055 B3/B4): constitution, platform, naming, and
+# prose-documentation facts. Every assertion prints an RDCT-CASE line for the
+# foundation records it decides.
+add_test(
+  NAME foundation_gate
+  COMMAND
+    ${RDCT_PYTHON}
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation_gate.py
+    ${CMAKE_SOURCE_DIR}
+)
+
+# Static docs and foundation gate (055 B3/B4): README structure, the docs
+# cleanup facts, naming, platform, prose rules, and the static contract facts.
+# Every assertion prints an RDCT-CASE line for the record it decides.
+add_test(
+  NAME foundation_docs
+  COMMAND
+    ${RDCT_PYTHON}
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation_docs_gate.py
+    ${CMAKE_SOURCE_DIR}
 )
 
 # ---- Counters library tests (feature 007) ----
@@ -474,7 +507,7 @@ add_test(NAME counters_provider_ext_test COMMAND counters_provider_ext_test)
 add_test(
     NAME pmu_events_check
     COMMAND
-      python3
+      ${RDCT_PYTHON}
       ${CMAKE_CURRENT_SOURCE_DIR}/pmu-events-gate-fixture/run_pmu_events_fixtures.py
       --out ${CMAKE_BINARY_DIR}/pmu-events-gate-fixtures
       ${CMAKE_CURRENT_SOURCE_DIR}/pmu-events-gate-fixture
@@ -1043,7 +1076,7 @@ if(TARGET docs_command_line)
   add_test(
       NAME base_cli_matrix
       COMMAND
-        python3 ${CMAKE_CURRENT_SOURCE_DIR}/base_cli/run_matrix.py
+        ${RDCT_PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/base_cli/run_matrix.py
         $<TARGET_FILE:docs_command_line>
         ${CMAKE_SOURCE_DIR}/test/data/base_cli_matrix.txt
   )
@@ -1528,6 +1561,18 @@ target_link_libraries(harness_time_columns_test PRIVATE speedgun-ng::harness)
 target_compile_features(harness_time_columns_test PRIVATE cxx_std_23)
 add_test(NAME harness_time_columns_test COMMAND harness_time_columns_test)
 
+# The metric column order and duplicate merge over the fixture table (T008;
+# FR-025, FR-026, FR-027). The product case product.metrics.column_path runs
+# this binary, so the check reads the same column helper the command line
+# uses and no shipped example gains a test hook.
+add_executable(counters_metric_columns_test
+               source/counters_metric_columns_test.cpp)
+target_link_libraries(counters_metric_columns_test PRIVATE speedgun-ng::harness)
+target_include_directories(counters_metric_columns_test
+                           PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
+target_compile_features(counters_metric_columns_test PRIVATE cxx_std_23)
+add_test(NAME counters_metric_columns_test COMMAND counters_metric_columns_test)
+
 # The process CPU leaf behind the CPU column (T014; US2, C-2, FR-004,
 # FR-002, SC-001). The scripted provider steps each machine time leaf by a
 # constant per sampling action, so the switched column names the leaf the
@@ -1665,7 +1710,7 @@ add_test(NAME harness_context_report_test
 # name, which would make the check unsatisfiable.
 add_test(
     NAME pause_bound_removed
-    COMMAND bash -c "! grep -rn 'kMaxPause[P]erRun' ${CMAKE_SOURCE_DIR}/source ${CMAKE_SOURCE_DIR}/test ${CMAKE_SOURCE_DIR}/docs"
+    COMMAND bash -c "! grep -rn --exclude-dir=__pycache__ --exclude='*.pyc' 'kMaxPause[P]erRun' ${CMAKE_SOURCE_DIR}/source ${CMAKE_SOURCE_DIR}/test ${CMAKE_SOURCE_DIR}/docs"
 )
 
 # FR-001 to FR-008, T010: the user counter store, the flag pass and the counter
@@ -2075,13 +2120,13 @@ set_tests_properties(
 # and the schema and the mapfile rows it plants stand the pinned tree's.
 add_test(
   NAME host_record_gate_good_record
-  COMMAND python3
+  COMMAND ${RDCT_PYTHON}
           ${CMAKE_SOURCE_DIR}/test/host-record-gate-fixture/run_host_record_gate_fixture.py
           good $<TARGET_FILE:host_record_check> ${CMAKE_SOURCE_DIR}
 )
 add_test(
   NAME host_record_gate_bad_record
-  COMMAND python3
+  COMMAND ${RDCT_PYTHON}
           ${CMAKE_SOURCE_DIR}/test/host-record-gate-fixture/run_host_record_gate_fixture.py
           bad $<TARGET_FILE:host_record_check> ${CMAKE_SOURCE_DIR}
 )
@@ -2100,7 +2145,7 @@ add_test(
 # holds the page, the example sources, and the drift it may have grown.
 add_test(
     NAME example_drift
-    COMMAND python3 ${CMAKE_SOURCE_DIR}/tools/docs/example_drift.py
+    COMMAND ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/example_drift.py
             ${CMAKE_SOURCE_DIR}
 )
 
@@ -2111,7 +2156,7 @@ add_test(
 add_test(
     NAME example_drift_fixtures
     COMMAND
-      python3
+      ${RDCT_PYTHON}
       ${CMAKE_CURRENT_SOURCE_DIR}/example-drift-fixture/run_example_drift_fixtures.py
       ${CMAKE_SOURCE_DIR}
 )
@@ -2122,7 +2167,7 @@ add_test(
 add_test(
     NAME report_shape_fixtures
     COMMAND
-      python3
+      ${RDCT_PYTHON}
       ${CMAKE_CURRENT_SOURCE_DIR}/example-drift-fixture/run_report_shape_fixtures.py
       ${CMAKE_SOURCE_DIR}
 )
@@ -2148,7 +2193,7 @@ if(TARGET first_benchmark)
   add_test(
       NAME report_shape
       COMMAND
-        python3 ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
+        ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
         --binary $<TARGET_FILE:first_benchmark>
         --readme ${CMAKE_SOURCE_DIR}/README.md
   )
@@ -2163,7 +2208,7 @@ if(TARGET docs_reading_the_report)
   add_test(
       NAME report_shape_guide_sample
       COMMAND
-        python3 ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
+        ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
         --binary $<TARGET_FILE:docs_reading_the_report>
         --readme ${CMAKE_SOURCE_DIR}/docs/pages/harness.md
         --example reading_the_report
@@ -2180,7 +2225,7 @@ if(TARGET docs_percentiles)
   add_test(
       NAME report_shape_percentiles_sample
       COMMAND
-        python3 ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
+        ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
         --binary $<TARGET_FILE:docs_percentiles>
         --readme ${CMAKE_SOURCE_DIR}/docs/pages/harness.md
         --example percentiles
@@ -2195,7 +2240,7 @@ if(TARGET docs_json_reports)
   add_test(
       NAME report_shape_json_reports_sample
       COMMAND
-        python3 ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
+        ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
         --binary $<TARGET_FILE:docs_json_reports>
         --readme ${CMAKE_SOURCE_DIR}/docs/pages/harness.md
         --example json_reports
@@ -2213,7 +2258,7 @@ if(TARGET docs_jitter_probe)
   add_test(
       NAME report_shape_jitter_sample
       COMMAND
-        python3 ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
+        ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
         --binary $<TARGET_FILE:docs_jitter_probe>
         --readme ${CMAKE_SOURCE_DIR}/docs/pages/harness.md
         --example jitter_probe
@@ -2231,7 +2276,7 @@ if(TARGET docs_fwq_ftq)
   add_test(
       NAME report_shape_fwq_ftq_sample
       COMMAND
-        python3 ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
+        ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
         --binary $<TARGET_FILE:docs_fwq_ftq>
         --readme ${CMAKE_SOURCE_DIR}/docs/pages/harness.md
         --example fwq_ftq
@@ -2248,7 +2293,7 @@ if(TARGET docs_hwlat_probe)
   add_test(
       NAME report_shape_hwlat_probe_sample
       COMMAND
-        python3 ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
+        ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
         --binary $<TARGET_FILE:docs_hwlat_probe>
         --readme ${CMAKE_SOURCE_DIR}/docs/pages/harness.md
         --example hwlat_probe
@@ -2264,7 +2309,7 @@ if(TARGET docs_numa_placement)
   add_test(
       NAME report_shape_numa_sample
       COMMAND
-        python3 ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
+        ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
         --binary $<TARGET_FILE:docs_numa_placement>
         --readme ${CMAKE_SOURCE_DIR}/docs/pages/harness.md
         --example numa_placement
@@ -2281,7 +2326,7 @@ if(TARGET docs_hunt_rank)
   add_test(
       NAME report_shape_hunt_rank_sample
       COMMAND
-        python3 ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
+        ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
         --binary $<TARGET_FILE:docs_hunt_rank>
         --readme ${CMAKE_SOURCE_DIR}/docs/pages/harness.md
         --example hunt_rank
@@ -2298,7 +2343,7 @@ if(TARGET docs_hunt_topdown)
   add_test(
       NAME report_shape_hunt_topdown_sample
       COMMAND
-        python3 ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
+        ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
         --binary $<TARGET_FILE:docs_hunt_topdown>
         --readme ${CMAKE_SOURCE_DIR}/docs/pages/harness.md
         --example hunt_topdown
@@ -2419,7 +2464,7 @@ if(TARGET docs_execution_graphs)
   add_test(
       NAME report_shape_execution_graphs_sample
       COMMAND
-        python3 ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
+        ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
         --binary $<TARGET_FILE:docs_execution_graphs>
         --readme ${CMAKE_SOURCE_DIR}/docs/pages/harness.md
         --example execution_graphs

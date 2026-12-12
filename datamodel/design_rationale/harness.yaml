@@ -1,0 +1,36 @@
+rationale:
+- id: DR-HARNESS-001
+  title: One runner and separate output passes
+  rationale: One Runner drives every registered benchmark through a State window,
+    and the report, JSON, and compare passes read the finished records. We rejected
+    a per-benchmark printing path and in-loop formatting. Separating collection from
+    output lets the JSON writer and the compare gate consume the same rows, and it
+    keeps the measured loop free of allocation, formatting, and document work.
+  enforced_by:
+    requirements:
+    - SG-BLK-HARN-001
+    - SG-PROG-HARN-001
+    - SG-HARN-EXECUTION-001
+    - SG-HARN-EXECUTION-001.1
+    - SG-HARN-EXECUTION-001.2
+    - SG-HARN-EXECUTION-002
+    - SG-HARN-EXECUTION-002.1
+    - SG-HARN-EXECUTION-002.2
+    - SG-HARN-EXECUTION-003
+    - SG-HARN-EXECUTION-004
+    - SG-HARN-EXECUTION-004.1
+    - SG-HARN-EXECUTION-004.2
+    - SG-HARN-EXECUTION-004.3
+    - SG-HARN-EXECUTION-005
+    - SG-HARN-EXECUTION-005.1
+    - SG-HARN-EXECUTION-005.2
+    - SG-HARN-EXECUTION-006
+    - SG-HARN-EXECUTION-008
+    - SG-HARN-EXECUTION-009
+    - SG-HARN-EXECUTION-010
+    - SG-HARN-EXECUTION-011
+    - SG-HARN-EXECUTION-011.1
+    - SG-HARN-EXECUTION-011.2
+    - SG-HARN-EXECUTION-011.3
+  citations:
+  - datamodel/requirements/

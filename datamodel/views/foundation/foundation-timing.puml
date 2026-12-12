@@ -1,0 +1,18 @@
+@startuml
+!include ../../puml_lib/styles/style.puml
+' Ref: include/speedgun-ng/dbc.hpp
+title foundation timing
+participant "SG_REQUIRE" as REQ ' Code: include/speedgun-ng/dbc.hpp
+participant "reportViolation" as REPORT ' Code: include/speedgun-ng/dbc.hpp
+participant "ViolationRecord" as REC ' Code: include/speedgun-ng/dbc.hpp
+participant "ResponseGuard" as GUARD ' Code: include/speedgun-ng/dbc.hpp
+participant "ViolationObserver" as OBS ' Code: include/speedgun-ng/dbc.hpp
+participant "defaultResponse" as DEFAULT ' Code: include/speedgun-ng/dbc.hpp
+REQ -> REPORT : evaluate the predicate
+REPORT -> REC : name the kind and the predicate
+REC -> GUARD : construct the response guard
+GUARD -> OBS : deliver the record
+OBS -> DEFAULT : choose the default response
+DEFAULT -> GUARD : write stderr and abort
+note over GUARD : one request-response for a failed contract
+@enduml

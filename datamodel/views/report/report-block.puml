@@ -1,0 +1,22 @@
+@startuml
+!include ../../puml_lib/styles/style.puml
+' Source: tools/docs/example_drift.py
+title report block
+artifact README.md ' Code: README.md
+artifact docs/pages/about.dox ' Code: docs/pages/about.dox
+artifact docs/pages/harness.md ' Code: docs/pages/harness.md
+artifact docs/schema/report-v1.json ' Code: docs/schema/report-v1.json
+artifact example/docs/metric_passes.cpp ' Code: example/docs/metric_passes.cpp
+artifact tools/docs/example_drift.py ' Code: tools/docs/example_drift.py
+artifact tools/docs/report_shape.py ' Code: tools/docs/report_shape.py
+artifact tools/prose/prose_gate.py ' Code: tools/prose/prose_gate.py
+artifact cmake/docs.cmake ' Code: cmake/docs.cmake
+README.md --> docs/pages/about.dox : render the main page
+docs/pages/about.dox --> docs/pages/harness.md : link the guide pages
+docs/pages/harness.md --> example/docs/metric_passes.cpp : cite a marked region
+example/docs/metric_passes.cpp --> tools/docs/example_drift.py : compare the block
+tools/docs/example_drift.py --> tools/docs/report_shape.py : check the sample shape
+tools/docs/report_shape.py --> docs/schema/report-v1.json : read the report schema
+docs/pages/harness.md --> tools/prose/prose_gate.py : lint the prose
+cmake/docs.cmake --> docs/pages/about.dox : build the page
+@enduml

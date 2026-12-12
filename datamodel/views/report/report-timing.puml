@@ -1,0 +1,20 @@
+@startuml
+!include ../../puml_lib/styles/style.puml
+' Ref: tools/docs/example_drift.py
+title report timing
+participant "docs/pages/harness.md" as PAGE ' Code: docs/pages/harness.md
+participant "example_drift.read_regions" as READ ' Code: tools/docs/example_drift.py
+participant "example_drift.compare" as COMPARE ' Code: tools/docs/example_drift.py
+participant "snippet_compile" as COMPILE ' Code: test/CMakeLists.txt
+participant "report_shape.compare" as SHAPE ' Code: tools/docs/report_shape.py
+participant "prose_gate.evaluate_commit_rules" as PROSE ' Code: tools/prose/prose_gate.py
+participant "cmake/docs.cmake" as DOXY ' Code: cmake/docs.cmake
+PAGE -> READ : request the marked blocks
+READ -> COMPARE : answer the page text
+COMPARE -> COMPILE : build the snippet
+COMPILE -> SHAPE : run and capture the output
+SHAPE -> PROSE : compare the output shape
+PROSE -> DOXY : answer the prose gate
+DOXY -> PAGE : render the accepted page
+note over COMPARE : one request-response for a documented block
+@enduml
