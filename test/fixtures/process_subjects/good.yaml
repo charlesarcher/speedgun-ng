@@ -1,0 +1,9 @@
+requirements:
+- id: SG-SCRATCH-GOOD-001
+  lane_step: push
+  reason: The push lane step records a delivery action and leaves no lasting product behavior.
+  statement: The branch shall push once and prove the remote with git ls-remote.
+- id: SG-SCRATCH-GOOD-002
+  lane_step: push
+  reason: A forced update is a delivery action, not a lasting product behavior.
+  statement: The branch shall push once with --force-with-lease.

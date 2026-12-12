@@ -1918,6 +1918,15 @@ auto thePublishedReadbackRefusesEachUnstatedNode() -> void
 
 }  // namespace
 
+auto runTopdown(const char* token, void (*body)()) -> void
+{
+  std::printf("RDCT-CASE %s BEGIN\n", token);
+  std::fflush(stdout);
+  body();
+  std::printf("RDCT-CASE %s PASS\n", token);
+  std::fflush(stdout);
+}
+
 auto main() -> int
 {
   // The selection reads the mapping file out of the bytes this build
@@ -1939,31 +1948,56 @@ auto main() -> int
                 "resolve a planted row (FR-036)\n");
     return 2;
   }
-  cpuIdentityCarriesTheReadersFourFields();
-  selectsTheTableOfTheIdentity();
-  oneCallReadsNoSourceOfItsOwn();
-  productionTableCarriesItsSourceRecord();
-  theFillOfOneNameFillsTheRecordOrLeavesIt();
-  levelOneCarriesTheSharedNames();
-  parentsComeFromTheGroupText();
-  theLevelTokenOfEachGroupSpellingStatesTheLevel();
-  aGroupTextOfNoLevelOrOfNoParentStandsOutOfTheTree();
-  everyDeeperNodeNamesTheParentItsOwnGroupTokenStates();
-  levelDeeperThanTheTableClamps();
-  anAskDeeperThanTheTableHoldsAnswersTheLevelItHolds();
-  refusedRowsStayInTheDocument();
-  rowsUnderTwoObjectsBothReach();
-  thresholdRidesAsTextUnchanged();
-  levelTwoNamesDifferBetweenTheTwoAmdTables();
-  theAmdLevelTwoRowsStandRowForRow();
-  aNodeCarriesItsFormulaAndItsEventList();
-  twoCallsOnOneIdentityAnswerOneTree();
-  unsupportedAnswersQuoteTheIdentity();
-  aHybridDirectoryRefusesByItsRows();
-  aOneScopeDirectorySelectsNormally();
-  noLevelRowRefusesBeforeTheScopeRule();
-  theShapeReadbackRefusesEachBrokenShape();
-  thePublishedReadbackRefusesEachUnstatedNode();
+  runTopdown("counters_topdown_select_test::topdown.identity_fields",
+             &cpuIdentityCarriesTheReadersFourFields);
+  runTopdown("counters_topdown_select_test::topdown.table_selection",
+             &selectsTheTableOfTheIdentity);
+  runTopdown("counters_topdown_select_test::topdown.no_source",
+             &oneCallReadsNoSourceOfItsOwn);
+  runTopdown("counters_topdown_select_test::topdown.source_record",
+             &productionTableCarriesItsSourceRecord);
+  runTopdown("counters_topdown_select_test::topdown.fill_record",
+             &theFillOfOneNameFillsTheRecordOrLeavesIt);
+  runTopdown("counters_topdown_select_test::topdown.level1",
+             &levelOneCarriesTheSharedNames);
+  runTopdown("counters_topdown_select_test::topdown.parent",
+             &parentsComeFromTheGroupText);
+  runTopdown("counters_topdown_select_test::topdown.level_token",
+             &theLevelTokenOfEachGroupSpellingStatesTheLevel);
+  runTopdown("counters_topdown_select_test::topdown.parent_gap",
+             &aGroupTextOfNoLevelOrOfNoParentStandsOutOfTheTree);
+  runTopdown("counters_topdown_select_test::topdown.deeper_parent",
+             &everyDeeperNodeNamesTheParentItsOwnGroupTokenStates);
+  runTopdown("counters_topdown_select_test::topdown.clamp",
+             &levelDeeperThanTheTableClamps);
+  runTopdown("counters_topdown_select_test::topdown.shallow_ask",
+             &anAskDeeperThanTheTableHoldsAnswersTheLevelItHolds);
+  runTopdown("counters_topdown_select_test::topdown.refusals",
+             &refusedRowsStayInTheDocument);
+  runTopdown("counters_topdown_select_test::topdown.rows_objects",
+             &rowsUnderTwoObjectsBothReach);
+  runTopdown("counters_topdown_select_test::topdown.threshold",
+             &thresholdRidesAsTextUnchanged);
+  runTopdown("counters_topdown_select_test::topdown.amd_names",
+             &levelTwoNamesDifferBetweenTheTwoAmdTables);
+  runTopdown("counters_topdown_select_test::topdown.amd_rows",
+             &theAmdLevelTwoRowsStandRowForRow);
+  runTopdown("counters_topdown_select_test::topdown.node_fields",
+             &aNodeCarriesItsFormulaAndItsEventList);
+  runTopdown("counters_topdown_select_test::topdown.same_tree",
+             &twoCallsOnOneIdentityAnswerOneTree);
+  runTopdown("counters_topdown_select_test::topdown.unsupported",
+             &unsupportedAnswersQuoteTheIdentity);
+  runTopdown("counters_topdown_select_test::topdown.hybrid",
+             &aHybridDirectoryRefusesByItsRows);
+  runTopdown("counters_topdown_select_test::topdown.one_scope",
+             &aOneScopeDirectorySelectsNormally);
+  runTopdown("counters_topdown_select_test::topdown.no_level",
+             &noLevelRowRefusesBeforeTheScopeRule);
+  runTopdown("counters_topdown_select_test::topdown.shape_readback",
+             &theShapeReadbackRefusesEachBrokenShape);
+  runTopdown("counters_topdown_select_test::topdown.published_readback",
+             &thePublishedReadbackRefusesEachUnstatedNode);
   std::printf("counters_topdown_select_test PASS: the selection answers the "
               "table of the identity it is handed, and the tree of the rows it "
               "is given\n");

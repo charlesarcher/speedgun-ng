@@ -1,0 +1,23 @@
+views:
+- id: view:datamodel/views/simulation/simulation-flow.puml
+  kind: flow
+  source: datamodel/views/simulation/simulation-flow.puml
+  provenance: source
+  requirements:
+  - SG-CNT-COLLECTION-073
+  - SG-CNT-COLLECTION-087
+  - SG-CNT-COLLECTION-088
+- id: view:datamodel/views/simulation/simulation-block.puml
+  kind: block
+  source: datamodel/views/simulation/simulation-block.puml
+  provenance: source
+  requirements:
+  - SG-CNT-COLLECTION-072
+  - SG-CNT-COLLECTION-076
+  - SG-CNT-COLLECTION-087
+- id: view:datamodel/views/simulation/simulation-timing.puml
+  kind: timing
+  source: datamodel/views/simulation/simulation-timing.puml
+  provenance: source
+  requirements:
+  - SG-CNT-COLLECTION-078

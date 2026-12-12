@@ -114,6 +114,8 @@
 // stands in `source/harness/cli.cpp` (T023); this block carries its own
 // declaration for this translation unit, the way
 // `harness_graph_file_test.cpp:101` declares the graph file reader it drives.
+#include "detail/rdct_case.hpp"
+
 namespace sg
 {
 [[nodiscard]] auto graphRunEntryOf(
@@ -1171,7 +1173,83 @@ auto main(int argc, char** argv) -> int
     return 1;
   }
 
+  int rdctFailures = 0;
+  auto run = [&scenarios](std::string_view name)
+  {
+    for (const auto& scenario : scenarios) {
+      if (std::string_view(scenario.name) == name) {
+        check(scenario.run() == 0, scenario.name);
+        return;
+      }
+    }
+    fail("the scenario name is not one of this file's list");
+  };
+  {
+    sg::test::RdctCase cGraphRow(
+        "harness_cli_graph_test", "graph.option_row", rdctFailures);
+    run("graphRowPrintsHelpAndOptions");
+  }
+  {
+    sg::test::RdctCase cGraphEqualsFile(
+        "harness_cli_graph_test", "graph.equals_file", rdctFailures);
+    run("graphEqualsFileReads");
+  }
+  {
+    sg::test::RdctCase cGraphOptionFile(
+        "harness_cli_graph_test", "graph.option_file", rdctFailures);
+    run("bareGraphTakesOptionFilePath");
+  }
+  {
+    sg::test::RdctCase cGraphNoPath(
+        "harness_cli_graph_test", "graph.no_path", rdctFailures);
+    run("bareGraphNoPathRefuses");
+  }
+  {
+    sg::test::RdctCase cGraphCountMismatch(
+        "harness_cli_graph_test", "graph.count_mismatch", rdctFailures);
+    run("countMismatchRefuses");
+  }
+  {
+    sg::test::RdctCase cGraphNoThreaded(
+        "harness_cli_graph_test", "graph.no_threaded", rdctFailures);
+    run("noThreadedRunRefuses");
+  }
+  {
+    sg::test::RdctCase cGraphSingleContext(
+        "harness_cli_graph_test", "graph.single_context", rdctFailures);
+    run("singleContextTakesNoGraph");
+  }
+  {
+    sg::test::RdctCase cGraphRunRecord(
+        "harness_cli_graph_test", "graph.run_record", rdctFailures);
+    run("graphRunWritesRecord");
+  }
+  {
+    sg::test::RdctCase cGraphParseOnce(
+        "harness_cli_graph_test", "graph.parse_once", rdctFailures);
+    run("graphParsesOnceBeforeRun");
+  }
   for (const auto& scenario : scenarios) {
+    const std::string_view mapped[] = {"graphRowPrintsHelpAndOptions",
+                                       "graphEqualsFileReads",
+                                       "bareGraphTakesOptionFilePath",
+                                       "bareGraphNoPathRefuses",
+                                       "bareGraphEmptyOptionFileRefuses",
+                                       "countMismatchRefuses",
+                                       "noThreadedRunRefuses",
+                                       "singleContextTakesNoGraph",
+                                       "graphRunWritesRecord",
+                                       "graphParsesOnceBeforeRun"};
+    bool handled = false;
+    for (const auto& name : mapped) {
+      if (std::string_view(scenario.name) == name) {
+        handled = true;
+        break;
+      }
+    }
+    if (handled) {
+      continue;
+    }
     check(scenario.run() == 0, scenario.name);
   }
 

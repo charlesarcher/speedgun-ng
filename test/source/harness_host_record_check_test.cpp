@@ -31,6 +31,7 @@
 #include "../../tools/hostcheck/mapfile.hpp"
 #include "detail/host_record_check.hpp"
 #include "detail/json_fixture.hpp"
+#include "detail/rdct_case.hpp"
 
 #ifndef SG_SCHEMA_PATH
 #  error "the test target states SG_SCHEMA_PATH, the schema the reader reads"
@@ -2027,64 +2028,94 @@ auto anUnreadableRecordAnswersNoRecord(const PlantedTree& tree) -> void
 
 auto main() -> int
 {
-  const PlantedTree validTree("valid");
-  plantedValidBytesAnswerTheirValues(validTree);
+  {
+    sg::test::RdctCase cPlanted("harness_host_record_check_test",
+                                "record.check_planted",
+                                sg::test::failures);
+    const PlantedTree validTree("valid");
+    plantedValidBytesAnswerTheirValues(validTree);
+  }
 
   const PlantedTree nullTree("nulls");
   theUnansweredValuesReadNull(nullTree);
 
   eachPlantedBreakAnswersNoRecord();
 
-  const PlantedTree versionTree("version");
-  versionBehindTheFormatNamesBothVersions(versionTree);
+  {
+    sg::test::RdctCase cStale("harness_host_record_check_test",
+                              "record.check_stale",
+                              sg::test::failures);
+    const PlantedTree versionTree("version");
+    versionBehindTheFormatNamesBothVersions(versionTree);
 
-  const PlantedTree absentTree("absent-path");
-  absentCitedPathNamesItself(absentTree);
+    const PlantedTree absentTree("absent-path");
+    absentCitedPathNamesItself(absentTree);
 
-  const PlantedTree standingTree("standing-rows");
-  everyStandingRowReadsCurrent(standingTree);
+    const PlantedTree standingTree("standing-rows");
+    everyStandingRowReadsCurrent(standingTree);
 
-  const PlantedTree deletedTree("deleted-row");
-  deletedCitedFileNamesItsRow(deletedTree);
+    const PlantedTree deletedTree("deleted-row");
+    deletedCitedFileNamesItsRow(deletedTree);
 
-  const PlantedTree lineTree("absent-line");
-  citedLineAbsentFromAStandingFileNamesIt(lineTree);
+    const PlantedTree lineTree("absent-line");
+    citedLineAbsentFromAStandingFileNamesIt(lineTree);
 
-  const PlantedTree noRowTree("no-row");
-  noRowForTheIdentityNamesTheKeyAndTheIdent(noRowTree);
+    const PlantedTree noRowTree("no-row");
+    noRowForTheIdentityNamesTheKeyAndTheIdent(noRowTree);
 
-  const PlantedTree matchedTree("matched-row");
-  rowForTheIdentityAnswersNoCause(matchedTree);
+    const PlantedTree matchedTree("matched-row");
+    rowForTheIdentityAnswersNoCause(matchedTree);
+  }
 
-  const PlantedTree listingTree("listing");
-  listingAnswersOneReadingPerRecord(listingTree);
+  {
+    sg::test::RdctCase cListing("harness_host_record_check_test",
+                                "record.check_listing",
+                                sg::test::failures);
+    const PlantedTree listingTree("listing");
+    listingAnswersOneReadingPerRecord(listingTree);
+  }
 
-  const PlantedTree absentRootTree("absent-root");
-  absentRootAnswersTheEmptyPair(absentRootTree);
+  {
+    sg::test::RdctCase cEntries("harness_host_record_check_test",
+                                "record.check_entries",
+                                sg::test::failures);
+    const PlantedTree absentRootTree("absent-root");
+    absentRootAnswersTheEmptyPair(absentRootTree);
 
-  const PlantedTree bareRootTree("bare-root");
-  rootWithoutRecordsAnswersTheSamePair(bareRootTree);
+    const PlantedTree bareRootTree("bare-root");
+    rootWithoutRecordsAnswersTheSamePair(bareRootTree);
 
-  const PlantedTree blockedTree("blocked-entry");
-  unreadableEntrySetsTheRefusal(blockedTree);
+    const PlantedTree blockedTree("blocked-entry");
+    unreadableEntrySetsTheRefusal(blockedTree);
+  }
 
-  const PlantedTree verdictTree("break-and-stale");
-  breakBesideAStaleCauseReportsTheBreakAlone(verdictTree);
+  {
+    sg::test::RdctCase cVerdicts("harness_host_record_check_test",
+                                 "record.check_verdicts",
+                                 sg::test::failures);
+    const PlantedTree verdictTree("break-and-stale");
+    breakBesideAStaleCauseReportsTheBreakAlone(verdictTree);
 
-  const PlantedTree capTree("over-cap");
-  overCapDocumentReadsBroken(capTree);
+    const PlantedTree capTree("over-cap");
+    overCapDocumentReadsBroken(capTree);
 
-  const PlantedTree blockedSchemaTree("blocked-schema");
-  unreadableSchemaBreaksEveryEntry(blockedSchemaTree);
+    const PlantedTree blockedSchemaTree("blocked-schema");
+    unreadableSchemaBreaksEveryEntry(blockedSchemaTree);
+  }
 
   const PlantedTree emptyListTree("empty-evidence");
   emptyEvidenceListReadsCurrent(emptyListTree);
 
-  const PlantedTree validRunTree("valid-run");
-  allValidRecordsAnswerStatusZero(validRunTree);
+  {
+    sg::test::RdctCase cExit("harness_host_record_check_test",
+                             "record.check_exit",
+                             sg::test::failures);
+    const PlantedTree validRunTree("valid-run");
+    allValidRecordsAnswerStatusZero(validRunTree);
 
-  const PlantedTree mixedRunTree("mixed-run");
-  breakAndCauseAnswerStatusTwo(mixedRunTree);
+    const PlantedTree mixedRunTree("mixed-run");
+    breakAndCauseAnswerStatusTwo(mixedRunTree);
+  }
 
   const PlantedTree mapfileTree("unreadable-mapfile");
   unreadableMapfileRefusesTheRun(mapfileTree);
@@ -2110,14 +2141,29 @@ auto main() -> int
   const PlantedTree blockedEntryTree("blocked-entry-line");
   unopenableEntryPrintsItsLine(blockedEntryTree);
 
-  const PlantedTree argumentTree("arguments");
-  unusableArgumentsRefuseTheRun(argumentTree);
+  {
+    sg::test::RdctCase cArguments("harness_host_record_check_test",
+                                  "record.check_arguments",
+                                  sg::test::failures);
+    const PlantedTree argumentTree("arguments");
+    unusableArgumentsRefuseTheRun(argumentTree);
+  }
 
-  const PlantedTree columnTree("columns");
-  printedLinesCarryTheContractColumns(columnTree);
+  {
+    sg::test::RdctCase cRoots("harness_host_record_check_test",
+                              "record.check_roots",
+                              sg::test::failures);
+    const PlantedTree columnTree("columns");
+    printedLinesCarryTheContractColumns(columnTree);
+  }
 
-  const PlantedTree rowsTree("evidence-rows");
-  threeRowsTravelThroughOneWriteAndOneRead(rowsTree);
+  {
+    sg::test::RdctCase cRows("harness_host_record_check_test",
+                             "record.check_rows",
+                             sg::test::failures);
+    const PlantedTree rowsTree("evidence-rows");
+    threeRowsTravelThroughOneWriteAndOneRead(rowsTree);
+  }
 
   const PlantedTree mirrorTree("committed-mirror");
   committedRecordMirrorReadsValid(mirrorTree);

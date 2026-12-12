@@ -158,8 +158,11 @@ def run_tool(*flags: str) -> tuple[int, str]:
 
 
 def check(case: str, want_pass: bool, needles: tuple[str, ...], code: int,
-          output: str) -> None:
+          output: str, rdct: tuple[str, ...] = ()) -> None:
     ok = (code == 0) == want_pass and all(needle in output for needle in needles)
+    for token in rdct:
+        print(f"RDCT-CASE {token} BEGIN")
+        print(f"RDCT-CASE {token} {'PASS' if ok else 'FAIL'}")
     if ok:
         print(f"PASS {case}")
         return
@@ -174,11 +177,11 @@ def check(case: str, want_pass: bool, needles: tuple[str, ...], code: int,
 
 
 def case(case_name: str, mutate, want_pass: bool, needles: tuple[str, ...],
-         *flags: str) -> None:
+         *flags: str, rdct: tuple[str, ...] = ()) -> None:
     tree = ROOT / "tree"
     mutate(tree)
     code, output = run_tool(*flags)
-    check(case_name, want_pass, needles, code, output)
+    check(case_name, want_pass, needles, code, output, rdct)
     build_tree(tree)
 
 
@@ -226,6 +229,8 @@ def main() -> int:
             False,
             ("example/docs/" + SECTION_OWNERS[SECTIONS[0]][0], f"block '{slug(SECTIONS[0])}' at line",
              "differs from its region"),
+            rdct=("example_drift_fixtures::drift.text_difference",
+                  "example_drift_fixtures::drift.names_file_region_lines"),
         )
         case(
             "main-page block with no marker",
@@ -236,6 +241,7 @@ def main() -> int:
             ),
             False,
             ("carries no region marker", "block at line"),
+            rdct=("example_drift_fixtures::drift.no_region",),
         )
         case(
             "detail-page marked block with drift",
@@ -252,6 +258,7 @@ def main() -> int:
             ),
             True,
             (),
+            rdct=("example_drift_fixtures::drift.unmarked_detail",),
         )
         case(
             "region moved inside its file",

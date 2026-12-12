@@ -1,0 +1,19 @@
+@startuml
+!include ../../puml_lib/styles/style.puml
+' Source: include/speedgun-ng/dbc.hpp
+title foundation flow
+participant "SG_REQUIRE" as REQ ' Code: include/speedgun-ng/dbc.hpp
+participant "SG_ENSURE" as ENS ' Code: include/speedgun-ng/dbc.hpp
+participant "SG_INVARIANT" as INV ' Code: include/speedgun-ng/dbc.hpp
+participant "reportViolation" as REPORT ' Code: include/speedgun-ng/dbc.hpp
+participant "ResponseGuard" as GUARD ' Code: include/speedgun-ng/dbc.hpp
+participant "ViolationObserver" as OBS ' Code: include/speedgun-ng/dbc.hpp
+participant "defaultResponse" as DEFAULT ' Code: include/speedgun-ng/dbc.hpp
+REQ -> REPORT : a failed precondition
+ENS -> REPORT : a failed postcondition
+INV -> REPORT : a failed invariant
+REPORT -> GUARD : build a violation record
+GUARD -> OBS : notify the installed observer
+OBS -> DEFAULT : no observer answered
+DEFAULT -> OBS : print the predicate and abort
+@enduml

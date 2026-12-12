@@ -1,0 +1,1769 @@
+metadata:
+  ownership: forge-core
+  domain: core
+  version: 1.0.0
+  last_updated: '2026-12-06'
+usecases:
+- id: SG-HUNT-CORE-UC-001
+  name: Find the events that move the benchmark
+  scope: hunter.core
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 029-hunter-core feature is available.
+  - The developer has the repository source.
+  trigger: A performance engineer points the harness at a benchmark with `--hunt=all`.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A performance engineer points the harness at a benchmark with `--hunt=all`.
+  - step: 2
+    actor: harness
+    action: 'The harness lists the catalog events of the host core PMUs, plans passes
+      through the multi-pass planner (each pass carries its cycles and instructions
+      anchors), runs the benchmark the requested number of repeats over those passes,
+      normalizes every event against its own pass anchors, and prints a ranked table:
+      rate first, then the CV, with noisy events marked and kept out of the top N.'
+  - step: 3
+    actor: developer
+    action: A skipped list names every event the host refused, with the reason.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: this is the item''s whole point.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a host with no PMU access at all (a CI runner), **When** the user
+      runs `--hunt=all`, **Then** every event lands in the skipped list, the plan
+      still prints, and the run exits 0.'
+    failure:
+    - The Find the events that move the benchmark operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HUNT-CORE-001
+    - SG-HUNT-CORE-002
+    - SG-HUNT-CORE-004
+    - SG-HUNT-CORE-005
+    - SG-HUNT-CORE-006
+    - SG-HUNT-CORE-007
+    - SG-HUNT-CORE-008
+    - SG-HUNT-CORE-009
+    - SG-HUNT-CORE-010
+    - SG-HUNT-CORE-011
+    - SG-HUNT-CORE-012
+    - SG-HUNT-CORE-013
+    - SG-HUNT-CORE-014
+    - SG-HUNT-CORE-015
+    - SG-HUNT-CORE-016
+    - SG-HUNT-CORE-017
+    - SG-HUNT-CORE-018
+    - SG-HUNT-CORE-019
+    - SG-HUNT-CORE-020
+    - SG-HUNT-CORE-021
+    - SG-HUNT-CORE-022
+    - SG-HUNT-CORE-023
+    - SG-HUNT-CORE-024
+    - SG-HUNT-CORE-029
+    - SG-HUNT-CORE-030
+    - SG-HUNT-CORE-032
+- id: SG-HUNT-CORE-UC-002
+  name: Bound the time and see the plan
+  scope: hunter.core
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 029-hunter-core feature is available.
+  - The developer has the repository source.
+  trigger: 'Before anything runs, the harness prints the plan: the events, the passes,
+    the method and a time estimate.'
+  main_flow:
+  - step: 1
+    actor: developer
+    action: 'Before anything runs, the harness prints the plan: the events, the passes,
+      the method and a time estimate.'
+  - step: 2
+    actor: developer
+    action: 'With `--hunt-budget=120s` the run is two-stage: stage 1 sweeps every
+      event once, stage 2 re-runs the top 3 × N events with the full repeats.'
+  - step: 3
+    actor: developer
+    action: With `--hunt-budget=8p` the budget is a pass count.
+  - step: 4
+    actor: developer
+    action: Without a budget every event runs with the full repeats.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** `--hunt-budget=garbage`, **When** the run starts, **Then** one line
+      names the value and the exit status is 2 (AC-5).'
+    failure:
+    - The Bound the time and see the plan operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HUNT-CORE-001
+    - SG-HUNT-CORE-002
+    - SG-HUNT-CORE-004
+    - SG-HUNT-CORE-005
+    - SG-HUNT-CORE-006
+    - SG-HUNT-CORE-007
+    - SG-HUNT-CORE-008
+    - SG-HUNT-CORE-009
+    - SG-HUNT-CORE-010
+    - SG-HUNT-CORE-011
+    - SG-HUNT-CORE-012
+    - SG-HUNT-CORE-013
+    - SG-HUNT-CORE-014
+    - SG-HUNT-CORE-015
+    - SG-HUNT-CORE-016
+    - SG-HUNT-CORE-017
+    - SG-HUNT-CORE-018
+    - SG-HUNT-CORE-019
+    - SG-HUNT-CORE-020
+    - SG-HUNT-CORE-021
+    - SG-HUNT-CORE-022
+    - SG-HUNT-CORE-023
+    - SG-HUNT-CORE-024
+    - SG-HUNT-CORE-029
+    - SG-HUNT-CORE-030
+    - SG-HUNT-CORE-032
+- id: SG-HUNT-CORE-UC-003
+  name: Read the hunt from the report
+  scope: hunter.core
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 029-hunter-core feature is available.
+  - The developer has the repository source.
+  trigger: 'A hunt writes a top-level `hunt` object (seed, norm, rank, repeats, noise
+    threshold, and the plan: events, passes, method, stages) and a `hunt` object inside
+    each benchmark entry (per-event rate, CV, noisy, multiplexed and rank; per-event
+    skipped reasons).'
+  main_flow:
+  - step: 1
+    actor: developer
+    action: 'A hunt writes a top-level `hunt` object (seed, norm, rank, repeats, noise
+      threshold, and the plan: events, passes, method, stages) and a `hunt` object
+      inside each benchmark entry (per-event rate, CV, noisy, multiplexed and rank;
+      per-event skipped reasons).'
+  - step: 2
+    actor: developer
+    action: '`loadReport` reads both back with equal values.'
+  - step: 3
+    actor: developer
+    action: 'A run without `--hunt` writes no hunt object: its JSON differs from the
+      master output only in the schema version value, and its console report and status
+      are byte-identical.'
+  - step: 4
+    actor: developer
+    action: '**Rationale**: the JSON report is how a hunt feeds later tools (the N14b
+      rules output, N5 comparisons); round-trip fidelity is the contract N3 established.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a schema minor already taken at rebase, **When** the branch rebases,
+      **Then** it takes the next free minor and carries the earlier lanes'' keys in
+      `docs/schema/report-v1.json`.'
+    failure:
+    - The Read the hunt from the report operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HUNT-CORE-001
+    - SG-HUNT-CORE-002
+    - SG-HUNT-CORE-004
+    - SG-HUNT-CORE-005
+    - SG-HUNT-CORE-006
+    - SG-HUNT-CORE-007
+    - SG-HUNT-CORE-008
+    - SG-HUNT-CORE-009
+    - SG-HUNT-CORE-010
+    - SG-HUNT-CORE-011
+    - SG-HUNT-CORE-012
+    - SG-HUNT-CORE-013
+    - SG-HUNT-CORE-014
+    - SG-HUNT-CORE-015
+    - SG-HUNT-CORE-016
+    - SG-HUNT-CORE-017
+    - SG-HUNT-CORE-018
+    - SG-HUNT-CORE-019
+    - SG-HUNT-CORE-020
+    - SG-HUNT-CORE-021
+    - SG-HUNT-CORE-022
+    - SG-HUNT-CORE-023
+    - SG-HUNT-CORE-024
+    - SG-HUNT-CORE-029
+    - SG-HUNT-CORE-030
+    - SG-HUNT-CORE-032
+- id: SG-HUNT-CORE-UC-004
+  name: Read the page and copy a working block
+  scope: hunter.core
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 029-hunter-core feature is available.
+  - The developer has the repository source.
+  trigger: The README gains a "Hunter mode" section of at most 25 lines, owned by
+    the runnable example `example/docs/hunt_rank.cpp`.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: The README gains a "Hunter mode" section of at most 25 lines, owned by
+      the runnable example `example/docs/hunt_rank.cpp`.
+  - step: 2
+    actor: developer
+    action: The example uses a scripted provider whose events are not countable, so
+      the recorded `.expected` output shows the skipped list on every host, including
+      CI runners and hosts without PMU access.
+  - step: 3
+    actor: developer
+    action: '`docs/pages/harness.md` carries the detail.'
+  - step: 4
+    actor: developer
+    action: '**Rationale**: the constitution (IV.1) requires the main-page section
+      and the CI-run example with every user-visible feature.'
+  extensions: []
+  postconditions:
+    success:
+    - '- Zero events after discovery (empty explicit list): exit 2 names the value;
+      `--hunt=all` on a host with an empty catalog skips everything and exits 0 per
+      D-12.'
+    failure:
+    - The Read the page and copy a working block operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HUNT-CORE-001
+    - SG-HUNT-CORE-002
+    - SG-HUNT-CORE-004
+    - SG-HUNT-CORE-005
+    - SG-HUNT-CORE-006
+    - SG-HUNT-CORE-007
+    - SG-HUNT-CORE-008
+    - SG-HUNT-CORE-009
+    - SG-HUNT-CORE-010
+    - SG-HUNT-CORE-011
+    - SG-HUNT-CORE-012
+    - SG-HUNT-CORE-013
+    - SG-HUNT-CORE-014
+    - SG-HUNT-CORE-015
+    - SG-HUNT-CORE-016
+    - SG-HUNT-CORE-017
+    - SG-HUNT-CORE-018
+    - SG-HUNT-CORE-019
+    - SG-HUNT-CORE-020
+    - SG-HUNT-CORE-021
+    - SG-HUNT-CORE-022
+    - SG-HUNT-CORE-023
+    - SG-HUNT-CORE-024
+    - SG-HUNT-CORE-029
+    - SG-HUNT-CORE-030
+    - SG-HUNT-CORE-032
+- id: SG-HUNT-CORE-UC-005
+  name: A host proves what it is
+  scope: hunter.core
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 031-host-validation feature is available.
+  - The developer has the repository source.
+  trigger: A contributor runs the `validate` target on a host that builds and tests
+    the library.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A contributor runs the `validate` target on a host that builds and tests
+      the library.
+  - step: 2
+    actor: developer
+    action: The host checks build and run, and one JSON record lands under `validation/`,
+      named for the host's CPU type.
+  - step: 3
+    actor: developer
+    action: The record names the CPU identity the catalog keys on, the machine facts
+      the listing prints, and the record format it was written against.
+  - step: 4
+    actor: developer
+    action: Nothing else in the tree changes.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** the record the host under test wrote, **When** the reader runs over
+      the tree, **Then** that record validates against the pinned schema and exits
+      0.'
+    failure:
+    - The A host proves what it is operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HUNT-CORE-039
+    - SG-HUNT-CORE-040
+    - SG-HUNT-CORE-041
+    - SG-HUNT-CORE-042
+    - SG-HUNT-CORE-043
+    - SG-HUNT-CORE-044
+    - SG-HUNT-CORE-045
+    - SG-HUNT-CORE-046
+    - SG-HUNT-CORE-047
+    - SG-HUNT-CORE-048
+    - SG-HUNT-CORE-049
+    - SG-HUNT-CORE-050
+    - SG-HUNT-CORE-051
+    - SG-HUNT-CORE-052
+    - SG-HUNT-CORE-053
+    - SG-HUNT-CORE-054
+    - SG-HUNT-CORE-055
+    - SG-HUNT-CORE-056
+    - SG-HUNT-CORE-057
+    - SG-HUNT-CORE-058
+    - SG-HUNT-CORE-060
+    - SG-HUNT-CORE-061
+    - SG-HUNT-CORE-062
+    - SG-HUNT-CORE-064
+    - SG-HUNT-CORE-065
+    - SG-HUNT-CORE-066
+    - SG-HUNT-CORE-067
+    - SG-HUNT-CORE-072
+- id: SG-HUNT-CORE-UC-006
+  name: CI reads the committed records
+  scope: hunter.core
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 031-host-validation feature is available.
+  - The developer has the repository source.
+  trigger: A CI job reads the records committed under `validation/`.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A CI job reads the records committed under `validation/`.
+  - step: 2
+    actor: developer
+    action: 'Each record must validate against the pinned schema, and each record
+      must still match the tree: its cited evidence must stand, and its identity must
+      still select a catalog directory.'
+  - step: 3
+    actor: developer
+    action: The job names every CPU type whose record breaks or stands stale, and
+      it runs nothing on hardware.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: the committed record is only worth having while a check
+      keeps it true.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a planted record whose format version lags the pinned schema, **When**
+      the reader runs, **Then** one line names that CPU type as stale with the two
+      versions, and the exit status is 2.'
+    failure:
+    - The CI reads the committed records operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HUNT-CORE-039
+    - SG-HUNT-CORE-040
+    - SG-HUNT-CORE-041
+    - SG-HUNT-CORE-042
+    - SG-HUNT-CORE-043
+    - SG-HUNT-CORE-044
+    - SG-HUNT-CORE-045
+    - SG-HUNT-CORE-046
+    - SG-HUNT-CORE-047
+    - SG-HUNT-CORE-048
+    - SG-HUNT-CORE-049
+    - SG-HUNT-CORE-050
+    - SG-HUNT-CORE-051
+    - SG-HUNT-CORE-052
+    - SG-HUNT-CORE-053
+    - SG-HUNT-CORE-054
+    - SG-HUNT-CORE-055
+    - SG-HUNT-CORE-056
+    - SG-HUNT-CORE-057
+    - SG-HUNT-CORE-058
+    - SG-HUNT-CORE-060
+    - SG-HUNT-CORE-061
+    - SG-HUNT-CORE-062
+    - SG-HUNT-CORE-064
+    - SG-HUNT-CORE-065
+    - SG-HUNT-CORE-066
+    - SG-HUNT-CORE-067
+    - SG-HUNT-CORE-072
+- id: SG-HUNT-CORE-UC-007
+  name: The acceptance rows travel with the record
+  scope: hunter.core
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 031-host-validation feature is available.
+  - The developer has the repository source.
+  trigger: 'A maintainer opens the record for a CPU type and reads the acceptance
+    rows that stand for that type: the `--hunt=all` run and its top 20, the placement
+    runs and the pre-check runs.'
+  main_flow:
+  - step: 1
+    actor: developer
+    action: 'A maintainer opens the record for a CPU type and reads the acceptance
+      rows that stand for that type: the `--hunt=all` run and its top 20, the placement
+      runs and the pre-check runs.'
+  - step: 2
+    actor: developer
+    action: Each row names a file in the repository, the command that wrote it, the
+      exit status it ended with, and the one line the row cites.
+  - step: 3
+    actor: developer
+    action: The bulky figures stay in the cited file.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: the per-CPU-type acceptance rows move to the feature,
+      and the record is where they belong.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a record whose cited line no longer stands in the cited file, **When**
+      the reader runs, **Then** it names that CPU type as stale with the path it could
+      not confirm.'
+    failure:
+    - The acceptance rows travel with the record operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HUNT-CORE-039
+    - SG-HUNT-CORE-040
+    - SG-HUNT-CORE-041
+    - SG-HUNT-CORE-042
+    - SG-HUNT-CORE-043
+    - SG-HUNT-CORE-044
+    - SG-HUNT-CORE-045
+    - SG-HUNT-CORE-046
+    - SG-HUNT-CORE-047
+    - SG-HUNT-CORE-048
+    - SG-HUNT-CORE-049
+    - SG-HUNT-CORE-050
+    - SG-HUNT-CORE-051
+    - SG-HUNT-CORE-052
+    - SG-HUNT-CORE-053
+    - SG-HUNT-CORE-054
+    - SG-HUNT-CORE-055
+    - SG-HUNT-CORE-056
+    - SG-HUNT-CORE-057
+    - SG-HUNT-CORE-058
+    - SG-HUNT-CORE-060
+    - SG-HUNT-CORE-061
+    - SG-HUNT-CORE-062
+    - SG-HUNT-CORE-064
+    - SG-HUNT-CORE-065
+    - SG-HUNT-CORE-066
+    - SG-HUNT-CORE-067
+    - SG-HUNT-CORE-072
+- id: SG-HUNT-CORE-UC-008
+  name: An unnamed host refuses
+  scope: hunter.core
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 031-host-validation feature is available.
+  - The developer has the repository source.
+  trigger: A host the detection cannot name runs the target.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A host the detection cannot name runs the target.
+  - step: 2
+    actor: developer
+    action: One line on standard error names the identity it read, the exit status
+      is 2, and no record is written.
+  - step: 3
+    actor: developer
+    action: 'A required read that fails reads the same way: one line naming the read,
+      exit 2, nothing written.'
+  - step: 4
+    actor: developer
+    action: A bad argument on the new invocation path reads the same way.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** an argument the reader cannot parse, **When** the reader runs, **Then**
+      one line prints on standard error and the exit status is 2.'
+    failure:
+    - The An unnamed host refuses operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HUNT-CORE-039
+    - SG-HUNT-CORE-040
+    - SG-HUNT-CORE-041
+    - SG-HUNT-CORE-042
+    - SG-HUNT-CORE-043
+    - SG-HUNT-CORE-044
+    - SG-HUNT-CORE-045
+    - SG-HUNT-CORE-046
+    - SG-HUNT-CORE-047
+    - SG-HUNT-CORE-048
+    - SG-HUNT-CORE-049
+    - SG-HUNT-CORE-050
+    - SG-HUNT-CORE-051
+    - SG-HUNT-CORE-052
+    - SG-HUNT-CORE-053
+    - SG-HUNT-CORE-054
+    - SG-HUNT-CORE-055
+    - SG-HUNT-CORE-056
+    - SG-HUNT-CORE-057
+    - SG-HUNT-CORE-058
+    - SG-HUNT-CORE-060
+    - SG-HUNT-CORE-061
+    - SG-HUNT-CORE-062
+    - SG-HUNT-CORE-064
+    - SG-HUNT-CORE-065
+    - SG-HUNT-CORE-066
+    - SG-HUNT-CORE-067
+    - SG-HUNT-CORE-072
+- id: SG-HUNT-CORE-UC-009
+  name: The docs teach the target
+  scope: hunter.core
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 031-host-validation feature is available.
+  - The developer has the repository source.
+  trigger: 'A reader looking for the way to prove a host finds it on the root page
+    under the quick start: one purpose sentence, one block the drift tool owns, one
+    result sentence, 25 lines or fewer, naming the target, the reader and both exit
+    statuses; the record shape and the staleness rules stand one page away under the
+    quality gates of the build page.'
+  main_flow:
+  - step: 1
+    actor: developer
+    action: 'A reader looking for the way to prove a host finds it on the root page
+      under the quick start: one purpose sentence, one block the drift tool owns,
+      one result sentence, 25 lines or fewer, naming the target, the reader and both
+      exit statuses; the record shape and the staleness rules stand one page away
+      under the quality gates of the build page.'
+  - step: 2
+    actor: developer
+    action: '**Rationale**: the docs gates bind every feature, and the root page is
+      the reader path IV.1 asks for when a change is user-visible.'
+  - step: 3
+    actor: developer
+    action: '**Independent Test**: the root-page addition counts 25 lines or fewer,
+      each block in it carries a region marker the drift tool compares, and the drift,
+      snippet-compile, run and report-shape gates pass over the page.'
+  - step: 4
+    actor: developer
+    action: '**Acceptance Scenarios**: 1.'
+  extensions: []
+  postconditions:
+    success:
+    - '- A 2-cpu host and a `taskset -c 0,1` run: the suite passes, and the record
+      names the mask the process holds (the requirement, the requirement).'
+    failure:
+    - The docs teach the target operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HUNT-CORE-039
+    - SG-HUNT-CORE-040
+    - SG-HUNT-CORE-041
+    - SG-HUNT-CORE-042
+    - SG-HUNT-CORE-043
+    - SG-HUNT-CORE-044
+    - SG-HUNT-CORE-045
+    - SG-HUNT-CORE-046
+    - SG-HUNT-CORE-047
+    - SG-HUNT-CORE-048
+    - SG-HUNT-CORE-049
+    - SG-HUNT-CORE-050
+    - SG-HUNT-CORE-051
+    - SG-HUNT-CORE-052
+    - SG-HUNT-CORE-053
+    - SG-HUNT-CORE-054
+    - SG-HUNT-CORE-055
+    - SG-HUNT-CORE-056
+    - SG-HUNT-CORE-057
+    - SG-HUNT-CORE-058
+    - SG-HUNT-CORE-060
+    - SG-HUNT-CORE-061
+    - SG-HUNT-CORE-062
+    - SG-HUNT-CORE-064
+    - SG-HUNT-CORE-065
+    - SG-HUNT-CORE-066
+    - SG-HUNT-CORE-067
+    - SG-HUNT-CORE-072
+- id: SG-HUNT-CORE-UC-010
+  name: A push goes green end to end
+  scope: hunter.core
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 032-fix-merged-features feature is available.
+  - The developer has the repository source.
+  trigger: The maintainer pushes the branch.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: The maintainer pushes the branch.
+  - step: 2
+    actor: developer
+    action: 'Every CI job passes on the head: builds, tests, sanitizers, thread sanitizer,
+      analyzers, the coverage gate at 100% lines and branches, the drift and prose
+      gates.'
+  - step: 3
+    actor: developer
+    action: The merged features' defects are closed, so the reds the merge carried
+      are gone.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: the request''s own goal: after this change, all CI jobs
+      pass, and coverage is 100% for lines and branches.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** the coverage gate runs, **When** it reads the trace, **Then** the
+      line metric reads 100.0% and the branch shortfall holds only the accepted sides
+      of D-13 and the keep-set of D-12.'
+    failure:
+    - The A push goes green end to end operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HUNT-CORE-096
+    - SG-HUNT-CORE-097
+    - SG-HUNT-CORE-101
+    - SG-HUNT-CORE-108
+    - SG-HUNT-CORE-109
+    - SG-HUNT-CORE-110
+    - SG-HUNT-CORE-112
+    - SG-HUNT-CORE-113
+    - SG-HUNT-CORE-114
+    - SG-HUNT-CORE-115
+    - SG-HUNT-CORE-117
+    - SG-HUNT-CORE-124
+    - SG-HUNT-CORE-125
+    - SG-HUNT-CORE-126
+    - SG-HUNT-CORE-127
+    - SG-HUNT-CORE-128
+    - SG-HUNT-CORE-130
+    - SG-HUNT-CORE-131
+    - SG-HUNT-CORE-083
+- id: SG-HUNT-CORE-UC-011
+  name: One precedence for the probe value
+  scope: hunter.core
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 032-fix-merged-features feature is available.
+  - The developer has the repository source.
+  trigger: A user passes `--jitter-probe` on the command line, or through an option
+    file, or through a suite call that carries a family's own probe.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user passes `--jitter-probe` on the command line, or through an option
+      file, or through a suite call that carries a family's own probe.
+  - step: 2
+    actor: developer
+    action: The value that wins follows one rule regardless of the source, and a family's
+      own probe wins over both file and command line.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: the three sources disagree today, so the same inputs behave
+      differently by source order; a benchmark result depends on it.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: three runs that differ only in the source of the
+      probe value produce the same probe placement, and a family probe overrides both
+      other sources.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** the command line and the option file both carry a value, **When**
+      the batch runs, **Then** the command-line value stands.'
+    failure:
+    - The One precedence for the probe value operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HUNT-CORE-096
+    - SG-HUNT-CORE-097
+    - SG-HUNT-CORE-101
+    - SG-HUNT-CORE-108
+    - SG-HUNT-CORE-109
+    - SG-HUNT-CORE-110
+    - SG-HUNT-CORE-112
+    - SG-HUNT-CORE-113
+    - SG-HUNT-CORE-114
+    - SG-HUNT-CORE-115
+    - SG-HUNT-CORE-117
+    - SG-HUNT-CORE-124
+    - SG-HUNT-CORE-125
+    - SG-HUNT-CORE-126
+    - SG-HUNT-CORE-127
+    - SG-HUNT-CORE-128
+    - SG-HUNT-CORE-130
+    - SG-HUNT-CORE-131
+    - SG-HUNT-CORE-083
+- id: SG-HUNT-CORE-UC-012
+  name: A hunt refuses ambient interference and pairs with the probe
+  scope: hunter.core
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 032-fix-merged-features feature is available.
+  - The developer has the repository source.
+  trigger: A user runs `--hunt` on a host where `SPEEDGUN_COUNTER`, `SPEEDGUN_METRIC`
+    or `SPEEDGUN_PLACEMENT` holds a value.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user runs `--hunt` on a host where `SPEEDGUN_COUNTER`, `SPEEDGUN_METRIC`
+      or `SPEEDGUN_PLACEMENT` holds a value.
+  - step: 2
+    actor: developer
+    action: The run stops with one line that names the source.
+  - step: 3
+    actor: developer
+    action: A hunt combined with `--jitter-probe` runs, and the combination refusals
+      work from every source.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: an ambient value silently changes what a hunt measures;
+      the combined mode is a documented gap.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** `--hunt` with `--jitter-probe`, **When** the run completes, **Then**
+      the report carries both the hunt and the jitter records.'
+    failure:
+    - The A hunt refuses ambient interference and pairs with the probe operation fails
+      with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HUNT-CORE-096
+    - SG-HUNT-CORE-097
+    - SG-HUNT-CORE-101
+    - SG-HUNT-CORE-108
+    - SG-HUNT-CORE-109
+    - SG-HUNT-CORE-110
+    - SG-HUNT-CORE-112
+    - SG-HUNT-CORE-113
+    - SG-HUNT-CORE-114
+    - SG-HUNT-CORE-115
+    - SG-HUNT-CORE-117
+    - SG-HUNT-CORE-124
+    - SG-HUNT-CORE-125
+    - SG-HUNT-CORE-126
+    - SG-HUNT-CORE-127
+    - SG-HUNT-CORE-128
+    - SG-HUNT-CORE-130
+    - SG-HUNT-CORE-131
+    - SG-HUNT-CORE-083
+- id: SG-HUNT-CORE-UC-013
+  name: The compare table quotes user text
+  scope: hunter.core
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 032-fix-merged-features feature is available.
+  - The developer has the repository source.
+  trigger: A user compares two runs whose benchmark names or rule text carry characters
+    the table grammar uses.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user compares two runs whose benchmark names or rule text carry characters
+      the table grammar uses.
+  - step: 2
+    actor: developer
+    action: The table prints each such cell quoted, so the table stays parseable.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: a raw name with a separator breaks the table for every
+      row that follows it.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: a compare run whose baseline carries a name with
+      a quote or a separator prints the cell quoted, and the reason cell stays unquoted.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a rule text with the same shape, **When** the table prints, **Then**
+      the rule-text cell is quoted once, and the reason cell is unchanged.'
+    failure:
+    - The compare table quotes user text operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HUNT-CORE-096
+    - SG-HUNT-CORE-097
+    - SG-HUNT-CORE-101
+    - SG-HUNT-CORE-108
+    - SG-HUNT-CORE-109
+    - SG-HUNT-CORE-110
+    - SG-HUNT-CORE-112
+    - SG-HUNT-CORE-113
+    - SG-HUNT-CORE-114
+    - SG-HUNT-CORE-115
+    - SG-HUNT-CORE-117
+    - SG-HUNT-CORE-124
+    - SG-HUNT-CORE-125
+    - SG-HUNT-CORE-126
+    - SG-HUNT-CORE-127
+    - SG-HUNT-CORE-128
+    - SG-HUNT-CORE-130
+    - SG-HUNT-CORE-131
+    - SG-HUNT-CORE-083
+- id: SG-HUNT-CORE-UC-014
+  name: The docs agree with the code
+  scope: hunter.core
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 032-fix-merged-features feature is available.
+  - The developer has the repository source.
+  trigger: A reader opens the docs of the three features.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A reader opens the docs of the three features.
+  - step: 2
+    actor: developer
+    action: Each option, key and exit status in the docs matches the code, the hunt
+      samples show the version of the build that recorded them, and the JSON schema
+      carries one key order.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: a sample recorded by an older build teaches a version
+      the reader does not run.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: the docs sweep of the requirement reports zero
+      disagreements, and the two hunt samples carry the current version.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a document with a duplicate key, **When** the schema test runs, **Then**
+      the test fails.'
+    failure:
+    - The docs agree with the code operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HUNT-CORE-096
+    - SG-HUNT-CORE-097
+    - SG-HUNT-CORE-101
+    - SG-HUNT-CORE-108
+    - SG-HUNT-CORE-109
+    - SG-HUNT-CORE-110
+    - SG-HUNT-CORE-112
+    - SG-HUNT-CORE-113
+    - SG-HUNT-CORE-114
+    - SG-HUNT-CORE-115
+    - SG-HUNT-CORE-117
+    - SG-HUNT-CORE-124
+    - SG-HUNT-CORE-125
+    - SG-HUNT-CORE-126
+    - SG-HUNT-CORE-127
+    - SG-HUNT-CORE-128
+    - SG-HUNT-CORE-130
+    - SG-HUNT-CORE-131
+    - SG-HUNT-CORE-083
+- id: SG-HUNT-CORE-UC-016
+  name: A run planned onto the nodes binds and names them
+  scope: hunter.core
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 035-numa-placement feature is available.
+  - The developer has the repository source.
+  trigger: A user runs a threaded benchmark family with `--placement=node` on a multi-node
+    host.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user runs a threaded benchmark family with `--placement=node` on a multi-node
+      host.
+  - step: 2
+    actor: developer
+    action: Each context runs on a cpu of one memory node, the context's memory stays
+      on that node, and the console row and the JSON context field name the node beside
+      the group.
+  - step: 3
+    actor: developer
+    action: A run whose memory sits one node away from its spinning cpus now reads
+      as the cross-node run it is.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: the binding and its disclosure are the feature''s own
+      value; without them the node plans name nothing the report carries.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a run with no node preset, **When** the run completes, **Then** the
+      console report and the JSON document carry the same bytes as master apart from
+      the version figures the report carries.'
+    failure:
+    - The A run planned onto the nodes binds and names them operation fails with an
+      error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HUNT-CORE-146
+    - SG-HUNT-CORE-147
+    - SG-HUNT-CORE-149
+    - SG-HUNT-CORE-150
+    - SG-HUNT-CORE-151
+    - SG-HUNT-CORE-152
+    - SG-HUNT-CORE-153
+    - SG-HUNT-CORE-154
+    - SG-HUNT-CORE-155
+    - SG-HUNT-CORE-156
+    - SG-HUNT-CORE-157
+    - SG-HUNT-CORE-158
+    - SG-HUNT-CORE-159
+    - SG-HUNT-CORE-160
+    - SG-HUNT-CORE-161
+- id: SG-HUNT-CORE-UC-017
+  name: The listing names the memory nodes
+  scope: hunter.core
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 035-numa-placement feature is available.
+  - The developer has the repository source.
+  trigger: A user runs `--topology` before planning and reads one line per memory
+    node under the L3 lines, each naming the node number and the cpus of that node
+    inside the process mask.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user runs `--topology` before planning and reads one line per memory
+      node under the L3 lines, each naming the node number and the cpus of that node
+      inside the process mask.
+  - step: 2
+    actor: developer
+    action: The plan the user picks stands on the lines the listing prints.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: the discovery is what the preset plans against, and the
+      listing is the surface the user reads first.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: with an injected topology, the listing prints one
+      line per node inside the mask, and a host whose read states no memory information
+      prints `not available` for the node lines alone.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a host whose topology read states no memory information, **When**
+      the listing runs, **Then** the node lines print `not available` and the exit
+      status stays 0.'
+    failure:
+    - The listing names the memory nodes operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HUNT-CORE-146
+    - SG-HUNT-CORE-147
+    - SG-HUNT-CORE-149
+    - SG-HUNT-CORE-150
+    - SG-HUNT-CORE-151
+    - SG-HUNT-CORE-152
+    - SG-HUNT-CORE-153
+    - SG-HUNT-CORE-154
+    - SG-HUNT-CORE-155
+    - SG-HUNT-CORE-156
+    - SG-HUNT-CORE-157
+    - SG-HUNT-CORE-158
+    - SG-HUNT-CORE-159
+    - SG-HUNT-CORE-160
+    - SG-HUNT-CORE-161
+- id: SG-HUNT-CORE-UC-018
+  name: A plan that cannot bind refuses before it runs
+  scope: hunter.core
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 035-numa-placement feature is available.
+  - The developer has the repository source.
+  trigger: 'A user asks for a node plan the host cannot honor: the binding call is
+    denied, or the node plan cannot fit the contexts inside the process mask.'
+  main_flow:
+  - step: 1
+    actor: user
+    action: 'A user asks for a node plan the host cannot honor: the binding call is
+      denied, or the node plan cannot fit the contexts inside the process mask.'
+  - step: 2
+    actor: developer
+    action: The run refuses with one line and exit status 2 before any benchmark starts,
+      the standing refusal shape of the placement.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: a silently unbound run reads as a placed run and records
+      a figure the report cannot explain; the refusal keeps the report trustworthy.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: with a fake binding seam that denies the call,
+      the run refuses one line, exit status 2, with no benchmark output.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a context count the node plan cannot fit inside the process mask,
+      **When** the run starts, **Then** the standing unfittable-count refusal prints
+      one line and exits 2.'
+    failure:
+    - The A plan that cannot bind refuses before it runs operation fails with an error
+      status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HUNT-CORE-146
+    - SG-HUNT-CORE-147
+    - SG-HUNT-CORE-149
+    - SG-HUNT-CORE-150
+    - SG-HUNT-CORE-151
+    - SG-HUNT-CORE-152
+    - SG-HUNT-CORE-153
+    - SG-HUNT-CORE-154
+    - SG-HUNT-CORE-155
+    - SG-HUNT-CORE-156
+    - SG-HUNT-CORE-157
+    - SG-HUNT-CORE-158
+    - SG-HUNT-CORE-159
+    - SG-HUNT-CORE-160
+    - SG-HUNT-CORE-161
+- id: SG-HUNT-CORE-UC-020
+  name: The docs teach the node plans
+  scope: hunter.core
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 035-numa-placement feature is available.
+  - The developer has the repository source.
+  trigger: A reader of the README and the guide page learns the `node` preset, the
+    listing's node lines and the refusal rules from the same sections that teach the
+    standing presets, and the runnable example shows a node-planned run whose bytes
+    the shape gate guards.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A reader of the README and the guide page learns the `node` preset, the
+      listing's node lines and the refusal rules from the same sections that teach
+      the standing presets, and the runnable example shows a node-planned run whose
+      bytes the shape gate guards.
+  - step: 2
+    actor: developer
+    action: '**Rationale**: the docs gates bind every feature, and the drift gates
+      fail a page whose quoted run drifts away from what the binary prints.'
+  - step: 3
+    actor: developer
+    action: '**Independent Test**: the example builds and runs, its `.expected` file
+      matches the run through the shape fold, and the snippet compiles.'
+  - step: 4
+    actor: developer
+    action: '**Acceptance Scenarios**: 1.'
+  extensions: []
+  postconditions:
+    success:
+    - '- A run that carries the jitter probe beside a node preset: the probe''s measurement
+      windows run with the standing memory policy, and the binding stands only at
+      the context starts.'
+    failure:
+    - The docs teach the node plans operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HUNT-CORE-146
+    - SG-HUNT-CORE-147
+    - SG-HUNT-CORE-149
+    - SG-HUNT-CORE-150
+    - SG-HUNT-CORE-151
+    - SG-HUNT-CORE-152
+    - SG-HUNT-CORE-153
+    - SG-HUNT-CORE-154
+    - SG-HUNT-CORE-155
+    - SG-HUNT-CORE-156
+    - SG-HUNT-CORE-157
+    - SG-HUNT-CORE-158
+    - SG-HUNT-CORE-159
+    - SG-HUNT-CORE-160
+    - SG-HUNT-CORE-161
+- id: SG-HUNT-CORE-UC-021
+  name: The tracer figures land beside the pre-check figures
+  scope: hunter.core
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 036-osnoise-timerlat-tracers feature is available.
+  - The developer has the repository source.
+  trigger: A user runs the suite with `--jitter-probe=idle,mode=precheck` and `--os-noise=osnoise`
+    on a multi-CCD host.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user runs the suite with `--jitter-probe=idle,mode=precheck` and `--os-noise=osnoise`
+      on a multi-CCD host.
+  - step: 2
+    actor: developer
+    action: The tracer runs on one candidate cpu per L3 group across the pre-check
+      window, and the pre-check block prints the noise-by-source figures beside the
+      gap figures, naming the engine and the cpus.
+  - step: 3
+    actor: user
+    action: The user-space probe cannot see a kernel source; the tracer's figures
+      name them.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: the figures beside the standing block are the feature''s
+      own value; without them the pre-check names no kernel noise source.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** the same run, **When** the JSON document is written and read back
+      with `loadReport`, **Then** the document carries the tracer record and the reader
+      returns it.'
+    failure:
+    - The tracer figures land beside the pre-check figures operation fails with an
+      error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HUNT-CORE-168
+    - SG-HUNT-CORE-169
+    - SG-HUNT-CORE-170
+    - SG-HUNT-CORE-172
+    - SG-HUNT-CORE-173
+    - SG-HUNT-CORE-174
+    - SG-HUNT-CORE-175
+    - SG-HUNT-CORE-176
+    - SG-HUNT-CORE-177
+    - SG-HUNT-CORE-178
+    - SG-HUNT-CORE-179
+    - SG-HUNT-CORE-180
+    - SG-HUNT-CORE-181
+    - SG-HUNT-CORE-182
+    - SG-HUNT-CORE-183
+    - SG-HUNT-CORE-184
+    - SG-HUNT-CORE-194
+    - SG-HUNT-CORE-195
+- id: SG-HUNT-CORE-UC-022
+  name: A host without the tracer keeps the run whole
+  scope: hunter.core
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 036-osnoise-timerlat-tracers feature is available.
+  - The developer has the repository source.
+  trigger: A user runs the suite with the option on a host without tracefs, without
+    the tracer engine, or without root.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user runs the suite with the option on a host without tracefs, without
+      the tracer engine, or without root.
+  - step: 2
+    actor: developer
+    action: The tracer lines print the standing `not available` disclosure, the user-space
+      pre-check stands whole, and the run exits 0.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: root is optional on the host under test and the pre-check
+      never fails on a host state; the disclosure names the source the run could not
+      read.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: with an injected tracefs root that names no engine
+      files, the run prints the disclosure on the tracer lines alone, keeps every
+      standing line byte-identical, and exits 0.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** an injected tracefs root whose files deny the setup writes, **When**
+      the run carries `--os-noise=osnoise`, **Then** the tracer lines print `not available`
+      and the exit status is 0.'
+    failure:
+    - The A host without the tracer keeps the run whole operation fails with an error
+      status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HUNT-CORE-168
+    - SG-HUNT-CORE-169
+    - SG-HUNT-CORE-170
+    - SG-HUNT-CORE-172
+    - SG-HUNT-CORE-173
+    - SG-HUNT-CORE-174
+    - SG-HUNT-CORE-175
+    - SG-HUNT-CORE-176
+    - SG-HUNT-CORE-177
+    - SG-HUNT-CORE-178
+    - SG-HUNT-CORE-179
+    - SG-HUNT-CORE-180
+    - SG-HUNT-CORE-181
+    - SG-HUNT-CORE-182
+    - SG-HUNT-CORE-183
+    - SG-HUNT-CORE-184
+    - SG-HUNT-CORE-194
+    - SG-HUNT-CORE-195
+- id: SG-HUNT-CORE-UC-023
+  name: A bad value refuses before anything runs
+  scope: hunter.core
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 036-osnoise-timerlat-tracers feature is available.
+  - The developer has the repository source.
+  trigger: A user mistypes the value.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user mistypes the value.
+  - step: 2
+    actor: developer
+    action: The run refuses one line on standard error with exit status 2 before anything
+      runs, the standing refusal shape of the option surface.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: the refusal shape is the standing contract every option
+      row keeps; the tracer row joins it.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: with each invalid value of the error table, the
+      run prints one line naming the fault and exits 2 with no benchmark output.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** `--os-noise=osnoise` on a run whose mode runs no pre-check window,
+      **When** the batch starts, **Then** one line names the missing pre-check window
+      and the exit status is 2.'
+    failure:
+    - The A bad value refuses before anything runs operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HUNT-CORE-168
+    - SG-HUNT-CORE-169
+    - SG-HUNT-CORE-170
+    - SG-HUNT-CORE-172
+    - SG-HUNT-CORE-173
+    - SG-HUNT-CORE-174
+    - SG-HUNT-CORE-175
+    - SG-HUNT-CORE-176
+    - SG-HUNT-CORE-177
+    - SG-HUNT-CORE-178
+    - SG-HUNT-CORE-179
+    - SG-HUNT-CORE-180
+    - SG-HUNT-CORE-181
+    - SG-HUNT-CORE-182
+    - SG-HUNT-CORE-183
+    - SG-HUNT-CORE-184
+    - SG-HUNT-CORE-194
+    - SG-HUNT-CORE-195
+- id: SG-HUNT-CORE-UC-025
+  name: The docs teach the tracer
+  scope: hunter.core
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 036-osnoise-timerlat-tracers feature is available.
+  - The developer has the repository source.
+  trigger: A reader of the README and the guide page learns the `--os-noise` row,
+    the disclosure rule and the record from the same sections that teach the pre-check,
+    and the runnable example shows a run whose bytes the shape gate guards.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A reader of the README and the guide page learns the `--os-noise` row,
+      the disclosure rule and the record from the same sections that teach the pre-check,
+      and the runnable example shows a run whose bytes the shape gate guards.
+  - step: 2
+    actor: developer
+    action: '**Rationale**: the docs gates bind every feature, and the drift gates
+      fail a page whose quoted run drifts away from what the binary prints.'
+  - step: 3
+    actor: developer
+    action: '**Independent Test**: the example builds and runs, its `.expected` file
+      matches the run through the shape fold, and the snippet compiles.'
+  - step: 4
+    actor: developer
+    action: '**Acceptance Scenarios**: 1.'
+  extensions: []
+  postconditions:
+    success:
+    - '- A pre-check in `mode=both`: the stop write and the figure read land behind
+      the latch, the planned cpus'' alongside figures stand unperturbed by the default
+      candidate set, and the figures stand the engine''s cumulative totals since the
+      tracer''s start (the requirement).'
+    failure:
+    - The docs teach the tracer operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HUNT-CORE-168
+    - SG-HUNT-CORE-169
+    - SG-HUNT-CORE-170
+    - SG-HUNT-CORE-172
+    - SG-HUNT-CORE-173
+    - SG-HUNT-CORE-174
+    - SG-HUNT-CORE-175
+    - SG-HUNT-CORE-176
+    - SG-HUNT-CORE-177
+    - SG-HUNT-CORE-178
+    - SG-HUNT-CORE-179
+    - SG-HUNT-CORE-180
+    - SG-HUNT-CORE-181
+    - SG-HUNT-CORE-182
+    - SG-HUNT-CORE-183
+    - SG-HUNT-CORE-184
+    - SG-HUNT-CORE-194
+    - SG-HUNT-CORE-195
+- id: SG-HUNT-CORE-UC-026
+  name: Name the area of each culprit
+  scope: hunter.core
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 046-hunter-topdown feature is available.
+  - The developer has the repository source.
+  trigger: A performance engineer runs `--hunt` on one benchmark and reads the ranked
+    table.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A performance engineer runs `--hunt` on one benchmark and reads the ranked
+      table.
+  - step: 2
+    actor: developer
+    action: Each ranked row now names the part of the pipeline its event measures,
+      as a path of vendor names read verbatim from the tree, such as `topdown.backend_bound
+      > topdown.intel.tma_l1_bound` on Intel and one name such as `backend_bound_by_memory`
+      on AMD (D-10).
+  - step: 3
+    actor: developer
+    action: The engineer stops guessing which of twenty events are cache events and
+      which are front-end events.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: The area is the feature.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** an event no node names and no row of the selected directory names,
+      **When** its area settles, **Then** the area reads `unmapped`.'
+    failure:
+    - The Name the area of each culprit operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HUNT-CORE-198
+    - SG-HUNT-CORE-199
+    - SG-HUNT-CORE-200
+    - SG-HUNT-CORE-201
+    - SG-HUNT-CORE-202
+    - SG-HUNT-CORE-203
+    - SG-HUNT-CORE-204
+    - SG-HUNT-CORE-205
+    - SG-HUNT-CORE-207
+    - SG-HUNT-CORE-208
+    - SG-HUNT-CORE-209
+    - SG-HUNT-CORE-211
+    - SG-HUNT-CORE-212
+    - SG-HUNT-CORE-213
+    - SG-HUNT-CORE-214
+    - SG-HUNT-CORE-215
+    - SG-HUNT-CORE-216
+    - SG-HUNT-CORE-217
+    - SG-HUNT-CORE-218
+    - SG-HUNT-CORE-219
+    - SG-HUNT-CORE-220
+    - SG-HUNT-CORE-221
+    - SG-HUNT-CORE-222
+    - SG-HUNT-CORE-223
+    - SG-HUNT-CORE-224
+- id: SG-HUNT-CORE-UC-027
+  name: Read the area back from the report
+  scope: hunter.core
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 046-hunter-topdown feature is available.
+  - The developer has the repository source.
+  trigger: A tool author loads a written report with `loadReport` and reads the area
+    of each ranked event beside its rate, its `cv` and its rank.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A tool author loads a written report with `loadReport` and reads the area
+      of each ranked event beside its rate, its `cv` and its rank.
+  - step: 2
+    actor: developer
+    action: A document written before the feature loads as it does today and leaves
+      the area unset.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: The console is one reader.'
+  - step: 4
+    actor: developer
+    action: Every other reader goes through the document, and the closed schema refuses
+      a key the schema omits.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a run with no `--hunt`, **When** its bytes are compared with the
+      bytes of the same run at the base, **Then** the schema-version value is the
+      only difference (D-12).'
+    failure:
+    - The Read the area back from the report operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HUNT-CORE-198
+    - SG-HUNT-CORE-199
+    - SG-HUNT-CORE-200
+    - SG-HUNT-CORE-201
+    - SG-HUNT-CORE-202
+    - SG-HUNT-CORE-203
+    - SG-HUNT-CORE-204
+    - SG-HUNT-CORE-205
+    - SG-HUNT-CORE-207
+    - SG-HUNT-CORE-208
+    - SG-HUNT-CORE-209
+    - SG-HUNT-CORE-211
+    - SG-HUNT-CORE-212
+    - SG-HUNT-CORE-213
+    - SG-HUNT-CORE-214
+    - SG-HUNT-CORE-215
+    - SG-HUNT-CORE-216
+    - SG-HUNT-CORE-217
+    - SG-HUNT-CORE-218
+    - SG-HUNT-CORE-219
+    - SG-HUNT-CORE-220
+    - SG-HUNT-CORE-221
+    - SG-HUNT-CORE-222
+    - SG-HUNT-CORE-223
+    - SG-HUNT-CORE-224
+- id: SG-HUNT-CORE-UC-028
+  name: Compare a culprit with its level-1 split
+  scope: hunter.core
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 046-hunter-topdown feature is available.
+  - The developer has the repository source.
+  trigger: A user reads the level-1 percentages of the same run under the ranked table,
+    so a row that names a back-end path can be weighed against the share of the machine
+    the back end took.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user reads the level-1 percentages of the same run under the ranked
+      table, so a row that names a back-end path can be weighed against the share
+      of the machine the back end took.
+  - step: 2
+    actor: developer
+    action: On a host with no table, the `N10` refusal shows one time and the run
+      ends as it does today.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: The comparison is the reason the area is a path.'
+  - step: 4
+    actor: developer
+    action: It rides the tree the run already selects, so it costs no new counter
+      path.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a hunter run with `--dry-run`, **When** the plan prints, **Then**
+      every hunt plan cell stands as it does at the base, and the level-1 block answers
+      the one-iteration figures that the same rule already gives every pass of a dry
+      run (D-9).'
+    failure:
+    - The Compare a culprit with its level-1 split operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HUNT-CORE-198
+    - SG-HUNT-CORE-199
+    - SG-HUNT-CORE-200
+    - SG-HUNT-CORE-201
+    - SG-HUNT-CORE-202
+    - SG-HUNT-CORE-203
+    - SG-HUNT-CORE-204
+    - SG-HUNT-CORE-205
+    - SG-HUNT-CORE-207
+    - SG-HUNT-CORE-208
+    - SG-HUNT-CORE-209
+    - SG-HUNT-CORE-211
+    - SG-HUNT-CORE-212
+    - SG-HUNT-CORE-213
+    - SG-HUNT-CORE-214
+    - SG-HUNT-CORE-215
+    - SG-HUNT-CORE-216
+    - SG-HUNT-CORE-217
+    - SG-HUNT-CORE-218
+    - SG-HUNT-CORE-219
+    - SG-HUNT-CORE-220
+    - SG-HUNT-CORE-221
+    - SG-HUNT-CORE-222
+    - SG-HUNT-CORE-223
+    - SG-HUNT-CORE-224
+- id: SG-HUNT-CORE-UC-029
+  name: Same column on AMD
+  scope: hunter.core
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 046-hunter-topdown feature is available.
+  - The developer has the repository source.
+  trigger: A user on an AMD host reads the same column with AMD node names, and no
+    Intel name shows on an AMD row.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user on an AMD host reads the same column with AMD node names, and no
+      Intel name shows on an AMD row.
+  - step: 2
+    actor: developer
+    action: '**Rationale**: The AMD table exists and the rule is mechanical, so the
+      column is right on AMD by construction.'
+  - step: 3
+    actor: developer
+    action: 'The host is the scarce part: the AMD row rides another lane''s gap.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: Synthetic seam cases for a Skylake-X identity,
+      a Zen 4 identity, a Zen 5 identity, an unsupported AMD identity, an Arm `MIDR`
+      and an unknown vendor.'
+  extensions: []
+  postconditions:
+    success:
+    - '- A run that asks for a hunt beside `--counter`, `--metric`, `--compare`, `--placement`
+      or `--group-layout`: one line on `stderr` naming the value, exit status 2, as
+      today.'
+    failure:
+    - The Same column on AMD operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HUNT-CORE-198
+    - SG-HUNT-CORE-199
+    - SG-HUNT-CORE-200
+    - SG-HUNT-CORE-201
+    - SG-HUNT-CORE-202
+    - SG-HUNT-CORE-203
+    - SG-HUNT-CORE-204
+    - SG-HUNT-CORE-205
+    - SG-HUNT-CORE-207
+    - SG-HUNT-CORE-208
+    - SG-HUNT-CORE-209
+    - SG-HUNT-CORE-211
+    - SG-HUNT-CORE-212
+    - SG-HUNT-CORE-213
+    - SG-HUNT-CORE-214
+    - SG-HUNT-CORE-215
+    - SG-HUNT-CORE-216
+    - SG-HUNT-CORE-217
+    - SG-HUNT-CORE-218
+    - SG-HUNT-CORE-219
+    - SG-HUNT-CORE-220
+    - SG-HUNT-CORE-221
+    - SG-HUNT-CORE-222
+    - SG-HUNT-CORE-223
+    - SG-HUNT-CORE-224
+- id: SG-HUNT-CORE-UC-032
+  name: A reviewer reads the measured Zen 4 hunter reading
+  scope: hunter.core
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 046-hunter-topdown feature is available.
+  - The developer has the repository source.
+  trigger: The record states the requirement.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: The record states the requirement.
+  - step: 2
+    actor: developer
+    action: '**Independent Test**: the record `results/acceptance-zen4.md` of this
+      phase, read at the measured head, beside the captures it names.'
+  - step: 3
+    actor: developer
+    action: '**Acceptance scenarios**: 1.'
+  - step: 4
+    actor: developer
+    action: '**Given** a Release tree built from the measured tip, **When** each documented
+      hunt command runs three times, **Then** the record prints the plan line, the
+      ranked-row counts, the three area counts, the level-1 block, the unmapped count,
+      the family and model, and the selected table for every run.'
+  extensions: []
+  postconditions:
+    success:
+    - Every figure names the command, the capture, and the head that printed it.
+    failure:
+    - The A reviewer reads the measured Zen 4 hunter reading operation fails with
+      an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HUNT-CORE-198
+    - SG-HUNT-CORE-199
+    - SG-HUNT-CORE-200
+    - SG-HUNT-CORE-201
+    - SG-HUNT-CORE-202
+    - SG-HUNT-CORE-203
+    - SG-HUNT-CORE-204
+    - SG-HUNT-CORE-205
+    - SG-HUNT-CORE-207
+    - SG-HUNT-CORE-208
+    - SG-HUNT-CORE-209
+    - SG-HUNT-CORE-211
+    - SG-HUNT-CORE-212
+    - SG-HUNT-CORE-213
+    - SG-HUNT-CORE-214
+    - SG-HUNT-CORE-215
+    - SG-HUNT-CORE-216
+    - SG-HUNT-CORE-217
+    - SG-HUNT-CORE-218
+    - SG-HUNT-CORE-219
+    - SG-HUNT-CORE-220
+    - SG-HUNT-CORE-221
+    - SG-HUNT-CORE-222
+    - SG-HUNT-CORE-223
+    - SG-HUNT-CORE-224

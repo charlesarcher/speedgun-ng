@@ -40,10 +40,13 @@
 
 #include "detail/internal.hpp"
 #include "detail/jitter_probe.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/barrier.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters_fake.hpp"
 #include "speedgun-ng/counters_system.hpp"
+
+static int rdctFailures = 0;
 
 namespace
 {
@@ -1558,6 +1561,8 @@ auto main() -> int
           blockLine = index;
         }
       }
+      sg::test::RdctCase cJitterBlockOrder(
+          "harness_jitter_window_test", "jitter.block_order", rdctFailures);
       check(blockLine > 0, "the run prints the probe block (FR-023, R-08)");
       check(blockLine > lastBenchmarkLine,
             "the probe block stands after the benchmark tables (FR-023, R-08)");
@@ -1580,15 +1585,24 @@ auto main() -> int
       // FR-036, D-8, D-12: the disclosure lines stand in the
       // end-of-report region: the availability and the cpus, the measured
       // points, the per-cpu counts, and the kept-gaps-only rule.
-      check(
-          probed.find("jitter: probe on cpus " + cpuList) != std::string::npos,
-          "the disclosure names the probe and the cpus (FR-036, E-09)");
-      check(probed.find("jitter: loop period 1000 ns, threshold 10000 ns")
-                != std::string::npos,
-            "the disclosure carries the measured points (FR-007, E-09)");
-      check(probed.find("jitter: split and percentiles use the kept gaps only")
+      {
+        sg::test::RdctCase cJitterDisclosure(
+            "harness_jitter_window_test", "jitter.disclosure", rdctFailures);
+        check(probed.find("jitter: probe on cpus " + cpuList)
+                  != std::string::npos,
+              "the disclosure names the probe and the cpus (FR-036, E-09)");
+        check(probed.find("jitter: loop period 1000 ns, threshold 10000 ns")
+                  != std::string::npos,
+              "the disclosure carries the loop period and threshold (FR-007, "
+              "E-09)");
+        check(probed.find("jitter: cpu ") != std::string::npos
+                  && probed.find(" dropped ") != std::string::npos,
+              "the disclosure carries the kept and dropped gap counts (E-09)");
+        check(
+            probed.find("jitter: split and percentiles use the kept gaps only")
                 != std::string::npos,
             "the disclosure carries the kept-gaps-only rule (E-09)");
+      }
     }
 
     // FR-026, E-07, R-09: the JSON writer carries the run-level jitter
@@ -1686,23 +1700,27 @@ auto main() -> int
       const auto rootPeriod =
           integerValueAfter(document, rootJitter, "loopPeriodNs");
       const auto rootStats = document.find("\"stats\":", rootJitter);
-      check(rootStats != std::string::npos,
-            "the root record carries the stats array (E-07)");
-      for (std::size_t index = 0; index < folds->size(); ++index) {
-        const auto& fold = folds->at(index);
-        check(fold.stats.thresholdNs == rootThreshold
-                  && fold.stats.loopPeriodNs == rootPeriod,
-              "every fold carries the measured points the root record "
-              "names (E-07)");
-        const auto objectAt =
-            document.find("\"cpu\":" + std::to_string(fold.cpu), rootStats);
-        check(objectAt != std::string::npos,
-              "the root stats array carries the fold's cpu (E-07)");
-        checkStatsRoundTrip(fold.stats,
-                            document,
-                            objectAt,
-                            "the run-level fold carries the writer's sixteen "
-                            "fields " "(FR-029, SC-001)");
+      {
+        sg::test::RdctCase cJitterRootStats(
+            "harness_jitter_window_test", "jitter.root_stats", rdctFailures);
+        check(rootStats != std::string::npos,
+              "the root record carries the stats array (E-07)");
+        for (std::size_t index = 0; index < folds->size(); ++index) {
+          const auto& fold = folds->at(index);
+          check(fold.stats.thresholdNs == rootThreshold
+                    && fold.stats.loopPeriodNs == rootPeriod,
+                "every fold carries the measured points the root record "
+                "names (E-07)");
+          const auto objectAt =
+              document.find("\"cpu\":" + std::to_string(fold.cpu), rootStats);
+          check(objectAt != std::string::npos,
+                "the root stats array carries the fold's cpu (E-07)");
+          checkStatsRoundTrip(fold.stats,
+                              document,
+                              objectAt,
+                              "the run-level fold carries the writer's sixteen "
+                              "fields " "(FR-029, SC-001)");
+        }
       }
       const auto disclosureAt = document.find("\"disclosure\"", rootJitter);
       check(disclosureAt != std::string::npos,
@@ -1781,10 +1799,14 @@ auto main() -> int
       sg::detail::installTestReader(nullptr);
       const auto document = readDocument(path);
       std::remove(path.c_str());
-      check(document.find("\"gaps\"") != std::string::npos
-                && document.find("\"stamp\"") != std::string::npos
-                && document.find("\"gapNs\"") != std::string::npos,
-            "the raw gap list carries its records (FR-028, E-10)");
+      {
+        sg::test::RdctCase cJitterRawGaps(
+            "harness_jitter_window_test", "jitter.raw_gaps", rdctFailures);
+        check(document.find("\"gaps\"") != std::string::npos
+                  && document.find("\"stamp\"") != std::string::npos
+                  && document.find("\"gapNs\"") != std::string::npos,
+              "the raw gap list carries its records (FR-028, E-10)");
+      }
     }
   }
 
@@ -1904,9 +1926,13 @@ auto main() -> int
               && lines.at(lineAt).find("max=") != std::string::npos
               && lines.at(lineAt).find("total=") != std::string::npos,
           "the line carries the grammar of the one code span (FR-024)");
-    check(lines.at(lineAt).find("worst cpu " + std::to_string(cpus.at(0)))
-              != std::string::npos,
-          "the line names the worst probe cpu (FR-024, R-08)");
+    {
+      sg::test::RdctCase cJitterWorstCpuLine(
+          "harness_jitter_window_test", "jitter.worst_cpu_line", rdctFailures);
+      check(lines.at(lineAt).find("worst cpu " + std::to_string(cpus.at(0)))
+                != std::string::npos,
+            "the line names the worst probe cpu (FR-024, R-08)");
+    }
   }
 
   // US3 scenario 2, FR-022, PC-5: each pass the runner carries gives its
@@ -1916,6 +1942,8 @@ auto main() -> int
   // window alone would carry one repetition's records and stand red
   // against the count below.
   {
+    sg::test::RdctCase cJitterSplitWindows(
+        "harness_jitter_window_test", "jitter.split_windows", rdctFailures);
     auto& provider = scriptedProvider();
     provider.setPoints("machine", "tsc", {}, kPacedStepNs);
     const std::string path = "harness_jitter_window_passes.json";
@@ -2992,6 +3020,8 @@ auto main() -> int
     // block names the kept figures, the calibration figures, the unit
     // time, the resample step, and the period the cycle carries.
     if (twoCpuScenarios) {
+      sg::test::RdctCase cSeriesConsole(
+          "harness_jitter_window_test", "jitter.series_console", rdctFailures);
       auto arguments = quick;
       arguments.push_back("--jitter-probe=" + cpuList
                           + ",method=fwq,gaps=1024");
@@ -3203,6 +3233,8 @@ auto main() -> int
   // probe cpus. Observe red before T031 exists: the table carries sixteen
   // names, and the writer of a method run writes no series yet.
   {
+    sg::test::RdctCase cSeriesFields(
+        "harness_jitter_window_test", "jitter.series_fields", rdctFailures);
     const std::string cpu = std::to_string(cpus.at(0));
     const std::vector<std::string> heads {"jitter:" + cpu + ":",
                                           "jitter:any:",
@@ -3421,7 +3453,13 @@ auto main() -> int
   theThreeProbeFigureLinesStandAfterTheStandingCount();
   theTwoCounterDisclosuresPrintOncePerRun();
   theLimitsLineStandsOncePerDetectorRun();
-  theThreeAttributionLinesStandPerMeasuredCpu();
+  {
+    sg::test::RdctCase cJitterAttributionBesideGaps(
+        "harness_jitter_window_test",
+        "jitter.attribution_beside_gaps",
+        rdctFailures);
+    theThreeAttributionLinesStandPerMeasuredCpu();
+  }
   aStandingMethodPrintsNoAttributionLine();
 
   std::puts("harness_jitter_window_test: ok");

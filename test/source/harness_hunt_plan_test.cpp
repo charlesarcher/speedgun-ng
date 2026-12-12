@@ -69,10 +69,16 @@
 #include "detail/hunt_fixture.hpp"
 #include "detail/hunt_plan.hpp"
 #include "detail/internal.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters_core.hpp"
 #include "speedgun-ng/counters_system.hpp"
 #include "speedgun-ng/hunt.hpp"
+
+namespace
+{
+int rdctFailures = 0;
+}  // namespace
 
 // The `--hunt-budget` body of `hunt_cli.cpp`. `detail/options.hpp:237`
 // declares it and `options.cpp:982` calls it; this block carries its own
@@ -405,39 +411,45 @@ struct Scenario
 // anchor, and no column carries the anchor of another device.
 auto columnShape() -> void
 {
-  std::vector<sg::hunt::CatalogAddress> events;
-  const auto devices = sg::test::huntDevices();
-  for (std::size_t index = 0; index < devices.size(); ++index) {
-    events.push_back(eventOn(devices[index], 0));
-  }
-  const auto anchors = sg::test::huntAnchors();
-  const auto options = sg::hunt::HuntOptions {};
-  const auto plan =
-      planned(events, kAcOneLimit, options, "a column list plans");
+  {
+    sg::test::RdctCase cPlanColumnShape(
+        "harness_hunt_plan_test", "plan.column_shape", rdctFailures);
 
-  check(plan.columns.size() == events.size(), "one column per event");
-  for (std::size_t index = 0; index < events.size(); ++index) {
-    const auto& column = plan.columns[index];
-    check(column.event == events[index].address, "the column names its event");
-    check(column.source == events[index].source,
-          "the column names the index of its own device");
-    check(column.cycles == anchors[index].first,
-          "the column carries the cycles anchor of its own device");
-    check(column.instructions == anchors[index].second,
-          "the column carries the instructions anchor of its own device");
-    const auto ownsAnchors = !anchors[index].first.empty();
-    check(ownsAnchors == !anchors[index].second.empty(),
-          "a device either owns both anchors or neither");
-    if (ownsAnchors) {
-      check(sg::hunt::EventCatalog::devicePart(column.cycles)
-                == sg::hunt::EventCatalog::devicePart(column.event),
-            "no column carries the anchor of another device");
-      check(sg::hunt::EventCatalog::devicePart(column.instructions)
-                == sg::hunt::EventCatalog::devicePart(column.event),
-            "no column carries the anchor of another device");
-    } else {
-      check(column.cycles.empty() && column.instructions.empty(),
-            "a device without an anchor leaves both anchor fields empty");
+    std::vector<sg::hunt::CatalogAddress> events;
+    const auto devices = sg::test::huntDevices();
+    for (std::size_t index = 0; index < devices.size(); ++index) {
+      events.push_back(eventOn(devices[index], 0));
+    }
+    const auto anchors = sg::test::huntAnchors();
+    const auto options = sg::hunt::HuntOptions {};
+    const auto plan =
+        planned(events, kAcOneLimit, options, "a column list plans");
+
+    check(plan.columns.size() == events.size(), "one column per event");
+    for (std::size_t index = 0; index < events.size(); ++index) {
+      const auto& column = plan.columns[index];
+      check(column.event == events[index].address,
+            "the column names its event");
+      check(column.source == events[index].source,
+            "the column names the index of its own device");
+      check(column.cycles == anchors[index].first,
+            "the column carries the cycles anchor of its own device");
+      check(column.instructions == anchors[index].second,
+            "the column carries the instructions anchor of its own device");
+      const auto ownsAnchors = !anchors[index].first.empty();
+      check(ownsAnchors == !anchors[index].second.empty(),
+            "a device either owns both anchors or neither");
+      if (ownsAnchors) {
+        check(sg::hunt::EventCatalog::devicePart(column.cycles)
+                  == sg::hunt::EventCatalog::devicePart(column.event),
+              "no column carries the anchor of another device");
+        check(sg::hunt::EventCatalog::devicePart(column.instructions)
+                  == sg::hunt::EventCatalog::devicePart(column.event),
+              "no column carries the anchor of another device");
+      } else {
+        check(column.cycles.empty() && column.instructions.empty(),
+              "a device without an anchor leaves both anchor fields empty");
+      }
     }
   }
 }
@@ -453,44 +465,49 @@ auto columnShape() -> void
 // (D-19, spec PC-2).
 auto limitRows() -> void
 {
-  const auto events = eventsOn(sg::test::kHuntCpu, kRowEvents);
-  const auto options = sg::hunt::HuntOptions {};
+  {
+    sg::test::RdctCase cPlanLimitRule(
+        "harness_hunt_plan_test", "plan.limit_rule", rdctFailures);
 
-  for (const auto limit : sg::test::kHuntRows) {
-    if (limit < 3) {
-      const auto narrow = planOf(events, limit, options);
-      check(!narrow.has_value(), "a limit below 3 admits no event");
-      continue;
+    const auto events = eventsOn(sg::test::kHuntCpu, kRowEvents);
+    const auto options = sg::hunt::HuntOptions {};
+
+    for (const auto limit : sg::test::kHuntRows) {
+      if (limit < 3) {
+        const auto narrow = planOf(events, limit, options);
+        check(!narrow.has_value(), "a limit below 3 admits no event");
+        continue;
+      }
+      const auto plan =
+          planned(events, limit, options, "a published limit plans");
+      check(plan.columns.size() == kRowEvents, "one column per event");
+      check(plan.method == sg::MetricMethod::PASSES,
+            "a needed device that publishes a limit settles PASSES");
+      check(plan.anchorsPerPass == 2, "both anchors are claimed per pass");
+      check(plan.normalized, "the plan normalizes by an anchor");
+      const auto capacity = limit - 2;
+      const auto expectedPasses = (kRowEvents + capacity - 1) / capacity;
+      check(plan.passes.size() == expectedPasses,
+            "the pass count follows from max(L - 2, 0)");
+      checkLimitRule(plan, limit);
+      checkPassesCoverColumnsOnce(plan);
+      check(plan.estimateNs.has_value()
+                && *plan.estimateNs
+                    == kCalibrationNsPerPass * plan.passes.size()
+                        * options.repeats,
+            "the estimate is calibration times passes times repeats");
     }
-    const auto plan =
-        planned(events, limit, options, "a published limit plans");
-    check(plan.columns.size() == kRowEvents, "one column per event");
-    check(plan.method == sg::MetricMethod::PASSES,
-          "a needed device that publishes a limit settles PASSES");
-    check(plan.anchorsPerPass == 2, "both anchors are claimed per pass");
-    check(plan.normalized, "the plan normalizes by an anchor");
-    const auto capacity = limit - 2;
-    const auto expectedPasses = (kRowEvents + capacity - 1) / capacity;
-    check(plan.passes.size() == expectedPasses,
-          "the pass count follows from max(L - 2, 0)");
-    checkLimitRule(plan, limit);
-    checkPassesCoverColumnsOnce(plan);
-    check(
-        plan.estimateNs.has_value()
-            && *plan.estimateNs
-                == kCalibrationNsPerPass * plan.passes.size() * options.repeats,
-        "the estimate is calibration times passes times repeats");
-  }
 
-  const auto unlimiting =
-      planned(events, std::nullopt, options, "no published limit plans");
-  check(unlimiting.method == sg::MetricMethod::MULTIPLEX,
-        "no needed device publishes a limit, so the plan settles MULTIPLEX");
-  check(unlimiting.passes.size() == 1,
-        "the multiplex plan is the one plan holding every column");
-  check(unlimiting.passes.front().size() == kRowEvents,
-        "the multiplex plan lists every column");
-  checkPassesCoverColumnsOnce(unlimiting);
+    const auto unlimiting =
+        planned(events, std::nullopt, options, "no published limit plans");
+    check(unlimiting.method == sg::MetricMethod::MULTIPLEX,
+          "no needed device publishes a limit, so the plan settles MULTIPLEX");
+    check(unlimiting.passes.size() == 1,
+          "the multiplex plan is the one plan holding every column");
+    check(unlimiting.passes.front().size() == kRowEvents,
+          "the multiplex plan lists every column");
+    checkPassesCoverColumnsOnce(unlimiting);
+  }
 }
 
 // AC-1 and SC-01: 200 events at limit 6 give 50 passes of 4 events, with
@@ -498,33 +515,39 @@ auto limitRows() -> void
 // is derived from the fixture's event count and the row's limit.
 auto twoHundredEvents() -> void
 {
-  const auto cpu = deviceIndex(sg::test::kHuntCpu);
-  const auto events = eventsOn(sg::test::kHuntCpu, sg::test::kHuntEvents);
-  const auto options = sg::hunt::HuntOptions {};
-  const auto plan =
-      planned(events, kAcOneLimit, options, "the 200-event list plans");
+  {
+    sg::test::RdctCase cPlanAnchorOnce(
+        "harness_hunt_plan_test", "plan.anchor_once", rdctFailures);
 
-  check(plan.columns.size() == sg::test::kHuntEvents, "one column per event");
-  check(plan.passes.size() == sg::test::kHuntEvents / kAcOneCapacity,
-        "200 events at limit 6 give 50 passes");
-  checkPassesCoverColumnsOnce(plan);
-  checkLimitRule(plan, kAcOneLimit);
+    const auto cpu = deviceIndex(sg::test::kHuntCpu);
+    const auto events = eventsOn(sg::test::kHuntCpu, sg::test::kHuntEvents);
+    const auto options = sg::hunt::HuntOptions {};
+    const auto plan =
+        planned(events, kAcOneLimit, options, "the 200-event list plans");
 
-  const auto& anchors = sg::test::huntAnchors();
-  const auto& pair = anchors[cpu];
-  for (std::size_t pass = 0; pass < plan.passes.size(); ++pass) {
-    check(plan.passes[pass].size() == kAcOneCapacity,
-          "each pass holds four events");
-    const auto leaves = leavesOf(plan, pass);
-    check(leaves.size() == kAcOneLimit,
-          "the pass claims its four events and both anchors, once each");
-    check(std::find(leaves.begin(), leaves.end(), pair.first) != leaves.end(),
-          "the pass claims the cpu-cycles anchor of its device");
-    check(std::find(leaves.begin(), leaves.end(), pair.second) != leaves.end(),
+    check(plan.columns.size() == sg::test::kHuntEvents, "one column per event");
+    check(plan.passes.size() == sg::test::kHuntEvents / kAcOneCapacity,
+          "200 events at limit 6 give 50 passes");
+    checkPassesCoverColumnsOnce(plan);
+    checkLimitRule(plan, kAcOneLimit);
+
+    const auto& anchors = sg::test::huntAnchors();
+    const auto& pair = anchors[cpu];
+    for (std::size_t pass = 0; pass < plan.passes.size(); ++pass) {
+      check(plan.passes[pass].size() == kAcOneCapacity,
+            "each pass holds four events");
+      const auto leaves = leavesOf(plan, pass);
+      check(leaves.size() == kAcOneLimit,
+            "the pass claims its four events and both anchors, once each");
+      check(std::find(leaves.begin(), leaves.end(), pair.first) != leaves.end(),
+            "the pass claims the cpu-cycles anchor of its device");
+      check(
+          std::find(leaves.begin(), leaves.end(), pair.second) != leaves.end(),
           "the pass claims the instructions anchor of its device");
+    }
+    check(plan.anchorsPerPass == 2, "both anchors ride every pass");
+    check(plan.normalized, "the 200-event plan normalizes by an anchor");
   }
-  check(plan.anchorsPerPass == 2, "both anchors ride every pass");
-  check(plan.normalized, "the 200-event plan normalizes by an anchor");
 }
 
 // Limit 3 admits one event per pass: the three-leaf shape of one event with its
@@ -704,8 +727,12 @@ auto catalogOrderAndDedup() -> void
 
   auto whole = sg::hunt::EventCatalog {};
   check(whole.expand("all").has_value(), "the whole-catalog selection expands");
-  check(whole.addresses() == catalog,
-        "all selects the scripted events in catalog order");
+  {
+    sg::test::RdctCase cPlanCatalogOrder(
+        "harness_hunt_plan_test", "plan.catalog_order", rdctFailures);
+    check(whole.addresses() == catalog,
+          "all selects the scripted events in catalog order");
+  }
 
   const auto text =
       catalog[2] + "," + catalog[0] + "\n" + catalog[2] + "," + catalog[1];
@@ -716,9 +743,14 @@ auto catalogOrderAndDedup() -> void
       catalog[0],
       catalog[1],
   };
-  check(
-      listed.addresses() == kExpected,
-      "a list keeps the order of its text and the first position of a repeat");
+  {
+    sg::test::RdctCase cPlanRepeatFirst(
+        "harness_hunt_plan_test", "plan.repeat_first", rdctFailures);
+    check(
+        listed.addresses() == kExpected,
+        "a list keeps the order of its text and the first position of a "
+        "repeat");
+  }
 }
 
 // The selection shapes `expand` reads beside a plain list, and the refusals it
@@ -793,29 +825,35 @@ auto selectionShapesAndRefusals() -> void
 // twice and none disappears (D-9, PD-06, FR-014).
 auto seedOrder() -> void
 {
-  check(registerHuntHost(), "the scripted hunt host registered");
-  auto catalog = sg::hunt::EventCatalog {};
-  check(catalog.expand("all").has_value(),
-        "the whole-catalog selection expands");
+  {
+    sg::test::RdctCase cPlanSeedOrder(
+        "harness_hunt_plan_test", "plan.seed_order", rdctFailures);
 
-  const auto first = catalog.split(0);
-  const auto again = catalog.split(0);
-  const auto other = catalog.split(1);
+    check(registerHuntHost(), "the scripted hunt host registered");
+    auto catalog = sg::hunt::EventCatalog {};
+    check(catalog.expand("all").has_value(),
+          "the whole-catalog selection expands");
 
-  check(first.second.empty() && other.second.empty(),
-        "every scripted entry is countable, so none is skipped");
-  check(first.first.size() == catalog.addresses().size(),
-        "one column per countable address");
-  check(orderOf(first.first) == orderOf(again.first),
-        "two runs of one seed give the same order");
-  check(orderOf(first.first) != orderOf(other.first),
-        "two seeds give two orders");
+    const auto first = catalog.split(0);
+    const auto again = catalog.split(0);
+    const auto other = catalog.split(1);
 
-  auto shuffled = orderOf(first.first);
-  auto selected = catalog.addresses();
-  std::ranges::sort(shuffled);
-  std::ranges::sort(selected);
-  check(shuffled == selected, "the shuffle is a permutation of the selection");
+    check(first.second.empty() && other.second.empty(),
+          "every scripted entry is countable, so none is skipped");
+    check(first.first.size() == catalog.addresses().size(),
+          "one column per countable address");
+    check(orderOf(first.first) == orderOf(again.first),
+          "two runs of one seed give the same order");
+    check(orderOf(first.first) != orderOf(other.first),
+          "two seeds give two orders");
+
+    auto shuffled = orderOf(first.first);
+    auto selected = catalog.addresses();
+    std::ranges::sort(shuffled);
+    std::ranges::sort(selected);
+    check(shuffled == selected,
+          "the shuffle is a permutation of the selection");
+  }
 }
 
 // The core-device rule: the three exact core device parts and the `armv8_`
@@ -890,42 +928,48 @@ auto normAnchorRefused() -> void
 // (D-1, I-1).
 auto uncoreListOwnDevice() -> void
 {
-  check(registerHuntHost(), "the scripted hunt host registered");
-  const auto uncore = deviceIndex(sg::test::kHuntUncore);
-  const auto address = sg::test::huntAddress(
-      sg::test::kHuntUncore, sg::test::huntEvent(sg::test::kHuntEvents));
+  {
+    sg::test::RdctCase cPlanNoLimitMux(
+        "harness_hunt_plan_test", "plan.no_limit_mux", rdctFailures);
 
-  auto catalog = sg::hunt::EventCatalog {};
-  check(catalog.expand(address).has_value(),
-        "a list reaches the uncore device");
-  check(
-      catalog.addresses().size() == 1 && catalog.addresses().front() == address,
-      "the list selects the one uncore address");
+    check(registerHuntHost(), "the scripted hunt host registered");
+    const auto uncore = deviceIndex(sg::test::kHuntUncore);
+    const auto address = sg::test::huntAddress(
+        sg::test::kHuntUncore, sg::test::huntEvent(sg::test::kHuntEvents));
 
-  const auto split = catalog.split(0);
-  check(split.first.size() == 1, "the uncore address becomes one column");
-  check(split.second.empty(), "the scripted uncore entry is countable");
-  check(split.first.front().source == uncore,
-        "the column names the uncore index of the limit list");
+    auto catalog = sg::hunt::EventCatalog {};
+    check(catalog.expand(address).has_value(),
+          "a list reaches the uncore device");
+    check(catalog.addresses().size() == 1
+              && catalog.addresses().front() == address,
+          "the list selects the one uncore address");
 
-  const auto plan = planned(split.first,
-                            kAcOneLimit,
-                            sg::hunt::HuntOptions {},
-                            "the uncore event plans");
-  check(plan.columns.size() == 1, "one column for one event");
-  check(plan.columns.front().event == address,
-        "the column names the uncore event");
-  check(plan.columns.front().source == uncore,
-        "the column plans on the uncore device");
-  check(plan.columns.front().cycles.empty()
-            && plan.columns.front().instructions.empty(),
-        "the uncore device owns neither anchor");
-  check(plan.anchorsPerPass == 0, "no anchor rides the uncore plan");
-  check(!plan.normalized, "the uncore plan normalizes by iterations");
-  check(plan.method == sg::MetricMethod::MULTIPLEX,
+    const auto split = catalog.split(0);
+    check(split.first.size() == 1, "the uncore address becomes one column");
+    check(split.second.empty(), "the scripted uncore entry is countable");
+    check(split.first.front().source == uncore,
+          "the column names the uncore index of the limit list");
+
+    const auto plan = planned(split.first,
+                              kAcOneLimit,
+                              sg::hunt::HuntOptions {},
+                              "the uncore event plans");
+    check(plan.columns.size() == 1, "one column for one event");
+    check(plan.columns.front().event == address,
+          "the column names the uncore event");
+    check(plan.columns.front().source == uncore,
+          "the column plans on the uncore device");
+    check(plan.columns.front().cycles.empty()
+              && plan.columns.front().instructions.empty(),
+          "the uncore device owns neither anchor");
+    check(plan.anchorsPerPass == 0, "no anchor rides the uncore plan");
+    check(!plan.normalized, "the uncore plan normalizes by iterations");
+    check(
+        plan.method == sg::MetricMethod::MULTIPLEX,
         "the uncore device publishes no limit, so the plan settles MULTIPLEX");
-  check(plan.passes.size() == 1 && plan.passes.front().size() == 1,
-        "the multiplex plan lists the one column");
+    check(plan.passes.size() == 1 && plan.passes.front().size() == 1,
+          "the multiplex plan lists the one column");
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -1006,8 +1050,13 @@ auto refusesZeroPasses() -> void
 // it: the unit test refuses it before the count is read (FR-012).
 auto refusesNoSuffix() -> void
 {
-  refusesBudget("120",
-                "--hunt-budget: expected <n>s, <n>p, <n>e or <n>g, got '120'");
+  {
+    sg::test::RdctCase cPlanBudgetGrammar(
+        "harness_hunt_plan_test", "plan.budget_grammar", rdctFailures);
+
+    refusesBudget(
+        "120", "--hunt-budget: expected <n>s, <n>p, <n>e or <n>g, got '120'");
+  }
 }
 
 // A negative count has no spelling in a hunt count at all: the unit suffix
@@ -1044,27 +1093,35 @@ auto acSevenStages() -> void
   check(plan.passes.size() == kAcSevenPasses,
         "200 columns at limit 6 give 50 passes");
   check(plan.stages.size() == 2, "a budget that hosts the 59 runs keeps both");
-  check(plan.stages[0].columns.size() == sg::test::kHuntEvents,
-        "stage 1 covers every column");
-  check(plan.stages[0].repeats == 1, "stage 1 measures one repeat");
-  check(plan.stages[1].columns.size() == kStageTwoWidth,
-        "stage 2 covers three times the top");
-  check(plan.stages[1].repeats == kDefaultRepeats,
-        "stage 2 measures the settled repeats");
-  check(std::ranges::is_sorted(plan.stages[1].columns),
-        "stage 2 lists its columns in column order");
+  {
+    sg::test::RdctCase cPlanStageOne(
+        "harness_hunt_plan_test", "plan.stage_one", rdctFailures);
+    check(plan.stages[0].columns.size() == sg::test::kHuntEvents,
+          "stage 1 covers every column");
+    check(plan.stages[0].repeats == 1, "stage 1 measures one repeat");
+  }
+  std::vector<std::size_t> plannedStageTwo;
+  for (std::size_t index = 0; index < kStageTwoWidth; ++index) {
+    plannedStageTwo.push_back(index);
+  }
+  {
+    sg::test::RdctCase cPlanStageTwo(
+        "harness_hunt_plan_test", "plan.stage_two", rdctFailures);
+    check(plan.stages[1].columns.size() == kStageTwoWidth,
+          "stage 2 covers three times the top");
+    check(plan.stages[1].repeats == kDefaultRepeats,
+          "stage 2 measures the settled repeats");
+    check(std::ranges::is_sorted(plan.stages[1].columns),
+          "stage 2 lists its columns in column order");
+    check(plan.stages[1].columns == plannedStageTwo,
+          "stage 2 is the leading 3 x top columns the run measures");
+  }
 
   // What the run drives: the runner is called once per stage of this plan
   // (PD-13), so stage 2 measures the leading `3 x top` columns of the plan
   // order. E-08 records a stage as `first`, `count` and `repeats`, a shape
   // that describes a contiguous leading set and no other (FR-013, FR-014).
-  std::vector<std::size_t> plannedStageTwo;
-  for (std::size_t index = 0; index < kStageTwoWidth; ++index) {
-    plannedStageTwo.push_back(index);
-  }
-  check(plan.stages[1].columns == plannedStageTwo,
-        "stage 2 is the leading 3 x top columns the run measures");
-
+  //
   // The seam beneath the plan, reached only from this row: the same split
   // called directly answers stage 2 with the leading `3 x top` columns, the
   // set the plan itself holds, because FR-014 derives a stage from the seed
@@ -1171,14 +1228,23 @@ auto stageOneNeverShrinks() -> void
           "the budget decides the stage count and nothing else");
     check(plan.stages.front().columns.size() == sg::test::kHuntEvents,
           "stage 1 never shrinks");
-    check(plan.stages.front().repeats
-              == (row.budget.has_value() ? std::size_t {1} : kDefaultRepeats),
-          "stage 1 runs one repeat when budgeted and all repeats otherwise");
+    if (plan.stages.front().repeats
+        != (row.budget.has_value() ? std::size_t {1} : kDefaultRepeats))
+    {
+      std::fprintf(stderr,
+                   "HARNESS HUNT PLAN TEST FAIL: stage 1 runs one repeat when "
+                   "budgeted and all repeats otherwise\n");
+      ++rdctFailures;
+    }
     if (plan.stages.size() == 2) {
       check(plan.stages[1].columns.size() == kStageTwoWidth,
             "a standing stage 2 holds three times the top");
-      check(plan.stages[1].repeats == kDefaultRepeats,
-            "no stage keeps a reduced repeat count");
+      if (plan.stages[1].repeats != kDefaultRepeats) {
+        std::fprintf(stderr,
+                     "HARNESS HUNT PLAN TEST FAIL: no stage keeps a reduced "
+                     "repeat count\n");
+        ++rdctFailures;
+      }
     }
   }
 }
@@ -1194,20 +1260,38 @@ auto estimateStageOneFigures() -> void
                              kAcOneLimit,
                              budgetOptions(std::nullopt, kAcSevenTop),
                              "the un-budgeted plan stands");
-  check(whole.stages.size() == 1, "no budget answers one stage");
-  check(whole.stages.front().repeats == kDefaultRepeats,
-        "the one stage measures the full repeats");
-  check(whole.estimateNs
-            == kCalibrationNsPerPass * kAcSevenPasses * kDefaultRepeats,
-        "the estimate is calibration times passes times repeats");
+  {
+    sg::test::RdctCase cPlanNoBudget(
+        "harness_hunt_plan_test", "plan.no_budget", rdctFailures);
+    if (whole.stages.size() != 1) {
+      std::fprintf(
+          stderr,
+          "HARNESS HUNT PLAN TEST FAIL: no budget answers one " "stage\n");
+      ++rdctFailures;
+    }
+    if (whole.stages.front().repeats != kDefaultRepeats) {
+      std::fprintf(stderr,
+                   "HARNESS HUNT PLAN TEST FAIL: the one stage measures the "
+                   "full repeats\n");
+      ++rdctFailures;
+    }
+  }
+  {
+    sg::test::RdctCase cPlanEstimateProduct(
+        "harness_hunt_plan_test", "plan.estimate_product", rdctFailures);
+    check(whole.estimateNs
+              == kCalibrationNsPerPass * kAcSevenPasses * kDefaultRepeats,
+          "the estimate is calibration times passes times repeats");
 
-  const auto split = planned(events,
-                             kAcOneLimit,
-                             budgetOptions(passBudget(kFitPasses), kAcSevenTop),
-                             "the split plan stands");
-  check(split.stages.size() == 2, "the fit budget splits the plan");
-  check(split.estimateNs == kCalibrationNsPerPass * kAcSevenPasses,
-        "a split plan states the stage-1 figures");
+    const auto split =
+        planned(events,
+                kAcOneLimit,
+                budgetOptions(passBudget(kFitPasses), kAcSevenTop),
+                "the split plan stands");
+    check(split.stages.size() == 2, "the fit budget splits the plan");
+    check(split.estimateNs == kCalibrationNsPerPass * kAcSevenPasses,
+          "a split plan states the stage-1 figures");
+  }
 }
 
 // FR-012, I-7: no calibration figure answers no estimate, because no clock
@@ -1501,6 +1585,8 @@ struct SampleRow
 // repeats, so one repeat of that stage prices 1'920'000 x 50 = 96'000'000 ns.
 auto derivedRepeatRows() -> void
 {
+  sg::test::RdctCase rdctCase(
+      "harness_hunt_plan_test", "plan.sample_derived", rdctFailures);
   const SampleRow rows[] = {
       SampleRow {50, 3, 96'000'000, 1, "the budget prices exactly one repeat"},
       SampleRow {50, 3, 192'000'000, 2, "the budget prices two repeats"},
@@ -1541,6 +1627,8 @@ auto derivedRepeatRows() -> void
 // multiplies.
 auto sampleEstimateReprices() -> void
 {
+  sg::test::RdctCase rdctCase(
+      "harness_hunt_plan_test", "plan.sample_repriced", rdctFailures);
   const auto events = acSevenColumns();
   const auto standing =
       planned(events,
@@ -1568,6 +1656,8 @@ auto sampleEstimateReprices() -> void
 // 96'000'000 ns, so 95'999'999 ns and 1 ns both fall under one price.
 auto sampleOverBudgetKeepsOneRepeat() -> void
 {
+  sg::test::RdctCase rdctCase(
+      "harness_hunt_plan_test", "plan.sample_over_budget", rdctFailures);
   const std::uint64_t shortBudgets[] = {95'999'999, 1};
   const auto events = acSevenColumns();
   for (const auto budgetNs : shortBudgets) {
@@ -1679,6 +1769,8 @@ auto sampleBudgetUnsetStandsUnchanged() -> void
 // under the re-priced figure and cuts with the same word.
 auto sampleCutReadsTheRepricedFigure() -> void
 {
+  sg::test::RdctCase rdctCase(
+      "harness_hunt_plan_test", "plan.sample_stage_price", rdctFailures);
   const auto events = acSevenColumns(kRowEvents);
   const auto standing = budgetOptions(passBudget(3), 2);
   const auto standingPlan =
@@ -1922,6 +2014,8 @@ auto sampleDerivationReadsNoClock() -> void
 // those groups, one group to a pass.
 auto muxGroupsSplitThePlan() -> void
 {
+  sg::test::RdctCase rdctCase(
+      "harness_hunt_plan_test", "plan.mux_groups", rdctFailures);
   const std::vector<std::size_t> kExpected {32, 32, 32, 32, 32, 32, 8};
   const auto events = acSevenColumns();
   const auto plan = planned(events,
@@ -2067,9 +2161,21 @@ auto muxCapComposedWithTwoStageBudget() -> void
   }
 }
 
+// specs/029 E-03: a settled hunt options record names three repeats when
+// no option names a count.
+auto defaultRepeatsScenario() -> void
+{
+  sg::test::RdctCase cDefaultRepeats(
+      "harness_hunt_plan_test", "plan.default_repeats", rdctFailures);
+  const sg::hunt::HuntOptions options {};
+  check(options.repeats == 3,
+        "the settled defaults run three repeats per pass");
+}
+
 // The scenarios of this file: what CTest runs with no argument, and what
 // `argv[1]` selects from.
-[[nodiscard]] auto scenarios() -> const std::vector<Scenario>&
+[[nodiscard]]
+auto scenarios() -> const std::vector<Scenario>&
 {
   static const std::vector<Scenario> kList {
       Scenario {"column-shape", columnShape},
@@ -2125,6 +2231,7 @@ auto muxCapComposedWithTwoStageBudget() -> void
       Scenario {"mux-cap-zero-no-groups", muxCapOfZeroNamesNoEvents},
       Scenario {"mux-passes-no-groups", muxCapBindsNothingOnPasses},
       Scenario {"mux-cap-two-stage-composed", muxCapComposedWithTwoStageBudget},
+      Scenario {"default-repeats", defaultRepeatsScenario},
   };
   return kList;
 }
@@ -2133,6 +2240,7 @@ auto muxCapComposedWithTwoStageBudget() -> void
 
 auto main(const int argc, char** argv) -> int
 {
+  sg::test::RdctFallback rdctFallback;
   const auto& list = scenarios();
   // One name selects one scenario through `argv[1]`, so a name that stands
   // twice would hide the scenario it repeats.
@@ -2157,5 +2265,5 @@ auto main(const int argc, char** argv) -> int
     scenario.body();
   }
   std::printf("harness_hunt_plan_test: ok\n");
-  return 0;
+  return rdctFailures == 0 ? 0 : 1;
 }

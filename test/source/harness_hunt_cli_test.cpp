@@ -47,16 +47,23 @@
 #include <unistd.h>
 
 #include "../../source/detail/proc_root.hpp"
+#include "../source/counters/detail/limit_source_record.hpp"
 #include "../source/counters/linux_pmu/kernel_calls.hpp"
 #include "../source/counters/linux_pmu/pmu_ident.hpp"
 #include "detail/hunt_fixture.hpp"
 #include "detail/hunt_selection.hpp"
 #include "detail/internal.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters.hpp"
 #include "speedgun-ng/counters_fake.hpp"
 #include "speedgun-ng/counters_system.hpp"
 #include "speedgun-ng/hunt.hpp"
+
+namespace
+{
+int rdctFailures = 0;
+}  // namespace
 
 namespace
 {
@@ -68,6 +75,9 @@ constexpr const char* kScriptFull = "full";
 // The full host beside the machine/tsc leaf the jitter probe reads, the
 // host the hunt-and-probe scenario runs (D-08, FR-035).
 constexpr const char* kScriptHuntProbe = "hunt-probe";
+// The full host beside the probe finder on `cpu`, so the plan prints the
+// limit line at each gathering (specs/041-counter-probe FR-050).
+constexpr const char* kScriptProbeLine = "probe-line";
 constexpr const char* kScriptNarrow = "narrow";
 constexpr const char* kScriptNoLimit = "nolimit";
 // `nocycles` and `noinstr` refuse one anchor leaf on every core device, the
@@ -246,6 +256,10 @@ auto registerHost(const std::string& script) -> void
   } else if (script == kScriptNoInstr) {
     refuseAnchor(sg::test::huntHost(*provider, kFullLimit),
                  sg::test::kHuntInstr);
+  } else if (script == kScriptProbeLine) {
+    sg::test::huntHost(*provider, kFullLimit);
+    sg::counters::detail::recordLimitSource("cpu",
+                                            sg::counters::LimitSource::PROBE);
   } else if (script == kScriptHuntProbe) {
     // The three leaves the probe reads: the wall clock and the thread
     // clock the disclosure reads beside the tsc leaf the loop spins on,
@@ -523,39 +537,48 @@ auto scenarioSelectionRefusals() -> void
 {
   writeSelectionFiles();
   const std::string raw = rawCodeLine();
-  checkRefusals({{"full",
-                  {"--hunt=cpu/nope"},
-                  "--hunt: 'cpu/nope' is not a catalog address"},
-                 {"full",
-                  {"--hunt=no/such*"},
-                  "--hunt: pattern 'no/such*' matches no catalog address"},
-                 {"full",
-                  {"--hunt=@hunt_cli_missing.txt"},
-                  "--hunt: '@hunt_cli_missing.txt' cannot be opened"},
-                 {"full",
-                  {"--hunt=@" + blankFile().string()},
-                  holdsNoAddressLine("@" + blankFile().string())},
-                 {"full", {"--hunt=r4a03"}, raw},
-                 {"full", {"--hunt=cpu/r4a03"}, raw},
-                 {"full", {"--hunt=" + address(0) + ",r4a03"}, raw},
-                 {"full", {"--hunt=cpu/r4a03*"}, raw},
-                 // The bare form with its trailing glob: the glob strips
-                 // before the shape read, so the raw code stands named
-                 // without it (FR-047).
-                 {"full", {"--hunt=r4*"}, rawCodeLine("r4")},
-                 {"full", {"--hunt=cpu/r4A03"}, rawCodeLine("r4A03")},
-                 {"full",
-                  {"--hunt=cpu/r4g03"},
-                  "--hunt: 'cpu/r4g03' is not a catalog address"},
-                 {"full", {"--hunt=@" + std::string(rawFile())}, raw},
-                 {"full",
-                  {"--hunt=\t\r cpu/cpu-cycles \r\t,cpu/nope"},
-                  "--hunt: 'cpu/nope' is not a catalog address"},
-                 {"full",
-                  {"--hunt=cpu/cpu-cycles,,"},
-                  "--hunt: '' is not a catalog address"},
-                 {"full", {"--hunt= "}, "--hunt: ' ' is not a catalog address"},
-                 {"full", {"--hunt=r4A"}, rawCodeLine("r4A")}});
+  {
+    sg::test::RdctCase cCliRawCode(
+        "harness_hunt_cli_test", "cli.raw_code", rdctFailures);
+    checkRefusals({{"full", {"--hunt=r4a03"}, raw},
+                   {"full", {"--hunt=cpu/r4a03"}, raw},
+                   {"full", {"--hunt=" + address(0) + ",r4a03"}, raw},
+                   {"full", {"--hunt=cpu/r4a03*"}, raw},
+                   // The bare form with its trailing glob: the glob strips
+                   // before the shape read, so the raw code stands named
+                   // without it (FR-047).
+                   {"full", {"--hunt=r4*"}, rawCodeLine("r4")},
+                   {"full", {"--hunt=cpu/r4A03"}, rawCodeLine("r4A03")},
+                   {"full", {"--hunt=@" + std::string(rawFile())}, raw},
+                   {"full", {"--hunt=r4A"}, rawCodeLine("r4A")}});
+  }
+  {
+    sg::test::RdctCase cCliListFileRefusals(
+        "harness_hunt_cli_test", "cli.list_file_refusals", rdctFailures);
+    checkRefusals(
+        {{"full",
+          {"--hunt=cpu/nope"},
+          "--hunt: 'cpu/nope' is not a catalog address"},
+         {"full",
+          {"--hunt=no/such*"},
+          "--hunt: pattern 'no/such*' matches no catalog address"},
+         {"full",
+          {"--hunt=@hunt_cli_missing.txt"},
+          "--hunt: '@hunt_cli_missing.txt' cannot be opened"},
+         {"full",
+          {"--hunt=@" + blankFile().string()},
+          holdsNoAddressLine("@" + blankFile().string())},
+         {"full",
+          {"--hunt=cpu/r4g03"},
+          "--hunt: 'cpu/r4g03' is not a catalog address"},
+         {"full",
+          {"--hunt=\t\r cpu/cpu-cycles \r\t,cpu/nope"},
+          "--hunt: 'cpu/nope' is not a catalog address"},
+         {"full",
+          {"--hunt=cpu/cpu-cycles,,"},
+          "--hunt: '' is not a catalog address"},
+         {"full", {"--hunt= "}, "--hunt: ' ' is not a catalog address"}});
+  }
   std::printf("selection-refusals: ok\n");
 }
 
@@ -566,16 +589,22 @@ auto scenarioSelectionRefusals() -> void
 // status before any benchmark runs (FR-081).
 auto scenarioMachineLeavesRefuseBeforeTheRun() -> void
 {
-  checkRefusals({{"full",
-                  {"--hunt=machine/monotonic"},
-                  "--hunt: 'machine/monotonic' is not a catalog address"},
-                 {"full",
-                  {"--hunt=machine/mono*"},
-                  "--hunt: pattern 'machine/mono*' matches no catalog address"},
-                 {"full",
-                  {"--hunt=machine/*"},
-                  "--hunt: pattern 'machine/*' matches no catalog address"}});
-  std::printf("machine-leaves-refuse-before-the-run: ok\n");
+  {
+    sg::test::RdctCase cCliMachineLeafRefusal(
+        "harness_hunt_cli_test", "cli.machine_leaf_refusal", rdctFailures);
+
+    checkRefusals(
+        {{"full",
+          {"--hunt=machine/monotonic"},
+          "--hunt: 'machine/monotonic' is not a catalog address"},
+         {"full",
+          {"--hunt=machine/mono*"},
+          "--hunt: pattern 'machine/mono*' matches no catalog address"},
+         {"full",
+          {"--hunt=machine/*"},
+          "--hunt: pattern 'machine/*' matches no catalog address"}});
+    std::printf("machine-leaves-refuse-before-the-run: ok\n");
+  }
 }
 
 // An attached value with nothing in it is one thing and a bare `--hunt` is
@@ -591,74 +620,91 @@ auto scenarioEmptyAttachedValue() -> void
 
 auto scenarioOptionValueRefusals() -> void
 {
-  checkRefusals(
-      {{"full",
-        {"--hunt-norm=ipc"},
-        "--hunt-norm: expected instr, cycle or iter, got 'ipc'"},
-       // FR-010: the sensitivity and the delta keys stand accepted in the
-       // accepted-forms scenario; `score` alone keeps this refusal.
-       {"full", {"--hunt-rank=score"}, reservedRankLine("score")},
-       {"full",
-        {"--hunt-rank=rate2"},
-        "--hunt-rank: expected rate or cv, got 'rate2'"},
-       {"full", {"--hunt-top=0"}, "--hunt-top: expected 1 to 10000, got '0'"},
-       {"full",
-        {"--hunt-top=10001"},
-        "--hunt-top: expected 1 to 10000, got '10001'"},
-       {"full",
-        {"--hunt-noise=0"},
-        "--hunt-noise: expected a percentage above 0, got '0'"},
-       {"full",
-        {"--hunt-noise=-1"},
-        "--hunt-noise: expected a percentage above 0, got '-1'"},
-       {"full",
-        {"--hunt-repeats=0"},
-        "--hunt-repeats: expected 1 to 1000, got '0'"},
-       {"full",
-        {"--hunt-repeats=1001"},
-        "--hunt-repeats: expected 1 to 1000, got '1001'"},
-       {"full",
-        {"--hunt-budget=120"},
-        "--hunt-budget: expected <n>s, <n>p, <n>e or <n>g, got '120'"},
-       {"full",
-        {"--hunt-budget=abc"},
-        "--hunt-budget: expected <n>s, <n>p, <n>e or <n>g, got 'abc'"},
-       {"full",
-        {"--hunt-budget=0s"},
-        "--hunt-budget: expected a count above 0, got '0s'"},
-       {"full",
-        {"--hunt-budget=0p"},
-        "--hunt-budget: expected a count above 0, got '0p'"},
-       {"full",
-        {"--hunt-budget=-5p"},
-        "--hunt-budget: expected a count above 0, got '-5p'"},
-       {"full",
-        {"--hunt-seed=abc"},
-        "--hunt-seed: expected a whole number, got 'abc'"},
-       {"full",
-        {"--hunt-top=99999999999999999999999"},
-        "--hunt-top: expected 1 to 10000, got '99999999999999999999999'"},
-       {"full",
-        {"--hunt-top=12x"},
-        "--hunt-top: expected 1 to 10000, got '12x'"},
-       {"full",
-        {"--hunt-top=abc"},
-        "--hunt-top: expected 1 to 10000, got 'abc'"},
-       {"full",
-        {"--hunt-noise=1e400"},
-        "--hunt-noise: expected a percentage above 0, got '1e400'"},
-       {"full",
-        {"--hunt-noise=abc"},
-        "--hunt-noise: expected a percentage above 0, got 'abc'"},
-       {"full",
-        {"--hunt-noise=5x"},
-        "--hunt-noise: expected a percentage above 0, got '5x'"},
-       {"full",
-        {"--hunt-noise=inf"},
-        "--hunt-noise: expected a percentage above 0, got 'inf'"},
-       {"full",
-        {"--hunt-noise=nan"},
-        "--hunt-noise: expected a percentage above 0, got 'nan'"}});
+  {
+    sg::test::RdctCase cCliOptionRefusals(
+        "harness_hunt_cli_test", "cli.option_refusals", rdctFailures);
+    {
+      sg::test::RdctCase cCliRankGrammar(
+          "harness_hunt_cli_test", "cli.rank_grammar", rdctFailures);
+      // FR-010: the sensitivity and the delta keys stand accepted in the
+      // accepted-forms scenario; `score` alone keeps this refusal.
+      checkRefusals({{"full", {"--hunt-rank=score"}, reservedRankLine("score")},
+                     {"full",
+                      {"--hunt-rank=rate2"},
+                      "--hunt-rank: expected rate or cv, got 'rate2'"}});
+    }
+    {
+      sg::test::RdctCase cCliRepeatsRange(
+          "harness_hunt_cli_test", "cli.repeats_range", rdctFailures);
+      checkRefusals({{"full",
+                      {"--hunt-repeats=0"},
+                      "--hunt-repeats: expected 1 to 1000, got '0'"},
+                     {"full",
+                      {"--hunt-repeats=1001"},
+                      "--hunt-repeats: expected 1 to 1000, got '1001'"}});
+    }
+    {
+      sg::test::RdctCase cCliNoiseGrammar(
+          "harness_hunt_cli_test", "cli.noise_grammar", rdctFailures);
+      checkRefusals(
+          {{"full",
+            {"--hunt-noise=0"},
+            "--hunt-noise: expected a percentage above 0, got '0'"},
+           {"full",
+            {"--hunt-noise=-1"},
+            "--hunt-noise: expected a percentage above 0, got '-1'"},
+           {"full",
+            {"--hunt-noise=1e400"},
+            "--hunt-noise: expected a percentage above 0, got '1e400'"},
+           {"full",
+            {"--hunt-noise=abc"},
+            "--hunt-noise: expected a percentage above 0, got 'abc'"},
+           {"full",
+            {"--hunt-noise=5x"},
+            "--hunt-noise: expected a percentage above 0, got '5x'"},
+           {"full",
+            {"--hunt-noise=inf"},
+            "--hunt-noise: expected a percentage above 0, got 'inf'"},
+           {"full",
+            {"--hunt-noise=nan"},
+            "--hunt-noise: expected a percentage above 0, got 'nan'"}});
+    }
+    checkRefusals(
+        {{"full",
+          {"--hunt-norm=ipc"},
+          "--hunt-norm: expected instr, cycle or iter, got 'ipc'"},
+         {"full", {"--hunt-top=0"}, "--hunt-top: expected 1 to 10000, got '0'"},
+         {"full",
+          {"--hunt-top=10001"},
+          "--hunt-top: expected 1 to 10000, got '10001'"},
+         {"full",
+          {"--hunt-budget=120"},
+          "--hunt-budget: expected <n>s, <n>p, <n>e or <n>g, got '120'"},
+         {"full",
+          {"--hunt-budget=abc"},
+          "--hunt-budget: expected <n>s, <n>p, <n>e or <n>g, got 'abc'"},
+         {"full",
+          {"--hunt-budget=0s"},
+          "--hunt-budget: expected a count above 0, got '0s'"},
+         {"full",
+          {"--hunt-budget=0p"},
+          "--hunt-budget: expected a count above 0, got '0p'"},
+         {"full",
+          {"--hunt-budget=-5p"},
+          "--hunt-budget: expected a count above 0, got '-5p'"},
+         {"full",
+          {"--hunt-seed=abc"},
+          "--hunt-seed: expected a whole number, got 'abc'"},
+         {"full",
+          {"--hunt-top=99999999999999999999999"},
+          "--hunt-top: expected 1 to 10000, got '99999999999999999999999'"},
+         {"full",
+          {"--hunt-top=12x"},
+          "--hunt-top: expected 1 to 10000, got '12x'"},
+         {"full",
+          {"--hunt-top=abc"},
+          "--hunt-top: expected 1 to 10000, got 'abc'"}});
+  }
   std::printf("option-value-refusals: ok\n");
 }
 
@@ -927,28 +973,33 @@ auto scenarioPlacementConflictRefusal() -> void
 // and both print the rank lines the hunt carried alone.
 auto scenarioHuntWithThreadsAndInterleave() -> void
 {
-  registerHost(kScriptFull);
-  registerCase();
-  // The threaded arm carries no end anchor: a thread suffix rides the
-  // instance name the filter reads, so the anchor the exact spelling
-  // needs would match nothing (FR-046).
-  const std::vector<std::string> threaded {"--filter",
-                                           "^bmHuntCli",
-                                           "--iterations=1",
-                                           "--hunt=" + address(0),
-                                           "--threads=2"};
-  const auto threadedRun = captureRun(threaded);
-  check(!huntLines(threadedRun, "hunt: rank ").empty(),
-        "the threaded hunt prints its rank lines (FR-046)");
-  const std::vector<std::string> interleaved {"--filter",
-                                              "^bmHuntCli",
-                                              "--iterations=1",
-                                              "--hunt=" + address(0),
-                                              "--interleave"};
-  const auto interleavedRun = captureRun(interleaved);
-  check(!huntLines(interleavedRun, "hunt: rank ").empty(),
-        "the interleaved hunt prints its rank lines (FR-046)");
-  std::printf("hunt-with-threads-and-interleave: ok\n");
+  {
+    sg::test::RdctCase cCliHuntThreads(
+        "harness_hunt_cli_test", "cli.hunt_threads", rdctFailures);
+
+    registerHost(kScriptFull);
+    registerCase();
+    // The threaded arm carries no end anchor: a thread suffix rides the
+    // instance name the filter reads, so the anchor the exact spelling
+    // needs would match nothing (FR-046).
+    const std::vector<std::string> threaded {"--filter",
+                                             "^bmHuntCli",
+                                             "--iterations=1",
+                                             "--hunt=" + address(0),
+                                             "--threads=2"};
+    const auto threadedRun = captureRun(threaded);
+    check(!huntLines(threadedRun, "hunt: rank ").empty(),
+          "the threaded hunt prints its rank lines (FR-046)");
+    const std::vector<std::string> interleaved {"--filter",
+                                                "^bmHuntCli",
+                                                "--iterations=1",
+                                                "--hunt=" + address(0),
+                                                "--interleave"};
+    const auto interleavedRun = captureRun(interleaved);
+    check(!huntLines(interleavedRun, "hunt: rank ").empty(),
+          "the interleaved hunt prints its rank lines (FR-046)");
+    std::printf("hunt-with-threads-and-interleave: ok\n");
+  }
 }
 
 // D-08, FR-035: the hunt and the probe run together. The child carries
@@ -957,36 +1008,41 @@ auto scenarioHuntWithThreadsAndInterleave() -> void
 // benchmark the walk ran.
 auto scenarioHuntWithProbe() -> void
 {
-  cpu_set_t mask {};
-  CPU_ZERO(&mask);
-  check(sched_getaffinity(0, sizeof(mask), &mask) == 0,
-        "the parent reads the mask it hands the child (FR-056)");
-  std::uint32_t probeCpu = 0;
-  for (std::size_t index = 0; index < static_cast<std::size_t>(CPU_SETSIZE);
-       ++index)
   {
-    if (CPU_ISSET(index, &mask) != 0) {
-      probeCpu = static_cast<std::uint32_t>(index);
-      break;
+    sg::test::RdctCase cCliHuntProbe(
+        "harness_hunt_cli_test", "cli.hunt_probe", rdctFailures);
+
+    cpu_set_t mask {};
+    CPU_ZERO(&mask);
+    check(sched_getaffinity(0, sizeof(mask), &mask) == 0,
+          "the parent reads the mask it hands the child (FR-056)");
+    std::uint32_t probeCpu = 0;
+    for (std::size_t index = 0; index < static_cast<std::size_t>(CPU_SETSIZE);
+         ++index)
+    {
+      if (CPU_ISSET(index, &mask) != 0) {
+        probeCpu = static_cast<std::uint32_t>(index);
+        break;
+      }
     }
+    std::string output;
+    const int status = childRun(selfPath,
+                                "hunt",
+                                {kScriptHuntProbe,
+                                 "--hunt=" + address(0),
+                                 "--jitter-probe=" + std::to_string(probeCpu),
+                                 "--filter=bmHuntCli"},
+                                output);
+    check(WEXITSTATUS(status) == 0,
+          "the hunt beside the probe finishes the run (D-08, FR-035)");
+    check(output.find("hunt: ") != std::string::npos,
+          "the report carries the hunt's records (D-08, FR-035)");
+    check(output.find("jitter") != std::string::npos,
+          "the report carries the block the probe recorded (D-08, FR-035)");
+    check(output.find("BENCHMARK_RAN") != std::string::npos,
+          "the walk ran the benchmark beside the probe (FR-035)");
+    std::printf("hunt-with-probe: ok\n");
   }
-  std::string output;
-  const int status = childRun(selfPath,
-                              "hunt",
-                              {kScriptHuntProbe,
-                               "--hunt=" + address(0),
-                               "--jitter-probe=" + std::to_string(probeCpu),
-                               "--filter=bmHuntCli"},
-                              output);
-  check(WEXITSTATUS(status) == 0,
-        "the hunt beside the probe finishes the run (D-08, FR-035)");
-  check(output.find("hunt: ") != std::string::npos,
-        "the report carries the hunt's records (D-08, FR-035)");
-  check(output.find("jitter") != std::string::npos,
-        "the report carries the block the probe recorded (D-08, FR-035)");
-  check(output.find("BENCHMARK_RAN") != std::string::npos,
-        "the walk ran the benchmark beside the probe (FR-035)");
-  std::printf("hunt-with-probe: ok\n");
 }
 
 // D-07, FR-034, FR-045: the hunt refuses an ambient value from every
@@ -999,29 +1055,34 @@ auto scenarioHuntWithProbe() -> void
 // test calls `setenv` (FR-056).
 auto scenarioAmbientCombinationRefusals() -> void
 {
-  registerHost(kScriptFull);
-  checkRefusals({
-      {"full",
-       {"--hunt", "--filter=bmHuntCli"},
-       "--hunt cannot combine with --counter",
-       "SPEEDGUN_COUNTER=cycles "},
-      {"full",
-       {"--hunt", "--filter=bmHuntCli"},
-       "--hunt cannot combine with --metric",
-       "SPEEDGUN_METRIC=ipc "},
-      {"full",
-       {"--hunt", "--filter=bmHuntCli"},
-       "--hunt cannot combine with --placement",
-       "SPEEDGUN_PLACEMENT=core "},
-  });
-  const std::string path = "harness_hunt_cli_ambient_options.txt";
-  writeFile(path, "counter=cycles\n");
-  checkRefusals({{"full",
-                  {"--options=" + path, "--hunt", "--filter=bmHuntCli"},
-                  "--hunt cannot combine with --counter"}});
-  std::error_code ignored;
-  std::filesystem::remove(path, ignored);
-  std::printf("ambient-combination-refusals: ok\n");
+  {
+    sg::test::RdctCase cCliAmbientRefusal(
+        "harness_hunt_cli_test", "cli.ambient_refusal", rdctFailures);
+
+    registerHost(kScriptFull);
+    checkRefusals({
+        {"full",
+         {"--hunt", "--filter=bmHuntCli"},
+         "--hunt cannot combine with --counter",
+         "SPEEDGUN_COUNTER=cycles "},
+        {"full",
+         {"--hunt", "--filter=bmHuntCli"},
+         "--hunt cannot combine with --metric",
+         "SPEEDGUN_METRIC=ipc "},
+        {"full",
+         {"--hunt", "--filter=bmHuntCli"},
+         "--hunt cannot combine with --placement",
+         "SPEEDGUN_PLACEMENT=core "},
+    });
+    const std::string path = "harness_hunt_cli_ambient_options.txt";
+    writeFile(path, "counter=cycles\n");
+    checkRefusals({{"full",
+                    {"--options=" + path, "--hunt", "--filter=bmHuntCli"},
+                    "--hunt cannot combine with --counter"}});
+    std::error_code ignored;
+    std::filesystem::remove(path, ignored);
+    std::printf("ambient-combination-refusals: ok\n");
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -1030,60 +1091,66 @@ auto scenarioAmbientCombinationRefusals() -> void
 
 auto scenarioAcceptedSelectionForms() -> void
 {
-  registerHost(kScriptFull);
-  writeSelectionFiles();
-  registerCase();
+  {
+    sg::test::RdctCase cCliSelectionForms(
+        "harness_hunt_cli_test", "cli.selection_forms", rdctFailures);
 
-  const auto comma =
-      captureRun(withFilter({"--hunt=" + address(0) + "," + address(1)}));
-  check(countOf(comma, "hunt: plan events=2 ") == 1,
-        "a comma list selects the two addresses it names (FR-001)");
+    registerHost(kScriptFull);
+    writeSelectionFiles();
+    registerCase();
 
-  const auto newline =
-      captureRun(withFilter({"--hunt=" + address(0) + "\n" + address(1)}));
-  check(countOf(newline, "hunt: plan events=2 ") == 1,
-        "a newline list selects the two addresses it names (FR-001)");
+    const auto comma =
+        captureRun(withFilter({"--hunt=" + address(0) + "," + address(1)}));
+    check(countOf(comma, "hunt: plan events=2 ") == 1,
+          "a comma list selects the two addresses it names (FR-001)");
 
-  const auto glob = captureRun(withFilter({"--hunt=cpu/hunt00?"}));
-  check(!planLine(glob).empty(), "one glob pattern plans (FR-001)");
+    const auto newline =
+        captureRun(withFilter({"--hunt=" + address(0) + "\n" + address(1)}));
+    check(countOf(newline, "hunt: plan events=2 ") == 1,
+          "a newline list selects the two addresses it names (FR-001)");
 
-  const auto file =
-      captureRun(withFilter({"--hunt=@" + std::string(listFile())}));
-  check(countOf(file, "hunt: plan events=3 ") == 1,
+    const auto glob = captureRun(withFilter({"--hunt=cpu/hunt00?"}));
+    check(!planLine(glob).empty(), "one glob pattern plans (FR-001)");
+
+    const auto file =
+        captureRun(withFilter({"--hunt=@" + std::string(listFile())}));
+    check(countOf(file, "hunt: plan events=3 ") == 1,
         "a @file with comments and blank lines selects its three addresses "
         "(FR-006)");
 
-  const auto dup = captureRun(
-      withFilter({"--hunt=@" + std::string(dupFile()) + "," + address(0)}));
-  check(countOf(dup, "hunt: plan events=1 ") == 1,
+    const auto dup = captureRun(
+        withFilter({"--hunt=@" + std::string(dupFile()) + "," + address(0)}));
+    check(
+        countOf(dup, "hunt: plan events=1 ") == 1,
         "the same address across a list and a file keeps one column (FR-006)");
-  check(countOf(dup, address(0)) == 1,
-        "one column means one row naming that address once (FR-006)");
+    check(countOf(dup, address(0)) == 1,
+          "one column means one row naming that address once (FR-006)");
 
-  const auto rated =
-      captureRun(withFilter({"--hunt=" + address(0), "--hunt-rank=rate"}));
-  check(!planLine(rated).empty(),
+    const auto rated =
+        captureRun(withFilter({"--hunt=" + address(0), "--hunt-rank=rate"}));
+    check(!planLine(rated).empty(),
         "a run whose rank option spells the word the default answers plans "
         "the same hunt (FR-032)");
 
-  // FR-010: the two keys N14b brings answer beside the standing pair. The
-  // delta key reads a baseline, so the row states the rates fixture and the
-  // norm the fixture's hunt object names (FR-005).
-  const auto sensitivity = captureRun(
-      withFilter({"--hunt=" + address(0), "--hunt-rank=sensitivity"}));
-  check(!planLine(sensitivity).empty(),
+    // FR-010: the two keys N14b brings answer beside the standing pair. The
+    // delta key reads a baseline, so the row states the rates fixture and the
+    // norm the fixture's hunt object names (FR-005).
+    const auto sensitivity = captureRun(
+        withFilter({"--hunt=" + address(0), "--hunt-rank=sensitivity"}));
+    check(!planLine(sensitivity).empty(),
         "a run whose rank option spells the sensitivity key plans the same "
         "hunt (FR-010)");
 
-  const auto delta =
-      captureRun(withFilter({"--hunt=" + address(0),
-                             "--hunt-rank=delta",
-                             "--hunt-norm=instr",
-                             "--hunt-baseline=" + huntBaselinePath()}));
-  check(!planLine(delta).empty(),
+    const auto delta =
+        captureRun(withFilter({"--hunt=" + address(0),
+                               "--hunt-rank=delta",
+                               "--hunt-norm=instr",
+                               "--hunt-baseline=" + huntBaselinePath()}));
+    check(!planLine(delta).empty(),
         "a run whose rank option spells the delta key beside its baseline "
         "plans the same hunt (FR-010)");
-  std::printf("accepted-forms: ok\n");
+    std::printf("accepted-forms: ok\n");
+  }
 }
 
 // The scratch paths of the baseline and rules refusals: the rules file the
@@ -1116,6 +1183,9 @@ auto scenarioBaselineAndRulesRefusals() -> void
         "the scratch document stands refused by the loader (FR-005)");
   const std::string rejectedLine =
       "--hunt-baseline: '" + refused + "' was rejected: " + rejected.error();
+  checkRefusals({{"full",
+                  {"--hunt=" + address(0), "--hunt-rank=delta"},
+                  "--hunt-rank: 'delta' needs --hunt-baseline"}});
   checkRefusals({
       // FR-011, FR-023: the delta key reads a baseline, so a run that names
       // it beside none refuses the same way (B-8).
@@ -1152,20 +1222,26 @@ auto scenarioBaselineAndRulesRefusals() -> void
 
 auto scenarioBareHuntSelectsTheCatalog() -> void
 {
-  registerHost(kScriptFull);
-  registerCase();
+  {
+    sg::test::RdctCase cCliCoreCatalog(
+        "harness_hunt_cli_test", "cli.core_catalog", rdctFailures);
 
-  const auto run = captureRun(withFilter({"--hunt", "--dry-run"}));
-  const std::string plan = planLine(run);
-  check(plan.find("events=" + std::to_string(sg::test::kHuntEvents))
-            != std::string::npos,
-        "a bare --hunt selects the whole core catalog (D-1)");
-  check(
-      plan.find(sg::test::huntAddress(
-          sg::test::kHuntUncore, sg::test::huntEvent(sg::test::kHuntEvents)))
-          == std::string::npos,
-      "the core catalog the bare option selects holds no uncore address (D-1)");
-  std::printf("bare-hunt-whole-catalog: ok\n");
+    registerHost(kScriptFull);
+    registerCase();
+
+    const auto run = captureRun(withFilter({"--hunt", "--dry-run"}));
+    const std::string plan = planLine(run);
+    check(plan.find("events=" + std::to_string(sg::test::kHuntEvents))
+              != std::string::npos,
+          "a bare --hunt selects the whole core catalog (D-1)");
+    check(
+        plan.find(sg::test::huntAddress(
+            sg::test::kHuntUncore, sg::test::huntEvent(sg::test::kHuntEvents)))
+            == std::string::npos,
+        "the core catalog the bare option selects holds no uncore address "
+        "(D-1)");
+    std::printf("bare-hunt-whole-catalog: ok\n");
+  }
 }
 
 auto scenarioListCarriesAGlob() -> void
@@ -1247,69 +1323,79 @@ auto scenarioSelectionRefusalShapes() -> void
 
 auto scenarioAllSelectionCount() -> void
 {
-  registerHost(kScriptFull);
-  registerCase();
+  {
+    sg::test::RdctCase cCliAllSelection(
+        "harness_hunt_cli_test", "cli.all_selection", rdctFailures);
 
-  // FR-004, I-1: the option parser and the plan answer `all` from one
-  // expansion, so the pinned count holds on both sides of the seam.
-  sg::hunt::EventCatalog catalog;
-  const auto expanded = catalog.expand("all");
-  check(expanded.has_value(),
-        "the whole selection expands on the scripted host (FR-004)");
-  check(catalog.addresses().size() == sg::test::kHuntEvents,
+    registerHost(kScriptFull);
+    registerCase();
+
+    // FR-004, I-1: the option parser and the plan answer `all` from one
+    // expansion, so the pinned count holds on both sides of the seam.
+    sg::hunt::EventCatalog catalog;
+    const auto expanded = catalog.expand("all");
+    check(expanded.has_value(),
+          "the whole selection expands on the scripted host (FR-004)");
+    check(catalog.addresses().size() == sg::test::kHuntEvents,
         "--hunt=all yields one event per catalog event of the core devices "
         "(FR-004)");
-  const bool anchorsOut = std::none_of(
-      catalog.addresses().begin(),
-      catalog.addresses().end(),
-      [](const std::string& address)
-      {
-        return address.find(sg::test::kHuntCycle) != std::string::npos
-            || address.find(sg::test::kHuntInstr) != std::string::npos;
-      });
-  check(anchorsOut,
+    const bool anchorsOut = std::none_of(
+        catalog.addresses().begin(),
+        catalog.addresses().end(),
+        [](const std::string& address)
+        {
+          return address.find(sg::test::kHuntCycle) != std::string::npos
+              || address.find(sg::test::kHuntInstr) != std::string::npos;
+        });
+    check(anchorsOut,
         "no anchor leaf stands among them: the two anchors of a device ride "
         "its passes as denominators (I-1)");
 
-  const auto run = captureRun(withFilter({"--hunt", "--dry-run"}));
-  check(countOf(run,
-                "hunt: plan events="
-                    + std::to_string(catalog.addresses().size()) + " ")
-                == 1,
-        "the count the option parser validates for --hunt=all is the count the "
-        "plan seats, so the two cannot drift (FR-004)");
-  std::printf("all-selection-count: ok\n");
+    const auto run = captureRun(withFilter({"--hunt", "--dry-run"}));
+    check(countOf(run,
+                  "hunt: plan events="
+                      + std::to_string(catalog.addresses().size()) + " ")
+              == 1,
+          "the count the option parser validates for --hunt=all is the count "
+          "the " "plan seats, so the two cannot drift (FR-004)");
+    std::printf("all-selection-count: ok\n");
+  }
 }
 
 auto scenarioHuntNoneBehavesLikeNoHunt() -> void
 {
-  registerHost(kScriptFull);
-  registerCase();
-
-  const std::string none = captureRun(withFilter({"--hunt=none"}));
-  const std::string plain = captureRun(withFilter({}));
-  // The scripted floor samples stand consumed after the first capture, so the
-  // second run measures a different floor; masking that one field keeps the
-  // byte equality over everything the two runs print for a reason.
-  auto stable = [](std::string text)
   {
-    const auto at = text.find("overhead floor (ns)=");
-    if (at != std::string::npos) {
-      text.replace(at + 20, 9, std::string(9, '?'));
-    }
-    return text;
-  };
-  check(stable(none) == stable(plain),
+    sg::test::RdctCase cCliHuntNone(
+        "harness_hunt_cli_test", "cli.hunt_none", rdctFailures);
+
+    registerHost(kScriptFull);
+    registerCase();
+
+    const std::string none = captureRun(withFilter({"--hunt=none"}));
+    const std::string plain = captureRun(withFilter({}));
+    // The scripted floor samples stand consumed after the first capture, so the
+    // second run measures a different floor; masking that one field keeps the
+    // byte equality over everything the two runs print for a reason.
+    auto stable = [](std::string text)
+    {
+      const auto at = text.find("overhead floor (ns)=");
+      if (at != std::string::npos) {
+        text.replace(at + 20, 9, std::string(9, '?'));
+      }
+      return text;
+    };
+    check(stable(none) == stable(plain),
         "--hunt=none behaves exactly like a run with no --hunt (spec "
         "Assumptions, FR-001)");
-  check(none.find("hunt: ") == std::string::npos,
-        "the run with no hunt prints no hunt line at all (FR-052, I-8)");
-  std::remove(documentPath().c_str());
-  captureRun(
-      withFilter({"--hunt=none", "--json=" + std::string(documentPath())}));
-  check(readAll(documentPath()).find("\"hunt\"") == std::string::npos,
-        "the run with no hunt writes no hunt key (FR-052, I-8)");
-  std::printf("hunt-none-like-no-hunt: ok\n");
+    check(none.find("hunt: ") == std::string::npos,
+          "the run with no hunt prints no hunt line at all (FR-052, I-8)");
+    std::remove(documentPath().c_str());
+    captureRun(
+        withFilter({"--hunt=none", "--json=" + std::string(documentPath())}));
+    check(readAll(documentPath()).find("\"hunt\"") == std::string::npos,
+          "the run with no hunt writes no hunt key (FR-052, I-8)");
+    std::printf("hunt-none-like-no-hunt: ok\n");
+  }
 }
 
 auto scenarioMultiplexCombination() -> void
@@ -1605,24 +1691,30 @@ auto lineStartIndex(const std::vector<std::string>& lines,
 // the reader holds the budget before the figures it explains (FR-012).
 auto scenarioPlanLineStandsAboveTheRows() -> void
 {
-  registerHost(kScriptFull);
-  registerCase();
+  {
+    sg::test::RdctCase cCliPlanLineFirst(
+        "harness_hunt_cli_test", "cli.plan_line_first", rdctFailures);
 
-  const std::string run = captureRun(withFilter({"--hunt=all"}));
-  const std::size_t plan = lineIndex(run, "hunt: plan events=");
-  const std::size_t row = lineIndex(run, "iterations=");
-  check(countOf(run, "hunt: plan events=") == 1,
-        "the run prints the plan line once (FR-012)");
-  check(lineHolding(run, "iterations=").rfind("bmHuntCli", 0) == 0,
-        "the line weighed as the first row is the row of this benchmark");
-  check(plan < row, "the plan line stands above the first result row (FR-012)");
-  check(plan + 1 == row,
-        "no line of the report stands between the plan line and the row");
-  check(row < lineIndex(run, "hunt: rank "),
-        "the lines that rank still stand behind the rows (FR-040)");
-  check(lineIndex(run, "hunt: plan budget cut") == std::string::npos,
-        "a plan with no budget prints no cut line (FR-013)");
-  std::printf("plan-line-above-rows: ok\n");
+    registerHost(kScriptFull);
+    registerCase();
+
+    const std::string run = captureRun(withFilter({"--hunt=all"}));
+    const std::size_t plan = lineIndex(run, "hunt: plan events=");
+    const std::size_t row = lineIndex(run, "iterations=");
+    check(countOf(run, "hunt: plan events=") == 1,
+          "the run prints the plan line once (FR-012)");
+    check(lineHolding(run, "iterations=").rfind("bmHuntCli", 0) == 0,
+          "the line weighed as the first row is the row of this benchmark");
+    check(plan < row,
+          "the plan line stands above the first result row (FR-012)");
+    check(plan + 1 == row,
+          "no line of the report stands between the plan line and the row");
+    check(row < lineIndex(run, "hunt: rank "),
+          "the lines that rank still stand behind the rows (FR-040)");
+    check(lineIndex(run, "hunt: plan budget cut") == std::string::npos,
+          "a plan with no budget prints no cut line (FR-013)");
+    std::printf("plan-line-above-rows: ok\n");
+  }
 }
 
 // A budget too small to hold stage 2 drops it whole and says so on the line
@@ -1936,6 +2028,7 @@ struct Scenario
 {
   std::string_view name;
   void (*body)();
+  std::vector<std::string_view> cases {};
 };
 
 // The scenarios of this file: what CTest runs with no argument, and what
@@ -2359,6 +2452,14 @@ auto scenarioEmitRulesSkipsAResultWithoutAHunt() -> void
                 "counter:" + std::string(address(0)) + "@median:lower:10%"},
         "the file holds the rules of the hunted results alone, best first, "
         "the rule the two hunted results share standing once (FR-021, R-07)");
+  std::remove(rulesPath().c_str());
+  check(sg::detail::writeHuntEmitRules(rulesPath().string(),
+                                       std::vector<sg::BenchmarkResult> {plain},
+                                       2,
+                                       10.0),
+        "a run that promotes no event writes its rules file (FR-021)");
+  check(fileLines(rulesPath()).empty(),
+        "a run that promotes no event writes an empty rules file (FR-021)");
   std::printf("emit-rules-skips-a-result-without-a-hunt: ok\n");
 }
 
@@ -2974,53 +3075,59 @@ auto scenarioCounterFileRefusals() -> void
 
 auto scenarioCounterFileFromEnvironmentAndOptionFile() -> void
 {
-  registerHost(kScriptFull);
-  registerCase();
+  {
+    sg::test::RdctCase cCliCounterFileSources(
+        "harness_hunt_cli_test", "cli.counter_file_sources", rdctFailures);
 
-  // The environment splits its `;` items first, so one variable reads one file
-  // and keeps a literal address beside it, each item carrying the grammar the
-  // command line carries (FR-024, FR-014).
-  writeFile(counterSetPath(), address(0) + "\n");
-  std::string output;
-  const int status = childRun(selfPath,
-                              "hunt",
-                              {"full", "--iterations=1"},
-                              output,
-                              "SPEEDGUN_COUNTER=\"@" + counterSetPath().string()
-                                  + ";" + address(1) + "\" ");
-  check(WEXITSTATUS(status) == 0,
+    registerHost(kScriptFull);
+    registerCase();
+
+    // The environment splits its `;` items first, so one variable reads one
+    // file and keeps a literal address beside it, each item carrying the
+    // grammar the command line carries (FR-024, FR-014).
+    writeFile(counterSetPath(), address(0) + "\n");
+    std::string output;
+    const int status =
+        childRun(selfPath,
+                 "hunt",
+                 {"full", "--iterations=1"},
+                 output,
+                 "SPEEDGUN_COUNTER=\"@" + counterSetPath().string() + ";"
+                     + address(1) + "\" ");
+    check(WEXITSTATUS(status) == 0,
         "the environment settles the counter row the way the command line "
         "does (FR-024, FR-014)");
-  check(countOf(output, address(0) + "=") == 1
+    check(countOf(output, address(0) + "=") == 1
             && countOf(output, address(1) + "=") == 1,
         "one item reads the file and the other keeps its literal address "
         "(FR-014, FR-024)");
 
-  // The option file source reads the same grammar, and its fault names the
-  // file and the line the way every option-file fault names them (FR-027,
-  // FR-031, FR-035).
-  const auto counterOptions = capturePath("_counter_options.txt");
-  writeFile(counterOptions, "counter=@" + counterSetPath().string() + "\n");
-  std::string read;
-  const int readStatus = childRun(
-      selfPath,
-      "hunt",
-      {"full", "--iterations=1", "--options=" + counterOptions.string()},
-      read);
-  check(WEXITSTATUS(readStatus) == 0
+    // The option file source reads the same grammar, and its fault names the
+    // file and the line the way every option-file fault names them (FR-027,
+    // FR-031, FR-035).
+    const auto counterOptions = capturePath("_counter_options.txt");
+    writeFile(counterOptions, "counter=@" + counterSetPath().string() + "\n");
+    std::string read;
+    const int readStatus = childRun(
+        selfPath,
+        "hunt",
+        {"full", "--iterations=1", "--options=" + counterOptions.string()},
+        read);
+    check(WEXITSTATUS(readStatus) == 0
             && countOf(read, address(0) + "=") == 1,
         "an option file line reads the `@`-form the command line reads "
         "(FR-014, FR-035)");
 
-  const auto missing = capturePath("_missing_options.txt");
-  writeFile(missing, "counter=@/no/such/culprits.txt\n");
-  checkRefusals({
-      {"full",
-       {"--options=" + missing.string()},
-       missing.string()
-           + ":1: --counter: '@/no/such/culprits.txt' cannot be opened"},
-  });
-  std::printf("counter-file-from-environment-and-option-file: ok\n");
+    const auto missing = capturePath("_missing_options.txt");
+    writeFile(missing, "counter=@/no/such/culprits.txt\n");
+    checkRefusals({
+        {"full",
+         {"--options=" + missing.string()},
+         missing.string()
+             + ":1: --counter: '@/no/such/culprits.txt' cannot be opened"},
+    });
+    std::printf("counter-file-from-environment-and-option-file: ok\n");
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -3089,49 +3196,53 @@ auto scenarioEmitSetRoundTrip() -> void
 // rule about a run that prints, and not an empty run.
 auto scenarioHunterPrintsNoCoverageLineAndNoSecondDisclosure() -> void
 {
-  registerHost(kScriptFull);
-  registerCase();
-  const auto run =
-      captureRun(withFilter({"--hunt=" + address(0) + "," + address(1)}));
-  check(countOf(run, "topdown: core-wide coverage=") == 0,
-        "a hunter run prints no core-wide coverage line, the line `--topdown` "
-        "alone owns (FR-035)");
-  check(countOf(run, "  passes  method=") == 0,
+  {
+    sg::test::RdctCase cCliNoCoverageLine(
+        "harness_hunt_cli_test", "cli.no_coverage_line", rdctFailures);
+
+    registerHost(kScriptFull);
+    registerCase();
+    const auto run =
+        captureRun(withFilter({"--hunt=" + address(0) + "," + address(1)}));
+    check(countOf(run, "topdown: core-wide coverage=") == 0,
+          "a hunter run prints no core-wide coverage line, the line "
+          "`--topdown` " "alone owns (FR-035)");
+    check(countOf(run, "  passes  method=") == 0,
         "a hunter run prints no pass disclosure of the companion\'s collection, "
         "because the entry record collects no further pass (FR-035, FR-015)");
-  if (treeAt(1).has_value()) {
-    check(countOf(run, "topdown: level=") == 1,
+    if (treeAt(1).has_value()) {
+      check(countOf(run, "topdown: level=") == 1,
           "the run that prints neither line above prints one level-1 block, so "
           "the two silences name a rule and not an empty run (FR-016, FR-035)");
-    check(
-        lineHolding(run, "topdown: level=")
-            .starts_with("topdown: level=1 passes="),
-        "the block names the level the companion asks for, and the passes of "
-        "its own collection (FR-033, FR-034)");
-  } else {
-    check(countOf(run, "topdown: level=") == 0,
+      check(lineHolding(run, "topdown: level=")
+                .starts_with("topdown: level=1 passes="),
+            "the block names the level the companion asks for, and the passes "
+            "of " "its own collection (FR-033, FR-034)");
+    } else {
+      check(countOf(run, "topdown: level=") == 0,
           "a hunter run on a host that answers no tree prints no block, the "
           "bytes of the run with no option at all (FR-017)");
-  }
-  // The held walk of `--interleave` reads the same answer: the row carries the
-  // instance its own companion pass ran over, and the deferred print reads the
-  // slot that answer holds (T085, FR-016).
-  const auto held =
-      captureRun(withFilter({"--hunt=" + address(0), "--interleave"}));
-  check(countOf(held, "topdown: core-wide coverage=") == 0,
+    }
+    // The held walk of `--interleave` reads the same answer: the row carries
+    // the instance its own companion pass ran over, and the deferred print
+    // reads the slot that answer holds (T085, FR-016).
+    const auto held =
+        captureRun(withFilter({"--hunt=" + address(0), "--interleave"}));
+    check(countOf(held, "topdown: core-wide coverage=") == 0,
         "the held walk of a hunter run prints no core-wide coverage line "
         "either (FR-035)");
-  if (treeAt(1).has_value()) {
-    check(countOf(held, "topdown: level=") == 1,
-          "a hunter run that holds its rows prints one block too, because the "
-          "instance rides the held row (FR-016)");
-  } else {
-    check(countOf(held, "topdown: level=") == 0,
+    if (treeAt(1).has_value()) {
+      check(countOf(held, "topdown: level=") == 1,
+            "a hunter run that holds its rows prints one block too, because "
+            "the " "instance rides the held row (FR-016)");
+    } else {
+      check(countOf(held, "topdown: level=") == 0,
           "a hunter run that holds its rows prints no block where the host "
           "answers no tree (FR-017)");
+    }
+    std::printf(
+        "a-hunter-run-prints-no-coverage-line-and-no-second-disclosure: ok\n");
   }
-  std::printf(
-      "a-hunter-run-prints-no-coverage-line-and-no-second-disclosure: ok\n");
 }
 
 // The level `--topdown` names is the level of the one block of a hunter run,
@@ -3139,48 +3250,54 @@ auto scenarioHunterPrintsNoCoverageLineAndNoSecondDisclosure() -> void
 // runs of one benchmark state the two halves (FR-033, FR-034, D-17).
 auto scenarioTopdownLevelNamesTheBlockOfAHunterRun() -> void
 {
-  registerHost(kScriptFull);
-  registerCase();
-  const std::string hunt = "--hunt=" + address(0) + "," + address(1);
-  const auto named = captureRun(withFilter({hunt, "--topdown=2"}));
-  const auto deep = treeAt(2);
-  const auto flat = treeAt(1);
+  {
+    sg::test::RdctCase cCliTopdownLevel(
+        "harness_hunt_cli_test", "cli.topdown_level", rdctFailures);
 
-  check(countOf(named, "topdown: core-wide coverage=") <= 1,
+    registerHost(kScriptFull);
+    registerCase();
+    const std::string hunt = "--hunt=" + address(0) + "," + address(1);
+    const auto named = captureRun(withFilter({hunt, "--topdown=2"}));
+    const auto deep = treeAt(2);
+    const auto flat = treeAt(1);
+
+    check(countOf(named, "topdown: core-wide coverage=") <= 1,
         "one run prints the coverage line at most once, the one-per-process "
         "rule of the single call (FR-035)");
-  if (deep.has_value()) {
-    check(countOf(named, "topdown: level=") == 1,
+    if (deep.has_value()) {
+      check(countOf(named, "topdown: level=") == 1,
           "one run of one benchmark answers one block, so the named level "
           "admits no second block of the companion (FR-016, FR-034)");
-    const auto header = "topdown: level=" + std::to_string(deep->depth);
-    check(lineHolding(named, "topdown: level=").starts_with(header + " passes="),
-          "the header states the level the option named, clamped to the depth "
-          "the table holds (FR-034, FR-016)");
-  } else {
-    check(countOf(named, "topdown: level=") == 0,
+      const auto header = "topdown: level=" + std::to_string(deep->depth);
+      check(lineHolding(named, "topdown: level=")
+                .starts_with(header + " passes="),
+            "the header states the level the option named, clamped to the "
+            "depth " "the table holds (FR-034, FR-016)");
+    } else {
+      check(countOf(named, "topdown: level=") == 0,
           "a host that answers no tree for the named level prints no block "
           "(FR-017)");
-  }
+    }
 
-  // The same run without the option: the implicit level 1 of D-9 stands where
-  // no
-  // `--topdown` names a level, and it stands once (FR-033, FR-034).
-  const auto implicitRun = captureRun(withFilter({hunt}));
-  if (flat.has_value()) {
-    check(countOf(implicitRun, "topdown: level=") == 1,
+    // The same run without the option: the implicit level 1 of D-9 stands where
+    // no
+    // `--topdown` names a level, and it stands once (FR-033, FR-034).
+    const auto implicitRun = captureRun(withFilter({hunt}));
+    if (flat.has_value()) {
+      check(countOf(implicitRun, "topdown: level=") == 1,
           "the same hunt with no `--topdown` prints one block, the implicit "
           "level-1 companion of D-9 (FR-016, FR-034)");
-    check(lineHolding(implicitRun, "topdown: level=")
+      check(lineHolding(implicitRun, "topdown: level=")
               .starts_with("topdown: level=1 passes="),
           "the block of a run that names no level states level 1 (FR-033, "
           "FR-034)");
-  } else {
-    check(countOf(implicitRun, "topdown: level=") == 0,
+    } else {
+      check(countOf(implicitRun, "topdown: level=") == 0,
           "the same hunt with no `--topdown` prints no block on a host that "
           "answers no tree (FR-017)");
+    }
+    std::printf("a-topdown-level-names-the-block-of-a-hunter-run: ok\n");
   }
-  std::printf("a-topdown-level-names-the-block-of-a-hunter-run: ok\n");
 }
 
 // The companion pass reaches the runner with the handoff clear, so a hunter run
@@ -3221,26 +3338,31 @@ auto scenarioCompanionPassAddsNoSkippedRow() -> void
 // D-11).
 auto scenarioHunterDocumentCarriesNoTopdownObject() -> void
 {
-  registerHost(kScriptFull);
-  registerCase();
-  std::remove(documentPath().c_str());
-  const auto run =
-      captureRun(withFilter({"--hunt=" + address(0) + "," + address(1),
-                             "--json=" + std::string(documentPath())}));
-  const std::string document = readAll(documentPath());
-  check(!document.empty(), "the hunter run wrote its document");
-  check(document.find("\"topdown\"") == std::string::npos,
+  {
+    sg::test::RdctCase cCliNoTopdownDocument(
+        "harness_hunt_cli_test", "cli.no_topdown_document", rdctFailures);
+
+    registerHost(kScriptFull);
+    registerCase();
+    std::remove(documentPath().c_str());
+    const auto run =
+        captureRun(withFilter({"--hunt=" + address(0) + "," + address(1),
+                               "--json=" + std::string(documentPath())}));
+    const std::string document = readAll(documentPath());
+    check(!document.empty(), "the hunter run wrote its document");
+    check(document.find("\"topdown\"") == std::string::npos,
         "the document of a hunter run carries no topdown key, the key the "
         "writer " "writes only from `BenchmarkResult::topdown` (FR-036, D-11)");
-  check(document.find("\"hunt\":{") != std::string::npos,
+    check(document.find("\"hunt\":{") != std::string::npos,
         "the same document carries the hunt objects of the run, so the absence "
         "above is the channel and not an empty report (FR-036, FR-050)");
-  if (treeAt(1).has_value()) {
-    check(countOf(run, "topdown: level=") == 1,
-          "the console of that run carries one level-1 block, the one channel "
-          "the companion answer reaches (FR-016, FR-036)");
+    if (treeAt(1).has_value()) {
+      check(countOf(run, "topdown: level=") == 1,
+            "the console of that run carries one level-1 block, the one "
+            "channel " "the companion answer reaches (FR-016, FR-036)");
+    }
+    std::printf("a-hunter-document-carries-no-topdown-object: ok\n");
   }
-  std::printf("a-hunter-document-carries-no-topdown-object: ok\n");
 }
 
 // The refusal of the companion prints one line for the process and moves no
@@ -3250,60 +3372,65 @@ auto scenarioHunterDocumentCarriesNoTopdownObject() -> void
 // states what it weighs (FR-041).
 auto scenarioRefusedHostPrintsOneRefusalLineAndKeepsTheStatus() -> void
 {
-  registerHost(kScriptFull);
-  registerCase();
+  {
+    sg::test::RdctCase cCliN10RefusalOnce(
+        "harness_hunt_cli_test", "cli.n10_refusal_once", rdctFailures);
 
-  // The identity no vendored table serves: no vendor text at all, which is the
-  // first refusal kind the selection answers.
-  const auto planted = sg::counters::CpuIdentity {};
-  auto ask = sg::counters::TopdownSelection {};
-  ask.identity = planted;
-  ask.level = 1;
-  const auto answered = sg::counters::topdownTree(ask);
-  check(
-      !answered.has_value(),
-      "the planted identity answers no tree, the host the row names (FR-017)");
-  if (answered.has_value()) {
-    return;
-  }
-  const auto expected = sg::detail::topdownRefusalLine(answered.error());
+    registerHost(kScriptFull);
+    registerCase();
 
-  auto companion = sg::detail::RunOptions {};
-  companion.topdownCompanion = true;
-  companion.topdownIdentity = planted;
-  const auto printed = capturePrint(
-      [&companion] { sg::detail::printTopdownRefusal(companion); });
-  check(printed == expected + "\n",
-        "the widened guard prints the one line the counters library owns, once "
-        "for the bit alone, with no level named (FR-017, FR-041)");
+    // The identity no vendored table serves: no vendor text at all, which is
+    // the first refusal kind the selection answers.
+    const auto planted = sg::counters::CpuIdentity {};
+    auto ask = sg::counters::TopdownSelection {};
+    ask.identity = planted;
+    ask.level = 1;
+    const auto answered = sg::counters::topdownTree(ask);
+    check(!answered.has_value(),
+          "the planted identity answers no tree, the host the row names "
+          "(FR-017)");
+    if (answered.has_value()) {
+      return;
+    }
+    const auto expected = sg::detail::topdownRefusalLine(answered.error());
 
-  // The bit alone reaches the guard. The same option set with the bit clear
-  // asks no tree, so it prints the bytes it printed before the companion stood:
-  // none (FR-035, FR-017).
-  auto silent = companion;
-  silent.topdownCompanion = false;
-  check(capturePrint([&silent] { sg::detail::printTopdownRefusal(silent); })
+    auto companion = sg::detail::RunOptions {};
+    companion.topdownCompanion = true;
+    companion.topdownIdentity = planted;
+    const auto printed = capturePrint(
+        [&companion] { sg::detail::printTopdownRefusal(companion); });
+    check(printed == expected + "\n",
+          "the widened guard prints the one line the counters library owns, "
+          "once " "for the bit alone, with no level named (FR-017, FR-041)");
+
+    // The bit alone reaches the guard. The same option set with the bit clear
+    // asks no tree, so it prints the bytes it printed before the companion
+    // stood: none (FR-035, FR-017).
+    auto silent = companion;
+    silent.topdownCompanion = false;
+    check(capturePrint([&silent] { sg::detail::printTopdownRefusal(silent); })
             .empty(),
         "a run that asks neither `--topdown` nor the companion prints no "
         "refusal line (FR-035, FR-017)");
 
-  // The status: a hunter run stands where the same run with no option stands,
-  // whether this host answers the level-1 ask or refuses it (FR-017, AC-2).
-  const std::string hunt = "--hunt=" + address(0) + "," + address(1);
-  const auto hunted = captureRun(withFilter({hunt}));
-  captureRun(withFilter({}));
-  if (treeAt(1).has_value()) {
-    check(countOf(hunted, expected) == 0,
-          "a host that answers the ask prints no refusal line at all (FR-017, "
-          "FR-041)");
-  } else {
-    check(countOf(hunted, sg::detail::topdownRefusalLine(treeAt(1).error()))
+    // The status: a hunter run stands where the same run with no option stands,
+    // whether this host answers the level-1 ask or refuses it (FR-017, AC-2).
+    const std::string hunt = "--hunt=" + address(0) + "," + address(1);
+    const auto hunted = captureRun(withFilter({hunt}));
+    captureRun(withFilter({}));
+    if (treeAt(1).has_value()) {
+      check(countOf(hunted, expected) == 0,
+            "a host that answers the ask prints no refusal line at all "
+            "(FR-017, " "FR-041)");
+    } else {
+      check(countOf(hunted, sg::detail::topdownRefusalLine(treeAt(1).error()))
               == 1,
           "a host that refuses the ask prints that one line one time for the "
           "process, and the run keeps the status of the run above (FR-017)");
+    }
+    std::printf(
+        "a-refused-host-prints-one-refusal-line-and-keeps-the-status: ok\n");
   }
-  std::printf(
-      "a-refused-host-prints-one-refusal-line-and-keeps-the-status: ok\n");
 }
 
 // ---------------------------------------------------------------------------
@@ -3514,16 +3641,50 @@ auto scenarioAVendoredIdentityAnswersTheBlockOfAHunterRun() -> void
   std::printf("a-vendored-identity-answers-the-block-of-a-hunter-run: ok\n");
 }
 
+// FR-050: a hunt gathers on each stage and pass, and each gathering prints the
+// limit line once. Two repeats are two gatherings, so the line stands twice.
+auto scenarioProbeLinePerGathering() -> void
+{
+  std::string output;
+  const int status = childRun(selfPath,
+                              "hunt",
+                              {kScriptProbeLine,
+                               "--hunt=" + address(0),
+                               "--hunt-repeats=2",
+                               "--filter=^bmHuntCli$",
+                               "--iterations=1"},
+                              output);
+  check(WEXITSTATUS(status) == 0,
+        "the hunt with a probed limit finishes the run (FR-050)");
+  check(countOf(output, "counter limit:") == 2,
+        "each gathering prints one limit line (FR-050)");
+  check(!lineHolding(output, "counter limit: device 'cpu' count 6 source probe")
+             .empty(),
+        "the line names the device, the count and the probe word (FR-050)");
+}
+
 [[nodiscard]] auto scenarios() -> const std::vector<Scenario>&
 {
   static const std::vector<Scenario> kList {
-      Scenario {"selection-refusals", &scenarioSelectionRefusals},
+      Scenario {"selection-refusals",
+                &scenarioSelectionRefusals,
+                {"cli.raw_code", "cli.list_file_refusals"}},
       Scenario {"empty-attached-value", &scenarioEmptyAttachedValue},
       Scenario {"machine-leaves-refuse-before-the-run",
-                &scenarioMachineLeavesRefuseBeforeTheRun},
-      Scenario {"option-value-refusals", &scenarioOptionValueRefusals},
-      Scenario {"budget-clause-refusals", &scenarioBudgetClauseRefusals},
-      Scenario {"budget-clause-accepted", &scenarioBudgetClauseAccepted},
+                &scenarioMachineLeavesRefuseBeforeTheRun,
+                {"cli.machine_leaf_refusal"}},
+      Scenario {"option-value-refusals",
+                &scenarioOptionValueRefusals,
+                {"cli.option_refusals",
+                 "cli.rank_grammar",
+                 "cli.repeats_range",
+                 "cli.noise_grammar"}},
+      Scenario {"budget-clause-refusals",
+                &scenarioBudgetClauseRefusals,
+                {"cli.budget_refusals"}},
+      Scenario {"budget-clause-accepted",
+                &scenarioBudgetClauseAccepted,
+                {"cli.budget_accepted"}},
       Scenario {"limit-refusal", &scenarioLimitRefusal},
       Scenario {"anchor-leaf-needs-no-slot", &scenarioAnchorLeafNeedsNoSlot},
       Scenario {"nested-device-limit-refusal",
@@ -3531,22 +3692,36 @@ auto scenarioAVendoredIdentityAnswersTheBlockOfAHunterRun() -> void
       Scenario {"seat-refusal-status", &scenarioSeatRefusalExitsOneWithReason},
       Scenario {"norm-anchor-refusals", &scenarioNormAnchorRefusals},
       Scenario {"conflict-refusals", &scenarioConflictRefusals},
-      Scenario {"accepted-forms", &scenarioAcceptedSelectionForms},
+      Scenario {"accepted-forms",
+                &scenarioAcceptedSelectionForms,
+                {"cli.selection_forms"}},
       Scenario {"baseline-and-rules-refusals",
-                &scenarioBaselineAndRulesRefusals},
-      Scenario {"bare-hunt-whole-catalog", &scenarioBareHuntSelectsTheCatalog},
-      Scenario {"all-selection-count", &scenarioAllSelectionCount},
+                &scenarioBaselineAndRulesRefusals,
+                {"cli.baseline_refusals", "cli.rank_delta_refusal"}},
+      Scenario {"probe-line-per-gathering",
+                &scenarioProbeLinePerGathering,
+                {"probe.line_per_gathering"}},
+      Scenario {"bare-hunt-whole-catalog",
+                &scenarioBareHuntSelectsTheCatalog,
+                {"cli.core_catalog"}},
+      Scenario {"all-selection-count",
+                &scenarioAllSelectionCount,
+                {"cli.all_selection"}},
       Scenario {"list-carries-glob", &scenarioListCarriesAGlob},
       Scenario {"glob-star-arms", &scenarioGlobStarArms},
       Scenario {"selection-refusal-shapes", &scenarioSelectionRefusalShapes},
-      Scenario {"hunt-none-like-no-hunt", &scenarioHuntNoneBehavesLikeNoHunt},
+      Scenario {"hunt-none-like-no-hunt",
+                &scenarioHuntNoneBehavesLikeNoHunt,
+                {"cli.hunt_none"}},
       Scenario {"multiplex-combination", &scenarioMultiplexCombination},
       Scenario {"dry-run-one-row-per-column", &scenarioDryRunCombination},
       Scenario {"modes-print-and-stop", &scenarioModesPrintAndStop},
       Scenario {"filter-applies", &scenarioFilterAppliesToTheHunt},
       Scenario {"repeated-option-keeps-last", &scenarioRepeatedOptionKeepsLast},
       Scenario {"no-limit-host", &scenarioNoLimitHostPlanLine},
-      Scenario {"plan-line-above-rows", &scenarioPlanLineStandsAboveTheRows},
+      Scenario {"plan-line-above-rows",
+                &scenarioPlanLineStandsAboveTheRows,
+                {"cli.plan_line_first"}},
       Scenario {"plan-line-budget-cut", &scenarioPlanLineUnderABudgetCut},
       Scenario {"cut-line-recorded-reason",
                 &scenarioCutLinePrintsTheRecordedReason},
@@ -3555,9 +3730,19 @@ auto scenarioAVendoredIdentityAnswersTheBlockOfAHunterRun() -> void
                 &scenarioSingleContextHuntPrintsTheHuntWhole},
       Scenario {"threaded-hunt-context-tail",
                 &scenarioThreadedHuntPrintsTheContextTail},
-      Scenario {"rank-table-columns", &scenarioRankTableCarriesTheNewColumns},
-      Scenario {"stamp-pass-run-path", &scenarioStampPassRunPath},
-      Scenario {"baseline-rules-run-path", &scenarioBaselineRulesRunPath},
+      Scenario {"rank-table-columns",
+                &scenarioRankTableCarriesTheNewColumns,
+                {"cli.rank_table_columns"}},
+      Scenario {"stamp-pass-run-path",
+                &scenarioStampPassRunPath,
+                {"cli.hunt_sensitivity",
+                 "cli.hunt_sensitivity_na",
+                 "cli.hunt_rank_fields"}},
+      Scenario {"baseline-rules-run-path",
+                &scenarioBaselineRulesRunPath,
+                {"cli.hunt_baseline_delta",
+                 "cli.hunt_baseline_na",
+                 "cli.emit_rules_file"}},
       Scenario {"filter-selects-two-hunted",
                 &scenarioFilterSelectsTwoHuntedInstances},
       Scenario {"shared-reader-rules", &scenarioSharedReaderRules},
@@ -3569,13 +3754,15 @@ auto scenarioAVendoredIdentityAnswersTheBlockOfAHunterRun() -> void
                 &scenarioEmitSetStandsEmptyWithoutRanks},
       Scenario {"emit-set-refusals", &scenarioEmitSetRefusals},
       Scenario {"emit-set-refuses-an-unwritable-destination",
-                &scenarioEmitSetRefusesAnUnwritableDestination},
+                &scenarioEmitSetRefusesAnUnwritableDestination,
+                {"cli.emit_set_unwritable"}},
       Scenario {"emit-set-refuses-a-full-destination",
                 &scenarioEmitSetRefusesAFullDestination},
       Scenario {"emit-set-skips-a-result-without-a-hunt",
                 &scenarioEmitSetSkipsAResultWithoutAHunt},
       Scenario {"emit-rules-skips-a-result-without-a-hunt",
-                &scenarioEmitRulesSkipsAResultWithoutAHunt},
+                &scenarioEmitRulesSkipsAResultWithoutAHunt,
+                {"cli.emit_rules_empty"}},
       Scenario {"emit-rules-refuses-an-unopenable-path",
                 &scenarioEmitRulesRefusesAnUnopenablePath},
       Scenario {"emit-rules-refuses-a-full-destination",
@@ -3583,33 +3770,45 @@ auto scenarioAVendoredIdentityAnswersTheBlockOfAHunterRun() -> void
       Scenario {"emit-rules-refuses-a-full-destination-run",
                 &scenarioEmitRulesRefusesAFullDestinationRun},
       Scenario {"counter-file-form-reads-addresses",
-                &scenarioCounterFileFormReadsAddresses},
+                &scenarioCounterFileFormReadsAddresses,
+                {"cli.counter_file_form"}},
       Scenario {"counter-file-keeps-the-standing-resolution",
                 &scenarioCounterFileKeepsTheStandingResolution},
-      Scenario {"counter-file-refusals", &scenarioCounterFileRefusals},
+      Scenario {"counter-file-refusals",
+                &scenarioCounterFileRefusals,
+                {"cli.counter_file_refusals"}},
       Scenario {"counter-file-from-environment-and-option-file",
-                &scenarioCounterFileFromEnvironmentAndOptionFile},
-      Scenario {"emit-set-round-trip", &scenarioEmitSetRoundTrip},
+                &scenarioCounterFileFromEnvironmentAndOptionFile,
+                {"cli.counter_file_sources"}},
+      Scenario {"emit-set-round-trip",
+                &scenarioEmitSetRoundTrip,
+                {"cli.emit_set_round_trip"}},
       Scenario {"option-order-settles", &scenarioOptionOrderSettles},
       Scenario {"option-without-hunt", &scenarioOptionWithoutHunt},
       Scenario {"option-order-refusals", &scenarioOptionOrderRefusals},
       Scenario {"placement-conflict-refusal",
                 &scenarioPlacementConflictRefusal},
       Scenario {"ambient-combination-refusals",
-                &scenarioAmbientCombinationRefusals},
-      Scenario {"hunt-with-probe", &scenarioHuntWithProbe},
+                &scenarioAmbientCombinationRefusals,
+                {"cli.ambient_refusal"}},
+      Scenario {"hunt-with-probe", &scenarioHuntWithProbe, {"cli.hunt_probe"}},
       Scenario {"hunt-with-threads-and-interleave",
-                &scenarioHuntWithThreadsAndInterleave},
+                &scenarioHuntWithThreadsAndInterleave,
+                {"cli.hunt_threads"}},
       Scenario {"a-hunter-run-prints-no-coverage-line-and-no-second-disclosure",
-                &scenarioHunterPrintsNoCoverageLineAndNoSecondDisclosure},
+                &scenarioHunterPrintsNoCoverageLineAndNoSecondDisclosure,
+                {"cli.no_coverage_line"}},
       Scenario {"a-topdown-level-names-the-block-of-a-hunter-run",
-                &scenarioTopdownLevelNamesTheBlockOfAHunterRun},
+                &scenarioTopdownLevelNamesTheBlockOfAHunterRun,
+                {"cli.topdown_level"}},
       Scenario {"the-companion-pass-adds-no-skipped-row",
                 &scenarioCompanionPassAddsNoSkippedRow},
       Scenario {"a-hunter-document-carries-no-topdown-object",
-                &scenarioHunterDocumentCarriesNoTopdownObject},
+                &scenarioHunterDocumentCarriesNoTopdownObject,
+                {"cli.no_topdown_document"}},
       Scenario {"a-refused-host-prints-one-refusal-line-and-keeps-the-status",
-                &scenarioRefusedHostPrintsOneRefusalLineAndKeepsTheStatus},
+                &scenarioRefusedHostPrintsOneRefusalLineAndKeepsTheStatus,
+                {"cli.n10_refusal_once"}},
       Scenario {"the-coverage-line-reads-the-sibling-list",
                 &scenarioTheCoverageLineReadsTheSiblingList},
       Scenario {"an-identity-no-table-carries-answers-no-area",
@@ -3719,6 +3918,7 @@ auto runAreaChild(const std::string& script,
 
 auto main(const int argc, char** argv) -> int
 {
+  sg::test::RdctFallback rdctFallback;
   const std::string self =
       argc > 0 && argv[0] != nullptr ? argv[0] : "harness_hunt_cli_test";
   const std::string mode = argc > 1 && argv[1] != nullptr ? argv[1] : "";
@@ -3782,9 +3982,49 @@ auto main(const int argc, char** argv) -> int
                    self.c_str(),
                    output.c_str());
     }
-    check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
-          "the re-executed scenario passes");
+    const bool answered = WIFEXITED(status) && WEXITSTATUS(status) == 0;
+    check(answered, "the re-executed scenario passes");
+    for (const std::string_view cname : scenario.cases) {
+      sg::test::RdctCase rdctCase("harness_hunt_cli_test", cname, rdctFailures);
+      check(answered, "the re-executed scenario passes its named case");
+    }
   }
   std::printf("harness_hunt_cli_test: ok\n");
   return 0;
 }
+
+// One RDCT-CASE token per named case this file can emit, so the static store
+// gate reads every case literal. RDCT-CASE
+// harness_hunt_cli_test::cli.all_selection RDCT-CASE
+// harness_hunt_cli_test::cli.ambient_refusal RDCT-CASE
+// harness_hunt_cli_test::cli.baseline_refusals
+// RDCT-CASE harness_hunt_cli_test::cli.rank_delta_refusal RDCT-CASE
+// RDCT-CASE harness_hunt_cli_test::probe.line_per_gathering
+// harness_hunt_cli_test::cli.emit_rules_file
+// RDCT-CASE harness_hunt_cli_test::cli.emit_rules_empty RDCT-CASE
+// harness_hunt_cli_test::cli.hunt_baseline_delta RDCT-CASE
+// harness_hunt_cli_test::cli.hunt_baseline_na RDCT-CASE
+// harness_hunt_cli_test::cli.hunt_rank_fields RDCT-CASE
+// harness_hunt_cli_test::cli.hunt_sensitivity RDCT-CASE
+// harness_hunt_cli_test::cli.hunt_sensitivity_na RDCT-CASE
+// harness_hunt_cli_test::cli.budget_accepted
+// RDCT-CASE harness_hunt_cli_test::cli.budget_refusals RDCT-CASE
+// harness_hunt_cli_test::cli.core_catalog RDCT-CASE
+// harness_hunt_cli_test::cli.counter_file_form RDCT-CASE
+// harness_hunt_cli_test::cli.counter_file_refusals RDCT-CASE
+// harness_hunt_cli_test::cli.counter_file_sources RDCT-CASE
+// harness_hunt_cli_test::cli.emit_set_round_trip RDCT-CASE
+// harness_hunt_cli_test::cli.emit_set_unwritable RDCT-CASE
+// harness_hunt_cli_test::cli.hunt_none RDCT-CASE
+// harness_hunt_cli_test::cli.hunt_probe RDCT-CASE
+// harness_hunt_cli_test::cli.hunt_threads RDCT-CASE
+// harness_hunt_cli_test::cli.list_file_refusals RDCT-CASE
+// harness_hunt_cli_test::cli.machine_leaf_refusal RDCT-CASE
+// harness_hunt_cli_test::cli.noise_grammar RDCT-CASE
+// harness_hunt_cli_test::cli.option_refusals RDCT-CASE
+// harness_hunt_cli_test::cli.plan_line_first RDCT-CASE
+// harness_hunt_cli_test::cli.rank_grammar RDCT-CASE
+// harness_hunt_cli_test::cli.rank_table_columns RDCT-CASE
+// harness_hunt_cli_test::cli.raw_code RDCT-CASE
+// harness_hunt_cli_test::cli.repeats_range RDCT-CASE
+// harness_hunt_cli_test::cli.selection_forms

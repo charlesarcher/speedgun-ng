@@ -1,0 +1,12 @@
+metadata:
+  product: SG
+  category: test
+  version: 1.0.0
+  last_updated: '2026-12-08'
+requirements:
+- id: SG-TEST-ALPHA-001
+  verification:
+    deciding: 'case:ghost_test::one'
+  relationships:
+    verified_by:
+    - 'case:ghost_test::one'

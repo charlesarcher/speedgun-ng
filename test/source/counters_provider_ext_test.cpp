@@ -18,10 +18,18 @@
 #include <cstdio>
 #include <cstdlib>
 #include <memory>
+#include <ranges>
 #include <string_view>
 #include <vector>
 
 #include "speedgun-ng/counters.hpp"
+
+namespace
+{
+int rdctFailures = 0;
+}  // namespace
+
+#include "detail/rdct_case.hpp"
 
 namespace
 {
@@ -88,6 +96,22 @@ private:
     sink.put(reader.m_total);
   }
 
+  std::uint64_t m_total = 0;
+};
+
+// A reader written against the interface alone: it installs no direct-call
+// slot, so the plan reaches it through the virtual point-read entry and
+// `defaultThunk` keeps that route.
+class PlainWindow final : public WindowReader
+{
+public:
+  void readPoints(PointSink& sink) noexcept override
+  {
+    m_total += kHonksPerAction;
+    sink.put(m_total);
+  }
+
+private:
   std::uint64_t m_total = 0;
 };
 
@@ -160,9 +184,13 @@ auto enumerationScenario() -> void
       sleeps = &entry;
     }
   }
-  check(honks != nullptr && honks->avail == Availability::COUNTABLE
-            && !honks->description.empty(),
-        "honks is countable with a description (scenario 1)");
+  {
+    sg::test::RdctCase cProviderCatalogState(
+        "counters_provider_ext_test", "provider.catalog_state", rdctFailures);
+    check(honks != nullptr && honks->avail == Availability::COUNTABLE
+              && !honks->description.empty(),
+          "honks is countable with a description (scenario 1)");
+  }
   check(sleeps != nullptr && sleeps->avail == Availability::ABSENT
             && !sleeps->description.empty(),
         "sleeps is described but not countable (scenario 1)");
@@ -177,7 +205,11 @@ auto scopeScenario() -> void
   const Expression<TimeDim> mono {
       *System::local().object("machine")->counter<TimeDim>("monotonic")};
   const auto compiled = compile(System::local(), honks, mono);
-  check(compiled.has_value(), "cross-provider plan compiles");
+  {
+    sg::test::RdctCase cProviderNewSource(
+        "counters_provider_ext_test", "provider.new_source", rdctFailures);
+    check(compiled.has_value(), "cross-provider plan compiles");
+  }
   Scope window {*compiled};
   window.start();
   volatile double spin = 0.0;
@@ -187,8 +219,14 @@ auto scopeScenario() -> void
   static_cast<void>(spin);
   window.finish();
   const auto honked = window.metric(honks);
-  check(sameDouble(honked.value, static_cast<double>(kHonksPerAction)),
-        "one window, one action gap: seven honks (scenario 2)");
+  {
+    sg::test::RdctCase cProviderOutOfTreeMeasures(
+        "counters_provider_ext_test",
+        "provider.out_of_tree_measures",
+        rdctFailures);
+    check(sameDouble(honked.value, static_cast<double>(kHonksPerAction)),
+          "one window, one action gap: seven honks (scenario 2)");
+  }
 }
 
 // Scenario 3: honks / monotonic folds to a honk rate; the clock leaf
@@ -249,9 +287,46 @@ auto directCallScenario() -> void
   std::uint64_t viaVirtual[1] = {0};
   PointSink other {viaVirtual, 1, 1, 1, 0};
   reader.readPoints(other);
-  check(viaVirtual[0] == 2 * kHonksPerAction,
-        "the virtual entry and the installed slot are the same function "
-        "(FR-022)");
+  {
+    sg::test::RdctCase cProviderVirtualRead(
+        "counters_provider_ext_test", "provider.virtual_read", rdctFailures);
+    check(viaVirtual[0] == 2 * kHonksPerAction,
+          "the virtual entry and the installed slot are the same function "
+          "(FR-022)");
+  }
+}
+
+// A reader that installs no slot reaches the same point through the
+// virtual entry, and the default thunk routes to that entry.
+auto unslottedWindowScenario() -> void
+{
+  PlainWindow reader;
+  std::uint64_t columns[1] = {0};
+  PointSink sink {columns, 1, 1, 1, 0};
+  {
+    sg::test::RdctCase cProviderVirtualOnlyWindow(
+        "counters_provider_ext_test",
+        "provider.virtual_only_window",
+        rdctFailures);
+    reader.resolveThunk()(reader, sink);
+    if (columns[0] != kHonksPerAction) {
+      std::fprintf(stderr,
+                   "COUNTERS PROVIDER EXT TEST FAIL: a reader with no "
+                   "direct-call slot answers one point through its virtual "
+                   "entry (FR-022)\n");
+      ++rdctFailures;
+    }
+  }
+  std::uint64_t viaDefault[1] = {0};
+  PointSink fallback {viaDefault, 1, 1, 1, 0};
+  {
+    sg::test::RdctCase cProviderDefaultThunk(
+        "counters_provider_ext_test", "provider.default_thunk", rdctFailures);
+    reader.resolveThunk()(reader, fallback);
+    check(viaDefault[0] == 2 * kHonksPerAction,
+          "the default thunk routes an unslotted reader to its virtual entry "
+          "(FR-022)");
+  }
 }
 
 // Composing over a leaf the catalog reports as absent, and over one whose
@@ -266,11 +341,23 @@ auto refusedResolutionScenario() -> void
         "an absent entry still resolves; the state rides the handle");
   const Expression<Events> overAbsent {*sleeps};
   const auto refused = compile(System::local(), overAbsent);
-  check(!refused.has_value(),
-        "compiling over an absent leaf is a recoverable construction error "
-        "(FR-024)");
-  check(refused.error().message.find("absent") != std::string::npos,
-        "the construction error names the absent catalog state");
+  {
+    sg::test::RdctCase cProviderNotCountableRefused(
+        "counters_provider_ext_test",
+        "provider.not_countable_refused",
+        rdctFailures);
+    check(!refused.has_value(),
+          "compiling over an absent leaf is a recoverable construction error "
+          "(FR-024)");
+  }
+  {
+    sg::test::RdctCase cProviderRefusalNamesState(
+        "counters_provider_ext_test",
+        "provider.refusal_names_state",
+        rdctFailures);
+    check(refused.error().message.find("absent") != std::string::npos,
+          "the construction error names the absent catalog state");
+  }
 
   const auto honks = animal.counter<TimeDim>("honks");
   check(!honks.has_value(),
@@ -339,10 +426,36 @@ auto duplicateNameScenario() -> void
         "the rejected seed left no object behind (FR-008)");
 }
 
+// FR-026: the metric-passes example filters countable entries before it
+// takes the limit, so a host with the counters attaches exactly limit + 1
+// metrics. A scripted fake fixes the catalog and the limit, so the check
+// needs no real counter device.
+auto metricLimitScenario() -> void
+{
+  const auto metrics = System::local().object("example/metrics");
+  if (!metrics.has_value()) {
+    fail("the scripted metric object resolves");
+  }
+  const auto limit = metrics->programmableCounters().value_or(0);
+  const auto countable = [](const sg::counters::CatalogEntry& entry)
+  { return entry.avail == sg::counters::Availability::COUNTABLE; };
+  std::size_t attached = 0;
+  for (const auto& entry : metrics->counters() | std::views::filter(countable)
+           | std::views::take(limit + 1))
+  {
+    (void)entry;
+    ++attached;
+  }
+  check(limit == 2, "the scripted limit reads two programmable counters");
+  check(attached == 3,
+        "the filter before the take attaches the limit plus one metric");
+}
+
 }  // namespace
 
 auto main() -> int
 {
+  sg::test::RdctFallback rdctFallback;
   auto giraffe = std::make_unique<GiraffeProvider>();
   if (!System::local().registerProvider(std::move(giraffe)).has_value()) {
     fail("out-of-tree provider registers");
@@ -353,6 +466,26 @@ auto main() -> int
   {
     fail("clock provider registers");
   }
+  auto metrics = std::make_unique<sg::counters::FakeProvider>();
+  metrics->addObject(
+      "example/metrics", "metrics", "object", "scripted metric catalog");
+  for (const auto name : {"alpha", "beta", "gamma"}) {
+    metrics->addCounter("example/metrics", name, "ops", "a countable leaf");
+  }
+  metrics->addCounter("example/metrics",
+                      "absent",
+                      "ops",
+                      "a described but unavailable leaf",
+                      sg::counters::Availability::ABSENT);
+  metrics->setProgrammableCounters("example/metrics", 2);
+  const auto metricRegistration =
+      System::local().registerProvider(std::move(metrics));
+  if (!metricRegistration.has_value()) {
+    std::fprintf(stderr,
+                 "metric provider refusal: %s\n",
+                 metricRegistration.error().message.c_str());
+    fail("the scripted metric provider registers");
+  }
 
   // Registration closes at the first open, so the refused seed runs
   // before any scenario opens the system (FR-009).
@@ -362,7 +495,9 @@ auto main() -> int
   rateScenario();
   availabilityBranchScenario();
   directCallScenario();
+  unslottedWindowScenario();
   refusedResolutionScenario();
+  metricLimitScenario();
 
   std::printf(
       "counters_provider_ext_test PASS: giraffe counts from out of tree\n");

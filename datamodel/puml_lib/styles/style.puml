@@ -1,0 +1,3 @@
+' Shared PlantUML style for speedgun-ng diagrams.
+skinparam backgroundColor White
+skinparam defaultFontName "Source Code Pro"

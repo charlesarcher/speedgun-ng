@@ -1,0 +1,305 @@
+metadata:
+  ownership: forge-core
+  domain: metrics
+  version: 1.0.0
+  last_updated: '2026-12-06'
+usecases:
+- id: SG-CNT-METRICS-UC-001
+  name: Ask for a metric by its perf name
+  scope: counters.metrics
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 022-metric-formulas feature is available.
+  - The developer has the repository source.
+  trigger: A developer wants instructions per cycle for one benchmark.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A developer wants instructions per cycle for one benchmark.
+  - step: 2
+    actor: developer
+    action: 'Today they write the division by hand: two counter lookups, one `/`,
+      one `addMetric` call, and they must know that `instructions` and `cpu-cycles`
+      are the two events the ratio needs.'
+  - step: 3
+    actor: developer
+    action: After the feature they ask for the metric by the name the host's table
+      carries, `tma_info_thread_ipc` on the `skylakex` table, and the library hands
+      back the expression that table describes.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: this is the feature.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a metric whose expression tests `#SMT_on`, **When** the fake host
+      publishes a thread count above its core count, **Then** the conditional selects
+      the branch its table text gives for SMT on, and a fake host that publishes equal
+      counts selects the other branch.'
+    failure:
+    - The Ask for a metric by its perf name operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-METRICS-001
+    - SG-CNT-METRICS-002
+    - SG-CNT-METRICS-003
+    - SG-CNT-METRICS-004
+    - SG-CNT-METRICS-005
+    - SG-CNT-METRICS-006
+    - SG-CNT-METRICS-007
+    - SG-CNT-METRICS-008
+    - SG-CNT-METRICS-009
+    - SG-CNT-METRICS-010
+    - SG-CNT-METRICS-011
+    - SG-CNT-METRICS-012
+    - SG-CNT-METRICS-013
+    - SG-CNT-METRICS-015
+    - SG-CNT-METRICS-016
+    - SG-CNT-METRICS-017
+    - SG-CNT-METRICS-018
+    - SG-CNT-METRICS-019
+    - SG-CNT-METRICS-020
+    - SG-CNT-METRICS-021
+    - SG-CNT-METRICS-022
+    - SG-CNT-METRICS-023
+    - SG-CNT-METRICS-024
+    - SG-CNT-METRICS-025
+    - SG-CNT-METRICS-027
+    - SG-CNT-METRICS-028
+    - SG-CNT-METRICS-029
+    - SG-CNT-METRICS-034
+    - SG-CNT-METRICS-035
+    - SG-CNT-METRICS-036
+    - SG-CNT-METRICS-038
+    - SG-CNT-METRICS-042
+- id: SG-CNT-METRICS-UC-002
+  name: See what the host can measure
+  scope: counters.metrics
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 022-metric-formulas feature is available.
+  - The developer has the repository source.
+  trigger: A developer runs `--catalog` to learn what a machine offers.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A developer runs `--catalog` to learn what a machine offers.
+  - step: 2
+    actor: developer
+    action: Today the listing shows countable leaves and nothing else.
+  - step: 3
+    actor: developer
+    action: After the feature the same listing shows the host's metrics, each with
+      its group, its unit text, and either a countable state or a refusal reason that
+      says why the metric is not there.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: discovery is what makes C-2 usable by someone who did
+      not write the feature, and the refusal reasons are the audit trail for D-2.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a host with no selected table, **When** the listing runs, **Then**
+      the listing prints no metric line and no error, and the run that asks for a
+      metric by name reports that the host carries no metric table.'
+    failure:
+    - The See what the host can measure operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-METRICS-001
+    - SG-CNT-METRICS-002
+    - SG-CNT-METRICS-003
+    - SG-CNT-METRICS-004
+    - SG-CNT-METRICS-005
+    - SG-CNT-METRICS-006
+    - SG-CNT-METRICS-007
+    - SG-CNT-METRICS-008
+    - SG-CNT-METRICS-009
+    - SG-CNT-METRICS-010
+    - SG-CNT-METRICS-011
+    - SG-CNT-METRICS-012
+    - SG-CNT-METRICS-013
+    - SG-CNT-METRICS-015
+    - SG-CNT-METRICS-016
+    - SG-CNT-METRICS-017
+    - SG-CNT-METRICS-018
+    - SG-CNT-METRICS-019
+    - SG-CNT-METRICS-020
+    - SG-CNT-METRICS-021
+    - SG-CNT-METRICS-022
+    - SG-CNT-METRICS-023
+    - SG-CNT-METRICS-024
+    - SG-CNT-METRICS-025
+    - SG-CNT-METRICS-027
+    - SG-CNT-METRICS-028
+    - SG-CNT-METRICS-029
+    - SG-CNT-METRICS-034
+    - SG-CNT-METRICS-035
+    - SG-CNT-METRICS-036
+    - SG-CNT-METRICS-038
+    - SG-CNT-METRICS-042
+- id: SG-CNT-METRICS-UC-003
+  name: Put a metric in the report from the command line
+  scope: counters.metrics
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 022-metric-formulas feature is available.
+  - The developer has the repository source.
+  trigger: A developer runs an existing benchmark binary and wants one metric column
+    without editing code.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A developer runs an existing benchmark binary and wants one metric column
+      without editing code.
+  - step: 2
+    actor: developer
+    action: They name the metric on the command line beside `--counter`, and the report
+      gains one column labeled with the metric name.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: it turns the library capability into something the owner
+      can use on any benchmark in the tree, and it is the surface the rebase notes
+      flag as shared with N1.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: run a registered benchmark on the development host
+      with one metric that exists named and one name that matches no metric named,
+      and check the column, the refusal column, and the one-line status-2 failure.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a name that matches no metric of the host, **When** the run names
+      it, **Then** the harness prints one line and exits with status 2.'
+    failure:
+    - The Put a metric in the report from the command line operation fails with an
+      error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-METRICS-001
+    - SG-CNT-METRICS-002
+    - SG-CNT-METRICS-003
+    - SG-CNT-METRICS-004
+    - SG-CNT-METRICS-005
+    - SG-CNT-METRICS-006
+    - SG-CNT-METRICS-007
+    - SG-CNT-METRICS-008
+    - SG-CNT-METRICS-009
+    - SG-CNT-METRICS-010
+    - SG-CNT-METRICS-011
+    - SG-CNT-METRICS-012
+    - SG-CNT-METRICS-013
+    - SG-CNT-METRICS-015
+    - SG-CNT-METRICS-016
+    - SG-CNT-METRICS-017
+    - SG-CNT-METRICS-018
+    - SG-CNT-METRICS-019
+    - SG-CNT-METRICS-020
+    - SG-CNT-METRICS-021
+    - SG-CNT-METRICS-022
+    - SG-CNT-METRICS-023
+    - SG-CNT-METRICS-024
+    - SG-CNT-METRICS-025
+    - SG-CNT-METRICS-027
+    - SG-CNT-METRICS-028
+    - SG-CNT-METRICS-029
+    - SG-CNT-METRICS-034
+    - SG-CNT-METRICS-035
+    - SG-CNT-METRICS-036
+    - SG-CNT-METRICS-038
+    - SG-CNT-METRICS-042
+- id: SG-CNT-METRICS-UC-004
+  name: Read the page and copy a working block
+  scope: counters.metrics
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 022-metric-formulas feature is available.
+  - The developer has the repository source.
+  trigger: A reader of the main page wants the shortest path to a metric they did
+    not compose.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A reader of the main page wants the shortest path to a metric they did
+      not compose.
+  - step: 2
+    actor: developer
+    action: The page section on hardware counter metrics shows a block that asks for
+      a metric by name, and the block compiles as printed because CI builds and runs
+      it.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: constitution IV.1 makes the page part of the feature,
+      and the drift gate is what keeps the claim true.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: check out the tree, copy the block over the canonical
+      includes, build it, run it, and read the printed row.'
+  extensions: []
+  postconditions:
+    success:
+    - Splitting the metric across passes is N6.
+    failure:
+    - The Read the page and copy a working block operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-CNT-METRICS-001
+    - SG-CNT-METRICS-002
+    - SG-CNT-METRICS-003
+    - SG-CNT-METRICS-004
+    - SG-CNT-METRICS-005
+    - SG-CNT-METRICS-006
+    - SG-CNT-METRICS-007
+    - SG-CNT-METRICS-008
+    - SG-CNT-METRICS-009
+    - SG-CNT-METRICS-010
+    - SG-CNT-METRICS-011
+    - SG-CNT-METRICS-012
+    - SG-CNT-METRICS-013
+    - SG-CNT-METRICS-015
+    - SG-CNT-METRICS-016
+    - SG-CNT-METRICS-017
+    - SG-CNT-METRICS-018
+    - SG-CNT-METRICS-019
+    - SG-CNT-METRICS-020
+    - SG-CNT-METRICS-021
+    - SG-CNT-METRICS-022
+    - SG-CNT-METRICS-023
+    - SG-CNT-METRICS-024
+    - SG-CNT-METRICS-025
+    - SG-CNT-METRICS-027
+    - SG-CNT-METRICS-028
+    - SG-CNT-METRICS-029
+    - SG-CNT-METRICS-034
+    - SG-CNT-METRICS-035
+    - SG-CNT-METRICS-036
+    - SG-CNT-METRICS-038
+    - SG-CNT-METRICS-042

@@ -19,8 +19,11 @@
 #include <cstdlib>
 #include <functional>
 #include <string>
+#include <utility>
 
 #include "speedgun-ng/dbc.hpp"
+
+#include "detail/rdct_case.hpp"
 
 #if defined(__unix__)
 #  include <csignal>
@@ -129,16 +132,40 @@ auto gatedSatisfiedSite() -> void
   SG_REQUIRE(countingPredicate(), "positive");
 }
 
+// Installs the observer without letting a setup failure escape an entry point.
+auto installObserver(sg::dbc::ViolationObserver observer) noexcept -> void
+{
+  try {
+    sg::dbc::setObserver(std::move(observer));
+  } catch (...) {
+    std::abort();
+  }
+}
+
+// Builds the recording observer without letting its construction throw.
+auto recordObserver(sg::dbc::ViolationRecord& out) noexcept
+    -> sg::dbc::ViolationObserver
+{
+  try {
+    return recordInto(out);
+  } catch (...) {
+    std::abort();
+  }
+}
+
 // Runs `body` under a fresh recording observer; returns the captured record
 // and whether the observer threw (i.e. the violation was delivered).
-auto captureViolation(sg::dbc::ViolationRecord& rec, auto&& body) -> bool
+auto captureViolation(sg::dbc::ViolationRecord& rec,
+                      auto&& body) noexcept -> bool
 {
-  sg::dbc::setObserver(recordInto(rec));
   bool caught = false;
   try {
+    installObserver(recordObserver(rec));
     body();
   } catch (ViolationCaught const&) {
     caught = true;
+  } catch (...) {
+    std::abort();
   }
   return caught;
 }
@@ -224,61 +251,100 @@ auto main() -> int
 {
   using sg::dbc::Kind;
 
+  int rdctFailures = 0;
+  (void)rdctFailures;
+
 #if SG_CONTRACTS_SEMANTIC != 3
   sg::dbc::ViolationRecord rec {};
 
+  {
+    sg::test::RdctCase c("dbc_test", "contracts.primitives", rdctFailures);
+    check(Kind::PRECONDITION != Kind::POSTCONDITION
+              && Kind::POSTCONDITION != Kind::INVARIANT
+              && Kind::INVARIANT != Kind::ASSERTION,
+          "primitives: four distinct contract kinds");
+  }
+
   // (a)/(b) precondition (FR-002/FR-021)
   rec = sg::dbc::ViolationRecord {};
-  check(captureViolation(rec, [] { violatePrecondition(); }),
-        "pre: violation delivered to the observer");
-  check(rec.kind == Kind::PRECONDITION, "pre: kind == precondition");
-  check(std::string(rec.message) == "pre: x > 0", "pre: message text");
-  check(std::string(rec.predicateText) == "false", "pre: predicate text");
-  check(rec.file != nullptr && rec.file[0] != '\0', "pre: file present");
-  check(rec.line > 0, "pre: line present");
+  {
+    sg::test::RdctCase c("dbc_test", "contracts.precondition", rdctFailures);
+    check(captureViolation(rec, [] { violatePrecondition(); }),
+          "pre: violation delivered to the observer");
+    check(rec.kind == Kind::PRECONDITION, "pre: kind == precondition");
+    check(std::string(rec.message) == "pre: x > 0", "pre: message text");
+  }
+  {
+    sg::test::RdctCase c("dbc_test", "contracts.identity", rdctFailures);
+    check(rec.file != nullptr && rec.file[0] != '\0', "pre: file present");
+    check(rec.line > 0, "pre: line present");
+    check(std::string(rec.predicateText) == "false", "pre: predicate text");
+  }
 
   // (a)/(b) postcondition over named result capture (FR-003/FR-004/FR-021)
   rec = sg::dbc::ViolationRecord {};
-  check(captureViolation(rec, [] { (void)violatePostcondition(); }),
-        "post: violation delivered to the observer");
-  check(rec.kind == Kind::POSTCONDITION, "post: kind == postcondition");
-  check(std::string(rec.message) == "post: result == 42", "post: message text");
-  check(std::string(rec.predicateText) == "result == 42",
-        "post: predicate text");
+  {
+    sg::test::RdctCase c("dbc_test", "contracts.postcondition", rdctFailures);
+    check(captureViolation(rec, [] { (void)violatePostcondition(); }),
+          "post: violation delivered to the observer");
+    check(rec.kind == Kind::POSTCONDITION, "post: kind == postcondition");
+    check(std::string(rec.message) == "post: result == 42",
+          "post: message text");
+  }
+  {
+    sg::test::RdctCase c(
+        "dbc_test", "contracts.postcondition_capture", rdctFailures);
+    check(std::string(rec.predicateText) == "result == 42",
+          "post: named capture in predicate text");
+  }
 
   // (a)/(b) loop invariant at iteration entry (FR-005/FR-021)
   rec = sg::dbc::ViolationRecord {};
-  check(captureViolation(rec, [] { violateLoopInvariant(); }),
-        "loop-inv: violation delivered to the observer");
-  check(rec.kind == Kind::INVARIANT, "loop-inv: kind == invariant");
-  check(std::string(rec.predicateText) == "i >= 0", "loop-inv: predicate text");
+  {
+    sg::test::RdctCase c("dbc_test", "contracts.loop_invariant", rdctFailures);
+    check(captureViolation(rec, [] { violateLoopInvariant(); }),
+          "loop-inv: violation delivered to the observer");
+    check(rec.kind == Kind::INVARIANT, "loop-inv: kind == invariant");
+    check(std::string(rec.predicateText) == "i >= 0",
+          "loop-inv: predicate text");
+  }
 
   // (a)/(b) class invariant at constructor exit (FR-006/FR-021)
   rec = sg::dbc::ViolationRecord {};
-  check(captureViolation(rec, [] { (void)BadInvariantObject {}; }),
-        "class-inv: violation delivered at ctor exit");
-  check(rec.kind == Kind::INVARIANT, "class-inv: kind == invariant");
-  check(std::string(rec.predicateText) == "value >= 0",
-        "class-inv: predicate text");
+  {
+    sg::test::RdctCase c("dbc_test", "contracts.class_invariant", rdctFailures);
+    check(captureViolation(rec, [] { (void)BadInvariantObject {}; }),
+          "class-inv: violation delivered at ctor exit");
+    check(rec.kind == Kind::INVARIANT, "class-inv: kind == invariant");
+    check(std::string(rec.predicateText) == "value >= 0",
+          "class-inv: predicate text");
+  }
 
   // (a)/(b) in-body assertion (FR-007/FR-021)
   rec = sg::dbc::ViolationRecord {};
-  check(captureViolation(rec, [] { violateAssertion(); }),
-        "assert: violation delivered to the observer");
-  check(rec.kind == Kind::ASSERTION, "assert: kind == assertion");
-  check(std::string(rec.predicateText) == "1 == 2", "assert: predicate text");
+  {
+    sg::test::RdctCase c("dbc_test", "contracts.assertion", rdctFailures);
+    check(captureViolation(rec, [] { violateAssertion(); }),
+          "assert: violation delivered to the observer");
+    check(rec.kind == Kind::ASSERTION, "assert: kind == assertion");
+    check(std::string(rec.predicateText) == "1 == 2", "assert: predicate text");
+  }
 #endif  // SG_CONTRACTS_SEMANTIC != 3
 
   // (c) exactly-once predicate evaluation (FR-019). The probe site is
   // semantic-gated and satisfied, so the predicate is evaluated exactly once
   // in a checked build and not at all in ignore.
-  predicateEvaluations = 0;
-  gatedSatisfiedSite();
+  {
+    sg::test::RdctCase c("dbc_test", "contracts.exactly_once", rdctFailures);
+    predicateEvaluations = 0;
+    gatedSatisfiedSite();
 #if SG_CONTRACTS_SEMANTIC == 0
-  check(predicateEvaluations == 0, "ignore: gated predicate not evaluated");
+    check(predicateEvaluations == 0, "ignore: gated predicate not evaluated");
 #else
-  check(predicateEvaluations == 1, "checked: predicate evaluated exactly once");
+    check(predicateEvaluations == 1,
+          "checked: predicate evaluated exactly once");
 #endif
+  }
 
   // (d) semantic behavior (FR-013..015). The suite asserts the branch matching
   // the *compiled* semantic. The dev build is `enforce`; `observe` is asserted
@@ -288,8 +354,7 @@ auto main() -> int
 #if SG_CONTRACTS_SEMANTIC == 1
   {
     sg::dbc::ViolationRecord orec {};
-    sg::dbc::setObserver([&orec](sg::dbc::ViolationRecord const& r)
-                         { orec = r; });
+    installObserver([&orec](sg::dbc::ViolationRecord const& r) { orec = r; });
     auto probe = []
     {
       int result = 0;
@@ -310,7 +375,7 @@ auto main() -> int
   // red (re-entry guard absent until T021); (f) is QE-specific.
   // ==========================================================================
 
-  sg::dbc::setObserver({});
+  installObserver({});
 
 #if defined(__unix__)
   struct ChildResult
@@ -399,9 +464,29 @@ auto main() -> int
         && res.output.find(" at ") != std::string::npos;
     bool noCatchMarker =
         res.output.find("CAUGHT-IN-CHILD") == std::string::npos;
-    check(isSigabrt, "(a) default response must SIGABRT");
-    check(hasStructured, "(a) default diagnostic on stderr");
-    check(noCatchMarker, "(a) not catchable");
+    {
+      sg::test::RdctCase c(
+          "dbc_test", "contracts.default_terminates", rdctFailures);
+      check(isSigabrt, "(a) default response must SIGABRT");
+    }
+    {
+      sg::test::RdctCase c("dbc_test", "contracts.diagnostic", rdctFailures);
+      check(hasStructured, "(a) default diagnostic on stderr");
+    }
+    {
+      sg::test::RdctCase c("dbc_test", "contracts.uncatchable", rdctFailures);
+      check(noCatchMarker, "(a) not catchable");
+    }
+    {
+      sg::test::RdctCase c("dbc_test", "contracts.no_continue", rdctFailures);
+      check(res.exitStatus == -1, "(a) the child did not continue normally");
+    }
+    {
+      sg::test::RdctCase c(
+          "dbc_test", "contracts.enforce_terminates", rdctFailures);
+      check(isSigabrt && hasStructured,
+            "(a) enforce terminates through the violation response");
+    }
   }
 #else
   std::printf("(a) default-response fork test: SKIPPED (non-unix)\n");
@@ -412,24 +497,40 @@ auto main() -> int
   {
     sg::dbc::ViolationRecord r1 {};
     sg::dbc::ViolationRecord r2 {};
-    sg::dbc::setObserver(recordInto(r1));
-    sg::dbc::setObserver(
-        [&r2](sg::dbc::ViolationRecord const& recb)
-        {
-          r2 = recb;
-          throw ViolationCaught {recb};
-        });
+    installObserver(recordObserver(r1));
+    installObserver(recordObserver(r2));
     bool caught = false;
     try {
       SG_REQUIRE(false, "second-observer");
     } catch (ViolationCaught const&) {
       caught = true;
     }
-    check(caught, "(b) second observer threw");
-    check(std::string(r1.message ? r1.message : "") == "",
-          "(b) first observer not called (replaced)");
-    check(std::string(r2.message ? r2.message : "") == "second-observer",
-          "(b) second replaced first");
+    {
+      sg::test::RdctCase c(
+          "dbc_test", "contracts.observer_replaced", rdctFailures);
+      check(caught, "(b) second observer threw");
+      check(std::string(r1.message ? r1.message : "") == "",
+            "(b) first observer not called (replaced)");
+      check(std::string(r2.message ? r2.message : "") == "second-observer",
+            "(b) second replaced first");
+    }
+    {
+      sg::test::RdctCase c(
+          "dbc_test", "contracts.observer_record", rdctFailures);
+      check(r2.kind == Kind::PRECONDITION, "(b) record kind");
+      check(std::string(r2.message ? r2.message : "") == "second-observer",
+            "(b) record message");
+    }
+    {
+      sg::test::RdctCase c(
+          "dbc_test", "contracts.enforce_observer", rdctFailures);
+      check(caught, "(b) enforce invokes the observer");
+    }
+    {
+      sg::test::RdctCase c(
+          "dbc_test", "contracts.observer_exception_propagates", rdctFailures);
+      check(caught, "(b) observer exception propagates to the caller");
+    }
   }
 #endif
 
@@ -449,8 +550,8 @@ auto main() -> int
     auto res = runInChild(
         []
         {
-          sg::dbc::setObserver([](sg::dbc::ViolationRecord const&)
-                               { throw UniqueExc {}; });
+          installObserver([](sg::dbc::ViolationRecord const&)
+                          { throw UniqueExc {}; });
           SG_REQUIRE(false, "observer-throw");
           _exit(77);
         },
@@ -462,8 +563,12 @@ auto main() -> int
     bool died = (res.termSig != 0 || res.exitStatus != 0);
     // On uncaught, std::terminate typically aborts (SIGABRT or SIGSEGV), but
     // absence of the default diag proves we took the throw path not abort path.
-    check(died, "(c) child died on observer throw");
-    check(noDefaultDiag, "(c) died via exception (no default response diag)");
+    {
+      sg::test::RdctCase c(
+          "dbc_test", "contracts.observer_throw_ends", rdctFailures);
+      check(died, "(c) child died on observer throw");
+      check(noDefaultDiag, "(c) died via exception (no default response diag)");
+    }
   }
 #else
   std::printf("(c) observer-throw fork test: SKIPPED (non-unix)\n");
@@ -507,7 +612,7 @@ auto main() -> int
     auto res = runInChild(
         []
         {
-          sg::dbc::setObserver(
+          installObserver(
               [](sg::dbc::ViolationRecord const& record)
               {
                 if (std::string(record.message ? record.message : "")
@@ -563,7 +668,7 @@ auto main() -> int
 #endif  // SG_CONTRACTS_SEMANTIC == 3
 
 #if SG_CONTRACTS_SEMANTIC == 2
-  sg::dbc::setObserver({});
+  installObserver({});
 
   {
     int const heldI = requirePositive(1);
@@ -597,7 +702,7 @@ auto main() -> int
                                                });
     check(!derivedFired,
           "virtual: derived override without restated contract does not fire");
-    sg::dbc::setObserver({});
+    installObserver({});
 #  if defined(__unix__)
     auto res = runInChild(
         []
@@ -614,6 +719,8 @@ auto main() -> int
   }
 
   {
+    sg::test::RdctCase c(
+        "dbc_test", "contracts.invariant_placement", rdctFailures);
     PlacementHost host;
     check(host.peek() == 1, "placement: ctor exit holding; const entry holds");
     host.mutate();

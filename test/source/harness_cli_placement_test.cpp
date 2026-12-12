@@ -70,16 +70,20 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include <sys/wait.h>
 #include <unistd.h>
 
 #include "detail/internal.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 
 namespace
 {
+
+int rdctFailures = 0;
 
 auto fail(const char* what) -> void
 {
@@ -934,6 +938,97 @@ auto main() -> int
       Scenario {"topoNodeNoMemory", &scenarioTopoNodeNoMemory},
       Scenario {"topoNodeStraddle", &scenarioTopoNodeStraddle}};
   for (const auto& scenario : scenarios) {
+    const std::string_view name {scenario.name};
+    if (name == "badName") {
+      sg::test::RdctCase cPlacementBadName("harness_cli_placement_test",
+                                           "topology.option_refusal",
+                                           rdctFailures);
+      check(scenario.run() == 0, scenario.name);
+      continue;
+    }
+    if (name == "cpuList") {
+      sg::test::RdctCase cPlacementCpuList("harness_cli_placement_test",
+                                           "topology.cpu_list_refusal",
+                                           rdctFailures);
+      check(scenario.run() == 0, scenario.name);
+      continue;
+    }
+    if (name == "fitStop") {
+      sg::test::RdctCase cPlacementFitStop(
+          "harness_cli_placement_test", "topology.fit_refusal", rdctFailures);
+      check(scenario.run() == 0, scenario.name);
+      continue;
+    }
+    if (name == "handleWins") {
+      sg::test::RdctCase cPlacementHandle(
+          "harness_cli_placement_test", "topology.handle_wins", rdctFailures);
+      check(scenario.run() == 0, scenario.name);
+      continue;
+    }
+    if (name == "handleBadName") {
+      sg::test::RdctCase cPlacementHandleBad("harness_cli_placement_test",
+                                             "topology.handle_refusal",
+                                             rdctFailures);
+      check(scenario.run() == 0, scenario.name);
+      continue;
+    }
+    if (name == "noneSkip") {
+      sg::test::RdctCase cPlacementNone(
+          "harness_cli_placement_test", "topology.none_skip", rdctFailures);
+      check(scenario.run() == 0, scenario.name);
+      continue;
+    }
+    if (name == "singleCtx") {
+      sg::test::RdctCase cPlacementSingle(
+          "harness_cli_placement_test", "topology.single_run", rdctFailures);
+      check(scenario.run() == 0, scenario.name);
+      continue;
+    }
+    if (name == "topoListing") {
+      sg::test::RdctCase cPlacementListing(
+          "harness_cli_placement_test", "topology.listing_flag", rdctFailures);
+      check(scenario.run() == 0, scenario.name);
+      continue;
+    }
+    if (name == "topoUnreadable") {
+      sg::test::RdctCase cPlacementUnreadable(
+          "harness_cli_placement_test", "topology.unreadable", rdctFailures);
+      sg::test::RdctCase cTopoUnreadable(
+          "harness_cli_placement_test", "cli.topo_unreadable", rdctFailures);
+      check(scenario.run() == 0, scenario.name);
+      continue;
+    }
+    if (name == "nodeName") {
+      sg::test::RdctCase cNodeName(
+          "harness_cli_placement_test", "cli.node_name", rdctFailures);
+      check(scenario.run() == 0, scenario.name);
+      continue;
+    }
+    if (name == "nodeHandle") {
+      sg::test::RdctCase cNodeHandle(
+          "harness_cli_placement_test", "cli.node_handle", rdctFailures);
+      check(scenario.run() == 0, scenario.name);
+      continue;
+    }
+    if (name == "nodeUnknown") {
+      sg::test::RdctCase cNodeUnknown(
+          "harness_cli_placement_test", "cli.node_unknown", rdctFailures);
+      check(scenario.run() == 0, scenario.name);
+      continue;
+    }
+    if (name == "topoNodes") {
+      sg::test::RdctCase cTopoNodes(
+          "harness_cli_placement_test", "cli.topo_nodes", rdctFailures);
+      check(scenario.run() == 0, scenario.name);
+      continue;
+    }
+    if (name == "topoNodeNoMemory") {
+      sg::test::RdctCase cTopoNoMemory(
+          "harness_cli_placement_test", "cli.topo_no_memory", rdctFailures);
+      check(scenario.run() == 0, scenario.name);
+      continue;
+    }
+
     check(scenario.run() == 0, scenario.name);
   }
 

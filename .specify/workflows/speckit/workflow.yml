@@ -71,8 +71,20 @@ steps:
     input:
       args: "{{ inputs.spec }}"
 
+  - id: registry-case
+    type: gate
+    message: "The registry under datamodel/ is the authority. Each requirement names verification.deciding as case:<ctest>::<case>; the tasks Verify field names that case; run rdct verify-run over the CTest JUnit file before implement."
+    options: [approve, reject]
+    on_reject: abort
+
   - id: implement
     command: speckit.implement
     integration: "{{ inputs.integration }}"
     input:
       args: "{{ inputs.spec }}"
+
+  - id: review-traceability
+    type: gate
+    message: "Review the requirement, design, and test traceability report before merge."
+    options: [approve, reject]
+    on_reject: abort

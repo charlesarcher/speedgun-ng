@@ -1,0 +1,1401 @@
+metadata:
+  product: SG
+  category: main_page
+  version: 1.0.0
+  last_updated: '2026-12-06'
+requirements:
+- id: SG-DOC-MAINPAGE-001
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall find an opening part titled What speedgun does.
+  verification:
+    method: script_gate
+    criteria: Given an opening part titled What speedgun does. The check confirms the gate reads the stated
+      files and finds What speedgun does.
+    deciding: case:foundation_docs::mainpage.opening_part
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.opening_part
+- id: SG-DOC-MAINPAGE-002
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall find in that part, on one screen, the standard, platform, lineage, counters
+    time source, counter metrics, and contract checks.
+  verification:
+    method: script_gate
+    criteria: Given contract confirms. The check confirms the gate reads the stated files and finds What
+      speedgun does, counters library, hardware counter.
+    deciding: case:foundation_docs::mainpage.what_speedgun_does
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.what_speedgun_does
+- id: SG-DOC-MAINPAGE-003
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall find a getting-started section stating the platform, C++23 requirement,
+    CMake minimum, and configure, build, and install commands.
+  verification:
+    method: script_gate
+    criteria: The setup part names Linux, C++23, CMake 3.20, and the three cmake commands.
+    deciding: case:foundation_docs::mainpage.setup_requirements
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.setup_requirements
+- id: SG-DOC-MAINPAGE-004
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall find the find_package call and a link line naming every target a benchmark
+    needs in the starter section.
+  verification:
+    method: script_gate
+    criteria: Given the find_package call. The check confirms the gate reads the stated files and finds
+      Quick start, find_package(speedgun-ng REQUIRED), speedgun-ng::speedgun-ng.
+    deciding: case:foundation_docs::mainpage.link_targets
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.link_targets
+- id: SG-DOC-MAINPAGE-005
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall find one complete first benchmark program in the starter section, with includes,
+    body, registration, and entry function.
+  verification:
+    method: script_gate
+    criteria: 'Given one complete first benchmark program. The check confirms the gate reads the checked
+      file#program and finds Quick start, #include, SG_BENCHMARK.'
+    deciding: case:foundation_docs::mainpage.first_program
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to:
+    - SG-DOC-MAINPAGE-040
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.first_program
+- id: SG-DOC-MAINPAGE-006
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall find, in the starter section, the build and run commands for that program.
+  verification:
+    method: script_gate
+    criteria: Given the starter section the build. The check confirms the gate reads ./build/first_benchmark
+      and finds Quick start, cmake --build build.
+    deciding: case:foundation_docs::mainpage.build_run_commands
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.build_run_commands
+- id: SG-DOC-MAINPAGE-007
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall find the program's console output, labeled as a sample from one host.
+  verification:
+    method: script_gate
+    criteria: README carries one sg-sample-output block marked as one host's run and showing a report
+      line.
+    deciding: case:foundation_docs::mainpage.sample_output
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.sample_output
+- id: SG-DOC-MAINPAGE-008
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall find a part titled How you do it.
+  verification:
+    method: script_gate
+    criteria: A level two heading named How you do it stands in README.
+    deciding: case:foundation_docs::mainpage.teaching_part
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.teaching_part
+- id: SG-DOC-MAINPAGE-009
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall find one section per shipped capability in that part, from the run loop
+    through metrics, skips, and the report.
+  verification:
+    method: script_gate
+    criteria: Given one section per shipped capability. The check confirms every capability title from
+      the drift section list has its own level-three heading. The check reports the observed output value
+      for reader shall section shipped.
+    deciding: case:foundation_docs::mainpage.capability_sections
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.capability_sections
+- id: SG-DOC-MAINPAGE-010
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The reader shall find every feature section using the same heading level and three parts:
+    purpose sentence, snippet, and output explanation.'
+  verification:
+    method: script_gate
+    criteria: The section gate reports each feature section under its line cap with a marked block.
+    deciding: case:foundation_docs::mainpage.section_shape
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.section_shape
+- id: SG-DOC-MAINPAGE-011
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall find every snippet compiling as pasted with the starter section's includes
+    and no ellipsis in any code block.
+  verification:
+    method: script_gate
+    criteria: A scan of the README fences finds no line that holds only an ellipsis.
+    deciding: case:foundation_docs::mainpage.no_ellipsis
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.no_ellipsis
+- id: SG-DOC-MAINPAGE-012
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall find every API name in code font with the header spelling.
+  verification:
+    method: script_gate
+    criteria: Given every API name. The check confirms every README name-table row resolves to a declaration
+      in the public headers.
+    deciding: case:foundation_docs::mainpage.api_spelling
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to:
+    - SG-DOC-MAINPAGE-041
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.api_spelling
+- id: SG-DOC-MAINPAGE-013
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall find, in the metrics section, the behavior on a host where the requested
+    counter is unavailable.
+  verification:
+    method: script_gate
+    criteria: The hardware counter section shows the error returned by metricByName for an unknown name.
+    deciding: case:foundation_docs::mainpage.counter_unavailable
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.counter_unavailable
+- id: SG-DOC-MAINPAGE-014
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall find every long option of speedgunMain listed with its accepted form, action,
+    and usage-error exit status.
+  verification:
+    method: script_gate
+    criteria: The option table rows equal the long options in the harness source, and the section names
+      status 2.
+    deciding: case:foundation_docs::mainpage.option_table_complete
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.option_table_complete
+- id: SG-DOC-MAINPAGE-015
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall find every column, aggregate row, and disclosure field explained in the
+    report section.
+  verification:
+    method: script_gate
+    criteria: The report section names iterations, the three time columns, AGGREGATE, and endpoint samples.
+    deciding: case:foundation_docs::mainpage.report_columns
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.report_columns
+- id: SG-DOC-MAINPAGE-016
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall find no name a benchmark author never calls, excluding the PC-4 scaffolding
+    macros.
+  verification:
+    method: script_gate
+    criteria: A prose scan of README finds none of the SG_BENCHMARK scaffolding registrar names.
+    deciding: case:foundation_docs::mainpage.no_scaffolding_names
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.no_scaffolding_names
+- id: SG-DOC-MAINPAGE-017
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall find feature sections linking to their detail pages where present, keeping
+    the entry page a teaching page.
+  verification:
+    method: script_gate
+    criteria: The section gate reports every feature section at or under its assigned line cap.
+    deciding: case:foundation_docs::mainpage.section_line_cap
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.section_line_cap
+- id: SG-DOC-MAINPAGE-018
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall find a reference table mapping each harness API name to its action and teaching
+    section.
+  verification:
+    method: script_gate
+    criteria: The name table has a row for State, BenchmarkHandle, speedgunMain, and both barrier names.
+    deciding: case:foundation_docs::mainpage.api_table_surface
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.api_table_surface
+- id: SG-DOC-MAINPAGE-019
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall find a second reference table listing each command-line option and its action.
+  verification:
+    method: script_gate
+    criteria: Given a second reference table listing each command-line option. The check confirms the
+      README option table rows equal the CLI options the harness source declares.
+    deciding: case:foundation_docs::mainpage.option_table_rows
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.option_table_rows
+- id: SG-DOC-MAINPAGE-020
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall find only names in the reference, with no source paths and no line numbers.
+  verification:
+    method: script_gate
+    criteria: Neither reference table cell holds an include path or a line number token.
+    deciding: case:foundation_docs::mainpage.reference_no_paths
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.reference_no_paths
+- id: SG-DOC-MAINPAGE-021
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall find a planned-work list naming each planned feature.
+  verification:
+    method: script_gate
+    criteria: Given a planned-work list naming each planned feature. The check confirms the gate reads
+      the stated files and finds Top-down, Planned work.
+    deciding: case:foundation_docs::mainpage.planned_work
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to:
+    - SG-DOC-MAINPAGE-042
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.planned_work
+- id: SG-DOC-MAINPAGE-022
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall find every fact named in the dropped material list on one new page under
+    docs/pages.
+  verification:
+    method: script_gate
+    criteria: Given every fact named. The check confirms the gate reads the checked file and finds hwloc,
+      simdjson, hdrhistogram_c.
+    deciding: case:foundation_docs::mainpage.build_page_facts
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.build_page_facts
+- id: SG-DOC-MAINPAGE-023
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall find each dropped section mapped to its destination on the new page.
+  verification:
+    method: script_gate
+    criteria: 'Given each dropped section mapped. The check confirms the gate reads the checked file and
+      finds ## Dependency re-pinning, ## Quality gates.'
+    deciding: case:foundation_docs::mainpage.build_page_destinations
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to:
+    - SG-DOC-MAINPAGE-043
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.build_page_destinations
+- id: SG-DOC-MAINPAGE-024
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall find one link to that page near the end of the entry page.
+  verification:
+    method: script_gate
+    criteria: Given one link to the building page near the end of the entry page. The check confirms the
+      gate reads the checked file and finds the checked file.
+    deciding: case:foundation_docs::mainpage.build_page_link_once
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.build_page_link_once
+- id: SG-DOC-MAINPAGE-025
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall find user pages first in the documentation page index.
+  verification:
+    method: script_gate
+    criteria: Given find user pages first documentation page index. The check confirms the gate reads
+      the checked file.in and finds 'User guide', 'Internals'.
+    deciding: case:foundation_docs::mainpage.index_user_first
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to:
+    - SG-DOC-MAINPAGE-044
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.index_user_first
+- id: SG-DOC-MAINPAGE-026
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall pass with the rewritten documentation entry page.
+  verification:
+    method: script_gate
+    criteria: Given the rewritten documentation entry page. The check confirms the gate reads docs/Doxyfile.in
+      and finds USE_MDFILE_AS_MAINPAGE, the checked file.
+    deciding: case:foundation_docs::mainpage.doc_main_page_config
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.doc_main_page_config
+- id: SG-DOC-MAINPAGE-027
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall gain a numbered constitution sub-rule titled documentation per feature.
+  verification:
+    method: script_gate
+    criteria: The constitution text holds IV.1 and its Main-page documentation per feature title.
+    deciding: case:foundation_docs::mainpage.constitution_iv1
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to:
+    - SG-DOC-MAINPAGE-045
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.constitution_iv1
+- id: SG-DOC-MAINPAGE-028
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall set the amendment's version to the next release above the audit-point
+    version.
+  verification:
+    method: script_gate
+    criteria: The constitution footer reads 3.1.0, the lineage table holds a 3.1.0 row, and Last Amended
+      stands.
+    deciding: case:foundation_docs::mainpage.constitution_version
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to:
+    - SG-DOC-MAINPAGE-046
+    - SG-DOC-MAINPAGE-047
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.constitution_version
+- id: SG-DOC-MAINPAGE-029
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall add a checklist line matching the new sub-rule to the spec and tasks
+    templates.
+  verification:
+    method: script_gate
+    criteria: Given a checklist line matching the new sub-rule. The check confirms the gate reads the
+      checked file and finds IV.1, IV.1, the checked file.
+    deciding: case:foundation_docs::mainpage.template_checklist
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.template_checklist
+- id: SG-DOC-MAINPAGE-030
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall add the example compile gate to the hard gate list in the constitution.
+  verification:
+    method: script_gate
+    criteria: Given the example compile gate. The check confirms the gate reads the checked file and finds
+      example compile gate.
+    deciding: case:foundation_docs::mainpage.constitution_example_gate
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.constitution_example_gate
+- id: SG-DOC-MAINPAGE-031
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall find every entry-page code block taken from a marked region of a file under
+    example/.
+  verification:
+    method: script_gate
+    criteria: The drift gate reports every README fence with a region marker and matching text.
+    deciding: case:foundation_docs::mainpage.marked_blocks
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.marked_blocks
+- id: SG-DOC-MAINPAGE-032
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall compile every example target.
+  verification:
+    method: script_gate
+    criteria: Given every example target. The check confirms the gate reads CMakeLists.txt and finds BUILD_EXAMPLES,
+      the checked file, add_example.
+    deciding: case:foundation_docs::mainpage.example_targets
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to:
+    - SG-DOC-MAINPAGE-048
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.example_targets
+- id: SG-DOC-MAINPAGE-033
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall scan every prose page in scope for marked blocks and compare each with its
+    region.
+  verification:
+    method: script_gate
+    criteria: Given every prose page. The check confirms the gate reads test/CMakeLists.txt and finds
+      add_test, example_drift.
+    deciding: case:foundation_docs::mainpage.drift_gate_registered
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to:
+    - SG-DOC-MAINPAGE-049
+    - SG-DOC-MAINPAGE-050
+    - SG-DOC-MAINPAGE-051
+    - SG-DOC-MAINPAGE-052
+    - SG-DOC-MAINPAGE-053
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.drift_gate_registered
+- id: SG-DOC-MAINPAGE-034
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall run the harness example in CI and compare its report by shape.
+  verification:
+    method: script_gate
+    criteria: Given the harness example. The check confirms the gate reads test/CMakeLists.txt and finds
+      report_shape, example_run.
+    deciding: case:foundation_docs::mainpage.report_shape_ci
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to:
+    - SG-DOC-MAINPAGE-054
+    - SG-DOC-MAINPAGE-055
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.report_shape_ci
+- id: SG-DOC-MAINPAGE-035
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall run in a tree with BUILD_EXAMPLES off, because the comparison needs source
+    text alone.
+  verification:
+    method: script_gate
+    criteria: Tool comment states that example_drift reads repository sources only and opens no build
+      directory.
+    deciding: case:foundation_docs::mainpage.drift_source_only
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.drift_source_only
+- id: SG-DOC-MAINPAGE-036
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The change shall change no library file, public signature, or build option beyond adding
+    example files, targets, markers, and gate scripts.
+  verification:
+    method: script_gate
+    criteria: No add_library or target_sources line in the root CMakeLists.txt names an example path.
+    deciding: case:foundation_docs::mainpage.library_example_separation
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.library_example_separation
+- id: SG-DOC-MAINPAGE-037
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall keep the project version at its current value because no library file changes.
+  verification:
+    method: script_gate
+    criteria: The forbidden-token scan finds no digit-dot version string outside a fenced block in README.
+    deciding: case:foundation_docs::mainpage.no_pinned_version
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to:
+    - SG-DOC-MAINPAGE-056
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.no_pinned_version
+- id: SG-DOC-MAINPAGE-038
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall find no commit hash, version string, spec or owner identifier, principle
+    number, CI job name, or source path except an example path.
+  verification:
+    method: script_gate
+    criteria: The forbidden-token scan reports no hash, FR identifier, principle number, CI job, or source
+      path.
+    deciding: case:foundation_docs::mainpage.forbidden_tokens
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.forbidden_tokens
+- id: SG-DOC-MAINPAGE-039
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall make the example use the public headers and the counters library time
+    source.
+  verification:
+    method: script_gate
+    criteria: Given the example use the public headers. The check confirms the gate reads the checked
+      file and finds the checked file, the checked file.
+    deciding: case:foundation_docs::mainpage.example_public_headers
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to:
+    - SG-DOC-MAINPAGE-057
+    derived_from: []
+    usecases:
+    - SG-DOC-MAINPAGE-UC-001
+    - SG-DOC-MAINPAGE-UC-002
+    - SG-DOC-MAINPAGE-UC-003
+    - SG-DOC-MAINPAGE-UC-004
+    - SG-DOC-MAINPAGE-UC-005
+    verified_by:
+    - case:foundation_docs::mainpage.example_public_headers
+- id: SG-DOC-MAINPAGE-040
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall keep the example program in a file under example/ that CI builds and
+    runs.
+  verification:
+    method: script_gate
+    criteria: Given the example program. The check confirms the gate reads the checked file and finds
+      first_benchmark, the checked file.
+    deciding: case:foundation_docs::mainpage.example_program_source
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:foundation_docs::mainpage.example_program_source
+- id: SG-DOC-MAINPAGE-041
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall find every API name at the audit point listed.
+  verification:
+    method: script_gate
+    criteria: Given every API name at the audit point listed. The check confirms the gate reads the checked
+      file and finds State, BenchmarkHandle, Fixture.
+    deciding: case:foundation_docs::mainpage.audit_api_names
+  relationships:
+    satisfies:
+    - SG-DOC-MAINPAGE-012
+    decomposes_to: []
+    derived_from:
+    - SG-DOC-MAINPAGE-012
+    usecases: []
+    verified_by:
+    - case:foundation_docs::mainpage.audit_api_names
+- id: SG-DOC-MAINPAGE-042
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall find no spec number or date in the planned-work list.
+  verification:
+    method: script_gate
+    criteria: Given no spec number. The check confirms the planned-work section holds no specs path, FR
+      or SC identifier, or ISO date.
+    deciding: case:foundation_docs::mainpage.planned_no_spec
+  relationships:
+    satisfies:
+    - SG-DOC-MAINPAGE-021
+    decomposes_to: []
+    derived_from:
+    - SG-DOC-MAINPAGE-021
+    usecases: []
+    verified_by:
+    - case:foundation_docs::mainpage.planned_no_spec
+- id: SG-DOC-MAINPAGE-043
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall find every fact in a dropped section mapped to a destination in the plan.
+  verification:
+    method: script_gate
+    criteria: 'Given every fact in a dropped section and its destination. The check confirms the gate
+      reads the checked file and finds ## Dependency re-pinning, ## Quality gates.'
+    deciding: case:foundation_docs::mainpage.build_page_map
+  relationships:
+    satisfies:
+    - SG-DOC-MAINPAGE-023
+    decomposes_to: []
+    derived_from:
+    - SG-DOC-MAINPAGE-023
+    usecases: []
+    verified_by:
+    - case:foundation_docs::mainpage.build_page_map
+- id: SG-DOC-MAINPAGE-044
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall find internal measurement, migration map, and rename map pages grouped under
+    one internals heading.
+  verification:
+    method: script_gate
+    criteria: Given find internal measurement migration map rename map pages. The check confirms the gate
+      reads the checked file.in and finds barrier-rule, counters-overhead, dbc-migration.
+    deciding: case:foundation_docs::mainpage.index_internals
+  relationships:
+    satisfies:
+    - SG-DOC-MAINPAGE-025
+    decomposes_to: []
+    derived_from:
+    - SG-DOC-MAINPAGE-025
+    usecases: []
+    verified_by:
+    - case:foundation_docs::mainpage.index_internals
+- id: SG-DOC-MAINPAGE-045
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall include a documentation section for every feature that changes user-visible
+    behavior.
+  verification:
+    method: script_gate
+    criteria: README holds the Report views, Hunter mode, and Execution graphs feature sections.
+    deciding: case:foundation_docs::mainpage.feature_sections_documented
+  relationships:
+    satisfies:
+    - SG-DOC-MAINPAGE-027
+    decomposes_to: []
+    derived_from:
+    - SG-DOC-MAINPAGE-027
+    usecases: []
+    verified_by:
+    - case:foundation_docs::mainpage.feature_sections_documented
+- id: SG-DOC-MAINPAGE-046
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall update the version lineage table, footer version, and footer date in
+    the constitution.
+  verification:
+    method: script_gate
+    criteria: The lineage table holds a 3.1.0 row, and the footer names the Last Amended date.
+    deciding: case:foundation_docs::mainpage.lineage_footer
+  relationships:
+    satisfies:
+    - SG-DOC-MAINPAGE-028
+    decomposes_to: []
+    derived_from:
+    - SG-DOC-MAINPAGE-028
+    usecases: []
+    verified_by:
+    - case:foundation_docs::mainpage.lineage_footer
+- id: SG-DOC-MAINPAGE-047
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall carry a Sync Impact Report in the form the constitution file already
+    uses.
+  verification:
+    method: script_gate
+    criteria: Given a Sync Impact Report. The check confirms the gate reads the checked file and finds
+      Sync Impact Report.
+    deciding: case:foundation_docs::mainpage.impact_report
+  relationships:
+    satisfies:
+    - SG-DOC-MAINPAGE-028
+    decomposes_to: []
+    derived_from:
+    - SG-DOC-MAINPAGE-028
+    usecases: []
+    verified_by:
+    - case:foundation_docs::mainpage.impact_report
+- id: SG-DOC-MAINPAGE-048
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall keep BUILD_EXAMPLES at its default value in the documentation build.
+  verification:
+    method: script_gate
+    criteria: Given BUILD_EXAMPLES at its developer-mode default. The check confirms the gate reads CMakeLists.txt
+      and finds option\s*\(\s*BUILD_EXAMPLES.
+    deciding: case:foundation_docs::mainpage.build_examples_default
+  relationships:
+    satisfies:
+    - SG-DOC-MAINPAGE-032
+    decomposes_to: []
+    derived_from:
+    - SG-DOC-MAINPAGE-032
+    usecases: []
+    verified_by:
+    - case:foundation_docs::mainpage.build_examples_default
+- id: SG-DOC-MAINPAGE-049
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall fail on any text difference.
+  verification:
+    method: script_gate
+    criteria: A planted one-character drift makes the gate print a difference line and exit non-zero.
+    deciding: case:example_drift_fixtures::drift.text_difference
+  relationships:
+    satisfies:
+    - SG-DOC-MAINPAGE-033
+    decomposes_to: []
+    derived_from:
+    - SG-DOC-MAINPAGE-033
+    usecases: []
+    verified_by:
+    - case:example_drift_fixtures::drift.text_difference
+- id: SG-DOC-MAINPAGE-050
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall fail on a page block with no region.
+  verification:
+    method: script_gate
+    criteria: A README block stripped of its marker makes the gate report no region marker and exit non-zero.
+    deciding: case:example_drift_fixtures::drift.no_region
+  relationships:
+    satisfies:
+    - SG-DOC-MAINPAGE-033
+    decomposes_to: []
+    derived_from:
+    - SG-DOC-MAINPAGE-033
+    usecases: []
+    verified_by:
+    - case:example_drift_fixtures::drift.no_region
+- id: SG-DOC-MAINPAGE-051
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall leave an unmarked detail-page block alone.
+  verification:
+    method: script_gate
+    criteria: A detail page with one unmarked block passes the gate with exit status 0.
+    deciding: case:example_drift_fixtures::drift.unmarked_detail
+  relationships:
+    satisfies:
+    - SG-DOC-MAINPAGE-033
+    decomposes_to: []
+    derived_from:
+    - SG-DOC-MAINPAGE-033
+    usecases: []
+    verified_by:
+    - case:example_drift_fixtures::drift.unmarked_detail
+- id: SG-DOC-MAINPAGE-052
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall name the file, the region, and the differing lines.
+  verification:
+    method: script_gate
+    criteria: A planted drift prints the page path, the block name with line, and both differing lines.
+    deciding: case:example_drift_fixtures::drift.names_file_region_lines
+  relationships:
+    satisfies:
+    - SG-DOC-MAINPAGE-033
+    decomposes_to: []
+    derived_from:
+    - SG-DOC-MAINPAGE-033
+    usecases: []
+    verified_by:
+    - case:example_drift_fixtures::drift.names_file_region_lines
+- id: SG-DOC-MAINPAGE-053
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall run through `ctest` following the script-gate pattern.
+  verification:
+    method: script_gate
+    criteria: Given the script-gate pattern. The check confirms the gate reads test/CMakeLists.txt and
+      finds example_drift, add_test.
+    deciding: case:foundation_docs::mainpage.drift_ctest_registration
+  relationships:
+    satisfies:
+    - SG-DOC-MAINPAGE-033
+    decomposes_to: []
+    derived_from:
+    - SG-DOC-MAINPAGE-033
+    usecases: []
+    verified_by:
+    - case:foundation_docs::mainpage.drift_ctest_registration
+- id: SG-DOC-MAINPAGE-054
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall accept a digit difference.
+  verification:
+    method: test
+    criteria: A changed iteration count folds to the same mask, so the gate reports no difference.
+    deciding: case:report_shape_fixtures::digit_difference
+  relationships:
+    satisfies:
+    - SG-DOC-MAINPAGE-034
+    decomposes_to: []
+    derived_from:
+    - SG-DOC-MAINPAGE-034
+    usecases: []
+    verified_by:
+    - case:report_shape_fixtures::digit_difference
+- id: SG-DOC-MAINPAGE-055
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall fail on a missing or renamed column.
+  verification:
+    method: test
+    criteria: A renamed time column folds differently, so the gate reports the column change.
+    deciding: case:report_shape_fixtures::column_missing_or_renamed
+  relationships:
+    satisfies:
+    - SG-DOC-MAINPAGE-034
+    decomposes_to: []
+    derived_from:
+    - SG-DOC-MAINPAGE-034
+    usecases: []
+    verified_by:
+    - case:report_shape_fixtures::column_missing_or_renamed
+- id: SG-DOC-MAINPAGE-056
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall keep the harness and counters SOVERSION values unchanged.
+  verification:
+    method: script_gate
+    criteria: CMakeLists.txt carries SOVERSION 22 for the harness and SOVERSION 9 for the counters archive.
+    deciding: case:foundation_docs::mainpage.soversion_numeric
+  relationships:
+    satisfies:
+    - SG-DOC-MAINPAGE-037
+    decomposes_to: []
+    derived_from:
+    - SG-DOC-MAINPAGE-037
+    usecases: []
+    verified_by:
+    - case:foundation_docs::mainpage.soversion_numeric
+- id: SG-DOC-MAINPAGE-057
+  tier: microarchitecture
+  area: docs
+  component: main_page
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall make the example take every time value from the counters library.
+  verification:
+    method: script_gate
+    criteria: Given the example take every time value. The check confirms the gate reads the checked file
+      and finds no std::chrono, SG_BENCHMARK.
+    deciding: case:foundation_docs::mainpage.example_counters_time
+  relationships:
+    satisfies:
+    - SG-DOC-MAINPAGE-039
+    decomposes_to: []
+    derived_from:
+    - SG-DOC-MAINPAGE-039
+    usecases: []
+    verified_by:
+    - case:foundation_docs::mainpage.example_counters_time
+- id: SG-HARN-EXECUTION-298
+  tier: microarchitecture
+  area: harness
+  component: execution
+  type: constraint
+  ears_pattern: event_driven
+  statement: When the option table moves to its new file, the reader shall read every option row.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.drift.option_row_move
+    criteria: Given one option table with two rows. The drift table reader reads both rows, and after
+      one row leaves the moved table it reads only the row that remains.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.drift.option_row_move
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []

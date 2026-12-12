@@ -1,0 +1,1613 @@
+metadata:
+  product: SG
+  category: probe
+  version: 1.0.0
+  last_updated: '2026-12-06'
+requirements:
+- id: SG-CNT-PROBE-002
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: event_driven
+  statement: When the first open of a size refuses, the probe shall report an open refusal as its stop.
+  verification:
+    method: test
+    criteria: The case scripted an open refusal at the first copy of size seven and expects the probe
+      status to name an open refusal.
+    deciding: case:counters_group_probe_test::probe.open_refused_stop
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.open_refused_stop
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-PROBE-UC-001
+    - SG-CNT-PROBE-UC-002
+    - SG-CNT-PROBE-UC-003
+    - SG-CNT-PROBE-UC-004
+    - SG-CNT-PROBE-UC-005
+- id: SG-CNT-PROBE-002.1
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: event_driven
+  statement: When no open of the search refuses, the probe shall report a stop other than an open refusal.
+  verification:
+    method: test
+    criteria: The case lets every scripted open succeed and expects the probe to stop with a runs short
+      status rather than an open refusal.
+    deciding: case:counters_group_probe_test::probe.runs_short_stop
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.runs_short_stop
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-003
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall report sizes opened, opens, enables, reads, closes, and wall time for the
+    probe's linear search.
+  verification:
+    method: test
+    deciding: case:counters_group_probe_test::probe.one_read_per_size
+    criteria: The group probe records one open, read and close per size and one group per size, so the
+      search cost figures stand for each k.
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.one_read_per_size
+    - case:counters_group_probe_test::probe.closes_each_path
+    - case:counters_group_probe_test::probe.one_group_per_size
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-PROBE-UC-001
+    - SG-CNT-PROBE-UC-002
+    - SG-CNT-PROBE-UC-003
+    - SG-CNT-PROBE-UC-004
+    - SG-CNT-PROBE-UC-005
+- id: SG-CNT-PROBE-005
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The library shall satisfy the requirements below for both kernel shapes: one grants an oversize
+    group, the other answers EINVAL.'
+  verification:
+    method: test
+    criteria: The two scripted kernel shapes both report the same fitted count of six under a refused
+      and a short-run stop.
+    deciding: case:counters_group_probe_test::probe.both_kernel_shapes
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.both_kernel_shapes
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-PROBE-UC-001
+    - SG-CNT-PROBE-UC-002
+    - SG-CNT-PROBE-UC-003
+    - SG-CNT-PROBE-UC-004
+    - SG-CNT-PROBE-UC-005
+- id: SG-CNT-PROBE-006
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall take one options struct naming the device as the whole input of its group
+    search.
+  verification:
+    method: test
+    criteria: The search takes one options struct, and its deviceName field is the whole device input.
+    deciding: case:counters_group_probe_test::probe.one_options_struct
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.one_options_struct
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-PROBE-UC-001
+    - SG-CNT-PROBE-UC-002
+    - SG-CNT-PROBE-UC-003
+    - SG-CNT-PROBE-UC-004
+    - SG-CNT-PROBE-UC-005
+- id: SG-CNT-PROBE-006.1
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall answer the count of programmable counters one device grants, or no value.
+  verification:
+    method: test
+    criteria: The case scripts six sizes that run whole and expects the probe answer count to equal six.
+    deciding: case:counters_group_probe_test::probe.fitted_count
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.fitted_count
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-007
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall open every event through the installed kernel-call seam.
+  verification:
+    method: test
+    criteria: The case installs a scripted kernel call seam and expects the probe to record at least one
+      open through it.
+    deciding: case:counters_group_probe_test::probe.seam_opens
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.seam_opens
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-PROBE-UC-001
+    - SG-CNT-PROBE-UC-002
+    - SG-CNT-PROBE-UC-003
+    - SG-CNT-PROBE-UC-004
+    - SG-CNT-PROBE-UC-005
+- id: SG-CNT-PROBE-008
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall build one group per size, with the first open as leader and every later
+    copy naming it as group_fd.
+  verification:
+    method: test
+    criteria: The case reads the scripted opens of one size and expects its first copy to lead the group
+      and later copies to name that leader.
+    deciding: case:counters_group_probe_test::probe.one_group_per_size
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.one_group_per_size
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-PROBE-UC-001
+    - SG-CNT-PROBE-UC-002
+    - SG-CNT-PROBE-UC-003
+    - SG-CNT-PROBE-UC-004
+    - SG-CNT-PROBE-UC-005
+- id: SG-CNT-PROBE-009
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall set exclude_kernel on every copy it opens.
+  verification:
+    method: test
+    criteria: The case reads back one opened attribute and expects its exclude kernel field to hold one.
+    deciding: case:counters_group_probe_test::probe.exclude_kernel
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.exclude_kernel
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-PROBE-UC-001
+    - SG-CNT-PROBE-UC-002
+    - SG-CNT-PROBE-UC-003
+    - SG-CNT-PROBE-UC-004
+    - SG-CNT-PROBE-UC-005
+- id: SG-CNT-PROBE-009.4
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall open every copy with the device's own type number and the device's own words.
+  verification:
+    method: test
+    criteria: The case reads the scripted open record and expects the device type forty one with config
+      word one hundred ninety four.
+    deciding: case:counters_limit_fill_test::probe.own_type_and_words
+  relationships:
+    verified_by:
+    - case:counters_limit_fill_test::probe.own_type_and_words
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-009.3
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall bind every copy to the calling thread on any cpu.
+  verification:
+    method: test
+    criteria: The case reads back one opened attribute and expects the pid field zero and the cpu field
+      minus one.
+    deciding: case:counters_group_probe_test::probe.thread_binding
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.thread_binding
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-009.2
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall leave pinned clear on every copy it opens.
+  verification:
+    method: test
+    criteria: The case reads back one opened attribute and expects its pinned field to hold zero.
+    deciding: case:counters_group_probe_test::probe.pinned_clear
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.pinned_clear
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-009.1
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall start the group disabled on every copy it opens.
+  verification:
+    method: test
+    criteria: The case reads back one opened attribute and expects its disabled field to hold one so the
+      group starts stopped.
+    deciding: case:counters_group_probe_test::probe.start_disabled
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.start_disabled
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-010
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall answer no limit and no figure for a device the calling thread never runs
+    on, since its group is never scheduled.
+  verification:
+    method: test
+    criteria: A zero enabled pair reports no limit and no figure for a device the thread never runs on.
+    deciding: case:counters_group_probe_test::probe.zero_enabled_not_fitting
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.zero_enabled_not_fitting
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-PROBE-UC-001
+    - SG-CNT-PROBE-UC-002
+    - SG-CNT-PROBE-UC-003
+    - SG-CNT-PROBE-UC-004
+    - SG-CNT-PROBE-UC-005
+- id: SG-CNT-PROBE-011
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall settle each size on one read of the group leader.
+  verification:
+    method: test
+    criteria: The case runs a search over seven sizes and expects the scripted read count to equal seven.
+    deciding: case:counters_group_probe_test::probe.one_read_per_size
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.one_read_per_size
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-PROBE-UC-001
+    - SG-CNT-PROBE-UC-002
+    - SG-CNT-PROBE-UC-003
+    - SG-CNT-PROBE-UC-004
+    - SG-CNT-PROBE-UC-005
+- id: SG-CNT-PROBE-011.3
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall settle no size from the open result alone.
+  verification:
+    method: test
+    criteria: The case returns only the count word from the scripted read and expects the probe to answer
+      no size from that open.
+    deciding: case:counters_group_probe_test::probe.open_result_not_size
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.open_result_not_size
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-011.2
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall treat a size as not fitting when its enabled word stands at zero.
+  verification:
+    method: test
+    criteria: The case scripts a zero enabled word and expects the probe answer to hold no count and its
+      status to name a runs short stop.
+    deciding: case:counters_group_probe_test::probe.zero_enabled_not_fitting
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.zero_enabled_not_fitting
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-011.1
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall treat a size as fitting only when its running word equals its enabled word.
+  verification:
+    method: test
+    criteria: The case scripts one size whose running word falls below its enabled word and expects the
+      probe status to name a stop before that size.
+    deciding: case:counters_group_probe_test::probe.fitted_count
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.fitted_count
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-012
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall try the sizes of one search in ascending order from one.
+  verification:
+    method: test
+    criteria: The case lets every size to thirty two run whole and expects the scripted open number to
+      reach the full ascending ladder.
+    deciding: case:counters_group_probe_test::probe.cap_no_bound
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.cap_no_bound
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-PROBE-UC-001
+    - SG-CNT-PROBE-UC-002
+    - SG-CNT-PROBE-UC-003
+    - SG-CNT-PROBE-UC-004
+    - SG-CNT-PROBE-UC-005
+- id: SG-CNT-PROBE-012.3
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall answer the size before the size at which it stopped.
+  verification:
+    method: test
+    criteria: The case stops the search at size seven and expects the answer value six, the size immediately
+      before the stop.
+    deciding: case:counters_group_probe_test::probe.fitted_count
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.fitted_count
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-012.2
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall treat a refused open, a short read, and a short run each as a size that does
+    not fit.
+  verification:
+    method: test
+    criteria: A refused open, a short read, and a short run each stop the search with no fitted count
+      from that size.
+    deciding: case:counters_group_probe_test::probe.every_nonfit_kind
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.every_nonfit_kind
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-012.1
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall stop at the first size that does not fit.
+  verification:
+    method: test
+    criteria: The case makes size seven run short and expects the probe to open exactly the number of
+      copies for sizes one through seven.
+    deciding: case:counters_group_probe_test::probe.stop_first_nonfit
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.stop_first_nonfit
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-013
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall try no size above 32.
+  verification:
+    method: test
+    criteria: The case examines a search that reached the size cap and expects no open above thirty two
+      in the scripted record.
+    deciding: case:counters_group_probe_test::probe.cap_no_bound
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.cap_no_bound
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-PROBE-UC-001
+    - SG-CNT-PROBE-UC-002
+    - SG-CNT-PROBE-UC-003
+    - SG-CNT-PROBE-UC-004
+    - SG-CNT-PROBE-UC-005
+- id: SG-CNT-PROBE-013.1
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: event_driven
+  statement: When every size to the cap fits, the probe shall answer no value.
+  verification:
+    method: test
+    criteria: The case lets every scripted size run whole to the cap and expects the probe answer count
+      to hold no value.
+    deciding: case:counters_group_probe_test::probe.cap_no_bound
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.cap_no_bound
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-014
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: event_driven
+  statement: When size 1 does not fit, the probe shall answer no value.
+  verification:
+    method: test
+    criteria: The case scripts size one as not fitting and expects the probe answer to carry no value.
+    deciding: case:counters_group_probe_test::probe.size_one_none
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.size_one_none
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-PROBE-UC-001
+    - SG-CNT-PROBE-UC-002
+    - SG-CNT-PROBE-UC-003
+    - SG-CNT-PROBE-UC-004
+    - SG-CNT-PROBE-UC-005
+- id: SG-CNT-PROBE-015
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: event_driven
+  statement: When an open answers EACCES or EPERM, the probe shall answer no value.
+  verification:
+    method: test
+    criteria: The case scripts EACCES and EPERM at the first open and expects the probe answer count to
+      hold no value.
+    deciding: case:counters_group_probe_test::probe.gate_refusal_none
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.gate_refusal_none
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-PROBE-UC-001
+    - SG-CNT-PROBE-UC-002
+    - SG-CNT-PROBE-UC-003
+    - SG-CNT-PROBE-UC-004
+    - SG-CNT-PROBE-UC-005
+- id: SG-CNT-PROBE-015.2
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a needed device publishes no limit, the harness shall settle the MULTIPLEX method.
+  verification:
+    method: test
+    deciding: case:harness_pass_plan_test::pass.method_resolution
+    criteria: Given A needed device publishing no limit settles the multiplex method, while a device with
+      a limit settles completes for the same leaf set. The ctest entry completes. The check reports the
+      observed output value for needed device publishes limit.
+  relationships:
+    verified_by:
+    - case:harness_pass_plan_test::pass.method_resolution
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-015.1
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: event_driven
+  statement: When an open answers EACCES or EPERM, the probe shall try no further size.
+  verification:
+    method: test
+    criteria: The case scripts a gate refusal at size one and expects the scripted kernel to record zero
+      opens.
+    deciding: case:counters_group_probe_test::probe.gate_no_further
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.gate_no_further
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-016
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall close every descriptor it opened on every path, including refused opens,
+    short reads, permission refusals, and the first non-fitting size.
+  verification:
+    method: test
+    criteria: The refused open, short read, and short run paths each close every descriptor they opened.
+    deciding: case:counters_group_probe_test::probe.closes_each_path
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.closes_each_path
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-PROBE-UC-001
+    - SG-CNT-PROBE-UC-002
+    - SG-CNT-PROBE-UC-003
+    - SG-CNT-PROBE-UC-004
+    - SG-CNT-PROBE-UC-005
+- id: SG-CNT-PROBE-017
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall take no counter off for the NMI watchdog, answering what the kernel granted
+    with the watchdog already holding its share.
+  verification:
+    method: test
+    criteria: A searched limit of 6 stays 6 under a watchdog of 1, where a decoded limit drops to 7.
+    deciding: case:counters_limit_fill_test::probe.no_watchdog_deduction
+  relationships:
+    verified_by:
+    - case:counters_limit_fill_test::probe.no_watchdog_deduction
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-PROBE-UC-001
+    - SG-CNT-PROBE-UC-002
+    - SG-CNT-PROBE-UC-003
+    - SG-CNT-PROBE-UC-004
+    - SG-CNT-PROBE-UC-005
+- id: SG-CNT-PROBE-019
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall answer one probe time per device per process, at the first catalog open,
+    so later limit reads see the settled answer.
+  verification:
+    method: test
+    criteria: The case fills one device twice and expects the second fill to open no descriptor while
+      the first pass reported a nonzero open count.
+    deciding: case:counters_limit_fill_test::probe.one_answer_per_process
+  relationships:
+    verified_by:
+    - case:counters_limit_fill_test::probe.one_answer_per_process
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-PROBE-UC-001
+    - SG-CNT-PROBE-UC-002
+    - SG-CNT-PROBE-UC-003
+    - SG-CNT-PROBE-UC-004
+    - SG-CNT-PROBE-UC-005
+- id: SG-CNT-PROBE-020
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: optional_feature
+  statement: Where the decode answers no value for a device, the probe shall search that device.
+  verification:
+    method: test
+    criteria: The case fills a device whose decoded figure is silent and expects the published source
+      field to name the probe.
+    deciding: case:counters_limit_fill_test::probe.silent_decode_searches
+  relationships:
+    verified_by:
+    - case:counters_limit_fill_test::probe.silent_decode_searches
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-PROBE-UC-001
+    - SG-CNT-PROBE-UC-002
+    - SG-CNT-PROBE-UC-003
+    - SG-CNT-PROBE-UC-004
+    - SG-CNT-PROBE-UC-005
+- id: SG-CNT-PROBE-020.1
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: optional_feature
+  statement: Where the decode answers a figure for a device, the probe shall open nothing for that device.
+  verification:
+    method: test
+    criteria: The case fills a device whose decoded figure stands at eight and expects the scripted open
+      number to stay zero.
+    deciding: case:counters_limit_fill_test::probe.decode_pays_no_open
+  relationships:
+    verified_by:
+    - case:counters_limit_fill_test::probe.decode_pays_no_open
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-021
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall run the counters probe only for cpu, cpu_core, cpu_atom, and any device
+    part starting with armv8_.
+  verification:
+    method: test
+    criteria: The case probes the device scope table and expects cpu, cpu core, cpu atom, and armv8 prefixed
+      names to answer yes.
+    deciding: case:counters_counter_limits_test::probe.device_scope
+  relationships:
+    verified_by:
+    - case:counters_counter_limits_test::probe.device_scope
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-PROBE-UC-001
+    - SG-CNT-PROBE-UC-002
+    - SG-CNT-PROBE-UC-003
+    - SG-CNT-PROBE-UC-004
+    - SG-CNT-PROBE-UC-005
+- id: SG-CNT-PROBE-022
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall run no probe for an uncore device such as amd_l3 or amd_df, which answers
+    no value as today.
+  verification:
+    method: test
+    criteria: The case probes the device scope table and expects uncore names such as amd l3 and amd df
+      to answer no.
+    deciding: case:counters_counter_limits_test::probe.device_scope
+  relationships:
+    verified_by:
+    - case:counters_counter_limits_test::probe.device_scope
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-PROBE-UC-001
+    - SG-CNT-PROBE-UC-002
+    - SG-CNT-PROBE-UC-003
+    - SG-CNT-PROBE-UC-004
+    - SG-CNT-PROBE-UC-005
+- id: SG-CNT-PROBE-023
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall hold the probe event as data the code reads, one general-purpose event
+    of the device outside any formula.
+  verification:
+    method: test
+    criteria: The case reads back every scripted open and expects the device type and branch instruction
+      config from the options struct.
+    deciding: case:counters_group_probe_test::probe.event_data
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.event_data
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-PROBE-UC-001
+    - SG-CNT-PROBE-UC-002
+    - SG-CNT-PROBE-UC-003
+    - SG-CNT-PROBE-UC-004
+    - SG-CNT-PROBE-UC-005
+- id: SG-CNT-PROBE-024
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a device lists no usable event, the library shall run no probe for it and answer no
+    value.
+  verification:
+    method: test
+    criteria: The case clears every word of the listed event and expects no count value, no source value,
+      and no open.
+    deciding: case:counters_limit_fill_test::probe.no_usable_event
+  relationships:
+    verified_by:
+    - case:counters_limit_fill_test::probe.no_usable_event
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-PROBE-UC-001
+    - SG-CNT-PROBE-UC-002
+    - SG-CNT-PROBE-UC-003
+    - SG-CNT-PROBE-UC-004
+    - SG-CNT-PROBE-UC-005
+- id: SG-CNT-PROBE-025
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall fill ObjectSeed::programmableCounters with a probed count and answer it
+    through Object::programmableCounters without a type change.
+  verification:
+    method: test
+    criteria: The case reads the cpu and imc programmable counter fields and expects the cpu figure present
+      and the imc figure absent.
+    deciding: case:counters_limit_source_test::probe.limit_field_and_count
+  relationships:
+    verified_by:
+    - case:counters_limit_source_test::probe.limit_field_and_count
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-PROBE-UC-001
+    - SG-CNT-PROBE-UC-002
+    - SG-CNT-PROBE-UC-003
+    - SG-CNT-PROBE-UC-004
+    - SG-CNT-PROBE-UC-005
+- id: SG-CNT-PROBE-026
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall carry each limit's source from fill site to reader, answering DECODE, PROBE,
+    or NONE through objectLimitSource.
+  verification:
+    method: test
+    criteria: The case clears the recorded limit sources and expects a previously recorded path to answer
+      none while a later record answers its own source.
+    deciding: case:counters_limit_source_test::probe.clear_erases_source
+  relationships:
+    verified_by:
+    - case:counters_limit_source_test::probe.clear_erases_source
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-PROBE-UC-001
+    - SG-CNT-PROBE-UC-002
+    - SG-CNT-PROBE-UC-003
+    - SG-CNT-PROBE-UC-004
+    - SG-CNT-PROBE-UC-005
+- id: SG-CNT-PROBE-027
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall pack passes for a device's probed limit as it does for a decoded limit,
+    with a run reporting the method used.
+  verification:
+    method: test
+    deciding: case:harness_pass_plan_test::pass.method_resolution
+    criteria: Given A plan over a probed limit packs its completes as a decoded limit does, and the settled
+      method names the packing the run used. The ctest entry completes. The check reports the observed
+      output value for library shall passes device.
+  relationships:
+    verified_by:
+    - case:harness_pass_plan_test::pass.method_resolution
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-PROBE-UC-001
+    - SG-CNT-PROBE-UC-002
+    - SG-CNT-PROBE-UC-003
+    - SG-CNT-PROBE-UC-004
+    - SG-CNT-PROBE-UC-005
+- id: SG-CNT-PROBE-028
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall not apply the watchdog deduction to a probed value, while a decoded value
+    keeps that deduction unchanged.
+  verification:
+    method: test
+    criteria: The case fills a probed device with watchdog one and expects the searched count value six
+      rather than five.
+    deciding: case:counters_limit_fill_test::probe.no_watchdog_deduction
+  relationships:
+    verified_by:
+    - case:counters_limit_fill_test::probe.no_watchdog_deduction
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-PROBE-UC-001
+    - SG-CNT-PROBE-UC-002
+    - SG-CNT-PROBE-UC-003
+    - SG-CNT-PROBE-UC-004
+    - SG-CNT-PROBE-UC-005
+- id: SG-CNT-PROBE-029
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The library shall leave a run on today''s path when a probe answers no value: no new refusal,
+    exit status, or console line.'
+  verification:
+    method: test
+    deciding: case:harness_pass_plan_test::pass.method_resolution
+    criteria: A probe answering no value leaves the run on its standing path, settling multiplex where
+      no limit stands, with no new refusal or status.
+  relationships:
+    verified_by:
+    - case:harness_pass_plan_test::pass.method_resolution
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-PROBE-UC-001
+    - SG-CNT-PROBE-UC-002
+    - SG-CNT-PROBE-UC-003
+    - SG-CNT-PROBE-UC-004
+    - SG-CNT-PROBE-UC-005
+- id: SG-CNT-PROBE-030
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall keep today's no-value answer for a device whose decoded limit is 1, not
+    applying this rule to a probed value.
+  verification:
+    method: test
+    criteria: The case deducts a watchdog from a decoded limit of one and expects no count value and the
+      none source value.
+    deciding: case:counters_limit_fill_test::probe.decoded_one_keeps_none
+  relationships:
+    verified_by:
+    - case:counters_limit_fill_test::probe.decoded_one_keeps_none
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-PROBE-UC-001
+    - SG-CNT-PROBE-UC-002
+    - SG-CNT-PROBE-UC-003
+    - SG-CNT-PROBE-UC-004
+    - SG-CNT-PROBE-UC-005
+- id: SG-CNT-PROBE-031
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: optional_feature
+  statement: Where a probed count reaches a reader, the library shall present it exactly as a decoded
+    count of the same number.
+  verification:
+    method: test
+    criteria: The case reads the cpu programmable counter field and expects the probed figure to reach
+      the object and the source accessor.
+    deciding: case:counters_limit_source_test::probe.limit_field_and_count
+  relationships:
+    verified_by:
+    - case:counters_limit_source_test::probe.limit_field_and_count
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-PROBE-UC-001
+    - SG-CNT-PROBE-UC-002
+    - SG-CNT-PROBE-UC-003
+    - SG-CNT-PROBE-UC-004
+    - SG-CNT-PROBE-UC-005
+- id: SG-CNT-PROBE-018
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall call no timer function and hold no sleep in its units.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.probe.path_clean
+    criteria: Given the probe source path. scans the path and reports no timer call or sleep line.
+  relationships:
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:rdct_product_cases::product.probe.path_clean
+- id: SG-CNT-PROBE-044
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall place real performance opens only in the group probe tool and the counter
+    probe example.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.probe.path_clean
+    criteria: Given the tracked test and tool files. scans the units for a real open and reports no unit
+      location value outside the skipped PMU unit.
+  relationships:
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:rdct_product_cases::product.probe.path_clean
+- id: SG-CNT-PROBE-001
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall carry the stand-alone group probe program under the 041 specification.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.group_probe.standalone
+    criteria: Given the stand-alone group probe program. confirms that it compiles as C and prints its
+      table or refusal line.
+  relationships:
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:rdct_product_cases::product.group_probe.standalone
+- id: SG-CNT-PROBE-042
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall cover an armv8 device with a scripted limit of six in the seam tests.
+  verification:
+    method: test
+    deciding: case:counters_group_probe_test::probe.one_group_per_size
+    criteria: Given the scripted armv8 device. confirms the group-per-size value six and its case PASS
+      line.
+  relationships:
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:counters_group_probe_test::probe.one_group_per_size
+- id: SG-CNT-PROBE-042.1
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall cover a hybrid core and atom pair with different scripted limits in the seam
+    tests.
+  verification:
+    method: test
+    deciding: case:counters_group_probe_test::probe.both_kernel_shapes
+    criteria: Given the hybrid core and atom pair. confirms both kernel shapes and their case PASS line.
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.both_kernel_shapes
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-042.2
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall cover an oversize open that refuses with an invalid argument in the seam
+    tests.
+  verification:
+    method: test
+    deciding: case:counters_group_probe_test::probe.open_refused_stop
+    criteria: Given the oversize refusing open. confirms the refusal stop value and its case PASS line.
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.open_refused_stop
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-042.3
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall cover an oversize open that answers zero and never runs in the seam tests.
+  verification:
+    method: test
+    deciding: case:counters_group_probe_test::probe.open_result_not_size
+    criteria: Given the oversize zero open. confirms the open result value and its case PASS line.
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.open_result_not_size
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-042.4
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall cover a permission refusal in the seam tests.
+  verification:
+    method: test
+    deciding: case:counters_group_probe_test::probe.gate_refusal_none
+    criteria: Given the scripted permission refusal. confirms the refusal answer value and its case PASS
+      line.
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.gate_refusal_none
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-042.5
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall cover a size-one refusal in the seam tests.
+  verification:
+    method: test
+    deciding: case:counters_group_probe_test::probe.size_one_none
+    criteria: Given the scripted size-one refusal. confirms the size-one answer value and its case PASS
+      line.
+  relationships:
+    verified_by:
+    - case:counters_group_probe_test::probe.size_one_none
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-042.6
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall cover the one-probe-per-device cache in the seam tests.
+  verification:
+    method: test
+    deciding: case:counters_limit_fill_test::probe.one_answer_per_process
+    criteria: Given the repeated device search. confirms the one-answer-per-process value and its case
+      PASS line.
+  relationships:
+    verified_by:
+    - case:counters_limit_fill_test::probe.one_answer_per_process
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-042.7
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall cover the rule that a device the decode answers pays no open in the seam
+    tests.
+  verification:
+    method: test
+    deciding: case:counters_limit_fill_test::probe.decode_pays_no_open
+    criteria: Given the decoded device path. confirms that the decode path pays no open and its case PASS
+      line.
+  relationships:
+    verified_by:
+    - case:counters_limit_fill_test::probe.decode_pays_no_open
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-032
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall print one console line for a probe-sourced limit that names the device,
+    the count, and the probe word.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.probe.console_line
+    criteria: Given the split clause 'The library shall print one console line for a probe-sourced limit
+      that names the device, the count, and the probe word.'. confirms completes and the clause's observable
+      output.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.probe.console_line
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-034
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall load a report older than the current schema version and answer no counterLimits
+    entry instead of a guessed one.
+  verification:
+    method: test
+    deciding: case:harness_json_load_test::json.limit_record_minor
+    criteria: Given a report at the current minor and one stamped at 1.14 with no counterLimits record.
+      confirms the entry fields and the empty answer for the older text.
+  relationships:
+    verified_by:
+    - case:harness_json_load_test::json.limit_record_minor
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-033
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall carry one run-level counterLimits record with one entry per needed device,
+    its name, limit, and source word.
+  verification:
+    method: test
+    deciding: case:harness_json_load_test::json.limit_record_minor
+    criteria: Given the split clause 'The library shall carry one run-level counterLimits record with
+      one entry per needed device, its name, limit, and source word.'. confirms completes and the clause's
+      observable output.
+  relationships:
+    verified_by:
+    - case:harness_json_load_test::json.limit_record_minor
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-033.2
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall list counterLimits in the report schema order and properties and omit it
+    from required.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.report.limit_schema
+    criteria: Given the checked file. confirms the x-order entry, the properties key, the absent required
+      key, and a planted schema that drops the key.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.report.limit_schema
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-033.3
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall carry one schema version in the writer and the schema text.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.report.schema_minor
+    criteria: Given the writer and the schema text. confirms the 1.17 stamp and the schemaVersion property.
+      The 1.14 to 1.15 move is superseded by later minors.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.report.schema_minor
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-035
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall export objectLimitSource as one free function, move the counters archive
+    version with it, and keep the harness archive version unchanged.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.counters.limit_symbol
+    criteria: Given the two archives and the build file. confirms the exported symbol, its absence from
+      the harness archive, and the 22 and 9 archive versions.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.counters.limit_symbol
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-032.2
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print the limit line again in each hunt gathering.
+  verification:
+    method: test
+    deciding: case:harness_hunt_cli_test::probe.line_per_gathering
+    criteria: Given a scripted hunt with a probed limit and two repeats. confirms two lines and the device,
+      count, and probe word.
+  relationships:
+    verified_by:
+    - case:harness_hunt_cli_test::probe.line_per_gathering
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-037
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall add the counter probe example with its expected file.
+  verification:
+    method: test
+    deciding: case:foundation_docs::mainpage.counter_probe_example
+    criteria: Given the split clause 'The library shall add the counter probe example with its expected
+      file.'. confirms completes and the clause's observable output.
+  relationships:
+    verified_by:
+    - case:foundation_docs::mainpage.counter_probe_example
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-037.2
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall register the counter probe example and print one line per core device.
+  verification:
+    method: test
+    deciding: case:foundation_docs::mainpage.counter_probe_fold_absent
+    criteria: Given the test registration and the drift gate. confirms no report_shape fold test for the
+      probe and the drift gate registration.
+  relationships:
+    verified_by:
+    - case:foundation_docs::mainpage.counter_probe_fold_absent
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-038
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The run shall exit zero on a host that refuses every perf_event_open and print no kernel-setting
+    advice.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.probe.example_refusal
+    criteria: Given the counter probe example on a refusing host. confirms completes, no advice term in
+      the output, and a planted advice line.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.probe.example_refusal
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-043.1
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall keep its unit tests free of sleep calls and clock reads used for a verdict.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.tests.no_sleep_verdict
+    criteria: Given the test sources and the gate. confirms the gate completes and PASS line, and rdct_product_cases::product.tests.no_sleep_verdict
+      reports no sleep call and detects a planted sleep.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.tests.no_sleep_verdict
+    - case:time_source_gate::registration.time_source
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-043.2
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall pass its counters suite under taskset on two allowed cpus.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.counters.taskset
+    criteria: Given the counters suite under taskset -c 0,1. confirms the ctest completes and its output.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.counters.taskset
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-043
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall run no unit that sleeps, reads a clock, or names a cpu outside the affinity
+    mask.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.tests.no_sleep_clock_counters
+    criteria: Given counter test source files except clock and overhead. Running product.tests.no_sleep_clock_counters
+      confirms the files for sleep and clock terms and plants a clock_gettime call.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.tests.no_sleep_clock_counters
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-032.1
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall print one console line for a probe-sourced limit that names the device,
+    the count, and the probe word.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.probe.console_line
+    criteria: Given a run whose needed device has a limit from the probe. confirms the single line, the
+      device, the count, the probe word, and no line on a run with no probed limit.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.probe.console_line
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-037.1
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall add the counter probe example with its expected file.
+  verification:
+    method: test
+    deciding: case:foundation_docs::mainpage.counter_probe_example
+    criteria: Given the counter probe example source and expected file. confirms the source file, the
+      expected file, and the example registration.
+  relationships:
+    verified_by:
+    - case:foundation_docs::mainpage.counter_probe_example
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-PROBE-032.3
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep every existing hunt console refusal line byte-identical.
+  verification:
+    method: test
+    deciding: case:harness_hunt_cli_test::cli.list_file_refusals
+    criteria: Given each hunt selection refusal row. confirms status 2 and the exact one-line refusal
+      text from the checked file.
+  relationships:
+    verified_by:
+    - case:harness_hunt_cli_test::cli.list_file_refusals
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from:
+    - SG-CNT-PROBE-032
+    usecases: []
+- id: SG-CNT-PROBE-034.3
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall exclude the read-back answer from the exported benchmark header layout.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.counters.no_layout_accessor
+    criteria: Given a consumer that calls a layout accessor. confirms the build output reports no layout
+      accessor and a planted accessor compiles.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.counters.no_layout_accessor
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from:
+    - SG-CNT-PROBE-034
+    usecases: []

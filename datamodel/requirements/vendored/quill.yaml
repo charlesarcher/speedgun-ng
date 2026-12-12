@@ -1,0 +1,651 @@
+metadata:
+  product: SG
+  category: quill
+  version: 1.0.0
+  last_updated: '2026-12-06'
+requirements:
+- id: SG-VND-QUILL-002
+  tier: microarchitecture
+  area: vendored
+  component: quill
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall fail with a readable diagnostic naming the expected quill version and the
+    mismatch when the submodule revision declares another version.
+  verification:
+    method: test
+    criteria: The submodule pin case reads external/quill and expects commit eb802a37c7d585840324886a3d8648c9c2159952
+      at the tracked revision.
+    deciding: case:vendored_cases::vendored.quill.pin.2
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.quill.pin.2
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-QUILL-UC-001
+    - SG-VND-QUILL-UC-002
+    - SG-VND-QUILL-UC-003
+- id: SG-VND-QUILL-003
+  tier: microarchitecture
+  area: vendored
+  component: quill
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall pin the full three-part quill version, not a major-version-only check.
+  verification:
+    method: test
+    criteria: Given the full three-part quill version not a major-version-only. The check confirms the
+      checked file contains static_assert or an include of quill.
+    deciding: case:vendored_cases::vendored.quill.gate.1
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.quill.gate.1
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-QUILL-UC-001
+    - SG-VND-QUILL-UC-002
+    - SG-VND-QUILL-UC-003
+- id: SG-VND-QUILL-004
+  tier: microarchitecture
+  area: vendored
+  component: quill
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall abort with a message naming the submodule init command when external/quill
+    is empty.
+  verification:
+    method: test
+    criteria: Given a message naming the submodule init command. The check confirms the build names the
+      git submodule update command for an empty vendored tree. The check reports the observed output value
+      for build shall abort message. The check reports the observed output value for the quill vendored
+      rule.
+    deciding: case:vendored_cases::vendored.quill.empty.1
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.quill.empty.1
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-QUILL-UC-001
+    - SG-VND-QUILL-UC-002
+    - SG-VND-QUILL-UC-003
+- id: SG-VND-QUILL-005
+  tier: microarchitecture
+  area: vendored
+  component: quill
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall never consult a system quill through find_package, pkg_check_modules, or
+    any equivalent or fallback path.
+  verification:
+    method: test
+    criteria: Given a system quill. The check confirms the CMake files name no find_package(quill) or
+      pkg_check_modules(quill).
+    deciding: case:vendored_cases::vendored.quill.system.1
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.quill.system.1
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-QUILL-UC-001
+    - SG-VND-QUILL-UC-002
+    - SG-VND-QUILL-UC-003
+- id: SG-VND-QUILL-006
+  tier: microarchitecture
+  area: vendored
+  component: quill
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall keep the vendored quill license file in-tree and ship it with source
+    distributions.
+  verification:
+    method: test
+    criteria: The vendored license file external/quill/LICENSE stands in the source tree and ships with
+      it.
+    deciding: case:vendored_cases::vendored.quill.license.1
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.quill.license.1
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-QUILL-UC-001
+    - SG-VND-QUILL-UC-002
+    - SG-VND-QUILL-UC-003
+- id: SG-VND-QUILL-007
+  tier: microarchitecture
+  area: vendored
+  component: quill
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall document the quill re-pin steps.
+  verification:
+    method: test
+    criteria: Given the quill re-pin steps. The check confirms the checked file carries the quill re-pin
+      section with its checkout command and version bump. The check reports the observed output value
+      for repository shall document quill.
+    deciding: case:vendored_cases::vendored.quill.docs.1
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.quill.docs.1
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-QUILL-UC-001
+    - SG-VND-QUILL-UC-002
+    - SG-VND-QUILL-UC-003
+- id: SG-VND-QUILL-008
+  tier: microarchitecture
+  area: vendored
+  component: quill
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall consume quill through add_subdirectory of the submodule with EXCLUDE_FROM_ALL
+    and an out-of-tree binary directory, linked as a private build-only edge.
+  verification:
+    method: test
+    criteria: Given consume quill. The check confirms the checked file contains static_assert or an include
+      of quill.
+    deciding: case:vendored_cases::vendored.quill.gate.2
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.quill.gate.2
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-QUILL-UC-001
+    - SG-VND-QUILL-UC-002
+    - SG-VND-QUILL-UC-003
+- id: SG-VND-QUILL-009
+  tier: microarchitecture
+  area: vendored
+  component: quill
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall prove interoperation through a test that obtains a speedgun-ng counter value,
+    logs it through quill, and asserts the logged value.
+  verification:
+    method: test
+    criteria: Given a test. The check confirms the checked file carries vendored_archive_merge for quill.
+      The check reports the observed output value for build shall prove interoperation.
+    deciding: case:vendored_cases::vendored.quill.link.1
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.quill.link.1
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-QUILL-UC-001
+    - SG-VND-QUILL-UC-002
+    - SG-VND-QUILL-UC-003
+- id: SG-VND-QUILL-010
+  tier: microarchitecture
+  area: vendored
+  component: quill
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall confirm that exactly one compiler option reaches project targets through
+    quill's interface target and no other option or definition propagates.
+  verification:
+    method: test
+    criteria: Given one compiler option through the quill interface target. The check confirms the checked
+      file carries vendored_archive_merge for quill. The check reports the observed output value for build
+      shall confirm exactly.
+    deciding: case:vendored_cases::vendored.quill.link.2
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.quill.link.2
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-QUILL-UC-001
+    - SG-VND-QUILL-UC-002
+    - SG-VND-QUILL-UC-003
+- id: SG-VND-QUILL-011
+  tier: microarchitecture
+  area: vendored
+  component: quill
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall pre-set no upstream-exclusive or one-translation-unit macro, and keep vendored
+    code outside warning, sanitizer, and coverage instrumentation.
+  verification:
+    method: test
+    criteria: Given no upstream-exclusive. The check confirms github/workflows/ci.yml declares submodules
+      true or recursive. The check reports the observed output value for build shall upstream exclusive.
+    deciding: case:vendored_cases::vendored.quill.ci.1
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.quill.ci.1
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-QUILL-UC-001
+    - SG-VND-QUILL-UC-002
+    - SG-VND-QUILL-UC-003
+- id: SG-VND-QUILL-012
+  tier: microarchitecture
+  area: vendored
+  component: quill
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall mark quill's include directory as a system include directory, suppressing
+    its diagnostics while keeping project diagnostics fully gated.
+  verification:
+    method: test
+    criteria: The purity scan exits zero and reports no project header reached through external/quill.
+    deciding: case:vendored_cases::vendored.quill.purity.1
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.quill.purity.1
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-QUILL-UC-001
+    - SG-VND-QUILL-UC-002
+    - SG-VND-QUILL-UC-003
+- id: SG-VND-QUILL-013
+  tier: microarchitecture
+  area: vendored
+  component: quill
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall not clear warning, sanitizer, or analyzer variables in its own bracket to
+    achieve suppression, relying only on the system include marking.
+  verification:
+    method: test
+    criteria: Given clear warning sanitizer analyzer variables bracket achieve suppression. The check
+      confirms cmake/coverage.cmake carries --no-external or a sanitizer exclusion. The check reports
+      the observed output value for build shall clear warning.
+    deciding: case:vendored_cases::vendored.quill.sanitizer.1
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.quill.sanitizer.1
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-QUILL-UC-001
+    - SG-VND-QUILL-UC-002
+    - SG-VND-QUILL-UC-003
+- id: SG-VND-QUILL-014
+  tier: microarchitecture
+  area: vendored
+  component: quill
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall switch off quill's install and example switches, so neither install path
+    reaches CMAKE_INSTALL_PREFIX or the exported target set.
+  verification:
+    method: test
+    criteria: Given switch off quill's install example switches neither install. The check confirms the
+      quill purity scan exits 0 and finds no project header through external/quill.
+    deciding: case:vendored_cases::vendored.quill.purity.2
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.quill.purity.2
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-QUILL-UC-001
+    - SG-VND-QUILL-UC-002
+    - SG-VND-QUILL-UC-003
+- id: SG-VND-QUILL-015
+  tier: microarchitecture
+  area: vendored
+  component: quill
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall contain every global and directory-scoped build-state mutation the vendored
+    tree performs, preserving build type and gate settings.
+  verification:
+    method: test
+    criteria: Given every global. The check confirms cmake/coverage.cmake carries --no-external or a sanitizer
+      exclusion. The check reports the observed output value for build shall contain every.
+    deciding: case:vendored_cases::vendored.quill.sanitizer.2
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.quill.sanitizer.2
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-QUILL-UC-001
+    - SG-VND-QUILL-UC-002
+    - SG-VND-QUILL-UC-003
+- id: SG-VND-QUILL-016
+  tier: microarchitecture
+  area: vendored
+  component: quill
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall pin the build-system policy on switch declarations before consuming the vendored
+    tree, so its exemptions survive.
+  verification:
+    method: test
+    criteria: Given the build-system policy. The check confirms the checked file contains static_assert
+      or an include of quill.
+    deciding: case:vendored_cases::vendored.quill.gate.3
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.quill.gate.3
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-QUILL-UC-001
+    - SG-VND-QUILL-UC-002
+    - SG-VND-QUILL-UC-003
+- id: SG-VND-QUILL-017
+  tier: microarchitecture
+  area: vendored
+  component: quill
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall define every quill option at its upstream default before consuming the subtree,
+    keeping the project's configuration surface free of foreign entries.
+  verification:
+    method: test
+    criteria: Given every quill option at its upstream default. The check confirms the checked file carries
+      the quill re-pin section with its checkout command and version bump. The check reports the observed
+      output value for build shall define every.
+    deciding: case:vendored_cases::vendored.quill.docs.2
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.quill.docs.2
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-QUILL-UC-001
+    - SG-VND-QUILL-UC-002
+    - SG-VND-QUILL-UC-003
+- id: SG-VND-QUILL-018
+  tier: microarchitecture
+  area: vendored
+  component: quill
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall keep quill headers out of public headers, including them only from source
+    translation units through the internal wrapper.
+  verification:
+    method: test
+    criteria: Given quill headers in public headers. The check confirms the quill purity scan exits 0
+      and finds no project header through external/quill.
+    deciding: case:vendored_cases::vendored.quill.purity.3
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.quill.purity.3
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-QUILL-UC-001
+    - SG-VND-QUILL-UC-002
+    - SG-VND-QUILL-UC-003
+- id: SG-VND-QUILL-019
+  tier: microarchitecture
+  area: vendored
+  component: quill
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall keep the submodule directory pristine by configuring and building the vendored
+    tree out of tree.
+  verification:
+    method: test
+    criteria: Given the submodule directory pristine. The check confirms the checked file contains static_assert
+      or an include of quill.
+    deciding: case:vendored_cases::vendored.quill.gate.4
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.quill.gate.4
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-QUILL-UC-001
+    - SG-VND-QUILL-UC-002
+    - SG-VND-QUILL-UC-003
+- id: SG-VND-QUILL-020
+  tier: microarchitecture
+  area: vendored
+  component: quill
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall link quill on Linux and macOS unconditionally.
+  verification:
+    method: test
+    criteria: Given link quill Linux macOS unconditionally. The check confirms the checked file carries
+      vendored_archive_merge for quill. The check reports the observed output value for build shall quill
+      Linux.
+    deciding: case:vendored_cases::vendored.quill.link.3
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.quill.link.3
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-QUILL-UC-001
+    - SG-VND-QUILL-UC-002
+    - SG-VND-QUILL-UC-003
+- id: SG-VND-QUILL-021
+  tier: microarchitecture
+  area: vendored
+  component: quill
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall install zero quill files, with the installed library's runtime dependency
+    list naming no quill-owned object.
+  verification:
+    method: test
+    criteria: Given install zero quill files installed library's runtime dependency. The check confirms
+      the quill purity scan exits 0 and finds no project header through external/quill.
+    deciding: case:vendored_cases::vendored.quill.purity.4
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.quill.purity.4
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-QUILL-UC-001
+    - SG-VND-QUILL-UC-002
+    - SG-VND-QUILL-UC-003
+- id: SG-VND-QUILL-022
+  tier: microarchitecture
+  area: vendored
+  component: quill
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall install CMake config and target files with zero quill references, and a shared
+    library with no quill link entry.
+  verification:
+    method: test
+    criteria: Given install CMake config target files zero quill references. The check confirms the quill
+      purity scan exits 0 and finds no project header through external/quill.
+    deciding: case:vendored_cases::vendored.quill.purity.5
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.quill.purity.5
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-QUILL-UC-001
+    - SG-VND-QUILL-UC-002
+    - SG-VND-QUILL-UC-003
+- id: SG-VND-QUILL-023
+  tier: microarchitecture
+  area: vendored
+  component: quill
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall export zero quill symbols from the installed shared object, except two stateless
+    thread helpers carrying a written justification.
+  verification:
+    method: test
+    criteria: Given export zero quill symbols installed shared object except. The check confirms the checked
+      file contains static_assert or an include of quill.
+    deciding: case:vendored_cases::vendored.quill.gate.5
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.quill.gate.5
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-QUILL-UC-001
+    - SG-VND-QUILL-UC-002
+    - SG-VND-QUILL-UC-003
+- id: SG-VND-QUILL-024
+  tier: microarchitecture
+  area: vendored
+  component: quill
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall prove quill privacy with a downstream consumer test that configures, builds,
+    and runs against the installed speedgun-ng with quill present.
+  verification:
+    method: test
+    criteria: Given a downstream consumer test. The check confirms the checked file contains static_assert
+      or an include of quill.
+    deciding: case:vendored_cases::vendored.quill.gate.6
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.quill.gate.6
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-QUILL-UC-001
+    - SG-VND-QUILL-UC-002
+    - SG-VND-QUILL-UC-003
+- id: SG-VND-QUILL-025
+  tier: microarchitecture
+  area: vendored
+  component: quill
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall audit exported symbols for quill's namespace encoding and fail on its bundled-formatter
+    encoding, allowing only the listed symbol exceptions.
+  verification:
+    method: test
+    criteria: Given audit exported symbols quill's namespace encoding fail bundled-formatter. The check
+      confirms the build names the git submodule update command for an empty vendored tree. The check
+      reports the observed output value for build shall audit exported.
+    deciding: case:vendored_cases::vendored.quill.empty.2
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.quill.empty.2
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-QUILL-UC-001
+    - SG-VND-QUILL-UC-002
+    - SG-VND-QUILL-UC-003
+- id: SG-VND-QUILL-001
+  tier: microarchitecture
+  area: vendored
+  component: quill
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall carry the quill sources as a git submodule at external/quill, recording
+    the pinned submodule commit.
+  verification:
+    method: test
+    criteria: Given the quill sources. The check confirms git ls-tree HEAD reports the pinned commit for
+      external/quill.
+    deciding: case:vendored_cases::vendored.quill.pin.1
+  relationships:
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-QUILL-UC-001
+    - SG-VND-QUILL-UC-002
+    - SG-VND-QUILL-UC-003
+    verified_by:
+    - case:vendored_cases::vendored.quill.pin.1
+- id: SG-VND-QUILL-012.1
+  tier: microarchitecture
+  area: vendored
+  component: quill
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall mark quill include directories as system include directories.
+  verification:
+    method: test
+    deciding: case:vendored_cases::vendored.quill.system_include.1
+    criteria: Given the checked file and cmake/ files. confirms the quill include directory arrives through
+      INTERFACE_SYSTEM_INCLUDE_DIRECTORIES, so its header diagnostics stay suppressed.
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.quill.system_include.1
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-VND-QUILL-012.2
+  tier: microarchitecture
+  area: vendored
+  component: quill
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep diagnostics from project translation units gated, including the quill
+    gate.
+  verification:
+    method: test
+    deciding: case:vendored_cases::vendored.quill.project_diagnostics.1
+    criteria: Given cmake/variables.cmake and the checked file. confirms global warnings-as-errors is
+      ON and the gate translation unit includes quill.
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.quill.project_diagnostics.1
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []

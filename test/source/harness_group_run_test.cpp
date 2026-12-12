@@ -96,9 +96,12 @@
 #include "detail/gcov_flush.hpp"
 #include "detail/group_shape_fixture.hpp"
 #include "detail/internal.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/barrier.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters.hpp"
+
+static int rdctFailures = 0;
 
 namespace
 {
@@ -413,8 +416,12 @@ auto scenarioOneGroup() -> int
   handle.threads(4).placement("core");
 
   const auto run = runInstance("bmGroupOne", 1);
-  check(run.result.outcome == sg::RunOutcome::MEASURED,
-        "the run of one group holding every context completes (D-9)");
+  {
+    sg::test::RdctCase cGroupsOneGroupRun(
+        "harness_group_run_test", "groups.one_group_run", rdctFailures);
+    check(run.result.outcome == sg::RunOutcome::MEASURED,
+          "the run of one group holding every context completes (D-9)");
+  }
   const std::vector<std::string> expected {"l3-0", "l3-0", "l3-0", "l3-0"};
   if (run.groups != expected) {
     reportGroups(run.groups);
@@ -458,9 +465,13 @@ auto scenarioSingleContext() -> int
   handle.threads(1).placement("core");
 
   const auto run = runInstance("bmGroupSingle", 1);
-  check(run.result.outcome == sg::RunOutcome::MEASURED,
+  {
+    sg::test::RdctCase cGroupsSingleContext(
+        "harness_group_run_test", "groups.single_context", rdctFailures);
+    check(run.result.outcome == sg::RunOutcome::MEASURED,
         "the instance of one context keeps the standing single-context run "
         "(FR-010)");
+  }
   check(run.groups.empty(),
         "the instance of one context discloses no group of its own (FR-010)");
   std::puts("harness_group_run_test single-context: ok");
@@ -478,11 +489,15 @@ auto scenarioUngrouped() -> int
   handle.threads(4);
 
   const auto run = runInstance("bmGroupPlain", 1);
-  check(run.result.outcome == sg::RunOutcome::MEASURED,
+  {
+    sg::test::RdctCase cGroupsUngrouped(
+        "harness_group_run_test", "groups.ungrouped", rdctFailures);
+    check(run.result.outcome == sg::RunOutcome::MEASURED,
         "the ungrouped run completes behind the standing pair of rounds "
          "(FR-004, FR-025)");
-  check(run.groups == std::vector<std::string> {"", "", "", ""},
-        "the run of no partition names no group on any context (FR-004)");
+    check(run.groups == std::vector<std::string> {"", "", "", ""},
+          "the run of no partition names no group on any context (FR-004)");
+  }
   std::puts("harness_group_run_test ungrouped: ok");
   return 0;
 }
@@ -578,11 +593,15 @@ auto scenarioFilePresetPace() -> int
   check(fileRun.result.outcome == sg::RunOutcome::MEASURED,
         "the file run of the shared shape measured its row (FR-003, D-1)");
   const std::vector<int> fourPairsOfTwo {0, 0, 1, 1, 2, 2, 3, 3};
-  check(paceShape(presetRun.groups) == fourPairsOfTwo,
-        "the `core` arm paces the four groups its plan names (D-3)");
-  check(paceShape(fileRun.groups) == fourPairsOfTwo,
-        "the file paces the same four groups of two on the same read "
-        "(FR-002, D-2)");
+  {
+    sg::test::RdctCase cGroupsSourcesAgree(
+        "harness_group_run_test", "groups.sources_agree", rdctFailures);
+    check(paceShape(presetRun.groups) == fourPairsOfTwo,
+          "the `core` arm paces the four groups its plan names (D-3)");
+    check(paceShape(fileRun.groups) == fourPairsOfTwo,
+          "the file paces the same four groups of two on the same read "
+          "(FR-002, D-2)");
+  }
   check(std::ranges::none_of(fileRun.groups,
                              [](const std::string& name)
                              { return name.starts_with("l3-"); }),
@@ -611,11 +630,15 @@ auto scenarioFileRefused() -> int
   const auto run = runInstance("bmGroupFileRefused", 1, kRefusedPath);
   check(run.result.outcome == sg::RunOutcome::FAILED,
         "the run whose file no longer answers the grammar ends failed");
-  check(run.result.reason.contains(kRefusedPath)
+  {
+    sg::test::RdctCase cGroupsLayoutRefusal(
+        "harness_group_run_test", "groups.layout_refusal", rdctFailures);
+    check(run.result.reason.contains(kRefusedPath)
             && run.result.reason.contains("two entries"),
         "the failed run carries the reader's line naming the file and the "
         "slot: "
         + run.result.reason);
+  }
   check(bodyReturns.load(std::memory_order_acquire) == 0,
         "the file the run cannot read starts no body of its attempt");
   check(run.groups.empty(),
@@ -720,9 +743,13 @@ auto scenarioSetupFailure() -> int
         "the failure names the reason the setup half threw (FR-026)");
   check(failingSetupHalves.load(std::memory_order_acquire) == 1,
         "the setup half of the pair runs once for the attempt (D-7)");
-  check(bodyReturns.load(std::memory_order_acquire) == 0,
+  {
+    sg::test::RdctCase cGroupsSetupFailure(
+        "harness_group_run_test", "groups.setup_failure", rdctFailures);
+    check(bodyReturns.load(std::memory_order_acquire) == 0,
         "no body of a failed setup reaches the measured work of its group "
         "(FR-026, D-7)");
+  }
   check(teardownHalves.load(std::memory_order_acquire) == 0,
         "a failed setup leaves the attempt no second half of the pair "
         "(FR-026, D-7)");
@@ -804,9 +831,13 @@ auto readStrandedLedger(const std::string& self) -> void
   if (waitpid(pid, &status, 0) < 0) {
     fail("cannot wait for the stranded child");
   }
-  check(WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT,
+  {
+    sg::test::RdctCase cGroupsStranded(
+        "harness_group_run_test", "groups.stranded", rdctFailures);
+    check(WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT,
         "the undispatched member ends the child at the contract before any "
         "group round is waited on (FR-027)");
+  }
 
   std::ifstream file(path);
   std::stringstream buffer;
@@ -874,23 +905,33 @@ auto main(const int argc, char** argv) -> int
   // runs in a re-exec of this binary; a failed check exits there and shows
   // here.
   const std::string self = argc > 0 ? argv[0] : "harness_group_run_test";
-  for (const auto& scenario : {"core-four-groups",
-                               "node-two-nodes",
-                               "one-group",
-                               "l3-single-groups",
-                               "single-context",
-                               "ungrouped",
-                               "file-four-groups",
-                               "file-defaults",
-                               "file-preset-pace",
-                               "file-refused",
-                               "setup-failure",
-                               "teardown-order"})
   {
-    const int status =
-        std::system(("\"" + self + "\" " + scenario + " 2>/dev/null").c_str());
-    check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
-          "the scripted scenario passes");
+    sg::test::RdctCase cTopologyGroupRounds(
+        "harness_group_run_test", "topology.group_rounds", rdctFailures);
+    sg::test::RdctCase cTopologyGroupRoundRules(
+        "harness_group_run_test", "topology.group_round_rules", rdctFailures);
+    sg::test::RdctCase cTopologyGroupSynthetic(
+        "harness_group_run_test", "topology.group_synthetic", rdctFailures);
+    sg::test::RdctCase cTopologyGroupReadBefore(
+        "harness_group_run_test", "topology.group_read_before", rdctFailures);
+    for (const auto& scenario : {"core-four-groups",
+                                 "node-two-nodes",
+                                 "one-group",
+                                 "l3-single-groups",
+                                 "single-context",
+                                 "ungrouped",
+                                 "file-four-groups",
+                                 "file-defaults",
+                                 "file-preset-pace",
+                                 "file-refused",
+                                 "setup-failure",
+                                 "teardown-order"})
+    {
+      const int status = std::system(
+          ("\"" + self + "\" " + scenario + " 2>/dev/null").c_str());
+      check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
+            "the scripted scenario passes");
+    }
   }
 
   readStrandedLedger(self);

@@ -59,6 +59,7 @@
 #include "detail/host_record.hpp"
 #include "detail/internal.hpp"
 #include "detail/json_fixture.hpp"
+#include "detail/rdct_case.hpp"
 
 namespace
 {
@@ -789,6 +790,10 @@ auto scenarioOneWrite() -> void
             == std::vector<std::string> {"GenuineIntel-6-C6-2.json"},
         "the root holds one record named by the key with the suffix (FR-003, "
         "FR-009)");
+  check(entriesUnder(tree)
+            == std::vector<std::string> {"docs", "external"},
+        "the run writes no record beside the output root it was handed "
+        "(FR-011)");
   const auto lines = linesOf(run.out);
   check(lines.size() == 1, "one write prints one line (FR-005)");
   const auto names = !lines.empty()
@@ -1675,14 +1680,22 @@ auto main(int argc, char** argv) -> int
     return 1;
   }
 
-  const int blockStatus = runChild(argv[0], "machineBlock");
-  check(WIFEXITED(blockStatus) && WEXITSTATUS(blockStatus) == 0,
-        "the machine-block scenario ended clean (FR-012, FR-013, FR-014, "
-        "FR-032)");
+  {
+    sg::test::RdctCase cMachineBlock(
+        "harness_host_record_test", "record.machine_block", sg::test::failures);
+    const int blockStatus = runChild(argv[0], "machineBlock");
+    check(WIFEXITED(blockStatus) && WEXITSTATUS(blockStatus) == 0,
+          "the machine-block scenario ended clean (FR-012, FR-013, FR-014, "
+          "FR-032)");
+  }
 
-  const int memoryStatus = runChild(argv[0], "noMemory");
-  check(WIFEXITED(memoryStatus) && WEXITSTATUS(memoryStatus) == 0,
-        "the unreadable-memory scenario ended clean (FR-013)");
+  {
+    sg::test::RdctCase cNodeBlock(
+        "harness_host_record_test", "record.node_block", sg::test::failures);
+    const int memoryStatus = runChild(argv[0], "noMemory");
+    check(WIFEXITED(memoryStatus) && WEXITSTATUS(memoryStatus) == 0,
+          "the unreadable-memory scenario ended clean (FR-013)");
+  }
 
   // FR-011, SC-004: the standing record that answers no bytes, read under a
   // ceiling on this process's descriptors (`childStandingCeiling`).
@@ -1690,25 +1703,79 @@ auto main(int argc, char** argv) -> int
   check(WIFEXITED(ceilingStatus) && WEXITSTATUS(ceilingStatus) == 0,
         "the standing record no read reaches ended clean (FR-011, SC-004)");
 
-  scenarioKeyOrder();
-  scenarioRepeatBytes();
+  {
+    sg::test::RdctCase cKeyOrder(
+        "harness_host_record_test", "record.key_order", sg::test::failures);
+    scenarioKeyOrder();
+  }
+  {
+    sg::test::RdctCase cOnePerType(
+        "harness_host_record_test", "record.one_per_type", sg::test::failures);
+    scenarioRepeatBytes();
+  }
   scenarioPlainEnd();
-  scenarioSizeCap();
-  scenarioOneWrite();
-  scenarioRefresh();
-  scenarioEvidenceRows();
-  scenarioUsageArms();
-  scenarioIdentityRefusals();
-  scenarioDefaultOutRoot();
-  scenarioMissingCatalog();
+  {
+    sg::test::RdctCase cSizeCap(
+        "harness_host_record_test", "record.size_cap", sg::test::failures);
+    scenarioSizeCap();
+  }
+  {
+    sg::test::RdctCase cRoots(
+        "harness_host_record_test", "record.roots", sg::test::failures);
+    scenarioOneWrite();
+  }
+  {
+    sg::test::RdctCase cRefresh(
+        "harness_host_record_test", "record.refresh", sg::test::failures);
+    scenarioRefresh();
+  }
+  {
+    sg::test::RdctCase cEvidence(
+        "harness_host_record_test", "record.evidence", sg::test::failures);
+    scenarioEvidenceRows();
+  }
+  {
+    sg::test::RdctCase cUsage(
+        "harness_host_record_test", "record.usage", sg::test::failures);
+    scenarioUsageArms();
+  }
+  {
+    sg::test::RdctCase cIdentityRefusal("harness_host_record_test",
+                                        "record.identity_refusal",
+                                        sg::test::failures);
+    scenarioIdentityRefusals();
+  }
+  {
+    sg::test::RdctCase cDefaultRoot(
+        "harness_host_record_test", "record.default_root", sg::test::failures);
+    scenarioDefaultOutRoot();
+  }
+  {
+    sg::test::RdctCase cMissingCatalog("harness_host_record_test",
+                                       "record.missing_catalog",
+                                       sg::test::failures);
+    scenarioMissingCatalog();
+  }
   scenarioUnreadableMapfile();
   scenarioOutRootStandsAFile();
   scenarioRecordNameStandsADirectory();
-  scenarioNullFields();
+  {
+    sg::test::RdctCase cNullSpelling(
+        "harness_host_record_test", "record.null_spelling", sg::test::failures);
+    scenarioNullFields();
+  }
   scenarioUnwrittenRecord();
   scenarioInvalidStandingRecord();
-  scenarioWriteRefusals();
-  scenarioHostFactsReads();
+  {
+    sg::test::RdctCase cWriteRefusal(
+        "harness_host_record_test", "record.write_refusal", sg::test::failures);
+    scenarioWriteRefusals();
+  }
+  {
+    sg::test::RdctCase cHostFacts(
+        "harness_host_record_test", "record.host_facts", sg::test::failures);
+    scenarioHostFactsReads();
+  }
 
   std::printf(sg::test::failures == 0 ? "ok\n" : "%d checks failed\n",
               sg::test::failures);

@@ -1,0 +1,19 @@
+@startuml
+!include ../../puml_lib/styles/style.puml
+' Source: source/simulation/marker.cpp
+title simulation flow
+participant "simulationStart" as START ' Code: include/speedgun-ng/simulation.hpp
+participant "kSimulationStartTag" as TAG ' Code: include/speedgun-ng/simulation.hpp
+participant "static_assert" as ASSERT ' Code: source/simulation/marker.cpp
+participant "asm movl" as MOVE ' Code: source/simulation/marker.cpp
+participant "asm .byte" as BYTE ' Code: source/simulation/marker.cpp
+participant "simulation_mark_shape.sh" as GATE ' Code: test/simulation_mark_shape.sh
+participant "simulation_test" as TEST ' Code: test/source/simulation_test.cpp
+TAG -> ASSERT : the 32-bit tag range
+ASSERT -> START : compile the marker body
+START -> MOVE : load the immediate into ebx
+MOVE -> BYTE : emit the prefixed nop
+BYTE -> GATE : match the eight-byte window
+GATE -> TEST : disassemble the marker unit
+TEST -> START : call and check every register
+@enduml

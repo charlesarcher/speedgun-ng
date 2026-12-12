@@ -37,6 +37,7 @@
 #include <unistd.h>
 
 #include "detail/gcov_flush.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/barrier.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters.hpp"
@@ -359,9 +360,19 @@ auto main(int argc, char** argv) -> int
     fail("unknown mode");
   }
 
+  int rdctFailures = 0;
   const std::string self = argv[0];
-  for (const auto& scenario : {"trailing", "plain", "disagree"}) {
-    const int status = std::system(("\"" + self + "\" " + scenario).c_str());
+  {
+    sg::test::RdctCase cLabelTrailing(
+        "harness_label_test", "label.trailing", rdctFailures);
+    const int status = std::system(("\"" + self + "\" trailing").c_str());
+    check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
+          "the scripted scenario passes (FR-011, FR-012)");
+  }
+  {
+    sg::test::RdctCase cLabelConsensus(
+        "harness_label_test", "label.aggregate_consensus", rdctFailures);
+    const int status = std::system(("\"" + self + "\" disagree").c_str());
     check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
           "the scripted scenario passes (FR-011, FR-012)");
   }

@@ -1,0 +1,22 @@
+@startuml
+!include ../../puml_lib/styles/style.puml
+' Source: source/counters/plan.cpp
+title counters flow
+participant "System::enumerate" as SYS ' Code: source/counters/system.cpp
+participant "ProviderIface::open" as OPEN ' Code: include/speedgun-ng/counters_provider.hpp
+participant "WindowReader::readPoints" as READ ' Code: include/speedgun-ng/counters_provider.hpp
+participant "PointSink::put" as PUT ' Code: include/speedgun-ng/counters_provider.hpp
+participant "RecorderHandle::sample" as SAMPLE ' Code: include/speedgun-ng/counters_measurement.hpp
+participant "Scope::start" as START ' Code: source/counters/plan.cpp
+participant "Scope::finish" as FINISH ' Code: source/counters/plan.cpp
+participant "Expression::metric" as METRIC ' Code: include/speedgun-ng/counters_measurement.hpp
+SYS -> OPEN : leaves selected by the plan
+OPEN -> READ : one window for the counter set
+START -> SAMPLE : point zero
+SAMPLE -> READ : read the open window
+READ -> PUT : one value per leaf
+FINISH -> SAMPLE : point one
+SAMPLE -> READ : read the closed window
+READ -> PUT : one value per leaf
+PUT -> METRIC : fold point zero and point one
+@enduml

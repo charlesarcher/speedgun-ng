@@ -1,0 +1,28 @@
+rationale:
+- id: DR-COUNTERS-001
+  title: Two-point recording over one provider window
+  rationale: A measured expression reads both ends of one provider window. The scope opens the window once, samples point zero and point one, and folds the two points through the expression tree. We rejected reopening the provider for each sample and folding raw text records. One window keeps the counter set constant across the interval, so a metric divides values the same provider enumerated. The fake provider can replay a script without a device, and the recorder keeps a fixed column stride.
+  enforced_by:
+    requirements:
+    - SG-CNT-COLLECTION-001
+    - SG-CNT-COLLECTION-001.1
+    - SG-CNT-COLLECTION-001.2
+    - SG-CNT-COLLECTION-001.3
+    - SG-CNT-COLLECTION-001.4
+    - SG-CNT-COLLECTION-001.5
+    - SG-CNT-COLLECTION-001.6
+    - SG-CNT-COLLECTION-002
+    - SG-CNT-COLLECTION-002.1
+    - SG-CNT-COLLECTION-002.2
+    - SG-CNT-COLLECTION-002.3
+    - SG-CNT-COLLECTION-003
+    - SG-CNT-COLLECTION-004
+    - SG-CNT-COLLECTION-004.1
+    - SG-CNT-COLLECTION-005
+    - SG-CNT-COLLECTION-006
+    - SG-CNT-COLLECTION-007
+    - SG-CNT-COLLECTION-008
+    - SG-CNT-COLLECTION-009
+    - SG-CNT-COLLECTION-009.1
+  citations:
+  - datamodel/requirements/

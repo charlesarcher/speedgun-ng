@@ -23,6 +23,7 @@
 
 #include <unistd.h>
 
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters.hpp"
 
@@ -188,6 +189,7 @@ SG_BENCHMARK(bmWork);
 
 auto main() -> int
 {
+  int rdctFailures = 0;
   // The scripted leaf must register before the system opens (FR-009), so
   // it joins the process before the first run.
   scriptedProvider();
@@ -197,8 +199,12 @@ auto main() -> int
   const std::string report = captureRun(
       {"--filter", "^bmWork$", "--iterations=20", "--repetitions=5"});
   const std::vector<std::string> rows = linesOf(report, "bmWork");
-  check(rows.size() == 6,
-        "five repetitions print five rows and one aggregate row (FR-035)");
+  {
+    sg::test::RdctCase cStatsRowShape(
+        "harness_statistics_test", "stats.row_shape", rdctFailures);
+    check(rows.size() == 6,
+          "five repetitions print five rows and one aggregate row (FR-035)");
+  }
 
   std::vector<double> times;
   for (std::size_t row = 0; row + 1 < rows.size(); ++row) {
@@ -213,25 +219,33 @@ auto main() -> int
   std::vector<double> sorted = times;
   std::sort(sorted.begin(), sorted.end());
 
-  check(closeTo(doubleFieldOf(aggregate, "mean="), mean),
-        "the aggregate mean equals the rows (FR-027)");
-  check(closeTo(doubleFieldOf(aggregate, "median="), medianOf(times)),
-        "the aggregate median equals the rows (FR-027)");
-  check(closeTo(doubleFieldOf(aggregate, "sd="), stdDev),
-        "the aggregate uses the sample form with the n-1 denominator (R-05)");
-  check(closeTo(doubleFieldOf(aggregate, "cv="), stdDev / mean),
-        "the coefficient of variation is the standard deviation over the mean "
-        "(R-05)");
-  check(closeTo(doubleFieldOf(aggregate, "min="), sorted.front())
-            && closeTo(doubleFieldOf(aggregate, "max="), sorted.back()),
-        "the aggregate min and max equal the rows (FR-027)");
-  check(countFieldOf(aggregate, " n=") == 5,
-        "the aggregate counts the five measured repetitions (FR-027)");
-  check(doubleFieldOf(aggregate, "sd=") > 0.0,
-        "the fixture rows vary, so the sample form is exercised (SC-003)");
-  check(aggregate.find("p50=") == std::string::npos
-            && aggregate.find("percentile") == std::string::npos,
-        "the percentile form stays out (FR-028)");
+  {
+    sg::test::RdctCase cStatsSixFields(
+        "harness_statistics_test", "stats.six_fields", rdctFailures);
+    check(closeTo(doubleFieldOf(aggregate, "mean="), mean),
+          "the aggregate mean equals the rows (FR-027)");
+    check(closeTo(doubleFieldOf(aggregate, "median="), medianOf(times)),
+          "the aggregate median equals the rows (FR-027)");
+    check(closeTo(doubleFieldOf(aggregate, "sd="), stdDev),
+          "the aggregate uses the sample form with the n-1 denominator (R-05)");
+    check(closeTo(doubleFieldOf(aggregate, "cv="), stdDev / mean),
+          "the coefficient of variation is the standard deviation over the "
+          "mean " "(R-05)");
+    check(closeTo(doubleFieldOf(aggregate, "min="), sorted.front())
+              && closeTo(doubleFieldOf(aggregate, "max="), sorted.back()),
+          "the aggregate min and max equal the rows (FR-027)");
+    check(countFieldOf(aggregate, " n=") == 5,
+          "the aggregate counts the five measured repetitions (FR-027)");
+    check(doubleFieldOf(aggregate, "sd=") > 0.0,
+          "the fixture rows vary, so the sample form is exercised (SC-003)");
+  }
+  {
+    sg::test::RdctCase cStatsNoPercentile(
+        "harness_statistics_test", "stats.no_percentile", rdctFailures);
+    check(aggregate.find("p50=") == std::string::npos
+              && aggregate.find("percentile") == std::string::npos,
+          "the percentile form stays out (FR-028)");
+  }
 
   // FR-025: a repetition whose run carries a gap contributes no sample to
   // the aggregate of the affected quantity. The scripted gap sits on the
@@ -255,19 +269,27 @@ auto main() -> int
         "the aggregate rows carry the metric aggregate too (FR-035)");
   const std::string& timeAggregate = gappedRows[5];
   const std::string& metricAggregate = gappedRows[6];
-  check(countFieldOf(timeAggregate, " n=") == 4,
+  {
+    sg::test::RdctCase cStatsGapDropped(
+        "harness_statistics_test", "stats.gap_dropped", rdctFailures);
+    check(countFieldOf(timeAggregate, " n=") == 4,
         "the gapped window gaps the primary fold, so the time aggregate "
         "drops that repetition (FR-025, research D-13)");
-  check(metricAggregate.find("gapobj/gnum") != std::string::npos
-            && countFieldOf(metricAggregate, " n=") == 4,
-        "the gapped repetition contributes no sample (FR-025)");
+    check(metricAggregate.find("gapobj/gnum") != std::string::npos
+              && countFieldOf(metricAggregate, " n=") == 4,
+          "the gapped repetition contributes no sample (FR-025)");
+  }
   std::size_t gapRows = 0;
   for (const auto& row : gappedRows) {
     if (row.find("gap=1") != std::string::npos) {
       ++gapRows;
     }
   }
-  check(gapRows == 1, "one repetition reports the gap (FR-025)");
+  {
+    sg::test::RdctCase cStatsGapReported(
+        "harness_statistics_test", "stats.gap_reported", rdctFailures);
+    check(gapRows == 1, "one repetition reports the gap (FR-025)");
+  }
 
   std::puts("harness_statistics_test: ok");
   return 0;

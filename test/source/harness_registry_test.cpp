@@ -21,6 +21,7 @@
 
 #include <unistd.h>
 
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters.hpp"
 
@@ -141,6 +142,7 @@ SG_BENCHMARK(bmRegistered);
 
 auto main(const int argc, char** argv) -> int
 {
+  int rdctFailures = 0;
   if (argc > 1 && std::string(argv[1]) == "setter-after-run") {
     violatingHandle = sg::registerBenchmark(&bmViolating, "bmViolating");
     std::vector<std::string> arguments = {
@@ -160,13 +162,39 @@ auto main(const int argc, char** argv) -> int
   // The run uses the real clock provider the entry point registers: the
   // growth rule of FR-016 has to see a decision time that follows the
   // iteration count, which a scripted constant step never does.
+  const std::string dupErrPath = "harness_registry_dup_err.txt";
+  const int savedErr = dup(STDERR_FILENO);
+  FILE* const redirected = std::freopen(dupErrPath.c_str(), "w", stderr);
+  check(redirected != nullptr, "the standard error stream is redirected");
   const auto duplicate = sg::registerBenchmark(&bmRegistered, "bmRegistered");
-  check(duplicate.name().empty(),
-        "a repeated name returns a handle that names nothing (FR-002)");
+  std::fflush(stderr);
+  if (savedErr >= 0) {
+    dup2(savedErr, STDERR_FILENO);
+    close(savedErr);
+  }
+  {
+    sg::test::RdctCase cRegistryDuplicateRefused(
+        "harness_registry_test", "registry.duplicate_refused", rdctFailures);
+    check(duplicate.name().empty(),
+          "a repeated name returns a handle that names nothing (FR-002)");
+    std::ifstream dupErrFile(dupErrPath);
+    std::stringstream dupErrBuffer;
+    dupErrBuffer << dupErrFile.rdbuf();
+    const std::string dupErr = dupErrBuffer.str();
+    check(dupErr.find("registered twice") != std::string::npos,
+          "the duplicate prints its report on standard error (FR-002)");
+    check(dupErr.find("the rest of the suite still runs") != std::string::npos,
+          "the duplicate report states that the suite still runs (FR-002)");
+  }
+  std::remove(dupErrPath.c_str());
 
   auto fixedHandle = sg::registerBenchmark(&bmFixed, "bmFixed");
-  check(fixedHandle.name() == "bmFixed",
-        "the runtime registration names itself");
+  {
+    sg::test::RdctCase cRegistryRuntimeName(
+        "harness_registry_test", "registry.runtime_name", rdctFailures);
+    check(fixedHandle.name() == "bmFixed",
+          "the runtime registration names itself");
+  }
   fixedHandle.iterations(5).minTime(1'000'000);
 
   auto boundedHandle = sg::registerBenchmark(&bmBounded, "bmBounded");
@@ -198,10 +226,18 @@ auto main(const int argc, char** argv) -> int
   }
   const std::string listed =
       captureRun(static_cast<int>(list.size()), list.data());
-  check(lineOf(listed, "bmRegistered").size() > 0,
-        "SG_BENCHMARK registered before main (FR-001)");
-  check(countLines(listed, "bmRegistered") == 1,
-        "the duplicate name kept one registration (FR-002)");
+  {
+    sg::test::RdctCase cRegistryMacroListed(
+        "harness_registry_test", "registry.macro_listed", rdctFailures);
+    check(lineOf(listed, "bmRegistered").size() > 0,
+          "SG_BENCHMARK registered before main (FR-001)");
+  }
+  {
+    sg::test::RdctCase cRegistryOneRegistration(
+        "harness_registry_test", "registry.one_registration", rdctFailures);
+    check(countLines(listed, "bmRegistered") == 1,
+          "the duplicate name kept one registration (FR-002)");
+  }
 
   std::vector<std::string> runArguments = {"--filter", "bmFixed"};
   std::vector<char*> run;
@@ -213,8 +249,12 @@ auto main(const int argc, char** argv) -> int
       captureRun(static_cast<int>(run.size()), run.data());
 
   // FR-013: the handle's fixed iteration count skips calibration.
-  check(countFieldOf(lineOf(report, "bmFixed"), "iterations=") == 5,
-        "the handle's iterations option reached the run (FR-013)");
+  {
+    sg::test::RdctCase cRegistryFixedIterations(
+        "harness_registry_test", "registry.fixed_iterations", rdctFailures);
+    check(countFieldOf(lineOf(report, "bmFixed"), "iterations=") == 5,
+          "the handle's iterations option reached the run (FR-013)");
+  }
 
   // FR-010 and FR-016: an unreachable minimum-time target grows the count
   // and stops at the run bound.

@@ -42,6 +42,7 @@
 #include "detail/jitter_probe.hpp"
 #include "detail/noise_tracer.hpp"
 #include "detail/options.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters_fake.hpp"
 #include "speedgun-ng/counters_system.hpp"
@@ -2436,50 +2437,78 @@ auto main() -> int
   // rows that run benchmarks name no figure of their own, so the quiet
   // series serves them all.
   scriptedProvider();
-  theDefaultOptionsCarryNoTracer();
-  theDefaultRecordCarriesNoTracer();
-  theEngineWordSettlesTheCarrier();
-  theEngineWordHwlatSettlesTheCarrier();
-  theCpusKeySettlesTheTracerCpus();
-  theSecondCpusKeyStandsTheRepeatedKeyRefusal();
-  theBareOptionTakesTheMissingArgumentPath();
-  theEngineWordOutsideTheTwoRefuses();
-  theEngineWordOutsideTheThreeNamesTheThree();
-  theCpusTokenOutsideTheListRulesRefuses();
-  theCpuOutsideTheAffinityMaskRefuses();
-  theCpuOutsideTheOnlineSetRefuses();
-  theCpuStandingTwiceRefuses();
-  theRepeatedKeyRefuses();
-  theOptionFileFaultNamesThePathTheLineAndTheToken();
-  theSetupWritesTheEngineTheMaskAndTheStart();
-  theMaskRenderTakesTheWidthTheStandingTextCarried();
-  theFiguresFoldThePeriodLinesOfEachCpuBuffer();
-  theTimerlatLinesCountTheTwoContexts();
-  theMixedBufferAnswersTheSumsOfItsParsedLines();
-  theZeroCounterColumnStandsAFilledZero();
-  theCpuWithNoParsedLineStandsEveryFigureAbsent(0);
-  theCpuWithNoParsedLineStandsEveryFigureAbsent(1);
-  theCpuWithNoParsedLineStandsEveryFigureAbsent(2);
-  theCpuWithNoParsedLineStandsEveryFigureAbsent(3);
-  theCpuWithNoParsedLineStandsEveryFigureAbsent(4);
-  thePeriodShapeRows();
-  theActivationShapeRows();
-  theLegendAndPlantedHashLinesStandNoLine();
-  theParserArmRows();
+  {
+    sg::test::RdctCase cDefaults(
+        "harness_noise_test", "noise.defaults", failures);
+    theDefaultOptionsCarryNoTracer();
+    theDefaultRecordCarriesNoTracer();
+  }
+  {
+    sg::test::RdctCase cGrammar(
+        "harness_noise_test", "noise.grammar", failures);
+    theEngineWordSettlesTheCarrier();
+    theEngineWordHwlatSettlesTheCarrier();
+    theCpusKeySettlesTheTracerCpus();
+    theSecondCpusKeyStandsTheRepeatedKeyRefusal();
+    theBareOptionTakesTheMissingArgumentPath();
+    theEngineWordOutsideTheTwoRefuses();
+    theEngineWordOutsideTheThreeNamesTheThree();
+    theCpusTokenOutsideTheListRulesRefuses();
+    theCpuOutsideTheAffinityMaskRefuses();
+    theCpuOutsideTheOnlineSetRefuses();
+    theCpuStandingTwiceRefuses();
+    theRepeatedKeyRefuses();
+    theOptionFileFaultNamesThePathTheLineAndTheToken();
+  }
+  {
+    sg::test::RdctCase cTracefsSetup(
+        "harness_noise_test", "noise.tracefs_setup", failures);
+    theSetupWritesTheEngineTheMaskAndTheStart();
+    theMaskRenderTakesTheWidthTheStandingTextCarried();
+  }
+  {
+    sg::test::RdctCase cFigures(
+        "harness_noise_test", "noise.figures", failures);
+    theFiguresFoldThePeriodLinesOfEachCpuBuffer();
+    theTimerlatLinesCountTheTwoContexts();
+  }
+  {
+    sg::test::RdctCase cParsedForms(
+        "harness_noise_test", "noise.parsed_forms", failures);
+    theMixedBufferAnswersTheSumsOfItsParsedLines();
+    theZeroCounterColumnStandsAFilledZero();
+    theCpuWithNoParsedLineStandsEveryFigureAbsent(0);
+    theCpuWithNoParsedLineStandsEveryFigureAbsent(1);
+    theCpuWithNoParsedLineStandsEveryFigureAbsent(2);
+    theCpuWithNoParsedLineStandsEveryFigureAbsent(3);
+    theCpuWithNoParsedLineStandsEveryFigureAbsent(4);
+    thePeriodShapeRows();
+    theActivationShapeRows();
+    theLegendAndPlantedHashLinesStandNoLine();
+    theParserArmRows();
+  }
   theSessionArmRows();
   theEmptyAffinityListLoadsTheEntry();
-  theMissingTracingRootAnswersTheEmptySession();
-  theUnwritableTracerWordAnswersTheEmptySession();
-  theFailedEngineWriteAnswersTheEmptySession();
-  theDeniedSetupWritesAnswerTheEmptySession(0);
-  theDeniedSetupWritesAnswerTheEmptySession(1);
-  theMidSetupFailureWritesBackTheWordAndTheMask(0);
-  theMidSetupFailureWritesBackTheWordAndTheMask(1);
-  theLimitedSetupWritesAnswerTheEmptySession(0);
-  theLimitedSetupWritesAnswerTheEmptySession(1);
-  theCommandLineSettlesOverTheOptionFile();
-  theFileSecondLineStandsOverItsFirst();
-  theOptionFileSettlesOverTheSuiteCall();
+  {
+    sg::test::RdctCase cAbsentSession(
+        "harness_noise_test", "noise.absent_session", failures);
+    theMissingTracingRootAnswersTheEmptySession();
+    theUnwritableTracerWordAnswersTheEmptySession();
+    theFailedEngineWriteAnswersTheEmptySession();
+    theDeniedSetupWritesAnswerTheEmptySession(0);
+    theDeniedSetupWritesAnswerTheEmptySession(1);
+    theMidSetupFailureWritesBackTheWordAndTheMask(0);
+    theMidSetupFailureWritesBackTheWordAndTheMask(1);
+    theLimitedSetupWritesAnswerTheEmptySession(0);
+    theLimitedSetupWritesAnswerTheEmptySession(1);
+  }
+  {
+    sg::test::RdctCase cSourceOrder(
+        "harness_noise_test", "noise.source_order", failures);
+    theCommandLineSettlesOverTheOptionFile();
+    theFileSecondLineStandsOverItsFirst();
+    theOptionFileSettlesOverTheSuiteCall();
+  }
   // The integration rows (T020 to T022) run in this process over the
   // injected layout, installed here before the first read of it: the
   // layout read caches once per process, so the rows share the one
@@ -2506,15 +2535,31 @@ auto main() -> int
     check(!candidates.empty() && !planned.empty(),
           "the injected layout resolves the planned cpus and the "
           "candidates (R-09)");
-    theWindowLifecycleRows(planned, candidates);
-    theTracerCpuRows(planned, candidates);
-    theWholeRunRows();
+    {
+      sg::test::RdctCase cWindow(
+          "harness_noise_test", "noise.window", failures);
+      theWindowLifecycleRows(planned, candidates);
+    }
+    {
+      sg::test::RdctCase cCpuRules(
+          "harness_noise_test", "noise.cpu_rules", failures);
+      theTracerCpuRows(planned, candidates);
+    }
+    {
+      sg::test::RdctCase cNotAvailable(
+          "harness_noise_test", "noise.not_available", failures);
+      theWholeRunRows();
+    }
   } else {
     std::printf("the noise integration rows: SKIPPED (the mask holds "
                 "fewer than four cpus)\n");
   }
-  theMissingWindowRefusalRows();
-  theHwlatValueWithoutAPrecheckWindowRefuses();
+  {
+    sg::test::RdctCase cWindowRefusal(
+        "harness_noise_test", "noise.window_refusal", failures);
+    theMissingWindowRefusalRows();
+    theHwlatValueWithoutAPrecheckWindowRefuses();
+  }
   std::printf(failures == 0 ? "ok\n" : "%d checks failed\n", failures);
   return failures == 0 ? 0 : 1;
 }

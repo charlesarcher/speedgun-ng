@@ -1,0 +1,17 @@
+metadata:
+  product: speedgun-ng
+  category: process-fixture
+  version: "1"
+  last_updated: "2026-12-09"
+requirements:
+- id: SG-FND-CONTRACTS-001
+  tier: microarchitecture
+  area: foundation
+  component: contracts
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall keep its public contract.
+  verification:
+    method: test
+    criteria: The fixture EARS requirement exists.
+    deciding: case:fixture_test::contract

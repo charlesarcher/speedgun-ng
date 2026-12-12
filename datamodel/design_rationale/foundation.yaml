@@ -1,0 +1,32 @@
+rationale:
+- id: DR-FOUNDATION-001
+  title: Contract response and pinned vendored gates
+  rationale: Foundation contracts fail through one response guard and one observer instead of a return code at each call site, and each vendored library enters from a pinned source tree with its own gate. We rejected exceptions and unbounded upstream updates. The guard keeps a violation visible on every build, the observer lets tests capture the record, and a pin with a version gate keeps a reader's behavior tied to the revision this tree vendors.
+  enforced_by:
+    requirements:
+    - SG-BLK-FND-001
+    - SG-BLK-VND-001
+    - SG-PROG-FND-001
+    - SG-PROG-VND-001
+    - SG-FND-CONTRACTS-001
+    - SG-FND-CONTRACTS-002
+    - SG-FND-CONTRACTS-003
+    - SG-FND-CONTRACTS-004
+    - SG-FND-CONTRACTS-005
+    - SG-FND-CONTRACTS-006
+    - SG-FND-CONTRACTS-007
+    - SG-FND-CONTRACTS-008
+    - SG-FND-CONTRACTS-008.1
+    - SG-FND-CONTRACTS-008.2
+    - SG-FND-CONTRACTS-009
+    - SG-FND-CONTRACTS-009.1
+    - SG-FND-CONTRACTS-009.2
+    - SG-FND-CONTRACTS-010
+    - SG-FND-CONTRACTS-010.1
+    - SG-FND-CONTRACTS-011
+    - SG-FND-CONTRACTS-012
+    - SG-FND-CONTRACTS-013
+    - SG-FND-CONTRACTS-014
+    - SG-FND-CONTRACTS-014.1
+  citations:
+  - datamodel/requirements/

@@ -1,0 +1,410 @@
+metadata:
+  ownership: forge-core
+  domain: main_page
+  version: 1.0.0
+  last_updated: '2026-12-06'
+usecases:
+- id: SG-DOC-MAINPAGE-UC-001
+  name: Write and run a first benchmark from the page
+  scope: docs.main_page
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 018-docs-main-page feature is available.
+  - The developer has the repository source.
+  trigger: A C++ developer opens the repository page on a Linux host.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A C++ developer opens the repository page on a Linux host.
+  - step: 2
+    actor: developer
+    action: They know Google Benchmark.
+  - step: 3
+    actor: developer
+    action: They have not read a spec, the constitution, or the CI setup.
+  - step: 4
+    actor: developer
+    action: They read the quick start, copy the first benchmark program, build it
+      with the commands on the page, and run it.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** the printed report, **When** the reader compares it with the sample
+      output on the page, **Then** the columns match and only the numbers differ,
+      because the page marks the sample as one host.'
+    failure:
+    - The Write and run a first benchmark from the page operation fails with an error
+      status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-DOC-MAINPAGE-001
+    - SG-DOC-MAINPAGE-002
+    - SG-DOC-MAINPAGE-003
+    - SG-DOC-MAINPAGE-004
+    - SG-DOC-MAINPAGE-005
+    - SG-DOC-MAINPAGE-006
+    - SG-DOC-MAINPAGE-007
+    - SG-DOC-MAINPAGE-008
+    - SG-DOC-MAINPAGE-009
+    - SG-DOC-MAINPAGE-010
+    - SG-DOC-MAINPAGE-011
+    - SG-DOC-MAINPAGE-012
+    - SG-DOC-MAINPAGE-013
+    - SG-DOC-MAINPAGE-014
+    - SG-DOC-MAINPAGE-015
+    - SG-DOC-MAINPAGE-016
+    - SG-DOC-MAINPAGE-017
+    - SG-DOC-MAINPAGE-018
+    - SG-DOC-MAINPAGE-019
+    - SG-DOC-MAINPAGE-020
+    - SG-DOC-MAINPAGE-021
+    - SG-DOC-MAINPAGE-022
+    - SG-DOC-MAINPAGE-023
+    - SG-DOC-MAINPAGE-024
+    - SG-DOC-MAINPAGE-025
+    - SG-DOC-MAINPAGE-026
+    - SG-DOC-MAINPAGE-027
+    - SG-DOC-MAINPAGE-028
+    - SG-DOC-MAINPAGE-029
+    - SG-DOC-MAINPAGE-030
+    - SG-DOC-MAINPAGE-031
+    - SG-DOC-MAINPAGE-032
+    - SG-DOC-MAINPAGE-033
+    - SG-DOC-MAINPAGE-034
+    - SG-DOC-MAINPAGE-035
+    - SG-DOC-MAINPAGE-036
+    - SG-DOC-MAINPAGE-037
+    - SG-DOC-MAINPAGE-038
+    - SG-DOC-MAINPAGE-039
+    - SG-DOC-MAINPAGE-040
+- id: SG-DOC-MAINPAGE-UC-002
+  name: Learn what the library does in one screen
+  scope: docs.main_page
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 018-docs-main-page feature is available.
+  - The developer has the repository source.
+  trigger: A reader who is deciding whether to adopt the library reads the first screen.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A reader who is deciding whether to adopt the library reads the first
+      screen.
+  - step: 2
+    actor: developer
+    action: They can say what speedgun does, what platform it supports, and what makes
+      its numbers different from a hand-rolled timer loop.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: A page that teaches a feature the reader never looks for
+      still has to say what the product is.'
+  - step: 4
+    actor: developer
+    action: The opening carries that, and it costs one screen.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** the same screen, **When** the reader answers what else the library
+      reports, **Then** the answer names hardware counter metrics that attach to a
+      benchmark.'
+    failure:
+    - The Learn what the library does in one screen operation fails with an error
+      status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-DOC-MAINPAGE-001
+    - SG-DOC-MAINPAGE-002
+    - SG-DOC-MAINPAGE-003
+    - SG-DOC-MAINPAGE-004
+    - SG-DOC-MAINPAGE-005
+    - SG-DOC-MAINPAGE-006
+    - SG-DOC-MAINPAGE-007
+    - SG-DOC-MAINPAGE-008
+    - SG-DOC-MAINPAGE-009
+    - SG-DOC-MAINPAGE-010
+    - SG-DOC-MAINPAGE-011
+    - SG-DOC-MAINPAGE-012
+    - SG-DOC-MAINPAGE-013
+    - SG-DOC-MAINPAGE-014
+    - SG-DOC-MAINPAGE-015
+    - SG-DOC-MAINPAGE-016
+    - SG-DOC-MAINPAGE-017
+    - SG-DOC-MAINPAGE-018
+    - SG-DOC-MAINPAGE-019
+    - SG-DOC-MAINPAGE-020
+    - SG-DOC-MAINPAGE-021
+    - SG-DOC-MAINPAGE-022
+    - SG-DOC-MAINPAGE-023
+    - SG-DOC-MAINPAGE-024
+    - SG-DOC-MAINPAGE-025
+    - SG-DOC-MAINPAGE-026
+    - SG-DOC-MAINPAGE-027
+    - SG-DOC-MAINPAGE-028
+    - SG-DOC-MAINPAGE-029
+    - SG-DOC-MAINPAGE-030
+    - SG-DOC-MAINPAGE-031
+    - SG-DOC-MAINPAGE-032
+    - SG-DOC-MAINPAGE-033
+    - SG-DOC-MAINPAGE-034
+    - SG-DOC-MAINPAGE-035
+    - SG-DOC-MAINPAGE-036
+    - SG-DOC-MAINPAGE-037
+    - SG-DOC-MAINPAGE-038
+    - SG-DOC-MAINPAGE-039
+    - SG-DOC-MAINPAGE-040
+- id: SG-DOC-MAINPAGE-UC-003
+  name: Find one feature and copy a snippet that builds
+  scope: docs.main_page
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 018-docs-main-page feature is available.
+  - The developer has the repository source.
+  trigger: A developer who already runs benchmarks needs the pause guard, the argument
+    family, or the manual time call.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A developer who already runs benchmarks needs the pause guard, the argument
+      family, or the manual time call.
+  - step: 2
+    actor: developer
+    action: They open the section for that feature, read one purpose sentence, copy
+      the snippet into their own benchmark file, and compile.
+  - step: 3
+    actor: developer
+    action: The section tells them what the resulting report row shows.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: This is the repeat use of the page.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a section that describes a report, **When** the reader runs the snippet,
+      **Then** what prints matches the result sentence in shape: same columns, same
+      aggregate lines.'
+    failure:
+    - The Find one feature and copy a snippet that builds operation fails with an
+      error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-DOC-MAINPAGE-001
+    - SG-DOC-MAINPAGE-002
+    - SG-DOC-MAINPAGE-003
+    - SG-DOC-MAINPAGE-004
+    - SG-DOC-MAINPAGE-005
+    - SG-DOC-MAINPAGE-006
+    - SG-DOC-MAINPAGE-007
+    - SG-DOC-MAINPAGE-008
+    - SG-DOC-MAINPAGE-009
+    - SG-DOC-MAINPAGE-010
+    - SG-DOC-MAINPAGE-011
+    - SG-DOC-MAINPAGE-012
+    - SG-DOC-MAINPAGE-013
+    - SG-DOC-MAINPAGE-014
+    - SG-DOC-MAINPAGE-015
+    - SG-DOC-MAINPAGE-016
+    - SG-DOC-MAINPAGE-017
+    - SG-DOC-MAINPAGE-018
+    - SG-DOC-MAINPAGE-019
+    - SG-DOC-MAINPAGE-020
+    - SG-DOC-MAINPAGE-021
+    - SG-DOC-MAINPAGE-022
+    - SG-DOC-MAINPAGE-023
+    - SG-DOC-MAINPAGE-024
+    - SG-DOC-MAINPAGE-025
+    - SG-DOC-MAINPAGE-026
+    - SG-DOC-MAINPAGE-027
+    - SG-DOC-MAINPAGE-028
+    - SG-DOC-MAINPAGE-029
+    - SG-DOC-MAINPAGE-030
+    - SG-DOC-MAINPAGE-031
+    - SG-DOC-MAINPAGE-032
+    - SG-DOC-MAINPAGE-033
+    - SG-DOC-MAINPAGE-034
+    - SG-DOC-MAINPAGE-035
+    - SG-DOC-MAINPAGE-036
+    - SG-DOC-MAINPAGE-037
+    - SG-DOC-MAINPAGE-038
+    - SG-DOC-MAINPAGE-039
+    - SG-DOC-MAINPAGE-040
+- id: SG-DOC-MAINPAGE-UC-004
+  name: Recover the maintainer facts on the build page
+  scope: docs.main_page
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 018-docs-main-page feature is available.
+  - The developer has the repository source.
+  trigger: A maintainer re-pins a vendored dependency or reproduces a gate locally.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A maintainer re-pins a vendored dependency or reproduces a gate locally.
+  - step: 2
+    actor: developer
+    action: The main page no longer holds that material.
+  - step: 3
+    actor: developer
+    action: One link reachable from the main page leads to a page that holds every
+      fact the old main page held, in the same detail.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: The rewrite moves real content.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** the new page, **When** the documentation build runs, **Then** the
+      page appears in the documentation index, and the prose gate scans it.'
+    failure:
+    - The Recover the maintainer facts on the build page operation fails with an error
+      status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-DOC-MAINPAGE-001
+    - SG-DOC-MAINPAGE-002
+    - SG-DOC-MAINPAGE-003
+    - SG-DOC-MAINPAGE-004
+    - SG-DOC-MAINPAGE-005
+    - SG-DOC-MAINPAGE-006
+    - SG-DOC-MAINPAGE-007
+    - SG-DOC-MAINPAGE-008
+    - SG-DOC-MAINPAGE-009
+    - SG-DOC-MAINPAGE-010
+    - SG-DOC-MAINPAGE-011
+    - SG-DOC-MAINPAGE-012
+    - SG-DOC-MAINPAGE-013
+    - SG-DOC-MAINPAGE-014
+    - SG-DOC-MAINPAGE-015
+    - SG-DOC-MAINPAGE-016
+    - SG-DOC-MAINPAGE-017
+    - SG-DOC-MAINPAGE-018
+    - SG-DOC-MAINPAGE-019
+    - SG-DOC-MAINPAGE-020
+    - SG-DOC-MAINPAGE-021
+    - SG-DOC-MAINPAGE-022
+    - SG-DOC-MAINPAGE-023
+    - SG-DOC-MAINPAGE-024
+    - SG-DOC-MAINPAGE-025
+    - SG-DOC-MAINPAGE-026
+    - SG-DOC-MAINPAGE-027
+    - SG-DOC-MAINPAGE-028
+    - SG-DOC-MAINPAGE-029
+    - SG-DOC-MAINPAGE-030
+    - SG-DOC-MAINPAGE-031
+    - SG-DOC-MAINPAGE-032
+    - SG-DOC-MAINPAGE-033
+    - SG-DOC-MAINPAGE-034
+    - SG-DOC-MAINPAGE-035
+    - SG-DOC-MAINPAGE-036
+    - SG-DOC-MAINPAGE-037
+    - SG-DOC-MAINPAGE-038
+    - SG-DOC-MAINPAGE-039
+    - SG-DOC-MAINPAGE-040
+- id: SG-DOC-MAINPAGE-UC-005
+  name: Docs ship with the feature
+  scope: docs.main_page
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 018-docs-main-page feature is available.
+  - The developer has the repository source.
+  trigger: A contributor writes the spec for a later feature.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A contributor writes the spec for a later feature.
+  - step: 2
+    actor: developer
+    action: The constitution rule makes the main-page section part of that spec, and
+      the compile gate makes a stale block impossible to merge.
+  - step: 3
+    actor: developer
+    action: The contributor changes a main-page block without touching its source
+      region, and the test suite fails with the file, the region, and the differing
+      lines.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: Nothing in the feature depends on it.'
+  extensions: []
+  postconditions:
+    success:
+    - The gate that reads the main page needs source text only, so it runs in a tree
+      with `BUILD_EXAMPLES` off; the compile half needs the example targets and runs
+      where the tree is on.
+    failure:
+    - The Docs ship with the feature operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-DOC-MAINPAGE-001
+    - SG-DOC-MAINPAGE-002
+    - SG-DOC-MAINPAGE-003
+    - SG-DOC-MAINPAGE-004
+    - SG-DOC-MAINPAGE-005
+    - SG-DOC-MAINPAGE-006
+    - SG-DOC-MAINPAGE-007
+    - SG-DOC-MAINPAGE-008
+    - SG-DOC-MAINPAGE-009
+    - SG-DOC-MAINPAGE-010
+    - SG-DOC-MAINPAGE-011
+    - SG-DOC-MAINPAGE-012
+    - SG-DOC-MAINPAGE-013
+    - SG-DOC-MAINPAGE-014
+    - SG-DOC-MAINPAGE-015
+    - SG-DOC-MAINPAGE-016
+    - SG-DOC-MAINPAGE-017
+    - SG-DOC-MAINPAGE-018
+    - SG-DOC-MAINPAGE-019
+    - SG-DOC-MAINPAGE-020
+    - SG-DOC-MAINPAGE-021
+    - SG-DOC-MAINPAGE-022
+    - SG-DOC-MAINPAGE-023
+    - SG-DOC-MAINPAGE-024
+    - SG-DOC-MAINPAGE-025
+    - SG-DOC-MAINPAGE-026
+    - SG-DOC-MAINPAGE-027
+    - SG-DOC-MAINPAGE-028
+    - SG-DOC-MAINPAGE-029
+    - SG-DOC-MAINPAGE-030
+    - SG-DOC-MAINPAGE-031
+    - SG-DOC-MAINPAGE-032
+    - SG-DOC-MAINPAGE-033
+    - SG-DOC-MAINPAGE-034
+    - SG-DOC-MAINPAGE-035
+    - SG-DOC-MAINPAGE-036
+    - SG-DOC-MAINPAGE-037
+    - SG-DOC-MAINPAGE-038
+    - SG-DOC-MAINPAGE-039
+    - SG-DOC-MAINPAGE-040

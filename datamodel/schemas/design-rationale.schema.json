@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Design rationale file",
+  "type": "object",
+  "required": [
+    "rationale"
+  ],
+  "properties": {
+    "rationale": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "rationale",
+          "enforced_by"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "rationale": {
+            "type": "string"
+          },
+          "enforced_by": {
+            "type": "object",
+            "required": [
+              "requirements"
+            ]
+          },
+          "citations": {
+            "type": "array"
+          }
+        }
+      }
+    }
+  }
+}

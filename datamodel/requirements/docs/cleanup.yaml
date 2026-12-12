@@ -1,0 +1,369 @@
+metadata:
+  product: SG
+  category: cleanup
+  version: 1.0.0
+  last_updated: '2026-12-06'
+requirements:
+- id: SG-DOC-CLEANUP-001
+  tier: microarchitecture
+  area: docs
+  component: cleanup
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall track no file under `harness_host_record_roots/`.
+  verification:
+    method: script_gate
+    criteria: The git file list names no path under harness_host_record_roots when the tree is listed.
+    deciding: case:foundation_docs::cleanup.no_host_record_roots
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-CLEANUP-UC-001
+    - SG-DOC-CLEANUP-UC-002
+    - SG-DOC-CLEANUP-UC-003
+    verified_by:
+    - case:foundation_docs::cleanup.no_host_record_roots
+- id: SG-DOC-CLEANUP-002
+  tier: microarchitecture
+  area: docs
+  component: cleanup
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall track no host-record schema, stdout, or stderr capture file at its root.
+  verification:
+    method: script_gate
+    criteria: A root listing shows none of the three host-record scratch file names in the tracked set.
+    deciding: case:foundation_docs::cleanup.no_root_capture_files
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-CLEANUP-UC-001
+    - SG-DOC-CLEANUP-UC-002
+    - SG-DOC-CLEANUP-UC-003
+    verified_by:
+    - case:foundation_docs::cleanup.no_root_capture_files
+- id: SG-DOC-CLEANUP-003
+  tier: microarchitecture
+  area: docs
+  component: cleanup
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall make the host-record suites write their scratch captures into the working
+    directory and leave them untracked.
+  verification:
+    method: script_gate
+    criteria: The gitignore rule matches a pid-suffixed host-record scratch directory and its files.
+    deciding: case:foundation_docs::cleanup.gitignore_scratch
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-CLEANUP-UC-001
+    - SG-DOC-CLEANUP-UC-002
+    - SG-DOC-CLEANUP-UC-003
+    verified_by:
+    - case:foundation_docs::cleanup.gitignore_scratch
+- id: SG-DOC-CLEANUP-004
+  tier: microarchitecture
+  area: docs
+  component: cleanup
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall track no gitkeep placeholder file whose directory holds other files.
+  verification:
+    method: script_gate
+    criteria: A walk of the tracked directories finds a .gitkeep only in a directory with no other file.
+    deciding: case:foundation_docs::cleanup.no_populated_gitkeep
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-CLEANUP-UC-001
+    - SG-DOC-CLEANUP-UC-002
+    - SG-DOC-CLEANUP-UC-003
+    verified_by:
+    - case:foundation_docs::cleanup.no_populated_gitkeep
+- id: SG-DOC-CLEANUP-005
+  tier: microarchitecture
+  area: docs
+  component: cleanup
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall name every cmake file under cmake/ in lower_case_with_underscores.
+  verification:
+    method: script_gate
+    criteria: A listing of cmake shows every .cmake file name matching the lower-case underscore pattern.
+    deciding: case:foundation_docs::cleanup.cmake_lowercase
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-CLEANUP-UC-001
+    - SG-DOC-CLEANUP-UC-002
+    - SG-DOC-CLEANUP-UC-003
+    verified_by:
+    - case:foundation_docs::cleanup.cmake_lowercase
+- id: SG-DOC-CLEANUP-006
+  tier: microarchitecture
+  area: docs
+  component: cleanup
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall carry the new path in every live file that references a renamed module.
+  verification:
+    method: script_gate
+    criteria: A search of live files finds no EmbedPmuEvents, ImportAutotoolsSubmodule, or other old module
+      name.
+    deciding: case:foundation_docs::cleanup.no_old_module_path
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-CLEANUP-UC-001
+    - SG-DOC-CLEANUP-UC-002
+    - SG-DOC-CLEANUP-UC-003
+    verified_by:
+    - case:foundation_docs::cleanup.no_old_module_path
+- id: SG-DOC-CLEANUP-007
+  tier: microarchitecture
+  area: docs
+  component: cleanup
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall carry no edits in the merged specification tree after a rename.
+  verification:
+    method: script_gate
+    criteria: Given the merged specification tree after a rename. The check confirms the gate reads the
+      feature record and finds EmbedPmuEvents.cmake.
+    deciding: case:foundation_docs::cleanup.merged_spec_citation
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-CLEANUP-UC-001
+    - SG-DOC-CLEANUP-UC-002
+    - SG-DOC-CLEANUP-UC-003
+    verified_by:
+    - case:foundation_docs::cleanup.merged_spec_citation
+- id: SG-DOC-CLEANUP-008
+  tier: microarchitecture
+  area: docs
+  component: cleanup
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall not contain the speedgun-ng public umbrella header.
+  verification:
+    method: script_gate
+    criteria: Given the speedgun-ng public umbrella header. The check confirms the gate finds no file
+      at the checked file.
+    deciding: case:foundation_docs::cleanup.no_skeleton_header
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-CLEANUP-UC-001
+    - SG-DOC-CLEANUP-UC-002
+    - SG-DOC-CLEANUP-UC-003
+    verified_by:
+    - case:foundation_docs::cleanup.no_skeleton_header
+- id: SG-DOC-CLEANUP-009
+  tier: microarchitecture
+  area: docs
+  component: cleanup
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall not contain the source/speedgun-ng translation unit.
+  verification:
+    method: script_gate
+    criteria: A search of CMakeLists.txt shows no the checked file entry, and the file is absent.
+    deciding: case:foundation_docs::cleanup.no_skeleton_source
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-CLEANUP-UC-001
+    - SG-DOC-CLEANUP-UC-002
+    - SG-DOC-CLEANUP-UC-003
+    verified_by:
+    - case:foundation_docs::cleanup.no_skeleton_source
+- id: SG-DOC-CLEANUP-010
+  tier: microarchitecture
+  area: docs
+  component: cleanup
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall not contain the test/source/speedgun-ng_test file.
+  verification:
+    method: script_gate
+    criteria: The test registration holds no speedgun-ng_test entry, and the test source file is absent.
+    deciding: case:foundation_docs::cleanup.no_skeleton_test
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-CLEANUP-UC-001
+    - SG-DOC-CLEANUP-UC-002
+    - SG-DOC-CLEANUP-UC-003
+    verified_by:
+    - case:foundation_docs::cleanup.no_skeleton_test
+- id: SG-DOC-CLEANUP-011
+  tier: microarchitecture
+  area: docs
+  component: cleanup
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall carry no umbrella-header section in the identifier rename map page.
+  verification:
+    method: script_gate
+    criteria: The rename map page holds no the checked file heading, and the DBC tool files hold no citation.
+    deciding: case:foundation_docs::cleanup.rename_map_clean
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-CLEANUP-UC-001
+    - SG-DOC-CLEANUP-UC-002
+    - SG-DOC-CLEANUP-UC-003
+    verified_by:
+    - case:foundation_docs::cleanup.rename_map_clean
+- id: SG-DOC-CLEANUP-012
+  tier: microarchitecture
+  area: docs
+  component: cleanup
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall move the counters archive SOVERSION from 8 to 9.
+  verification:
+    method: script_gate
+    criteria: CMakeLists.txt prints project version 0.36.0 and a counters SOVERSION value of 9.
+    deciding: case:foundation_docs::cleanup.version_and_soversion
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-CLEANUP-UC-001
+    - SG-DOC-CLEANUP-UC-002
+    - SG-DOC-CLEANUP-UC-003
+    verified_by:
+    - case:foundation_docs::cleanup.version_and_soversion
+- id: SG-DOC-CLEANUP-013
+  tier: microarchitecture
+  area: docs
+  component: cleanup
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall change no exported class, function, alias, enumerator, or layout beyond removing
+    the ExportedClass skeleton.
+  verification:
+    method: script_gate
+    criteria: Given no exported class function alias enumerator. The check confirms the scan of include
+      and source finds no exported symbol named ExportedClass. The check reports the observed output value
+      for build shall change exported.
+    deciding: case:foundation_docs::cleanup.no_exported_class
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-CLEANUP-UC-001
+    - SG-DOC-CLEANUP-UC-002
+    - SG-DOC-CLEANUP-UC-003
+    verified_by:
+    - case:foundation_docs::cleanup.no_exported_class
+- id: SG-DOC-CLEANUP-014
+  tier: microarchitecture
+  area: docs
+  component: cleanup
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall reference each renamed module by its new path in every tracked live
+    file.
+  verification:
+    method: script_gate
+    criteria: A tracked live file search finds only new module paths and no old path.
+    deciding: case:foundation_docs::cleanup.no_old_module_path
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-CLEANUP-UC-001
+    - SG-DOC-CLEANUP-UC-002
+    - SG-DOC-CLEANUP-UC-003
+    verified_by:
+    - case:foundation_docs::cleanup.no_old_module_path
+- id: SG-DOC-CLEANUP-015
+  tier: microarchitecture
+  area: docs
+  component: cleanup
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall pass every machine gate on the branch.
+  verification:
+    method: script_gate
+    criteria: The drift gate exits 0 with no finding over README and the docs pages.
+    deciding: case:foundation_docs::cleanup.drift_clean
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-CLEANUP-UC-001
+    - SG-DOC-CLEANUP-UC-002
+    - SG-DOC-CLEANUP-UC-003
+    verified_by:
+    - case:foundation_docs::cleanup.drift_clean
+- id: SG-DOC-CLEANUP-016
+  tier: microarchitecture
+  area: docs
+  component: cleanup
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall keep the consumer test free of the umbrella header include or ExportedClass
+    construction.
+  verification:
+    method: script_gate
+    criteria: Given the consumer test free of the umbrella header. The check confirms the consumer program
+      calls speedgunMain and holds no the checked file include or ExportedClass construction. The check
+      reports the observed output value for repository shall consumer umbrella.
+    deciding: case:foundation_docs::cleanup.consumer_clean
+  relationships:
+    satisfies:
+    - SG-BLK-DOC-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-DOC-CLEANUP-UC-001
+    - SG-DOC-CLEANUP-UC-002
+    - SG-DOC-CLEANUP-UC-003
+    verified_by:
+    - case:foundation_docs::cleanup.consumer_clean

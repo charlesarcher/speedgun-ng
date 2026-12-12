@@ -1,0 +1,130 @@
+metadata:
+  product: SG
+  category: architecture
+  version: 1.0.0
+  last_updated: '2026-12-06'
+requirements:
+- id: SG-PROG-FND-001
+  tier: architecture
+  type: functional
+  ears_pattern: ubiquitous
+  statement: The library shall expose platform, math, and DBC services through headers a consumer
+    links without the harness.
+  verification:
+    method: script_gate
+    criteria: The compile probe exits zero for a translation unit that includes only
+      the contract header.
+    deciding: case:rdct_program_gate::architecture_foundation_standalone
+  relationships:
+    satisfies:
+    - SG-PROG-PROD-001
+    verified_by:
+    - case:rdct_program_gate::architecture_foundation_standalone
+  area: program
+  component: architecture
+- id: SG-PROG-VND-001
+  tier: architecture
+  type: functional
+  ears_pattern: ubiquitous
+  statement: The build shall compile every vendored library from a pinned source tree without network
+    access.
+  verification:
+    method: script_gate
+    criteria: Each vendored directory under external holds a build file and no fetch
+      declaration names it.
+    deciding: case:rdct_program_gate::architecture_vendored_sources
+  relationships:
+    satisfies:
+    - SG-PROG-PROD-001
+    verified_by:
+    - case:rdct_program_gate::architecture_vendored_sources
+  area: program
+  component: architecture
+- id: SG-PROG-CNT-001
+  tier: architecture
+  type: functional
+  ears_pattern: ubiquitous
+  statement: The library shall resolve a device limit through one seam that tests drive without a
+    device.
+  verification:
+    method: script_gate
+    criteria: The limit source test file holds no real device call and is registered
+      with ctest.
+    deciding: case:rdct_program_gate::architecture_counters_seam
+  relationships:
+    satisfies:
+    - SG-PROG-PROD-001
+    verified_by:
+    - case:rdct_program_gate::architecture_counters_seam
+  area: program
+  component: architecture
+- id: SG-PROG-HARN-001
+  tier: architecture
+  type: functional
+  ears_pattern: ubiquitous
+  statement: The harness shall run a benchmark through one execution seam that tests drive without a
+    device.
+  verification:
+    method: script_gate
+    criteria: The public execution header compiles in a translation unit that names
+      no hardware counter file.
+    deciding: case:rdct_program_gate::architecture_harness_seam
+  relationships:
+    satisfies:
+    - SG-PROG-PROD-001
+    verified_by:
+    - case:rdct_program_gate::architecture_harness_seam
+  area: program
+  component: architecture
+- id: SG-PROG-HUNT-001
+  tier: architecture
+  type: functional
+  ears_pattern: ubiquitous
+  statement: The probe shall rank candidates through one seam that tests drive without a device.
+  verification:
+    method: script_gate
+    criteria: The public hunt header compiles in a translation unit that names no
+      hardware counter file.
+    deciding: case:rdct_program_gate::architecture_hunter_seam
+  relationships:
+    satisfies:
+    - SG-PROG-PROD-001
+    verified_by:
+    - case:rdct_program_gate::architecture_hunter_seam
+  area: program
+  component: architecture
+- id: SG-PROG-DOC-001
+  tier: architecture
+  type: functional
+  ears_pattern: ubiquitous
+  statement: The build shall build every documentation page from checked-in sources without network
+    access.
+  verification:
+    method: script_gate
+    criteria: The docs build target reads the Doxyfile input and the Markdown files
+      under docs/pages.
+    deciding: case:rdct_program_gate::architecture_docs_sources
+  relationships:
+    satisfies:
+    - SG-PROG-PROD-001
+    verified_by:
+    - case:rdct_program_gate::architecture_docs_sources
+  area: program
+  component: architecture
+- id: SG-PROG-RDCT-001
+  tier: architecture
+  type: functional
+  ears_pattern: ubiquitous
+  statement: The gate shall validate every requirement through the checked-in store.
+  verification:
+    method: script_gate
+    criteria: The validator reports a schema error for a record file placed under
+      the store root.
+    deciding: case:rdct_program_gate::architecture_rdct_gate
+  relationships:
+    satisfies:
+    - SG-PROG-PROD-001
+    verified_by:
+    - case:rdct_program_gate::architecture_rdct_gate
+  area: program
+  component: architecture

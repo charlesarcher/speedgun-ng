@@ -13,6 +13,30 @@ distribution families the CI jobs cover: Ubuntu for the main jobs and Rocky
 Linux for the container job. macOS and Windows are unsupported, and no build
 is offered for either. A future specification may add a platform.
 
+
+## Python toolchain
+
+The registry, documentation, and gate tools are Python. They are needed
+when developer mode, tests, docs, or the RDCT gate are on. A library-only
+configure sets `speedgun-ng_DEVELOPER_MODE=OFF` and needs no Python
+interpreter. `pyproject.toml` names `requires-python`, PyYAML, and
+jsonschema; `uv.lock` pins the resolution. Run `uv sync --locked` once to
+create `.venv` and install the dependencies and the dev tools. Every Python
+command in developer mode runs from that environment:
+
+```sh
+uv sync --locked
+.venv/bin/python tools/pmu_events/update_pmu_events.py --check
+```
+
+CMake resolves `RDCT_PYTHON` from the cache first and from
+`${CMAKE_SOURCE_DIR}/.venv/bin/python` second. A missing environment stops
+configure with "run uv sync" in developer mode. CI installs uv, runs
+`uv sync --locked`, and uses the venv interpreter in every job that runs
+Python. The `library-only` job poisons `python`, `python3`, `uv`, and `pip`
+on `PATH` and configures, builds, and installs with no Python. A system
+interpreter or system Python package is not a dependency.
+
 ## Counter and tracer rights
 
 The first run needs no rights: the `machine/` clock leaves count no hardware
@@ -245,7 +269,7 @@ of `CMakeLists.txt` fails configuration when the gate constant and the
 recorded ref disagree, and
 
 ```sh
-python3 tools/pmu_events/update_pmu_events.py --check
+.venv/bin/python tools/pmu_events/update_pmu_events.py --check
 ```
 
 verifies every file's sha256 against `RECORD` and the gate constant
@@ -254,7 +278,7 @@ runs `--check` in the test job; the check never touches the network.
 To re-pin:
 
 ```sh
-python3 tools/pmu_events/update_pmu_events.py --to <kernel-ref>
+.venv/bin/python tools/pmu_events/update_pmu_events.py --to <kernel-ref>
 ```
 
 The tool fetches the snapshot from kernel.org cgit, with the GitHub
@@ -324,7 +348,7 @@ cmake -P cmake/prose_lint.cmake
 Direct and build-target equivalents:
 
 ```sh
-python3 tools/prose/prose_gate.py --check all
+.venv/bin/python tools/prose/prose_gate.py --check all
 cmake --build build/dev -t prose-lint
 cmake --build build/dev -t prose-lint-fixtures
 ```
@@ -342,7 +366,7 @@ the option rows against the command-line table, and the substance list the
 main page must stay free of:
 
 ```sh
-python3 tools/docs/example_drift.py .
+.venv/bin/python tools/docs/example_drift.py .
 ```
 
 `report_shape` runs a built quick start binary and compares its printed
@@ -350,7 +374,7 @@ report with the sample block on the page by shape, so a number difference
 passes and a renamed or missing column fails:
 
 ```sh
-python3 tools/docs/report_shape.py --binary build/example/first_benchmark \
+.venv/bin/python tools/docs/report_shape.py --binary build/example/first_benchmark \
   --readme README.md
 ```
 

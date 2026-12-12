@@ -1,0 +1,12 @@
+metadata:
+  product: SG
+  category: test
+  version: 1.0.0
+  last_updated: '2026-12-08'
+usecases:
+- id: SG-TEST-ALPHA-UC-001
+  name: Test use case
+  main_flow:
+  - step: 1
+    actor: developer
+    action: "**Why this priority**: it is the feature."

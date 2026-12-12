@@ -1,0 +1,24 @@
+@startuml
+!include ../../puml_lib/styles/style.puml
+' Source: include/speedgun-ng/hunt.hpp
+title hunter block
+class HuntOptions ' Code: include/speedgun-ng/hunt.hpp
+class EventCatalog ' Code: include/speedgun-ng/hunt.hpp
+class HuntSampleState ' Code: include/speedgun-ng/hunt.hpp
+class HuntStage ' Code: include/speedgun-ng/hunt.hpp
+class HuntPlan ' Code: include/speedgun-ng/hunt.hpp
+class HuntSample ' Code: include/speedgun-ng/hunt.hpp
+class EntryHunt ' Code: include/speedgun-ng/hunt.hpp
+class RunHunt ' Code: include/speedgun-ng/hunt.hpp
+class RankedEvent ' Code: include/speedgun-ng/hunt.hpp
+class HuntRank ' Code: include/speedgun-ng/hunt.hpp
+HuntOptions --> EventCatalog : bound the event set
+EventCatalog --> HuntPlan : split families into stages
+HuntPlan --> HuntStage : order the stages
+HuntStage --> HuntSampleState : carry the sampled window
+HuntSampleState --> HuntSample : record one event
+HuntSample --> RankedEvent : fold a family
+RankedEvent --> HuntRank : assign the rank
+HuntPlan --> EntryHunt : build a compare entry
+RunHunt --> HuntPlan : walk the run
+@enduml

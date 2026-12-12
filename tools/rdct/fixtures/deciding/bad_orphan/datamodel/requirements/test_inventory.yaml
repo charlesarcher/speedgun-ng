@@ -1,0 +1,10 @@
+tests:
+- id: alpha_test
+  kind: ctest
+  path: test/x.cpp
+  sources:
+  - test/a.cpp
+  cases:
+  - one
+  - extra
+  requirements: []

@@ -1,0 +1,9 @@
+metadata:
+  product: SG
+  category: test
+  version: 1.0.0
+  last_updated: '2026-12-08'
+requirements:
+- id: SG-HARN-TEST-001
+  verification:
+  area: harness

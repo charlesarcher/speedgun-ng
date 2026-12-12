@@ -1,0 +1,112 @@
+metadata:
+  product: SG
+  category: budgets
+  version: 1.0.0
+  last_updated: '2026-12-06'
+requirements:
+- id: SG-HUNT-BUDGETS-030
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: unwanted_behavior
+  statement: If the prepush script receives an unknown option, then the gate shall exit with status 2
+    before any step runs.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.prepush.bad_input_stops
+    criteria: Given one unknown prepush option. confirms the status 2 value and that no step line prints.
+  relationships:
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:rdct_product_cases::product.prepush.bad_input_stops
+- id: SG-HUNT-BUDGETS-030.1
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: unwanted_behavior
+  statement: If clang-format reports a version other than the pinned one, then the gate shall stop with
+    an error before any formatting step.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.prepush.bad_input_stops
+    criteria: Given one clang-format stub of another version. confirms the version error line and that
+      no formatting step runs.
+  relationships:
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:rdct_product_cases::product.prepush.bad_input_stops
+- id: SG-HUNT-BUDGETS-007
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall keep each build job's cache under CCACHE_DIR inside the workspace and
+    restore it through actions/cache under the D-9 keys.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.ci.ccache
+    criteria: Given .github/workflows/ci.yml. confirms the CCACHE_DIR value inside the workspace, the
+      restore and save steps, the key and restore-keys, and a planted workflow with no cache step.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.ci.ccache
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-043
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: event_driven
+  statement: When lcov refuses a trace whose measures all read 100 percent, the gate shall report a tool
+    failure and keep a shortfall separate.
+  verification:
+    method: script_gate
+    deciding: case:rdct_store_gate::coverage_tool_failure
+    criteria: Given lcov refuses a trace whose lines read 100.0 percent. The gate reads the result and
+      must report the tool failure while a trace with a zero line remains a shortfall.
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::coverage_tool_failure
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-BUDGETS-UC-001
+- id: SG-HUNT-BUDGETS-029
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a push is prepared, the harness shall run the named prepush steps in order and state
+    the time of each step.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.prepush.step_order
+    criteria: Given a prepush run with the named steps. The script runs each named step in order and states
+      a numeric time for each.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.prepush.step_order
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-BUDGETS-UC-001

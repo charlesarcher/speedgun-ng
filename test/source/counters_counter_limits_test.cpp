@@ -37,6 +37,13 @@
 
 namespace
 {
+int rdctFailures = 0;
+}  // namespace
+
+#include "detail/rdct_case.hpp"
+
+namespace
+{
 
 using sg::counters::detail::CounterLimitRegisters;
 using sg::counters::detail::CounterLimitVendor;
@@ -724,7 +731,11 @@ auto probeDeviceTableScenario() -> void
                    int(answer),
                    int(row.expected));
     }
-    check(answer == row.expected, row.why);
+    {
+      sg::test::RdctCase cProbeDeviceScope(
+          "counters_counter_limits_test", "probe.device_scope", rdctFailures);
+      check(answer == row.expected, row.why);
+    }
   }
 }
 
@@ -798,6 +809,7 @@ auto probeEventTableScenario() -> void
 
 auto main() -> int
 {
+  sg::test::RdctFallback rdctFallback;
   decodeTableScenario();
   vendorTableScenario();
   amdTableScenario();

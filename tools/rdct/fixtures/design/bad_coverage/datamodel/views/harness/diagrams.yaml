@@ -1,0 +1,7 @@
+views:
+- id: view:datamodel/views/harness/harness-flow.puml
+  kind: flow
+  source: datamodel/views/harness/harness-flow.puml
+  provenance: source
+  requirements:
+  - SG-HARN-TEST-002

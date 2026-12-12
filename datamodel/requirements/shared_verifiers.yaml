@@ -1,0 +1,2044 @@
+shared:
+- case: case:counters_clock_push_test::clock.machine_root
+  records:
+  - SG-CNT-COLLECTION-004.1
+  - SG-CNT-COLLECTION-033
+  justification: The machine catalog check walks the three clock leaf names and expects each to resolve
+    to an entry, which is the one observable both records require.
+- case: case:counters_clock_raw_test::clock.new_thread_may_fall
+  records:
+  - SG-CNT-COLLECTION-127
+  - SG-CNT-COLLECTION-127.2
+  - SG-CNT-COLLECTION-128.3
+  justification: The case clock.new_thread_may_fall asserts the one observable that every listed record
+    states, so one assertion decides each record at its own point in the suite.
+- case: case:counters_clock_raw_test::clock.order_guarantees
+  records:
+  - SG-CNT-COLLECTION-126
+  - SG-CNT-COLLECTION-127.1
+  justification: The case clock.order_guarantees asserts the one observable that every listed record states,
+    so one assertion decides each record at its own point in the suite.
+- case: case:counters_core_test::core.result_disclosure_fields
+  records:
+  - SG-CNT-COLLECTION-019
+  - SG-CNT-COLLECTION-019.2
+  justification: The case reads one fold result and expects the running ratio field one and the scaled
+    flag false, which is the single disclosure assertion both records state for an unscaled window.
+- case: case:counters_counter_limits_test::probe.device_scope
+  records:
+  - SG-CNT-PROBE-021
+  - SG-CNT-PROBE-022
+  justification: The probe device scope table checks allowed core names and refused uncore names in one
+    loop, which is exactly the one observable both records require.
+- case: case:counters_fake_test::fake.compile_zero_reads
+  records:
+  - SG-CNT-COLLECTION-021
+  - SG-CNT-COLLECTION-036
+  justification: The compile over the scripted provider reads no point and opens no hardware source, which
+    is the deterministic hand-driven behaviour both records state fact fact fact.
+- case: case:counters_fake_test::fake.composite_ratio_product
+  records:
+  - SG-CNT-COLLECTION-019.1
+  - SG-CNT-COLLECTION-019.3
+  justification: The composite ratio product check folds pair carrying leaves and expects the disclosed
+    ratio to be their product, which is the one observable both records require.
+- case: case:counters_fake_test::fake.fold_zero_reads
+  records:
+  - SG-CNT-COLLECTION-021.1
+  - SG-CNT-COLLECTION-048
+  justification: The case reads the provider read counter after ten repeated folds and expects it unchanged,
+    which is the one assertion both records need, namely that folds read no provider data and every read
+    belongs to a sampling action.
+- case: case:counters_gate_cases::counters.gate.compile_fail.a
+  records:
+  - SG-CNT-COLLECTION-015
+  - SG-CNT-COLLECTION-015.1
+  - SG-CNT-COLLECTION-015.4
+  justification: The compile-fail suite rejects the scratch translation unit and decides every record
+    in this group because each one states that same compile-time contract rejection fact fact.
+- case: case:counters_gate_cases::counters.gate.compile_fail.b
+  records:
+  - SG-CNT-COLLECTION-025
+  - SG-CNT-COLLECTION-046
+  - SG-CNT-COLLECTION-074
+  justification: The compile-fail suite rejects the scratch translation unit and decides every record
+    in this group because each one states that same compile-time contract rejection fact fact.
+- case: case:counters_gate_cases::counters.gate.header_purity.a
+  records:
+  - SG-CNT-COLLECTION-010
+  - SG-CNT-COLLECTION-010.1
+  - SG-CNT-COLLECTION-060
+  justification: The counters header purity scan exits zero and decides every record in this group because
+    each one states that no platform term reaches the public counters header.
+- case: case:counters_gate_cases::counters.gate.header_purity.b
+  records:
+  - SG-CNT-COLLECTION-070
+  - SG-CNT-COLLECTION-090
+  - SG-CNT-COLLECTION-133
+  justification: The counters header purity scan exits zero and decides every record in this group because
+    each one states that no platform term reaches the public counters header.
+- case: case:counters_gate_cases::counters.gate.pmu_fixture.a
+  records:
+  - SG-CNT-COLLECTION-043
+  - SG-CNT-COLLECTION-045
+  - SG-CNT-COLLECTION-045.1
+  justification: The pmu-events check reads the tree hash and decides every record in this group because
+    each one states that same unmodified vendored table fact fact fact.
+- case: case:counters_gate_cases::counters.gate.pmu_fixture.b
+  records:
+  - SG-CNT-COLLECTION-045.2
+  - SG-CNT-COLLECTION-045.3
+  justification: The pmu-events check reads the tree hash and decides every record in this group because
+    each one states that same unmodified vendored table fact fact fact.
+- case: case:counters_gate_cases::counters.gate.push_atomic.a
+  records:
+  - SG-CNT-COLLECTION-035
+  - SG-CNT-COLLECTION-035.1
+  - SG-CNT-COLLECTION-035.2
+  justification: The push atomic scan finds every update as one atomic read-modify-write and decides every
+    record in this group because each one states that same push access rule.
+- case: case:counters_group_probe_test::probe.both_kernel_shapes
+  records:
+  - SG-CNT-PROBE-005
+  - SG-CNT-PROBE-042.1
+  justification: The case probe.both_kernel_shapes asserts the one observable that every listed record
+    states, so one assertion decides each record at its own point in the suite.
+- case: case:counters_group_probe_test::probe.cap_no_bound
+  records:
+  - SG-CNT-PROBE-012
+  - SG-CNT-PROBE-013
+  - SG-CNT-PROBE-013.1
+  justification: The cap assertion reads the scripted open record and the probe answer together and expects
+    the full ascending ladder of sizes to end at thirty two with no count.
+- case: case:counters_group_probe_test::probe.fitted_count
+  records:
+  - SG-CNT-PROBE-006.1
+  - SG-CNT-PROBE-011.1
+  - SG-CNT-PROBE-012.3
+  justification: The fitted count assertion reads the probe answer after the scripted search and expects
+    the number six, which is the one observable all three records require at that stop.
+- case: case:counters_group_probe_test::probe.gate_refusal_none
+  records:
+  - SG-CNT-PROBE-015
+  - SG-CNT-PROBE-042.4
+  justification: The case probe.gate_refusal_none asserts the one observable that every listed record
+    states, so one assertion decides each record at its own point in the suite.
+- case: case:counters_group_probe_test::probe.one_group_per_size
+  records:
+  - SG-CNT-PROBE-008
+  - SG-CNT-PROBE-042
+  justification: The case probe.one_group_per_size asserts the one observable that every listed record
+    states, so one assertion decides each record at its own point in the suite.
+- case: case:counters_group_probe_test::probe.one_read_per_size
+  records:
+  - SG-CNT-PROBE-003
+  - SG-CNT-PROBE-011
+  justification: The group probe pays one open and one read for each size it tries and one group per size,
+    which decides the search cost count and the single read per size.
+- case: case:counters_group_probe_test::probe.open_refused_stop
+  records:
+  - SG-CNT-PROBE-002
+  - SG-CNT-PROBE-042.2
+  justification: The case probe.open_refused_stop asserts the one observable that every listed record
+    states, so one assertion decides each record at its own point in the suite.
+- case: case:counters_group_probe_test::probe.open_result_not_size
+  records:
+  - SG-CNT-PROBE-011.3
+  - SG-CNT-PROBE-042.3
+  justification: The case probe.open_result_not_size asserts the one observable that every listed record
+    states, so one assertion decides each record at its own point in the suite.
+- case: case:counters_group_probe_test::probe.size_one_none
+  records:
+  - SG-CNT-PROBE-014
+  - SG-CNT-PROBE-042.5
+  justification: The case probe.size_one_none asserts the one observable that every listed record states,
+    so one assertion decides each record at its own point in the suite.
+- case: case:counters_group_probe_test::probe.zero_enabled_not_fitting
+  records:
+  - SG-CNT-PROBE-010
+  - SG-CNT-PROBE-011.2
+  justification: The case asserts one observable behavior and decides both records because each record
+    states that same behavior at the same assertion site fact fact fact fact.
+- case: case:counters_limit_fill_test::probe.decode_pays_no_open
+  records:
+  - SG-CNT-PROBE-020.1
+  - SG-CNT-PROBE-042.7
+  justification: The case probe.decode_pays_no_open asserts the one observable that every listed record
+    states, so one assertion decides each record at its own point in the suite.
+- case: case:counters_limit_fill_test::probe.no_watchdog_deduction
+  records:
+  - SG-CNT-PROBE-017
+  - SG-CNT-PROBE-028
+  justification: The case asserts one observable behavior and decides both records because each record
+    states that same behavior at the same assertion site fact fact fact fact.
+- case: case:counters_limit_fill_test::probe.one_answer_per_process
+  records:
+  - SG-CNT-PROBE-019
+  - SG-CNT-PROBE-042.6
+  justification: The case probe.one_answer_per_process asserts the one observable that every listed record
+    states, so one assertion decides each record at its own point in the suite.
+- case: case:counters_limit_lifecycle_test::limit.two_systems
+  records:
+  - SG-HARN-EXECUTION-566
+  - SG-HARN-EXECUTION-569
+  - SG-HARN-EXECUTION-573
+  justification: Two Systems built in one process answer their own scripted limits and no other table
+    reaches them, which decides table ownership, registration seating, and the normal constructor together.
+- case: case:counters_limit_lifecycle_test::limit.walk_tree
+  records:
+  - SG-HARN-EXECUTION-572
+  - SG-HARN-EXECUTION-574
+  justification: The walk read returns each parent and child through the tree of the System that owns
+    the handle node, which decides the owner pointer and the walk read behavior in one assertion.
+- case: case:counters_limit_source_test::probe.limit_field_and_count
+  records:
+  - SG-CNT-PROBE-025
+  - SG-CNT-PROBE-031
+  justification: The limit field check reads the cpu programmable counter field and the source accessor
+    and expects the probed figure and probe source to stand together.
+- case: case:counters_linux_pmu_seam_test::move.construction
+  records:
+  - SG-HARN-EXECUTION-477
+  - SG-HARN-EXECUTION-479
+  justification: The move scenario transfers descriptor, mapping and length and then destroys the emptied
+    source, so one set of field and release counts decides both the transfer postcondition and the moved-from
+    destruction rule.
+- case: case:counters_linux_pmu_seam_test::pmu.decode_recipe
+  records:
+  - SG-CNT-COLLECTION-040
+  - SG-CNT-COLLECTION-100
+  - SG-CNT-COLLECTION-151
+  justification: The decode recipe scenario reads a fast read past the counter width and a narrow width
+    read and expects both decoded counts to follow the kernel recipe.
+- case: case:counters_linux_pmu_seam_test::pmu.encodable_rows
+  records:
+  - SG-CNT-COLLECTION-117
+  - SG-CNT-COLLECTION-156
+  justification: The encodable row scenario counts the pinned Intel and AMD directory rows and expects
+    every figure to match its pin, which is the one observable both records require.
+- case: case:counters_linux_pmu_seam_test::pmu.fast_window_only_fast
+  records:
+  - SG-CNT-COLLECTION-023.2
+  - SG-CNT-COLLECTION-023.3
+  justification: The case asserts one observable behavior and decides both records because each record
+    states that same behavior at the same assertion site fact fact fact fact.
+- case: case:counters_linux_pmu_seam_test::pmu.not_encodable_arms
+  records:
+  - SG-CNT-COLLECTION-113.1
+  - SG-CNT-COLLECTION-115
+  justification: The case pmu.not_encodable_arms asserts the one observable that every listed record states,
+    so one assertion decides each record at its own point in the suite.
+- case: case:counters_linux_pmu_seam_test::pmu.per_device_mode
+  records:
+  - SG-CNT-COLLECTION-112
+  - SG-CNT-COLLECTION-160
+  - SG-CNT-COLLECTION-161
+  justification: The per device mode scenario reads one granting and one refusing device and expects the
+    fast mode only on the granting device, which is the one observable all three records require.
+- case: case:counters_linux_pmu_seam_test::pmu.stepping_boundary
+  records:
+  - SG-CNT-METRICS-034
+  - SG-CNT-METRICS-035
+  justification: The stepping boundary scenario selects a directory for model 55 parts at three steppings
+    and expects each key to match a table, which is the one observable both records require.
+- case: case:counters_linux_pmu_seam_test::pmu.target_bits
+  records:
+  - SG-CNT-COLLECTION-118
+  - SG-CNT-COLLECTION-159.1
+  justification: The case pmu.target_bits asserts the one observable that every listed record states,
+    so one assertion decides each record at its own point in the suite.
+- case: case:counters_linux_pmu_seam_test::pmu.time_recipe
+  records:
+  - SG-CNT-COLLECTION-101
+  - SG-CNT-COLLECTION-150
+  justification: The time recipe scenario applies the page scale, offset, and shift fields and expects
+    the computed delta to reach both enabled and running pairs, which is the one observable both records
+    require.
+- case: case:counters_metric_lookup_test::metrics.directory_parse_once
+  records:
+  - SG-CNT-METRICS-002
+  - SG-CNT-METRICS-019
+  justification: The directory parse check reads the same directory twice and expects exactly one table
+    object address, which is the one load-once observable both records require.
+- case: case:counters_metric_lookup_test::metrics.duplicate_collision
+  records:
+  - SG-CNT-METRICS-011
+  - SG-HARN-COMPARISON-004.2
+  - SG-HARN-COMPARISON-004
+  justification: The deciding case checks one observable that every listed record requires at the same
+    call site, and one passing assertion decides every record in the list.
+- case: case:counters_objects_test::objects.catalog_attachment
+  records:
+  - SG-CNT-COLLECTION-001.6
+  - SG-CNT-COLLECTION-004
+  justification: The case reads one object's catalog and expects both registered counter names there,
+    which is the one assertion both records need, namely attachment of the catalog and single ownership
+    of each counter.
+- case: case:counters_pmu_provider_test::pmu.errno_state
+  records:
+  - SG-CNT-COLLECTION-039
+  - SG-HARN-COMPARISON-002.1
+  - SG-HARN-COMPARISON-002.2
+  justification: One counters record states the availability state follows the errno, and the two harness
+    records state a refused or malformed open reports that same state at the seam.
+- case: case:counters_pmu_provider_test::pmu.identity_merge
+  records:
+  - SG-HARN-COMPARISON-001.1
+  - SG-HARN-COMPARISON-001.3
+  justification: The installed CPU identity and the first enumeration read one seam answer, so the same
+    call decides that the seam answer is read and that the matching vendored row is decoded.
+- case: case:counters_raw_event_test::raw.leaf_word
+  records:
+  - SG-HARN-EXECUTION-578
+  - SG-HARN-EXECUTION-579
+  justification: The scripted open records both the config word the leaf spells and the PMU type of the
+    device that published it, so one open line decides the raw leaf shape and the device type routing
+    together.
+- case: case:counters_recorder_test::recorder.action_isolation
+  records:
+  - SG-CNT-COLLECTION-026.2
+  - SG-CNT-COLLECTION-026.4
+  justification: The sampling action isolation check reads the count of a second recorder on a const plan
+    and expects one new column, which is the one observable both records require.
+- case: case:counters_recorder_test::recorder.adjacent_intervals
+  records:
+  - SG-CNT-COLLECTION-018.2
+  - SG-CNT-COLLECTION-048.2
+  justification: The adjacent interval fold reads a four point recorder and expects exactly three adjacent
+    interval results, which is the one observable both records state together.
+- case: case:counters_recorder_test::recorder.capacity_columns
+  records:
+  - SG-CNT-COLLECTION-025.3
+  - SG-CNT-COLLECTION-048.1
+  justification: The recorder capacity check asks a recorder made for a known iteration count for its
+    capacity and expects the returned number to equal the requested count of point columns.
+- case: case:counters_recorder_test::recorder.concurrent_reads
+  records:
+  - SG-CNT-COLLECTION-009.2
+  - SG-CNT-COLLECTION-106
+  - SG-CNT-COLLECTION-107
+  justification: The concurrent catalog check resolves objects and walks their parent and child links
+    on eight threads and expects no failure, which is the one observable both records require.
+- case: case:counters_recorder_test::recorder.disclosure_column
+  records:
+  - SG-CNT-COLLECTION-098
+  - SG-CNT-COLLECTION-103.1
+  - SG-CNT-COLLECTION-146
+  justification: The case asserts one observable behavior and decides both records because each record
+    states that same behavior at the same assertion site fact fact fact fact.
+- case: case:counters_recorder_test::recorder.embedded_loop
+  records:
+  - SG-CNT-COLLECTION-050
+  - SG-CNT-COLLECTION-132
+  justification: The case recorder.embedded_loop asserts the one observable that every listed record states,
+    so one assertion decides each record at its own point in the suite.
+- case: case:counters_recorder_test::recorder.independent_cursors
+  records:
+  - SG-CNT-COLLECTION-029.1
+  - SG-CNT-COLLECTION-105
+  justification: The case asserts one observable behavior and decides both records because each record
+    states that same behavior at the same assertion site fact fact fact fact.
+- case: case:counters_recorder_test::recorder.one_point_per_leaf_action
+  records:
+  - SG-CNT-COLLECTION-011
+  - SG-HARN-EXECUTION-017.1
+  justification: One sampling action writes one cumulative raw point per managed leaf, so a two action
+    run window holds exactly two raw points for every leaf and the run fold reads that same pair.
+- case: case:counters_recorder_test::recorder.ring_capacity_guard
+  records:
+  - SG-CNT-COLLECTION-028
+  - SG-HARN-EXECUTION-019
+  justification: The recorder capacity is fixed from the point count before the first window opens and
+    a write past it answers the guard, which decides the sized ring and the guard arm together.
+- case: case:counters_recorder_test::recorder.ring_mint
+  records:
+  - SG-CNT-COLLECTION-025.2
+  - SG-HARN-EXECUTION-019.1
+  justification: The recorder mints its ring before the first timed window opens, so every sampled point
+    reaches a ring that already stands sized and no write grows it inside the window.
+- case: case:counters_recorder_test::recorder.sample_noexcept
+  records:
+  - SG-CNT-COLLECTION-026
+  - SG-CNT-COLLECTION-104
+  - SG-CNT-COLLECTION-170
+  justification: The case recorder.sample_noexcept asserts the one observable that every listed record
+    states, so one assertion decides each record at its own point in the suite.
+- case: case:counters_recorder_test::recorder.subrange_fold
+  records:
+  - SG-CNT-COLLECTION-018.1
+  - SG-CNT-COLLECTION-021.3
+  justification: The chosen sub-range fold reads two point indices after the measurement completes and
+    expects the interval value fifteen, which is exactly the same observable both records require.
+- case: case:counters_topdown_select_test::topdown.unsupported
+  records:
+  - SG-HARN-EXECUTION-388
+  - SG-HARN-EXECUTION-389
+  justification: One unsupported answer names the identity it could not place and the reason, so the same
+    call decides a vendor with no table and an Arm part with no vendored table.
+- case: case:counters_trap_checked::trap.overrun
+  records:
+  - SG-CNT-COLLECTION-025.1
+  - SG-CNT-COLLECTION-027
+  justification: The overrun fixture opens past a recorder capacity and expects the process to abort before
+    printing its survival marker, which is exactly the one observable both records require.
+- case: case:counters_tsc_test::tsc.accessor_same_counter
+  records:
+  - SG-CNT-COLLECTION-054
+  - SG-CNT-COLLECTION-095.2
+  justification: The case tsc.accessor_same_counter asserts the one observable that every listed record
+    states, so one assertion decides each record at its own point in the suite.
+- case: case:counters_tsc_test::tsc.registration_after_lookup
+  records:
+  - SG-CNT-COLLECTION-055
+  - SG-CNT-COLLECTION-056
+  justification: The case asserts one observable behavior and decides both records because each record
+    states that same behavior at the same assertion site fact fact fact fact.
+- case: case:dbc_test::contracts.observer_record
+  records:
+  - SG-FND-CONTRACTS-009
+  - SG-FND-CONTRACTS-009.1
+  justification: The observer record assertion checks the full record and the kind and message fields,
+    which both records require at the same exact contract call site fact.
+- case: case:example_drift_fixtures::drift.names_file_region_lines
+  records:
+  - SG-DOC-MAINPAGE-052
+  - SG-HARN-EXECUTION-551.1
+  justification: The case drift.names_file_region_lines asserts the one observable that every listed record
+    states, so one assertion decides each record at its own point in the suite.
+- case: case:foundation_docs::cleanup.no_old_module_path
+  records:
+  - SG-DOC-CLEANUP-006
+  - SG-DOC-CLEANUP-014
+  justification: One scan of the live tree checks that no old module path survives and that every reference
+    uses the new path, which is the same observable for both cleanup records.
+- case: case:foundation_docs::contracts.compile_time_reject
+  records:
+  - SG-FND-CONTRACTS-022
+  - SG-FND-CONTRACTS-023
+  justification: The contract header carries one SG_CT_REJECT static_assert that rejects the runtime form,
+    and both records state that same compile-time rejection at the same source line fact.
+- case: case:foundation_docs::mainpage.example_program_source
+  records:
+  - SG-DOC-MAINPAGE-040
+  - SG-HARN-EXECUTION-551
+  justification: The case mainpage.example_program_source asserts the one observable that every listed
+    record states, so one assertion decides each record at its own point in the suite.
+- case: case:foundation_docs::mainpage.execution_graphs_example
+  records:
+  - SG-HARN-GRAPH-034
+  - SG-HUNT-CORE-167
+  justification: The case mainpage.execution_graphs_example asserts the one observable that every listed
+    record states, so one assertion decides each record at its own point in the suite.
+- case: case:foundation_docs::mainpage.option_table_complete
+  records:
+  - SG-DOC-MAINPAGE-014
+  - SG-HARN-TOPOLOGY-047.1
+  justification: The case mainpage.option_table_complete asserts the one observable that every listed
+    record states, so one assertion decides each record at its own point in the suite.
+- case: case:harness_aggregates_only_test::aggregates.display_only
+  records:
+  - SG-HARN-EXECUTION-098
+  - SG-HARN-EXECUTION-098.1
+  justification: The case aggregates.display_only asserts the one observable that every listed record
+    states, so one assertion decides each record at its own point in the suite.
+- case: case:harness_argument_test::registration.arg_index
+  records:
+  - SG-HARN-EXECUTION-004
+  - SG-HARN-REGISTRATION-008.1
+  justification: The state handed to each benchmark run yields the index and count of the instance the
+    registration named, which decides the run state and the argument pair in one range read.
+- case: case:harness_calibration_test::calib.calibrated
+  records:
+  - SG-HARN-EXECUTION-012
+  - SG-HARN-EXECUTION-012.1
+  - SG-HARN-EXECUTION-195
+  justification: The first repetition calibrates once from one iteration and every pass uses the calibrated
+    count, which decides the calibration, its single placement and the pass count.
+- case: case:harness_calibration_test::calib.chunk_ceiling
+  records:
+  - SG-HARN-REPORTING-006.1
+  - SG-HARN-REPORTING-006.2
+  justification: The capped plan raises the chunk size until the chunk count stands inside the ceiling
+    while the chunks still cover every iteration, so no raw point is dropped.
+- case: case:harness_calibration_test::calib.chunk_plan
+  records:
+  - SG-HARN-REPORTING-005
+  - SG-HARN-REPORTING-005.1
+  - SG-HARN-REPORTING-006
+  justification: The chunk plan answers a chunk size from the run calibration, keeps the sample cost at
+    one percent, and keeps the chunk count inside the point ceiling.
+- case: case:harness_calibration_test::calib.dry_run
+  records:
+  - SG-HARN-EXECUTION-014
+  - SG-HARN-EXECUTION-034.3
+  justification: One dry run prints a single row whose iterations field reads one and no warm-up row,
+    which is the same observable for the dry-run rule and the dry-run option.
+- case: case:harness_calibration_test::calib.fixed
+  records:
+  - SG-HARN-EXECUTION-006
+  - SG-HARN-EXECUTION-034.1
+  justification: A fixed iteration count skips calibration and runs one pass of exactly that count, which
+    decides the fixed calibration arm and the single pass over N iterations.
+- case: case:harness_calibration_test::calib.walk
+  records:
+  - SG-HARN-EXECUTION-004.2
+  - SG-HARN-EXECUTION-005.2
+  - SG-HARN-EXECUTION-018.1
+  justification: The scripted walk row reports 174 iterations and a scripted action count that shows each
+    decision folded the two endpoint samples of its run, which decides the loop-range, iteration-report
+    and fold-decision records together.
+- case: case:harness_calibration_test::calib.warmup
+  records:
+  - SG-HARN-EXECUTION-011.2
+  - SG-HARN-EXECUTION-011.3
+  - SG-HARN-EXECUTION-011.5
+  justification: The warm-up scenario keeps every warm-up result out of the report and prints one measured
+    row at the fixed count, showing that a fixed count still warms up before the measured phase runs that
+    count.
+- case: case:harness_calibration_test::calib.warmup_fivefold
+  records:
+  - SG-HARN-EXECUTION-011
+  - SG-HARN-EXECUTION-011.4
+  - SG-HARN-EXECUTION-057
+  justification: The fivefold warm-up scenario stops the warm-up phase on the qualification rule, grows
+    the count from the fixed count inside the run bound, and qualifies each warm-up run on its primary
+    time.
+- case: case:harness_calibration_test::calib.warmup_report
+  records:
+  - SG-HARN-EXECUTION-011.1
+  - SG-HARN-EXECUTION-034.2
+  justification: A warm-up time with a fixed iteration count prints one measured row at that fixed count,
+    showing the measured phase restarts at its own start count.
+- case: case:harness_calibration_test::calib.window
+  records:
+  - SG-HARN-EXECUTION-004.1
+  - SG-HARN-EXECUTION-004.3
+  - SG-HARN-EXECUTION-005
+  justification: The scripted window marks show the start endpoint after the setup callback and the end
+    endpoint before the teardown callback, so both callbacks stand outside the measured window that the
+    two endpoint samples bound.
+- case: case:harness_capture_test::capture.chunk_columns
+  records:
+  - SG-HARN-REPORTING-053
+  - SG-HARN-REPORTING-055
+  justification: The run keeps chunk capture on with percentile output off, prints no percentile line,
+    and the raw document carries one chunk column per row quantity and the two time columns beside it,
+    which decides both the raw chunk columns and the capture-on-when-percentiles-off clause.
+- case: case:harness_capture_test::capture.metric_fields
+  records:
+  - SG-HARN-EXECUTION-022
+  - SG-HARN-EXECUTION-024
+  - SG-HARN-REPORTING-003
+  justification: 'The deciding case checks one observable that every listed record requires at the same
+    call site: Every reported metric value shall carry its running ratio, its scaled flag, and its gap
+    state (007 the requirement, PC-4).'
+- case: case:harness_capture_test::capture.two_actions
+  records:
+  - SG-HARN-EXECUTION-017
+  - SG-HARN-EXECUTION-052.2
+  - SG-HARN-EXECUTION-064.2
+  justification: Ten thousand runs pay exactly two sampling actions each, which decides the loop shape
+    and the single entry and exit counter sample in one count.
+- case: case:harness_capture_test::plan.overhead_floor
+  records:
+  - SG-CNT-COLLECTION-122
+  - SG-HARN-EXECUTION-026
+  justification: The result row prints the plan median sampling overhead in nanoseconds, which decides
+    the plan figure and the row field that carries that same figure.
+- case: case:harness_capture_test::registration.timed_loop_alloc
+  records:
+  - SG-HARN-EXECUTION-052
+  - SG-HARN-EXECUTION-175
+  justification: The deciding case checks one observable that every listed record requires at the same
+    call site, and one passing assertion decides every record in the list.
+- case: case:harness_catalog_test::catalog.counter_lines
+  records:
+  - SG-CNT-METRICS-022
+  - SG-HARN-EXECUTION-037
+  - SG-HARN-EXECUTION-037.1
+  justification: One catalog listing carries every published counter line with its six fields and the
+    address spelling, which decides the option listing and the per-line field set together.
+- case: case:harness_catalog_test::catalog.metric_rows
+  records:
+  - SG-CNT-METRICS-021
+  - SG-CNT-METRICS-023
+  justification: The scripted metric listing case writes two metric rows and one row of another object,
+    and asserts each published and refused row reaches its own line with group, unit, and refusal kind,
+    which decides both records.
+- case: case:harness_cli_graph_test::graph.no_path
+  records:
+  - SG-HARN-GRAPH-009.3
+  - SG-HARN-GRAPH-009.4
+  justification: One record states the no-path refusal names the row and exits two, the other states no
+    context starts, and the planted bare row answers both facts.
+- case: case:harness_cli_graph_test::graph.option_row
+  records:
+  - SG-HARN-GRAPH-001
+  - SG-HARN-GRAPH-001.3
+  - SG-HARN-GRAPH-001.4
+  justification: Three records state the graph option row exists, its help line prints and a settled option
+    file line discloses it, and one scenario reads the live table, the help answer and the settled line.
+- case: case:harness_cli_graph_test::graph.parse_once
+  records:
+  - SG-HARN-GRAPH-010.10
+  - SG-HARN-GRAPH-010.12
+  justification: One record states the first fault prints alone and the other states the refused file
+    exits two before any context starts, and one batch run answers both.
+- case: case:harness_cli_placement_test::topology.option_refusal
+  records:
+  - SG-HARN-EXECUTION-272
+  - SG-HARN-TOPOLOGY-016.1
+  justification: A placement preset that cannot seat the requested count prints one line naming the preset
+    and both counts at status two before any benchmark run starts.
+- case: case:harness_cli_sources_test::cli.env_names
+  records:
+  - SG-HARN-EXECUTION-242
+  - SG-HARN-EXECUTION-243
+  justification: 'The deciding case checks one option parsing observable that each listed record requires:
+    The rows marked with the environment flag shall be exactly `filter`, `repetitions`, `min-time`, `iterations`,
+    `warmup-time`, `counter`, `metric`, `percentiles`, `no-percentiles`, `placement`, `threads` and `interleave`
+    (D-3).'
+- case: case:harness_cli_sources_test::cli.no_short
+  records:
+  - SG-HARN-EXECUTION-228
+  - SG-HARN-EXECUTION-229
+  justification: 'The deciding case checks one option parsing observable that each listed record requires:
+    The scanner shall set `opterr` to 0 and use the option string `":"`, so the parse reports every error
+    itself (D-15).'
+- case: case:harness_cli_sources_test::cli.unknown_name
+  records:
+  - SG-HARN-EXECUTION-230
+  - SG-HARN-EXECUTION-234
+  justification: An unknown option prints the parse usage error and the entry point answers status two,
+    which decides the unknown name line and the status it returns.
+- case: case:harness_cli_sources_test::sources.precedence
+  records:
+  - SG-HARN-EXECUTION-210
+  - SG-HARN-EXECUTION-260
+  - SG-HUNT-CORE-108
+  justification: A command-line word stands over a file or environment value for the same row, which decides
+    the source order and the method precedence that follows that same order.
+- case: case:harness_cli_table_test::table.graph_row
+  records:
+  - SG-HARN-GRAPH-001.1
+  - SG-HARN-GRAPH-001.2
+  - SG-HARN-GRAPH-009.2
+  justification: Three records state the graph row argument kind stands optional and the row carries no
+    environment name, and one parsed table row asserts both facts.
+- case: case:harness_cli_table_test::table.help_lines
+  records:
+  - SG-HARN-EXECUTION-238
+  - SG-HARN-EXECUTION-241
+  justification: 'The deciding case checks one observable that each listed record requires: The help text
+    shall come from the table, and no second list of option descriptions shall exist in the harness.'
+- case: case:harness_cli_table_test::table.help_status
+  records:
+  - SG-HARN-EXECUTION-240
+  - SG-HARN-EXECUTION-240.1
+  justification: The case table.help_status asserts the one observable that every listed record states,
+    so one assertion decides each record at its own point in the suite.
+- case: case:harness_cli_table_test::table.hunt_names
+  records:
+  - SG-HARN-EXECUTION-316
+  - SG-HARN-EXECUTION-371
+  - SG-HUNT-CORE-029
+  justification: The hunt option table carries the emit-rules and baseline rows at their reserved long-spelling
+    constants without a short letter, which decides the two row values and their names.
+- case: case:harness_cli_table_test::table.one_table
+  records:
+  - SG-HARN-EXECUTION-224
+  - SG-HARN-EXECUTION-225
+  justification: 'The deciding case checks one observable that each listed record requires: The option
+    scanner shall read that table, and no option shall be recognized from any other list (D-20).'
+- case: case:harness_cli_test::option.counter_address_status
+  records:
+  - SG-HARN-EXECUTION-034.4
+  - SG-HARN-EXECUTION-310
+  justification: A user-named counter address this host cannot find exits two with one line naming its
+    source and the found path, which decides the address option and its refusal status.
+- case: case:harness_cli_test::option.invalid_value
+  records:
+  - SG-CNT-METRICS-042
+  - SG-HARN-COMPARISON-014
+  - SG-HARN-REPORTING-022
+  justification: 'The deciding case checks one observable that every listed record requires at the same
+    call site: When an option value is bad, the program shall exit 2 with one quoted line. User-visible
+    behavior shall change by the fixes above alone; this.'
+- case: case:harness_cli_threads_test::threads.single_count
+  records:
+  - SG-HARN-EXECUTION-267
+  - SG-HARN-EXECUTION-271
+  justification: A thread count of one yields a name with no threads segment while a larger count carries
+    the suffix, which decides the single count naming rule and its segment.
+- case: case:harness_compare_cli_test::compare_cli.no_benchmark
+  records:
+  - SG-HARN-REPORTING-092
+  - SG-HARN-REPORTING-132
+  justification: 'The deciding case checks one observable that every listed record requires at the same
+    call site: A compare option shall name a baseline path and a contender path, run the comparison, and
+    run no benchmark.'
+- case: case:harness_compare_cli_test::compare_cli.refused_path
+  records:
+  - SG-HARN-REPORTING-136
+  - SG-HARN-REPORTING-159
+  justification: 'The deciding case checks one observable that every listed record requires at the same
+    call site: A comparison document the file system refuses shall print one line naming the path and
+    answer status 2 (PC-3).'
+- case: case:harness_compare_cli_test::compare_cli.rules_fault
+  records:
+  - SG-HARN-EXECUTION-261.2
+  - SG-HARN-EXECUTION-284.1
+  - SG-HARN-EXECUTION-287
+  justification: The case compare_cli.rules_fault asserts the one observable that every listed record
+    states, so one assertion decides each record at its own point in the suite.
+- case: case:harness_compare_cli_test::compare_cli.rules_order
+  records:
+  - SG-HARN-EXECUTION-284
+  - SG-HARN-EXECUTION-286
+  - SG-HARN-REPORTING-134
+  justification: 'The deciding case checks one observable that each listed record requires: The rules
+    of a file shall follow the `--compare-rule` options of the same source, in line order, and the rules
+    a source contributes shall keep the.'
+- case: case:harness_compare_test::compare.absent_figure
+  records:
+  - SG-HARN-EXECUTION-542.3
+  - SG-HARN-EXECUTION-542.4
+  justification: The case compare.absent_figure asserts the one observable that every listed record states,
+    so one assertion decides each record at its own point in the suite.
+- case: case:harness_compare_test::compare.jitter_fields
+  records:
+  - SG-HARN-EXECUTION-463
+  - SG-HARN-EXECUTION-542.1
+  justification: The case compare.jitter_fields asserts the one observable that every listed record states,
+    so one assertion decides each record at its own point in the suite.
+- case: case:harness_compare_test::compare.match_names
+  records:
+  - SG-HARN-REPORTING-093
+  - SG-HARN-REPORTING-104
+  justification: 'The deciding case checks one observable that every listed record requires at the same
+    call site: Value names, labels and statistic names shall be case-sensitive.'
+- case: case:harness_compare_test::compare.parse_error
+  records:
+  - SG-HARN-REPORTING-088
+  - SG-HARN-REPORTING-090
+  justification: The case reads one malformed rule and asserts that the parse answers no partial entry,
+    one error text, and the fault name for the text it read, which is the one observable both records
+    state.
+- case: case:harness_compare_test::compare.rule_fields
+  records:
+  - SG-HARN-REPORTING-097
+  - SG-HARN-REPORTING-190
+  - SG-HARN-REPORTING-191
+  justification: 'The deciding case checks one observable that every listed record requires at the same
+    call site: A `jitter:` rule on a benchmark shall name that benchmark''s per-benchmark values by default;
+    the prefix `jitter:run:` shall name the whole-run values (D-11).'
+- case: case:harness_compare_test::compare.threshold_forms
+  records:
+  - SG-HARN-REPORTING-107
+  - SG-HARN-REPORTING-108
+  justification: 'The deciding case checks one observable that every listed record requires at the same
+    call site: The threshold text shall answer a fraction written as a percent, an absolute written with
+    the `abs=` marker, or both written together, and any other.'
+- case: case:harness_complexity_test::complexity.fit_rows
+  records:
+  - SG-HARN-EXECUTION-102.1
+  - SG-HARN-EXECUTION-103
+  justification: The case complexity.fit_rows asserts the one observable that every listed record states,
+    so one assertion decides each record at its own point in the suite.
+- case: case:harness_cpu_leaf_test::cpu.process_with_real
+  records:
+  - SG-HARN-EXECUTION-059.1
+  - SG-HARN-EXECUTION-063.1
+  justification: A run selecting the process CPU leaf beside real time keeps the process fold in the CPU
+    column and accepts the pair of selections with both columns from their own leaves.
+- case: case:harness_custom_stats_test::custom_stats.fields
+  records:
+  - SG-HARN-EXECUTION-094
+  - SG-HARN-EXECUTION-095
+  justification: One record states the statistic computes over the primary values and prints among the
+    built-in fields, the other states the time and percentage unit scaling, and the scenario asserts all
+    three facts on the printed aggregate.
+- case: case:harness_disabled_test::registration.disabled
+  records:
+  - SG-HARN-EXECUTION-031
+  - SG-HARN-REGISTRATION-020
+  justification: A disabled benchmark prints a skipped row with its reason in place of a measured row,
+    which decides the skip report and the disabled registration rule together.
+- case: case:harness_execution_context_test::ctx.lifecycle
+  records:
+  - SG-HARN-EXECUTION-136
+  - SG-HARN-EXECUTION-141
+  justification: One record states the context owns one thread and its loop and the other states the stop,
+    drain and join order, and one scenario asserts every queued node runs once on that thread and none
+    after join.
+- case: case:harness_execution_context_test::ctx.last_access
+  records:
+  - SG-HARN-EXECUTION-184
+  - SG-HARN-EXECUTION-184.2
+  justification: One record states the release and acquire order of the completion state and the other
+    states the DONE and STOPPED writes, and the case reads the written value after the state and checks
+    a refused node settles STOPPED with its item unrun.
+- case: case:harness_execution_context_test::ctx.wait_modes
+  records:
+  - SG-HARN-EXECUTION-139
+  - SG-HARN-EXECUTION-142
+  justification: One record states the three wait modes and the other states the policy stays fixed and
+    readable, and one scenario runs the item under each mode and reads the policy back.
+- case: case:harness_family_test::registration.arg_names
+  records:
+  - SG-HARN-REGISTRATION-001.2
+  - SG-HARN-REGISTRATION-001.3
+  justification: The expansion prints one labeled segment for a single argName and one labeled segment
+    per position for an argNames list, which decides the one-label and whole-list label clauses.
+- case: case:harness_family_test::registration.builders
+  records:
+  - SG-HARN-REGISTRATION-002
+  - SG-HARN-REGISTRATION-002.1
+  - SG-HARN-REGISTRATION-002.2
+  justification: The builder scenario checks that createRange and createDenseRange return the expected
+    vector lists and that a family call accepts them, which is the one builder contract all three records
+    state.
+- case: case:harness_family_test::registration.built_list
+  records:
+  - SG-HARN-REGISTRATION-002
+  - SG-HARN-REGISTRATION-002.1
+  justification: The listed bmBuilt and bmBuiltDense families carry the exact instance sets their createRange
+    and createDenseRange lists build, which decides the builder semantics and the family call that takes
+    one built list.
+- case: case:harness_family_test::registration.expansion
+  records:
+  - SG-HARN-REGISTRATION-003
+  - SG-HARN-REGISTRATION-003.1
+  justification: The expansion scenario checks that the instance set is complete before the filter runs
+    and that list mode prints it, which the two records require at the same point in the run.
+- case: case:harness_family_test::registration.family_calls
+  records:
+  - SG-HARN-REGISTRATION-001
+  - SG-HARN-REGISTRATION-001.1
+  justification: The family-call scenario checks that each documented family call expands to its recorded
+    instance set correctly, which is the one expansion behavior both records require.
+- case: case:harness_family_test::registration.oversize
+  records:
+  - SG-HARN-REGISTRATION-007
+  - SG-HARN-REGISTRATION-007.1
+  justification: The oversize scenario checks that one warning names the bound while every instance above
+    it still runs, which is the one warning behavior both records state.
+- case: case:harness_family_test::registration.range_growth
+  records:
+  - SG-HARN-REGISTRATION-004
+  - SG-HARN-REGISTRATION-004.1
+  justification: The range scenario checks the power growth on the positive side and the mirrored growth
+    on the wholly negative side, which are the two range-growth facts the records state.
+- case: case:harness_fixture_test::registration.fixture_untimed
+  records:
+  - SG-HARN-EXECUTION-005.1
+  - SG-HARN-REGISTRATION-017
+  justification: A fixture teardown runs outside the timed window and the measured iteration figure excludes
+    its work, which decides the teardown placement and its untimed boundary.
+- case: case:harness_fwq_ftq_test::ftq_series_stats
+  records:
+  - SG-HARN-EXECUTION-457
+  - SG-HARN-EXECUTION-458
+  justification: The FTQ series records one count per closed quantum and drops the trailing open quantum,
+    so the stamp series and the dropped count decide both the quantum edge rule and the closed quantum
+    record.
+- case: case:harness_fwq_ftq_test::fwq_calibration
+  records:
+  - SG-HARN-EXECUTION-452
+  - SG-HARN-EXECUTION-454
+  justification: The FWQ calibration series shows the calibration prefix and the one thousand twenty-four
+    pass stamps before the unit stamps, so one scripted series decides the stop rule and the stamp layout
+    together.
+- case: case:harness_fwq_ftq_test::fwq_series_stats
+  records:
+  - SG-HARN-EXECUTION-449
+  - SG-HARN-EXECUTION-455
+  - SG-HARN-EXECUTION-461
+  justification: The clean FWQ scenario checks the reported series statistics and the console block figures
+    that carry them, including the sample count, minimum, median, mean, percentiles, maximum, runtime,
+    noise fraction and unit time.
+- case: case:harness_gap_test::metric.refusal_kind
+  records:
+  - SG-CNT-METRICS-027
+  - SG-HARN-EXECUTION-023
+  justification: The metric reason names the availability state of its needed leaf, which decides the
+    refusal kind and the availability read that stands before the run opens.
+- case: case:harness_graph_file_test::graph.parser_reject
+  records:
+  - SG-HARN-GRAPH-007
+  - SG-HARN-GRAPH-010.1
+  justification: The deciding case checks one observable that every listed record requires at the same
+    call site, and one passing assertion decides every record in the list.
+- case: case:harness_graph_file_test::graph.repeated_name
+  records:
+  - SG-HARN-GRAPH-008.1
+  - SG-HARN-GRAPH-010.3
+  justification: Both records state a graph file with two nodes of one name stands refused, and the planted
+    pair answers one line naming that repeated name.
+- case: case:harness_graph_file_test::graph.schema_file
+  records:
+  - SG-HARN-GRAPH-007.1
+  - SG-HARN-GRAPH-007.5
+  justification: One record states the schema file names the graph shape and the other states the shape
+    check finishes first, and the planted shape break answers the shape fault alone.
+- case: case:harness_graph_model_test::graph.nodes
+  records:
+  - SG-HARN-GRAPH-008
+  - SG-HARN-GRAPH-008.2
+  - SG-HARN-GRAPH-008.3
+  justification: Three records state the node name, the context slot and the dependency naming rule, and
+    one chain graph carries all three facts in its node and edge lists.
+- case: case:harness_graph_report_test::graph.schema_keys
+  records:
+  - SG-HARN-GRAPH-005
+  - SG-HARN-GRAPH-005.2
+  justification: 'The deciding case checks one observable that all of these records require: The harness
+    shall name graph in the report schema''s top level order. The same passing assertion stands at one
+    call site for every record it decides.'
+- case: case:harness_graph_report_test::graph.schema_refusals
+  records:
+  - SG-HARN-GRAPH-007.2
+  - SG-HARN-GRAPH-007.3
+  - SG-HARN-GRAPH-007.4
+  justification: 'The deciding case checks one observable that all of these records require: The harness
+    shall refuse a graph file that carries a key its schema file admits never.'
+- case: case:harness_group_cli_test::topology.group_option
+  records:
+  - SG-HARN-TOPOLOGY-036.1
+  - SG-HARN-TOPOLOGY-047
+  justification: The case topology.group_option asserts the one observable that every listed record states,
+    so one assertion decides each record at its own point in the suite.
+- case: case:harness_group_partition_test::groups.coverage
+  records:
+  - SG-HARN-TOPOLOGY-037
+  - SG-HARN-TOPOLOGY-038
+  - SG-HARN-TOPOLOGY-049
+  justification: The exact-cover case walks every partition row and asserts that each group is non-empty,
+    every context slot appears exactly once, and no two groups share a name, which is the single coverage
+    assertion all three records state.
+- case: case:harness_group_run_test::groups.ungrouped
+  records:
+  - SG-HARN-TOPOLOGY-040
+  - SG-HARN-TOPOLOGY-061
+  justification: The ungrouped run case asserts that a run with no partition completes on the standing
+    pair of rounds and that none of its four context records names a group, which is the one behavior
+    both records state.
+- case: case:harness_growth_test::growth.interrupt
+  records:
+  - SG-HARN-EXECUTION-032
+  - SG-HARN-EXECUTION-032.2
+  justification: An interrupt ends the run and the entry point returns a nonzero status in place of a
+    completed report, which decides the interrupt read and its exit status.
+- case: case:harness_host_record_check_test::record.check_planted
+  records:
+  - SG-HUNT-CORE-056
+  - SG-HUNT-CORE-072
+  justification: The planted-record scenario writes a record from planted bytes and reads back its format
+    version, identity and machine facts through the reader, so one observation proves the version field
+    and shows the suite runs on injected roots rather than a host CPU.
+- case: case:harness_host_record_check_test::record.check_rows
+  records:
+  - SG-HUNT-CORE-053
+  - SG-HUNT-CORE-054
+  justification: The three-row scenario writes a list carrying a hunter run row, a placement row and a
+    pre-check row, then reads every path, command, exit status and cited line back in order, which is
+    the single evidence-list observation both records require.
+- case: case:harness_host_record_test::record.host_facts
+  records:
+  - SG-HUNT-CORE-044
+  - SG-HUNT-CORE-045
+  - SG-HUNT-CORE-051
+  justification: The host-facts scenario reads one scripted identity through the production facts seam
+    and asserts the vendor, family, model, stepping, key and catalog directory, while the layout comes
+    from the same installed seam, so one observation decides the identity, the directory and the topology
+    reader.
+- case: case:harness_host_record_test::record.roots
+  records:
+  - SG-HUNT-CORE-039
+  - SG-HUNT-CORE-040
+  - SG-HUNT-CORE-042
+  justification: The one-write scenario runs the writer with a tree root and an output root, checks the
+    exit status and the one printed line naming the CPU type and record path, and confirms the tree root
+    receives no record, which is the same write landing all three records describe.
+- case: case:harness_hunt_cli_test::cli.ambient_refusal
+  records:
+  - SG-HUNT-CORE-114
+  - SG-HUNT-CORE-125
+  justification: Both records state that a refused hunt combination is refused from every source. The
+    case runs the environment and option file forms beside the command line and checks the one line that
+    names the conflicting option.
+- case: case:harness_hunt_cli_test::cli.baseline_refusals
+  records:
+  - SG-HARN-EXECUTION-366
+  - SG-HARN-EXECUTION-373
+  - SG-HARN-EXECUTION-374
+  justification: The baseline-and-rules refusal scenario prints one quoted line and answers status two
+    for a refused baseline, a mismatched schema pairing, an emit-rules path, an empty value and a baseline
+    given without a hunt.
+- case: case:harness_hunt_cli_test::cli.counter_file_sources
+  records:
+  - SG-HARN-EXECUTION-320.3
+  - SG-HUNT-CORE-112
+  justification: The case cli.counter_file_sources asserts the one observable that every listed record
+    states, so one assertion decides each record at its own point in the suite.
+- case: case:harness_hunt_cli_test::cli.emit_set_round_trip
+  records:
+  - SG-HARN-EXECUTION-317
+  - SG-HARN-EXECUTION-321
+  justification: The emit-set run writes the ranked addresses in rank order, unions two entries and writes
+    an empty file when no event ranks, which decides the round trip and the empty-file rule.
+- case: case:harness_hunt_cli_test::cli.hunt_probe
+  records:
+  - SG-HUNT-CORE-099
+  - SG-HUNT-CORE-115
+  justification: The case cli.hunt_probe asserts the one observable that every listed record states, so
+    one assertion decides each record at its own point in the suite.
+- case: case:harness_hunt_cli_test::cli.plan_line_first
+  records:
+  - SG-HARN-EXECUTION-325
+  - SG-HUNT-CORE-009
+  justification: The deciding case checks one console or table observable that every listed record requires
+    at the same call site, so one passing assertion decides all of them together.
+- case: case:harness_hunt_cli_test::cli.rank_grammar
+  records:
+  - SG-HARN-EXECUTION-368
+  - SG-HARN-EXECUTION-369
+  - SG-HUNT-CORE-017
+  justification: The rank option grammar accepts the sensitivity and delta keys and refuses delta with
+    no baseline on one line, which decides the accepted forms and the refusal together.
+- case: case:harness_hunt_cli_test::cli.raw_code
+  records:
+  - SG-HUNT-CORE-005
+  - SG-HUNT-CORE-127
+  justification: Both records state the raw code refusal, with and without a trailing glob. The case runs
+    each raw spelling through the child and checks exit status two and the single line that names the
+    stripped code.
+- case: case:harness_hunt_cli_test::cli.topdown_level
+  records:
+  - SG-HUNT-CORE-211.1
+  - SG-HUNT-CORE-212
+  justification: The case cli.topdown_level asserts the one observable that every listed record states,
+    so one assertion decides each record at its own point in the suite.
+- case: case:harness_hunt_collect_test::collect.availability_skip
+  records:
+  - SG-HUNT-CORE-014
+  - SG-HUNT-CORE-014.1
+  - SG-HUNT-CORE-014.2
+  justification: The three records state what a refused availability does to one run. The case scripts
+    four refused leaves beside one countable event, checks each skipped kind, the countable rank beside
+    them, and the zero exit status.
+- case: case:harness_hunt_collect_test::collect.group_retry
+  records:
+  - SG-HUNT-CORE-013
+  - SG-HUNT-CORE-013.1
+  - SG-HUNT-CORE-013.3
+  justification: The three retry records share one refused group open. The case arms the ceiling after
+    the first pass, checks that the retry runs one event at a time with its two anchors, that every event
+    reaches the record, and that the run exits zero.
+- case: case:harness_hunt_collect_test::collect.solo_refusal_kind
+  records:
+  - SG-HUNT-CORE-013.2
+  - SG-HUNT-CORE-128
+  justification: Both records state the kind of a retry that still refuses. The case arms a ceiling too
+    small for one event and its anchors, then checks that each skipped entry carries the ABSENT kind its
+    own refusal named.
+- case: case:harness_hunt_json_test::json.no_hunt_bytes
+  records:
+  - SG-HUNT-CORE-023
+  - SG-HUNT-CORE-220
+  - SG-HUNT-CORE-224
+  justification: All three records state what a run with no hunt writes. The case compares the unmasked
+    document and console bytes against the committed captures and checks the exit status, so every version
+    and console fact stands together.
+- case: case:harness_hunt_json_test::json.round_trip
+  records:
+  - SG-HUNT-CORE-022
+  - SG-HUNT-CORE-223
+  justification: Both records name the round trip through loadReport. The case writes one hunt document,
+    reads it back, and checks that a present area string keeps its value and an absent or wrongly typed
+    key follows the loader presence rule.
+- case: case:harness_hunt_rank_test::rank.emit_area_invariant
+  records:
+  - SG-HUNT-CORE-208
+  - SG-HUNT-CORE-209
+  justification: Both records state that an area cannot move an emitted byte. The case stamps areas on
+    one entry hunt and compares the counter set and rule lines with the same record before any area stood.
+- case: case:harness_hunt_rank_test::rank.statistics_summary
+  records:
+  - SG-HUNT-CORE-015.1
+  - SG-HUNT-CORE-015.2
+  - SG-HUNT-CORE-015.4
+  justification: The median and the percent cv of each event, and the reuse of one summary, stand in the
+    same case. It reads rates into one statistics call and compares each entry rate and cv with that call
+    median and coefficient.
+- case: case:harness_hunt_report_test::report.one_topdown_block
+  records:
+  - SG-HUNT-CORE-211.2
+  - SG-HUNT-CORE-218
+  justification: The case report.one_topdown_block asserts the one observable that every listed record
+    states, so one assertion decides each record at its own point in the suite.
+- case: case:harness_hunt_topdown_test::topdown.area_deepest
+  records:
+  - SG-HUNT-CORE-198
+  - SG-HUNT-CORE-205
+  justification: The two records state the mapper deepest-node answer and the path it prints. The case
+    asks one deep address over the planted tree and checks both the selected deepest index and the root-first
+    joined path of the area.
+- case: case:harness_hunt_topdown_test::topdown.asks_level_only
+  records:
+  - SG-HUNT-CORE-198.1
+  - SG-HUNT-CORE-211
+  justification: The case topdown.asks_level_only asserts the one observable that every listed record
+    states, so one assertion decides each record at its own point in the suite.
+- case: case:harness_hwlat_probe_test::hwlat.latch
+  records:
+  - SG-HARN-COMPARISON-008
+  - SG-HARN-COMPARISON-008.1
+  justification: The latch snapshot copies the gap and change prefixes and their edge reads before the
+    run fold reads them, which decides the snapshot figure and its publication order.
+- case: case:harness_hwlat_probe_test::hwlat.marks
+  records:
+  - SG-HARN-EXECUTION-527
+  - SG-HARN-EXECUTION-528
+  justification: The marked gap carries the change over the read before it and the SMI or NOT_SMI word
+    that change earns, so one check of the mark decides the span rule and the word rule.
+- case: case:harness_instance_name_test::registration.clash_keep
+  records:
+  - SG-HARN-REGISTRATION-012
+  - SG-HARN-REGISTRATION-012.1
+  - SG-HARN-REGISTRATION-012.2
+  justification: The duplicate-name scenario checks that the earlier instance survives and the later one
+    never reaches its function, which is the keep-first behavior all three records state.
+- case: case:harness_instance_name_test::registration.clash_line
+  records:
+  - SG-HARN-REGISTRATION-012.3
+  - SG-HARN-REGISTRATION-012.4
+  - SG-HARN-REGISTRATION-012.5
+  justification: The family-clash scenario checks that unaffected instances still run, one error line
+    names the clash, and the exit status stays normal, which the three records state.
+- case: case:harness_instance_name_test::registration.label_forms
+  records:
+  - SG-HARN-REGISTRATION-001.2
+  - SG-HARN-REGISTRATION-001.3
+  - SG-HARN-REGISTRATION-001.4
+  justification: The name-form scenario checks the single label, the label list, and the replacement rule
+    together, which are exactly the three label-list behaviors the records state.
+- case: case:harness_jitter_bytes_test::jitter.default_document
+  records:
+  - SG-HARN-EXECUTION-462.4
+  - SG-HARN-EXECUTION-463.5
+  justification: The case jitter.default_document asserts the one observable that every listed record
+    states, so one assertion decides each record at its own point in the suite.
+- case: case:harness_jitter_cli_test::jitter.alongside
+  records:
+  - SG-HARN-REPORTING-165
+  - SG-HARN-REPORTING-170
+  justification: The case jitter.alongside asserts the one observable that every listed record states,
+    so one assertion decides each record at its own point in the suite.
+- case: case:harness_jitter_cli_test::jitter.default_mode
+  records:
+  - SG-HARN-REPORTING-171
+  - SG-HARN-REPORTING-172
+  justification: 'The deciding case checks one observable that every listed record requires at the same
+    call site: With no `--jitter-probe` option, there shall be no probe, and the console report and the
+    JSON of the run shall carry the same fields and.'
+- case: case:harness_jitter_cli_test::jitter.duplicate_cpu
+  records:
+  - SG-HARN-REPORTING-170.2
+  - SG-HUNT-CORE-109
+  justification: The case jitter.duplicate_cpu asserts the one observable that every listed record states,
+    so one assertion decides each record at its own point in the suite.
+- case: case:harness_jitter_cli_test::jitter.family_folds
+  records:
+  - SG-HARN-REPORTING-174
+  - SG-HARN-REPORTING-187
+  justification: 'The deciding case checks one observable that every listed record requires at the same
+    call site: Each benchmark entry shall carry a `jitter` object holding the stats of each probe cpu
+    over that benchmark''s windows (the requirement).'
+- case: case:harness_jitter_cli_test::jitter.precheck_mode
+  records:
+  - SG-HARN-EXECUTION-340
+  - SG-HARN-EXECUTION-446
+  - SG-HARN-REPORTING-173
+  justification: The precheck mode run continues beside its overlap and the other method and mode values
+    settle their phases, which decides the mode matrix and the phase rule for every method.
+- case: case:harness_jitter_probe_test::jitter.buffer_pre_size
+  records:
+  - SG-HARN-EXECUTION-456
+  - SG-HARN-REPORTING-168
+  justification: The buffer case sizes the series from the gaps value and counts the lost records when
+    it fills, which decides the pre-sized capacity and the full-buffer disclosure for one probe run.
+- case: case:harness_jitter_window_test::jitter.disclosure
+  records:
+  - SG-HARN-COMPARISON-006.3
+  - SG-HARN-REPORTING-185
+  justification: The disclosure line carries the probe cpus and the measured loop period and threshold,
+    so one line decides the disclosure text and the cadence figures.
+- case: case:harness_jitter_window_test::jitter.raw_gaps
+  records:
+  - SG-HARN-COMPARISON-006
+  - SG-HARN-COMPARISON-006.1
+  - SG-HARN-REPORTING-188
+  justification: The written raw gap list carries each stamp and gap record inside its own window, which
+    decides the paced entry samples and the jitter record series in one document.
+- case: case:harness_jitter_window_test::jitter.root_stats
+  records:
+  - SG-HARN-EXECUTION-453
+  - SG-HARN-REPORTING-161
+  - SG-HARN-REPORTING-186
+  justification: The JSON root jitter stats item carries every one of the sixteen JitterStats fields in
+    canonical order, including the work count, the unit time and the calibration span for each probe cpu.
+- case: case:harness_json_load_test::json.entry_fields
+  records:
+  - SG-HARN-REPORTING-037
+  - SG-HARN-REPORTING-047
+  - SG-HARN-REPORTING-060
+  justification: 'The deciding case checks one observable that all of these records require: A value the
+    document holds as `null` shall load as a value whose availability is false.'
+- case: case:harness_json_load_test::json.limit_record_minor
+  records:
+  - SG-CNT-PROBE-034
+  - SG-HARN-EXECUTION-543
+  - SG-CNT-PROBE-033
+  justification: The case json.limit_record_minor asserts the one observable that every listed record
+    states, so one assertion decides each record at its own point in the suite.
+- case: case:harness_json_load_test::json.loader_error
+  records:
+  - SG-HARN-REPORTING-059
+  - SG-HARN-REPORTING-062
+  - SG-HARN-REPORTING-152
+  justification: 'The deciding case checks one observable that every listed record requires at the same
+    call site: A command surface that loads a report file shall exit with status 2 after one line when
+    the loader answers an error. The harness reporting.'
+- case: case:harness_json_load_test::json.pass_pair_presence
+  records:
+  - SG-HARN-EXECUTION-223.2
+  - SG-HARN-EXECUTION-496
+  justification: The case json.pass_pair_presence asserts the one observable that every listed record
+    states, so one assertion decides each record at its own point in the suite.
+- case: case:harness_json_load_test::json.predating_pass_fields
+  records:
+  - SG-HARN-EXECUTION-223.6
+  - SG-HARN-EXECUTION-506
+  justification: The case json.predating_pass_fields asserts the one observable that every listed record
+    states, so one assertion decides each record at its own point in the suite.
+- case: case:harness_json_load_test::json.round_trip_bytes
+  records:
+  - SG-HARN-REPORTING-046
+  - SG-HARN-REPORTING-061
+  - SG-HARN-REPORTING-189
+  justification: The round-trip bytes case writes one report, loads it back, and compares every field,
+    so one assertion decides both records that state the same document round-trip behavior.
+- case: case:harness_json_report_test::json.console_beside
+  records:
+  - SG-HARN-EXECUTION-036.1
+  - SG-HARN-EXECUTION-036.2
+  - SG-HARN-REPORTING-038.1
+  justification: The console print call takes a BenchmarkResult value and writes its chunk and percentile
+    fields, which decides the result value and the report printed from it.
+- case: case:harness_json_report_test::json.identical_bytes
+  records:
+  - SG-HARN-REPORTING-046.1
+  - SG-HUNT-CORE-147
+  justification: Two records state the written document keeps the exact bytes of the console figures it
+    duplicates, and the case compares the report bytes for identity.
+- case: case:harness_json_report_test::json.load_call
+  records:
+  - SG-HARN-REPORTING-057
+  - SG-HARN-REPORTING-091
+  justification: The case json.load_call asserts the one observable that every listed record states, so
+    one assertion decides each record at its own point in the suite.
+- case: case:harness_json_report_test::json.pass_disclosure_round_trip
+  records:
+  - SG-HARN-EXECUTION-223
+  - SG-HARN-EXECUTION-323
+  justification: 'The deciding case checks one observable that every listed record requires at the same
+    call site: `loadReport` shall read every new key back with equal values; the writer shall use the
+    simdjson builder and the reader the error-code form, with a.'
+- case: case:harness_json_report_test::json.raw_none
+  records:
+  - SG-HARN-REPORTING-054
+  - SG-HARN-REPORTING-064
+  justification: 'The deciding case checks one observable that all of these records require: A command-line
+    option shall set the raw content of the file to `none` or `chunks`, and the default shall be `none`
+    (D-6).'
+- case: case:harness_json_report_test::json.write_figures
+  records:
+  - SG-HARN-REPORTING-038
+  - SG-HARN-REPORTING-063
+  justification: 'The deciding case checks one observable that every listed record requires at the same
+    call site: A command-line option shall name the path of the report file for the run (D-8).'
+- case: case:harness_json_schema_test::json.key_order
+  records:
+  - SG-HARN-REPORTING-044
+  - SG-HUNT-CORE-097
+  - SG-HARN-TOPOLOGY-066
+  justification: Both records state the writer emits keys in the schema order, and the case reads one
+    written document and compares its key sequence with that order.
+- case: case:harness_json_schema_test::json.schema_stamp
+  records:
+  - SG-HARN-REPORTING-042
+  - SG-HUNT-CORE-173
+  - SG-HUNT-CORE-222
+  justification: All three records state the writer stamps the schema version on the document, and the
+    case reads the stamped version field of one written report.
+- case: case:harness_label_test::label.trailing
+  records:
+  - SG-HARN-EXECUTION-092
+  - SG-HARN-EXECUTION-092.1
+  justification: The case label.trailing asserts the one observable that every listed record states, so
+    one assertion decides each record at its own point in the suite.
+- case: case:harness_manual_time_test::manual.real_sum
+  records:
+  - SG-HARN-EXECUTION-061
+  - SG-HARN-EXECUTION-062
+  - SG-HARN-EXECUTION-062.1
+  justification: Two records state that the accepted iteration times reach the real column and the third
+    states they arrive by summation, and the scenario prints the accepted 8000 nanoseconds over eight
+    iterations as 1000 in that column.
+- case: case:harness_noise_report_test::noise.report_block
+  records:
+  - SG-HUNT-CORE-179
+  - SG-HUNT-CORE-180
+  justification: The report-block scenario prints one tracer record beside the standing pre-check block,
+    folds the bytes against the fixture, and checks the engine and CPU header plus the five figure lines
+    per CPU in order, which is the console disclosure both records require.
+- case: case:harness_noise_report_test::noise.report_figures
+  records:
+  - SG-HUNT-CORE-177
+  - SG-HUNT-CORE-195.3
+  justification: The case noise.report_figures asserts the one observable that every listed record states,
+    so one assertion decides each record at its own point in the suite.
+- case: case:harness_noise_test::noise.grammar
+  records:
+  - SG-HUNT-CORE-169
+  - SG-HUNT-CORE-170
+  - SG-HUNT-CORE-175
+  justification: The grammar scenario settles engine words and CPU lists, refuses out-of-set words, malformed
+    CPU tokens, CPUs outside the mask or online set, repeated CPUs and repeated keys, and checks each
+    refusal names its fault, which is the one option-value observation all three records state.
+- case: case:harness_noise_test::noise.parsed_forms
+  records:
+  - SG-HUNT-CORE-194.1
+  - SG-HUNT-CORE-195
+  justification: The case noise.parsed_forms asserts the one observable that every listed record states,
+    so one assertion decides each record at its own point in the suite.
+- case: case:harness_noise_test::noise.tracefs_setup
+  records:
+  - SG-HUNT-CORE-174
+  - SG-HUNT-CORE-184
+  justification: The setup scenario installs a fake tracefs root, runs the tracer setup against it, reads
+    the written engine, mask and start files, and refuses a missing root without reaching the host path,
+    so one observation decides the injected-root routing and the fake-file seam.
+- case: case:harness_noise_test::noise.window
+  records:
+  - SG-HUNT-CORE-176
+  - SG-HUNT-CORE-194
+  - SG-HUNT-CORE-195.2
+  justification: The window scenario runs the pre-check with an injected tracer, records the window lifecycle,
+    reads the per-CPU buffer after the window and before the restore writes, and asserts the tally order,
+    so one observation decides the tracer window and the buffer read point.
+- case: case:harness_noise_test::noise.window_refusal
+  records:
+  - SG-HARN-EXECUTION-517
+  - SG-HUNT-CORE-178
+  justification: The window refusal check prints one line naming the missing pre-check window at status
+    two before any benchmark, which decides a detector run with no window and the hwlat engine word refusal
+    together.
+- case: case:harness_pass_collect_test::pass.auto_one_pass
+  records:
+  - SG-HARN-EXECUTION-193
+  - SG-HARN-EXECUTION-209
+  justification: 'The deciding case checks one observable that all of these records require: `auto` shall
+    collect in one pass when every PMU event of the run''s PMU columns fits the limit and the limit is
+    published, and by passes when they do not.'
+- case: case:harness_pass_collect_test::pass.same_contexts
+  records:
+  - SG-HARN-EXECUTION-196
+  - SG-HARN-REPORTING-004.1
+  justification: 'The deciding case checks one observable that every listed record requires at the same
+    call site: If the harness folds one context''s points, then the harness shall read no point of another
+    context.'
+- case: case:harness_pass_collect_test::pass.threaded_order
+  records:
+  - SG-HARN-EXECUTION-198
+  - SG-HARN-EXECUTION-219
+  - SG-HARN-REPORTING-068
+  justification: The threaded pass scenario runs one benchmark over joined contexts and writes its report
+    after the join, which decides the threaded order and the writer placement together.
+- case: case:harness_pass_collect_test::pass.window_span
+  records:
+  - SG-HARN-EXECUTION-197
+  - SG-HARN-REPORTING-182
+  justification: The window lifetime row gives each pass its own timed window and shows the split covers
+    all of them, which decides the pass windows and the full multi-pass split.
+- case: case:harness_pass_plan_test::pass.method_resolution
+  records:
+  - SG-CNT-PROBE-015.2
+  - SG-CNT-PROBE-027
+  - SG-CNT-PROBE-029
+  justification: The settlement table names the method a run uses for a leaf set with a limit and with
+    no limit, which decides the multiplex settlement, its pass packing and the standing no-probe path.
+- case: case:harness_pass_report_test::passreport.multiplex_shape
+  records:
+  - SG-HARN-EXECUTION-202
+  - SG-HARN-EXECUTION-205
+  justification: 'The deciding case checks one observable that every listed record requires at the same
+    call site: When the method is `multiplex`, the report shall name the method on the same disclosure
+    line, the existing per-metric `ratio=`, `scaled=` and `gap=` fields shall.'
+- case: case:harness_pass_report_test::passreport.spread_warning
+  records:
+  - SG-HARN-EXECUTION-203
+  - SG-HARN-EXECUTION-503
+  justification: The spread warning line keeps its rule and position ahead of the new checks, which decides
+    the warning itself and its place in the report block.
+- case: case:harness_pause_test::pause.every_iteration
+  records:
+  - SG-HARN-EXECUTION-065
+  - SG-HARN-EXECUTION-107
+  justification: 'The deciding case checks one observable that every listed record requires at the same
+    call site: A calibrated run that pauses in every iteration shall complete, and every pause shall net
+    out of every time column and metric fold of its.'
+- case: case:harness_pause_test::pause.mode_breaches
+  records:
+  - SG-HARN-EXECUTION-064
+  - SG-HARN-EXECUTION-066
+  justification: 'The deciding case checks one observable that every listed record requires at the same
+    call site: A `pauseTiming` call while already paused, a `resumeTiming` call with no open pause, and
+    a pause still open at loop exit shall each be a.'
+- case: case:harness_percentile_test::percentile.chunk_diff
+  records:
+  - SG-HARN-REPORTING-002
+  - SG-HARN-REPORTING-002.1
+  justification: 'The deciding case checks one observable that every listed record requires at the same
+    call site: The harness shall divide the primary time chunk value by that chunk''s iteration count
+    before printing it.'
+- case: case:harness_percentile_test::percentile.default_points
+  records:
+  - SG-HARN-REPORTING-012
+  - SG-HARN-REPORTING-023
+  justification: 'The deciding case checks one observable that every listed record requires at the same
+    call site: The harness shall leave percentile output off when neither the command line nor a family
+    asks for it.'
+- case: case:harness_percentile_test::percentile.endpoint_count
+  records:
+  - SG-HARN-EXECUTION-026.1
+  - SG-HARN-EXECUTION-068
+  - SG-HARN-REPORTING-002.2
+  justification: The result row prints the endpoint sample count its run paid in place of the fixed text,
+    which decides the count, the per-row print and the pause change to that count.
+- case: case:harness_percentile_test::percentile.output_switch
+  records:
+  - SG-HARN-REPORTING-019
+  - SG-HARN-REPORTING-020
+  justification: 'The deciding case checks one observable that every listed record requires at the same
+    call site: A command-line option shall turn percentile output on or off for every family of the run,
+    and a command-line setting shall win over a family.'
+- case: case:harness_percentile_test::percentile.point_list
+  records:
+  - SG-HARN-REPORTING-021
+  - SG-HARN-REPORTING-024
+  - SG-HARN-REPORTING-050
+  justification: 'The deciding case checks one observable that all of these records require: The harness
+    shall write one percentile value for each reported column and each point of every row.'
+- case: case:harness_placement_preset_test::topology.context_index
+  records:
+  - SG-HARN-TOPOLOGY-009
+  - SG-HARN-TOPOLOGY-009.1
+  justification: The context index walks each group in ascending cpu index and names the lowest thread
+    first, which decides the index map and the group walk order.
+- case: case:harness_placement_preset_test::topology.handle_preset
+  records:
+  - SG-HARN-TOPOLOGY-015
+  - SG-HARN-TOPOLOGY-015.1
+  - SG-HARN-TOPOLOGY-015.2
+  justification: The handle-preset child run checks that a handle preset places its instances and that
+    the command-line preset applies to every threaded run of the process, which is the one placement-scope
+    behavior the records state.
+- case: case:harness_placement_preset_test::topology.none_preset
+  records:
+  - SG-HARN-TOPOLOGY-010
+  - SG-HARN-TOPOLOGY-010.1
+  - SG-HARN-TOPOLOGY-010.2
+  justification: The none-preset child run checks that no context is placed, that the standing bytes are
+    printed, and that the default preset applies, which are the one none-preset behavior the three records
+    state.
+- case: case:harness_placement_report_test::topology.no_preset_bytes
+  records:
+  - SG-HARN-TOPOLOGY-005.3
+  - SG-HARN-TOPOLOGY-022
+  justification: The no-preset report scenario checks that the standing bytes are printed unchanged and
+    that no topology line joins them, which is the one no-preset output behavior both records state.
+- case: case:harness_precheck_test::precheck.file_root
+  records:
+  - SG-HARN-EXECUTION-352
+  - SG-HARN-EXECUTION-515
+  justification: The file root check resolves a kernel source path under the installed fake tree and restores
+    the default root, which is the same observable the execution record requires for every kernel source
+    read.
+- case: case:harness_precheck_test::precheck.measured_set
+  records:
+  - SG-HARN-EXECUTION-341
+  - SG-HARN-EXECUTION-343
+  justification: The measured set check names the planned cpus in ascending order and then one idle candidate
+    for each touched group, so one assertion of the returned cpu list decides both the planned window
+    membership and the candidate rule.
+- case: case:harness_real_time_test::real.aggregate
+  records:
+  - SG-HARN-EXECUTION-056
+  - SG-HARN-EXECUTION-057.2
+  - SG-HARN-EXECUTION-060.1
+  justification: Under the real selection every row prints 250 nanoseconds per iteration and the aggregate
+    mean, median, minimum and maximum read that same column, which covers the aggregate primary column
+    and row fields.
+- case: case:harness_real_time_test::real.cpu_walk
+  records:
+  - SG-HARN-EXECUTION-056.1
+  - SG-HARN-EXECUTION-056.4
+  - SG-HARN-EXECUTION-057.3
+  justification: With no time mode selected the walk grows on the thread CPU fold to 17 and every row
+    prints that fold in the CPU column, the one observation of default primary time and the CPU column
+    source.
+- case: case:harness_real_time_test::real.real_walk
+  records:
+  - SG-HARN-EXECUTION-020
+  - SG-HARN-EXECUTION-057.1
+  - SG-HARN-EXECUTION-060
+  justification: The scenario scripts both leaves, the walk grows on the real fold and settles at 174,
+    and each row prints the real fold, so one observation carries the monotonic source, the real-time
+    growth and the primary-time growth.
+- case: case:harness_real_time_test::real.scripted_columns
+  records:
+  - SG-HARN-EXECUTION-009
+  - SG-HARN-EXECUTION-056.3
+  justification: The scripted run prints the CPU column from the thread CPU leaf and names it the decision
+    time, which decides the scripted column and the default decision source together.
+- case: case:harness_registry_test::registry.duplicate_refused
+  records:
+  - SG-HARN-EXECUTION-002
+  - SG-HARN-EXECUTION-002.1
+  justification: The duplicate registration check reads the empty handle and the standard error report
+    that states the first registration stays, so one call decides both the refusal and its printed reason.
+- case: case:harness_registry_test::registry.fixed_iterations
+  records:
+  - SG-HARN-EXECUTION-003
+  - SG-HARN-EXECUTION-013
+  justification: Both records state the fixed iteration option reaches the run and skips calibration,
+    and the one assertion reads the printed iteration field equal to the five the handle set.
+- case: case:harness_registry_test::registry.one_registration
+  records:
+  - SG-HARN-EXECUTION-001
+  - SG-HARN-EXECUTION-002.2
+  justification: The one registration check counts a single list line for the repeated name and the report
+    still carries the other benchmark, which decides the surviving entry and the runnable remainder together.
+- case: case:harness_statistics_test::stats.row_shape
+  records:
+  - SG-HARN-EXECUTION-035
+  - SG-HARN-REPORTING-017
+  justification: The statistics row check names every field the row prints and finds no other field beside
+    them, which decides the row shape and the no-extra-field rule.
+- case: case:harness_statistics_test::stats.six_fields
+  records:
+  - SG-HARN-EXECUTION-027
+  - SG-HARN-EXECUTION-027.1
+  - SG-HARN-EXECUTION-027.2
+  justification: Every quantity carries the same six statistics over the repetitions, so one row of six
+    fields decides the time set, the named counter set and the attached metric set alike.
+- case: case:harness_template_test::registration.template
+  records:
+  - SG-HARN-REGISTRATION-014
+  - SG-HARN-REGISTRATION-014.1
+  justification: The template scenario checks that one or more type arguments register and that the stringified
+    type list enters the instance name, which both records require.
+- case: case:harness_threads_test::threads.pause_room
+  records:
+  - SG-HARN-EXECUTION-132
+  - SG-HARN-EXECUTION-133
+  justification: One record states the second attempt reserves room from the learned pause count and the
+    other states an attempt without room folds its pairs, and one scenario asserts both outcomes.
+- case: case:harness_threads_test::threads.selection
+  records:
+  - SG-HARN-EXECUTION-151
+  - SG-HARN-EXECUTION-273
+  justification: Every thread call yields to the thread option, so threads, threadRange and denseThreadRange
+    settle the same context count for the run and its instance names at once.
+- case: case:harness_time_columns_test::metric.attach_fields
+  records:
+  - SG-CNT-METRICS-025
+  - SG-CNT-METRICS-029
+  - SG-HARN-EXECUTION-021
+  justification: The attached metric scenario prints the composed expression column with its fold, ratio
+    and scaled fields, which decides the metric attachment and the printed field set for both counter
+    records.
+- case: case:harness_time_columns_test::metric.fold
+  records:
+  - SG-HARN-EXECUTION-018
+  - SG-HARN-EXECUTION-065.1
+  justification: The case metric.fold asserts the one observable that every listed record states, so one
+    assertion decides each record at its own point in the suite.
+- case: case:harness_time_unit_test::unit.captured_default
+  records:
+  - SG-HARN-EXECUTION-071.1
+  - SG-HARN-EXECUTION-108
+  justification: The case unit.captured_default asserts the one observable that every listed record states,
+    so one assertion decides each record at its own point in the suite.
+- case: case:harness_time_unit_test::unit.handle_scale
+  records:
+  - SG-HARN-EXECUTION-070
+  - SG-HARN-EXECUTION-070.1
+  - SG-HARN-EXECUTION-124
+  justification: The handle time setters take nanoseconds and the command line options take seconds, and
+    both reach the same stored value, which decides the scale rule and its two forms.
+- case: case:harness_topdown_report_test::tdreport.agaterulewithnonodetoreadanswersoneline
+  records:
+  - SG-HARN-EXECUTION-422
+  - SG-HARN-EXECUTION-423
+  justification: A topdown gate rule naming a node the report lacks, or reading a report with no top-down
+    data, prints one quoted line and exits with status two.
+- case: case:harness_topdown_run_test::tdrun.a_clamped_ask_states_the_deepest_level
+  records:
+  - SG-HARN-EXECUTION-402
+  - SG-HARN-EXECUTION-404
+  justification: 'The deciding case checks one observable that all of these records require: When the
+    asked level is deeper than the selected table holds, the harness shall collect the deepest level the
+    table holds and the console block shall say that the table.'
+- case: case:harness_topdown_run_test::tdrun.an_unsupported_host_prints_one_line_and_keeps_the_status
+  records:
+  - SG-HARN-EXECUTION-424
+  - SG-HARN-EXECUTION-425
+  justification: An unsupported top-down selection prints exactly one message naming the vendor and the
+    family, and the run keeps the exit status that the same run shows without the option.
+- case: case:harness_topdown_run_test::tdrun.the_block_states_the_level_the_passes_and_the_table
+  records:
+  - SG-HARN-EXECUTION-403
+  - SG-HARN-EXECUTION-405
+  - SG-HARN-EXECUTION-410
+  justification: The console block states the level it shows, the passes that the planner produced, and
+    the level-one percentages followed by every deeper node indented under its parent.
+- case: case:harness_topdown_run_test::tdrun.the_deeper_tree_prints_its_indentation_and_its_gap
+  records:
+  - SG-HARN-EXECUTION-401
+  - SG-HARN-EXECUTION-413
+  justification: The deeper tree prints each node's threshold text unchanged with no verdict, and it prints
+    a gap in place of a value for a node whose figure folded a gap.
+- case: case:harness_topology_test::topology.read_once
+  records:
+  - SG-HARN-TOPOLOGY-002
+  - SG-HARN-TOPOLOGY-002.1
+  justification: The read-once case asserts that the first layout read stands cached and that every later
+    caller in the process receives that same first layout without a second read.
+- case: case:harness_topology_test::topology.synthetic
+  records:
+  - SG-HARN-TOPOLOGY-006
+  - SG-HARN-TOPOLOGY-006.2
+  justification: The synthetic topology case builds one scripted host layout and asserts the package,
+    core, and thread counts and their order, so the same single fixture decides both records' layout claims.
+- case: case:harness_user_counters_test::user.named
+  records:
+  - SG-HARN-EXECUTION-082.1
+  - SG-HARN-EXECUTION-085.1
+  - SG-HARN-EXECUTION-087
+  justification: The case user.named asserts the one observable that every listed record states, so one
+    assertion decides each record at its own point in the suite.
+- case: case:rdct_product_cases::product.cli.no_new_options
+  records:
+  - SG-HARN-EXECUTION-179
+  - SG-HARN-EXECUTION-334
+  justification: The case product.cli.no_new_options asserts the one observable that every listed record
+    states, so one assertion decides each record at its own point in the suite.
+- case: case:rdct_product_cases::product.counters.surface_unchanged
+  records:
+  - SG-CNT-COLLECTION-140
+  - SG-CNT-COLLECTION-167
+  - SG-CNT-COLLECTION-095
+  justification: The case product.counters.surface_unchanged asserts the one observable that every listed
+    record states, so one assertion decides each record at its own point in the suite.
+- case: case:rdct_product_cases::product.counters.taskset
+  records:
+  - SG-CNT-PROBE-043.2
+  - SG-HARN-EXECUTION-511.2
+  - SG-HARN-REPORTING-221.2
+  justification: The case product.counters.taskset asserts the one observable that every listed record
+    states, so one assertion decides each record at its own point in the suite.
+- case: case:rdct_product_cases::product.dbc.contract_pairing
+  records:
+  - SG-CNT-COLLECTION-059
+  - SG-CNT-COLLECTION-091
+  - SG-HARN-TOPOLOGY-076
+  justification: The case product.dbc.contract_pairing asserts the one observable that every listed record
+    states, so one assertion decides each record at its own point in the suite.
+- case: case:rdct_product_cases::product.dbc.new_interfaces
+  records:
+  - SG-CNT-COLLECTION-059.1
+  - SG-HARN-EXECUTION-075
+  - SG-HARN-EXECUTION-127
+  justification: The case product.dbc.new_interfaces asserts the one observable that every listed record
+    states, so one assertion decides each record at its own point in the suite.
+- case: case:rdct_product_cases::product.dbc.public_contracts
+  records:
+  - SG-HARN-EXECUTION-053
+  - SG-HARN-EXECUTION-308
+  - SG-HARN-REPORTING-223
+  justification: The case product.dbc.public_contracts asserts the one observable that every listed record
+    states, so one assertion decides each record at its own point in the suite.
+- case: case:rdct_product_cases::product.dependency.no_third_party
+  records:
+  - SG-CNT-COLLECTION-049.1
+  - SG-CNT-COLLECTION-089
+  - SG-CNT-METRICS-014
+  justification: The case product.dependency.no_third_party asserts the one observable that every listed
+    record states, so one assertion decides each record at its own point in the suite.
+- case: case:rdct_product_cases::product.example.public_headers
+  records:
+  - SG-HARN-EXECUTION-130
+  - SG-HARN-EXECUTION-182
+  justification: The case product.example.public_headers asserts the one observable that every listed
+    record states, so one assertion decides each record at its own point in the suite.
+- case: case:rdct_product_cases::product.gate.loop_shape
+  records:
+  - SG-HARN-REGISTRATION-009
+  - SG-HARN-REGISTRATION-009.2
+  - SG-HARN-REPORTING-070
+  justification: The case product.gate.loop_shape asserts the one observable that every listed record
+    states, so one assertion decides each record at its own point in the suite.
+- case: case:rdct_product_cases::product.gate.loop_shape_contracts
+  records:
+  - SG-HARN-EXECUTION-017.2
+  - SG-HARN-EXECUTION-032.1
+  - SG-HARN-REGISTRATION-009.3
+  justification: The case product.gate.loop_shape_contracts asserts the one observable that every listed
+    record states, so one assertion decides each record at its own point in the suite.
+- case: case:rdct_product_cases::product.gate.loop_shape_o2
+  records:
+  - SG-HARN-EXECUTION-058
+  - SG-HARN-REGISTRATION-009.4
+  justification: The case product.gate.loop_shape_o2 asserts the one observable that every listed record
+    states, so one assertion decides each record at its own point in the suite.
+- case: case:rdct_product_cases::product.headers.no_hwloc
+  records:
+  - SG-HARN-EXECUTION-050
+  - SG-HARN-TOPOLOGY-031
+  justification: The case product.headers.no_hwloc asserts the one observable that every listed record
+    states, so one assertion decides each record at its own point in the suite.
+- case: case:rdct_product_cases::product.marker.no_isa_behavior
+  records:
+  - SG-CNT-COLLECTION-079
+  - SG-CNT-COLLECTION-086
+  justification: The case product.marker.no_isa_behavior asserts the one observable that every listed
+    record states, so one assertion decides each record at its own point in the suite.
+- case: case:rdct_product_cases::product.metrics.column_path
+  records:
+  - SG-CNT-METRICS-026
+  - SG-CNT-METRICS-028.1
+  justification: The case product.metrics.column_path asserts the one observable that every listed record
+    states, so one assertion decides each record at its own point in the suite.
+- case: case:rdct_product_cases::product.prepush.bad_input_stops
+  records:
+  - SG-HUNT-BUDGETS-030
+  - SG-HUNT-BUDGETS-030.1
+  justification: The case product.prepush.bad_input_stops asserts the one observable that every listed
+    record states, so one assertion decides each record at its own point in the suite.
+- case: case:rdct_product_cases::product.preset.tsan
+  records:
+  - SG-CNT-COLLECTION-108.1
+  - SG-CNT-COLLECTION-108.2
+  - SG-CNT-COLLECTION-108.3
+  justification: The case product.preset.tsan asserts the one observable that every listed record states,
+    so one assertion decides each record at its own point in the suite.
+- case: case:rdct_product_cases::product.probe.path_clean
+  records:
+  - SG-CNT-PROBE-018
+  - SG-CNT-PROBE-044
+  justification: The case product.probe.path_clean asserts the one observable that every listed record
+    states, so one assertion decides each record at its own point in the suite.
+- case: case:rdct_product_cases::product.providers.non_linux_set
+  records:
+  - SG-CNT-COLLECTION-042
+  - SG-CNT-COLLECTION-042.1
+  justification: The case product.providers.non_linux_set asserts the one observable that every listed
+    record states, so one assertion decides each record at its own point in the suite.
+- case: case:rdct_product_cases::product.runtime.no_new_dependency
+  records:
+  - SG-CNT-COLLECTION-093
+  - SG-HARN-EXECUTION-051
+  justification: The case product.runtime.no_new_dependency asserts the one observable that every listed
+    record states, so one assertion decides each record at its own point in the suite.
+- case: case:rdct_product_cases::product.source.harness_time_source
+  records:
+  - SG-HARN-EXECUTION-174
+  - SG-HARN-EXECUTION-221
+  - SG-HARN-REPORTING-163
+  justification: The case product.source.harness_time_source asserts the one observable that every listed
+    record states, so one assertion decides each record at its own point in the suite.
+- case: case:rdct_product_cases::product.source.writer_no_clock
+  records:
+  - SG-HARN-REPORTING-040
+  - SG-HARN-REPORTING-069.1
+  justification: The case product.source.writer_no_clock asserts the one observable that every listed
+    record states, so one assertion decides each record at its own point in the suite.
+- case: case:rdct_product_cases::product.tests.barrier_scenarios
+  records:
+  - SG-HARN-COMPARISON-028.5
+  - SG-HARN-COMPARISON-029.4
+  - SG-HARN-EXECUTION-149.1
+  justification: The case product.tests.barrier_scenarios asserts the one observable that every listed
+    record states, so one assertion decides each record at its own point in the suite.
+- case: case:rdct_product_cases::product.tests.contract_breaches
+  records:
+  - SG-HARN-EXECUTION-140.1
+  - SG-HARN-EXECUTION-141.1
+  - SG-HARN-EXECUTION-149.2
+  justification: The case product.tests.contract_breaches asserts the one observable that every listed
+    record states, so one assertion decides each record at its own point in the suite.
+- case: case:rdct_product_cases::product.tests.cpu_affinity
+  records:
+  - SG-HARN-EXECUTION-354
+  - SG-HARN-REPORTING-200
+  justification: The case product.tests.cpu_affinity asserts the one observable that every listed record
+    states, so one assertion decides each record at its own point in the suite.
+- case: case:rdct_product_cases::product.tests.no_sleep_clock
+  records:
+  - SG-HARN-COMPARISON-029
+  - SG-HARN-EXECUTION-218
+  - SG-HARN-GRAPH-026
+  justification: The case product.tests.no_sleep_clock asserts the one observable that every listed record
+    states, so one assertion decides each record at its own point in the suite.
+- case: case:rdct_product_cases::product.tests.no_sleep_clock_counters
+  records:
+  - SG-CNT-PROBE-043
+  - SG-HARN-EXECUTION-603
+  - SG-HUNT-CORE-232
+  justification: The case product.tests.no_sleep_clock_counters asserts the one observable that every
+    listed record states, so one assertion decides each record at its own point in the suite.
+- case: case:rdct_product_cases::product.tests.no_sleep_clock_execution
+  records:
+  - SG-HARN-EXECUTION-304
+  - SG-HARN-EXECUTION-330.1
+  - SG-HARN-EXECUTION-492
+  justification: The case product.tests.no_sleep_clock_execution asserts the one observable that every
+    listed record states, so one assertion decides each record at its own point in the suite.
+- case: case:rdct_product_cases::product.tests.no_sleep_clock_reporting
+  records:
+  - SG-HARN-REPORTING-156
+  - SG-HARN-REPORTING-221
+  justification: The case product.tests.no_sleep_clock_reporting asserts the one observable that every
+    listed record states, so one assertion decides each record at its own point in the suite.
+- case: case:rdct_product_cases::product.tests.no_sleep_verdict
+  records:
+  - SG-CNT-PROBE-043.1
+  - SG-HARN-EXECUTION-511.1
+  - SG-HARN-REPORTING-033
+  justification: The case product.tests.no_sleep_verdict asserts the one observable that every listed
+    record states, so one assertion decides each record at its own point in the suite.
+- case: case:simulation_mark_shape::mark.register_preserved
+  records:
+  - SG-CNT-COLLECTION-076
+  - SG-CNT-COLLECTION-087
+  justification: The case asserts one observable behavior and decides both records because each record
+    states that same behavior at the same assertion site fact fact fact fact.
+- case: case:time_source_gate::registration.time_source
+  records:
+  - SG-CNT-METRICS-041
+  - SG-HARN-REGISTRATION-025
+  - SG-HARN-REPORTING-018
+  justification: The time source gate scans the harness registration path and finds no direct clock read,
+    which decides the counters-only value rule and the row cost source together.
+- case: case:views_test::views.column_selector
+  records:
+  - SG-HARN-REPORTING-207
+  - SG-HARN-REPORTING-209
+  justification: 'The deciding case checks one observable that every listed record requires at the same
+    call site: The column selector shall read `time` for the primary time column, `cpu` for the CPU-time
+    column, and a metric label of the benchmark for a.'
+- case: case:views_test::views.not_available
+  records:
+  - SG-HARN-REPORTING-208
+  - SG-HARN-REPORTING-219
+  justification: 'The deciding case checks one observable that every listed record requires at the same
+    call site: A view that answers the `not available` disclosure shall print the disclosure on standard
+    output and exit 0 (D-9).'
+- case: case:views_test::views.page_absent
+  records:
+  - SG-HARN-REPORTING-215
+  - SG-HARN-REPORTING-218
+  justification: 'The deciding case checks one observable that every listed record requires at the same
+    call site: The driver shall refuse one line on standard error with exit status 2 before any view output:
+    a document `loadReport` refuses, the reader''s error text;.'
+- case: case:foundation_gate::naming_suppressions
+  records:
+  - SG-FND-NAMING-012
+  - SG-FND-NAMING-019
+  justification: The retired suppression scan checks that each unnecessary readability-identifier-naming
+    suppression is gone, which is the one observable both naming records require at the same sites fact.
+- case: case:harness_jitter_window_test::jitter.worst_cpu_line
+  records:
+  - SG-HARN-REPORTING-181
+  - SG-HARN-REPORTING-184
+  justification: 'The deciding case checks one observable that every listed record requires at the same
+    call site: Each benchmark shall print one line: `jitter: worst cpu <n> gaps=<k> max=<ns> total=<percent>`,
+    naming the worst probe cpu for that benchmark''s windows.'
+- case: case:harness_cli_threads_test::threads.selection
+  records:
+  - SG-HARN-EXECUTION-151
+  - SG-HARN-EXECUTION-273
+  justification: Every thread call yields to the thread option, so threads, threadRange and denseThreadRange
+    settle the same count for the run and the instance names follow it.
+- case: case:harness_pause_test::pause.no_pause_pair
+  records:
+  - SG-HARN-EXECUTION-058.1
+  - SG-HARN-EXECUTION-134
+  justification: A benchmark taking no pause records exactly one endpoint pair of samples, which decides
+    the no-pause pair and the sampled action count in that run window.
+- case: case:foundation_docs::mainpage.counter_probe_example
+  records:
+  - SG-CNT-PROBE-037
+  - SG-CNT-PROBE-037.1
+  justification: The deciding case checks one observable that every listed record requires at the same
+    call site, and one passing assertion decides every record in the list.
+- case: case:rdct_product_cases::product.clock.tsc_precondition
+  records:
+  - SG-CNT-COLLECTION-128
+  - SG-CNT-COLLECTION-128.1
+  justification: The deciding case checks one observable that every listed record requires at the same
+    call site, and one passing assertion decides every record in the list.
+- case: case:rdct_product_cases::product.counters.fake_provider
+  records:
+  - SG-CNT-METRICS-039
+  - SG-HARN-EXECUTION-511
+  - SG-HARN-REPORTING-199
+  justification: The deciding case checks one observable that every listed record requires at the same
+    call site, and one passing assertion decides every record in the list.
+- case: case:rdct_product_cases::product.docs.counter_overhead
+  records:
+  - SG-CNT-COLLECTION-071
+  - SG-CNT-COLLECTION-071.1
+  justification: The deciding case checks one observable that every listed record requires at the same
+    call site, and one passing assertion decides every record in the list.
+- case: case:rdct_product_cases::product.probe.console_line
+  records:
+  - SG-CNT-PROBE-032
+  - SG-CNT-PROBE-032.1
+  justification: The deciding case checks one observable that every listed record requires at the same
+    call site, and one passing assertion decides every record in the list.
+- case: case:rdct_product_cases::product.seam.internal
+  records:
+  - SG-HARN-COMPARISON-028
+  - SG-HARN-COMPARISON-028.1
+  justification: The deciding case checks one observable that every listed record requires at the same
+    call site, and one passing assertion decides every record in the list.
+- case: case:rdct_product_cases::product.tests.no_sleep_clock_hunt
+  records:
+  - SG-HUNT-CORE-195.1
+  - SG-HUNT-CORE-163
+  - SG-HUNT-CORE-186
+  justification: The deciding case checks one observable that every listed record requires at the same
+    call site, and one passing assertion decides every record in the list.
+- case: case:rdct_product_cases::product.tsc.registration_freeze
+  records:
+  - SG-CNT-COLLECTION-034
+  - SG-CNT-COLLECTION-034.1
+  justification: The deciding case checks one observable that every listed record requires at the same
+    call site, and one passing assertion decides every record in the list.
+- case: case:rdct_product_cases::product.wait.no_sleep
+  records:
+  - SG-CNT-COLLECTION-139
+  - SG-CNT-COLLECTION-139.1
+  justification: The deciding case checks one observable that every listed record requires at the same
+    call site, and one passing assertion decides every record in the list.
+- case: case:rdct_store_gate::coverage_switch_lines
+  records:
+  - SG-HARN-COMPARISON-003
+  - SG-HARN-COMPARISON-011
+  justification: The case runs the gate on a trace with two zero switch lines and on a trace whose changed
+    lines all carry hits, so one refusal and one pass decide the two records.
+- case: case:rdct_product_cases::product.marker.count_84
+  records:
+  - SG-HARN-EXECUTION-560
+  - SG-HARN-EXECUTION-608
+  justification: The case runs the marker grep over the tracked source and include trees at the squashed
+    head and sums the per-file counts into the one figure that both records state.
+- case: case:rdct_product_cases::product.naming.clean
+  records:
+  - SG-HARN-EXECUTION-074
+  - SG-HARN-EXECUTION-171
+  - SG-HARN-EXECUTION-074.2
+  justification: The case runs the naming rule over one changed execution unit with readability-identifier-naming
+    and observes no finding, which is the single result that both listed records require at the final
+    commit.
+- case: case:counters_clock_raw_test::clock.cumulative_points
+  records:
+  - SG-CNT-COLLECTION-013.1
+  - SG-CNT-COLLECTION-067
+  - SG-CNT-COLLECTION-068
+  justification: The one case reads ten million consecutive samples and observes no later value below
+    the value before it, which is exactly the cumulative rule that each of the three listed records states.
+- case: case:simulation_mark_shape::mark.no_memory_clobber
+  records:
+  - SG-CNT-COLLECTION-078
+  - SG-CNT-COLLECTION-083
+  justification: The one case reads the marker assembly statement for a memory clobber and its source
+    comment for the instruction-order reason, the two observables both records state.
+- case: case:counters_clock_push_test::clock.tsc_instruction
+  records:
+  - SG-CNT-COLLECTION-064.1
+  - SG-CNT-COLLECTION-064.2
+  justification: The case reads the raw tsc entry and observes FAST_TSC mode, the one fast-path observable
+    both records require.
+- case: case:counters_clock_raw_test::clock.monotonic_samples
+  records:
+  - SG-CNT-COLLECTION-069
+  - SG-CNT-COLLECTION-069.4
+  justification: The case reads ten million consecutive samples and observes zero decreases, which is
+    exactly the one monotonic result that both listed records require at the final commit.
+- case: case:counters_clock_raw_test::clock.no_oracle
+  records:
+  - SG-CNT-COLLECTION-069.1
+  - SG-CNT-COLLECTION-069.2
+  - SG-CNT-COLLECTION-069.3
+  justification: The case reads ten million samples with no reference oracle, compares every non-zero
+    step with the platform resolution, and states the bracketed per-action cost, so it observes all three
+    records.
+- case: case:simulation_mark_shape::mark.no_memory_clobber
+  records:
+  - SG-CNT-COLLECTION-078
+  - SG-CNT-COLLECTION-083
+  - SG-CNT-COLLECTION-083.1
+  justification: The case reads the marker assembly statement and observes no memory clobber operand,
+    which is the single assertion that all three listed records require at the final commit.
+- case: case:harness_hunt_cli_test::cli.list_file_refusals
+  records:
+  - SG-HUNT-CORE-006
+  - SG-CNT-PROBE-032.3
+  justification: The case checks the exact one-line refusal text and status 2 for every selection file
+    refusal row, which is the unchanged-bytes observable both records require.
+- case: case:rdct_product_cases::product.counters.no_layout_accessor
+  records:
+  - SG-CNT-COLLECTION-148.1
+  - SG-CNT-PROBE-034.3
+  justification: The case checks that the public plan carries no layout accessor and that a planted accessor
+    compiles, which is the one exported-layout observable both records require.
+- case: case:vendored_cases::vendored.simdjson.pin.1
+  records:
+  - SG-VND-SIMDJSON-001
+  - SG-HARN-REPORTING-082
+  justification: The simdjson pin case reads the tracked commit and decides both records, which state
+    the same unchanged pin fact, and the pin case observes the exact revision both records require at
+    the final commit.
+- case: case:harness_jitter_preset_test::preset.idle_group
+  records:
+  - SG-HARN-REPORTING-175
+  - SG-HARN-REPORTING-185.1
+  justification: The idle-group case resolves three groups and expects the measured set to carry the two
+    covered groups in skippedGroups, the same skipped-group fact both records state.
+- case: case:harness_context_report_test::ctx_report.noise_warning
+  records:
+  - SG-HARN-EXECUTION-161
+  - SG-HARN-REPORTING-185.2
+  justification: The noise-warning case narrows the process affinity mask to one cpu and checks the printed
+    disclosure and warning for the narrowed count, the same affinity-change fact both records state.
+- case: case:counters_linux_pmu_seam_test::move.partial_open
+  records:
+  - SG-CNT-COLLECTION-110
+  - SG-HARN-EXECUTION-481
+  justification: The partial-open case moves sixty four members into a fixed array and checks that every
+    descriptor and mapping is released exactly once, the same release fact both records state.

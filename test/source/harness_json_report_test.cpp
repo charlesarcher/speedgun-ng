@@ -30,6 +30,7 @@
 #include <unistd.h>
 
 #include "detail/json_fixture.hpp"
+#include "detail/rdct_case.hpp"
 
 using sg::test::check;
 using sg::test::fail;
@@ -84,8 +85,12 @@ auto runAndWrite(const char* path) -> void
   const auto run = sg::test::scriptedRun(options);
 
   check(run.result.rows.size() == 1, "the run produced one measured row");
-  check(run.rowRaw.size() == 1 && run.rowRaw[0].size() == 1,
-        "the run retained one raw entry for that row");
+  {
+    sg::test::RdctCase cJsonRawCapture(
+        "harness_json_report_test", "json.raw_capture", sg::test::failures);
+    check(run.rowRaw.size() == 1 && run.rowRaw[0].size() == 1,
+          "the run retained one raw entry for that row");
+  }
 
   sg::ReportData data;
   data.results.push_back(run.result);
@@ -104,7 +109,11 @@ void writtenDocumentAnswersTheRun(const sg::test::ScriptedRun& run,
                                   const sg::ReportData& data)
 {
   const auto loaded = sg::loadReport("harness_json_report.json");
-  check(loaded.has_value(), "the reader read the written document (FR-022)");
+  {
+    sg::test::RdctCase cJsonLoadCall(
+        "harness_json_report_test", "json.load_call", sg::test::failures);
+    check(loaded.has_value(), "the reader read the written document (FR-022)");
+  }
   if (loaded.has_value()) {
     check(sg::test::sameReport(*loaded, data),
           "every field of the loaded document answers the run (FR-003, "
@@ -122,14 +131,23 @@ void writtenDocumentAnswersTheRun(const sg::test::ScriptedRun& run,
   }
   check(timeSeen, "the time chunk column answers the scripted deltas (FR-029)");
   check(cpuSeen, "the cpu chunk column answers the scripted deltas (FR-029)");
-  check(!columns.empty(), "the measured row carries its chunk columns (E-05)");
+  {
+    sg::test::RdctCase cJsonRawChunks(
+        "harness_json_report_test", "json.raw_chunks", sg::test::failures);
+    check(!columns.empty(),
+          "the measured row carries its chunk columns (E-05)");
+  }
 
   // FR-003, FR-031, SC-003: the console keeps its bytes beside the file.
   const std::string kPrinted = capturePrint(run.result);
-  check(kPrinted.find("chunks=") != std::string::npos
+  {
+    sg::test::RdctCase cJsonConsoleBeside(
+        "harness_json_report_test", "json.console_beside", sg::test::failures);
+    check(kPrinted.find("chunks=") != std::string::npos
             && kPrinted.find("p50=") != std::string::npos,
         "the console still prints the chunk line and the percentile line "
         "beside the written document (FR-031)");
+  }
 }
 
 // FR-009, FR-011, SC-009: two runs of one suite answer the same bytes.
@@ -181,10 +199,14 @@ auto twoRunsWriteIdenticalBytes() -> void
     return;
   }
   runAndWrite("harness_json_a.json");
-  check(holdOutOverheadFloor(sg::test::readText("harness_json_a.json"))
+  {
+    sg::test::RdctCase cJsonIdenticalBytes(
+        "harness_json_report_test", "json.identical_bytes", sg::test::failures);
+    check(holdOutOverheadFloor(sg::test::readText("harness_json_a.json"))
             == holdOutOverheadFloor(sg::test::readText("harness_json_b.json")),
         "two runs of one scripted suite write byte-identical files apart "
         "from the measured overhead floor (FR-009, FR-011, SC-009)");
+  }
 }
 
 // Every optional field of the format in one hand-built value. The
@@ -324,12 +346,18 @@ auto theNoiseWarningRoundTrips() -> void
   check(text.find("\"noiseWarning\":{\"") != std::string::npos,
         "two spinning contexts on one cpu write the warning object (E-10)");
   const auto loaded = sg::loadReport("harness_json_rich.json");
-  check(loaded.has_value() && loaded->results[0].contexts.size() == 2
-            && loaded->results[0].contexts[0].waitMode == sg::WaitMode::SPIN
-            && loaded->results[0].contexts[1].waitMode == sg::WaitMode::SPIN
-            && loaded->results[0].contexts[0].placement
-                == loaded->results[0].contexts[1].placement,
-        "the reader answers the two contexts the warning answers (E-10)");
+  {
+    sg::test::RdctCase cContextPlacement("harness_json_report_test",
+                                         "json.context_placement",
+                                         sg::test::failures);
+    check(loaded.has_value() && loaded->results[0].contexts.size() == 2
+              && loaded->results[0].contexts[0].waitMode == sg::WaitMode::SPIN
+              && loaded->results[0].contexts[1].waitMode == sg::WaitMode::SPIN
+              && loaded->results[0].contexts[0].placement
+                  == loaded->results[0].contexts[1].placement,
+          "the reader answers the two contexts, and the node rides the "
+          "standing placement field with no new key (E-10)");
+  }
 }
 
 // One entry of the pass shapes: a single row with a single metric column,
@@ -516,7 +544,11 @@ auto aRowWithoutARawEntryWritesNoColumns() -> void
   for (const auto& row : loaded->contextRaw[0]) {
     bare = bare && row.empty();
   }
-  check(bare, "a row with no retained entry writes no raw key (E-05)");
+  {
+    sg::test::RdctCase cJsonRawNone(
+        "harness_json_report_test", "json.raw_none", sg::test::failures);
+    check(bare, "a row with no retained entry writes no raw key (E-05)");
+  }
 }
 
 // The guard of `enumWord`: a value outside the closed enumeration writes
@@ -577,6 +609,8 @@ auto refusedColumnData() -> sg::ReportData
 auto aRefusedMetricColumnWritesNullFigures() -> void
 {
   constexpr const char* kPath = "harness_json_refused_column.json";
+  sg::test::RdctCase cJsonRefusedColumn(
+      "harness_json_report_test", "json.refused_column", sg::test::failures);
   const auto data = refusedColumnData();
   check(sg::detail::writeReport(kPath, data),
         "the writer wrote the document of a refused metric column");
@@ -631,8 +665,13 @@ auto aRefusedMetricColumnWritesNullFigures() -> void
   // pointer.
   std::string counted = text;
   const std::string countedNumber = "\"value\":2.5";
-  counted.replace(
-      counted.find(countedNumber), countedNumber.size(), "\"value\":null");
+  const auto countedAt = counted.find(countedNumber);
+  check(countedAt != std::string::npos,
+        "the counted column carries a number ahead of the null substitution "
+        "(FR-024)");
+  if (countedAt != std::string::npos) {
+    counted.replace(countedAt, countedNumber.size(), "\"value\":null");
+  }
   sg::test::writeText(kPath, counted);
   const auto refusedLoad = sg::loadReport(kPath);
   check(!refusedLoad.has_value()
@@ -645,10 +684,16 @@ auto aRefusedMetricColumnWritesNullFigures() -> void
   // it still loads, and the availability tells the column apart.
   std::string legacy = text;
   const std::string nullFigures = "\"value\":null,\"runningRatio\":null";
-  legacy.replace(legacy.find(nullFigures),
-                 nullFigures.size(),
-                 "\"value\":0.0,\"runningRatio\":1.0");
-  sg::test::writeText(kPath, legacy);
+  const auto nullFiguresAt = legacy.find(nullFigures);
+  check(nullFiguresAt != std::string::npos,
+        "the refused column wrote null figures ahead of the legacy "
+        "substitution (B-2)");
+  if (nullFiguresAt != std::string::npos) {
+    legacy.replace(nullFiguresAt,
+                   nullFigures.size(),
+                   "\"value\":0.0,\"runningRatio\":1.0");
+    sg::test::writeText(kPath, legacy);
+  }
   const auto legacyLoad = sg::loadReport(kPath);
   check(legacyLoad.has_value() && legacyLoad->results.size() == 1
             && legacyLoad->results[0].rows[0].metrics[0].availability
@@ -710,9 +755,13 @@ auto headerCarriesNoVolatileKey() -> void
                           "\"utc\"",
                           "\"generatedAt\""})
   {
-    check(text.find(key) == std::string::npos,
+    {
+      sg::test::RdctCase cJsonNoDate(
+          "harness_json_report_test", "json.no_date", sg::test::failures);
+      check(text.find(key) == std::string::npos,
           "no key of the document names a date, a time, a host or a process "
           "(FR-005, FR-021)");
+    }
   }
   check(text.find("\"speedgun\":{\"version\":") != std::string::npos
             && text.find("\",\"buildType\":") != std::string::npos
@@ -1243,10 +1292,14 @@ auto thePrecheckStatsCarryTheThreeFigures() -> void
   const auto dropped = text.find("\"droppedGaps\":0", stats);
   std::vector<std::string_view> order {std::begin(kStatsKeys),
                                        std::end(kStatsKeys)};
-  check(stats != std::string::npos && dropped != std::string::npos
+  {
+    sg::test::RdctCase cJsonWriteFigures(
+        "harness_json_report_test", "json.write_figures", sg::test::failures);
+    check(stats != std::string::npos && dropped != std::string::npos
             && standsInOrder(text, dropped, order),
         "the pre-check stats carry the three figures after the standing "
         "sixteen (FR-025, FR-004)");
+  }
   std::remove("harness_json_hwlat_precheck.json");
 }
 
@@ -1274,6 +1327,8 @@ auto aStandingMethodWritesNoAttributionFigure() -> void
 // for the cpu whose SMI source stood unavailable.
 auto theSmiMarkStandsBesideEachRawGap() -> void
 {
+  sg::test::RdctCase rdctCase(
+      "harness_json_report_test", "json.smi_mark", sg::test::failures);
   const auto text = writtenText("harness_json_hwlat_gaps.json",
                                 sg::ReportData {},
                                 detectorRecord(true),
@@ -1311,6 +1366,8 @@ auto aRunWithoutRawGapsWritesNoMark() -> void
 // order the contract states, and the values answer FR-020 in microseconds.
 auto theTracerSettingsStandBesideTheEngineWord() -> void
 {
+  sg::test::RdctCase rdctCase(
+      "harness_json_report_test", "json.tracer_settings", sg::test::failures);
   const auto record = tracerRecord("hwlat");
   const auto text = writtenText("harness_json_hwlat_tracer.json",
                                 sg::ReportData {},
@@ -1335,6 +1392,8 @@ auto theTracerSettingsStandBesideTheEngineWord() -> void
 // detector line answers `null` for all three.
 auto theDetectorFiguresStandBesideTheHardwareFigure() -> void
 {
+  sg::test::RdctCase rdctCase(
+      "harness_json_report_test", "json.detector_figures", sg::test::failures);
   const auto record = tracerRecord("hwlat");
   const auto text = writtenText("harness_json_hwlat_figures.json",
                                 sg::ReportData {},
@@ -1473,17 +1532,43 @@ auto main() -> int
   headerCarriesNoVolatileKey();
   theDocumentStampsTheMinorThisFeatureRequires();
   aRunOfNoFileOrEnvironmentWritesNoRunKey();
-  theRunObjectHoldsTheDisclosedUses();
-  theSeedKeyFollowsTheOption();
-  anEmptyDisclosureWritesNoRunObject();
+  {
+    sg::test::RdctCase rdctCase1(
+        "harness_json_report_test", "json.run_object", sg::test::failures);
+    theRunObjectHoldsTheDisclosedUses();
+  }
+  {
+    sg::test::RdctCase rdctCase2(
+        "harness_json_report_test", "json.seed_key", sg::test::failures);
+    theSeedKeyFollowsTheOption();
+  }
+  {
+    sg::test::RdctCase rdctCase3(
+        "harness_json_report_test", "json.no_run_object", sg::test::failures);
+    anEmptyDisclosureWritesNoRunObject();
+  }
   aValueOutsideTheTableWritesTheGuardWord();
-  everyFieldOfTheFormatRoundTrips();
+  {
+    sg::test::RdctCase cRoundTripFields("harness_json_report_test",
+                                        "json.round_trip_fields",
+                                        sg::test::failures);
+    everyFieldOfTheFormatRoundTrips();
+  }
   theNoiseWarningRoundTrips();
-  thePassDisclosureRoundTrips();
+  {
+    sg::test::RdctCase rdctCase4("harness_json_report_test",
+                                 "json.pass_disclosure_round_trip",
+                                 sg::test::failures);
+    thePassDisclosureRoundTrips();
+  }
   aRefusedWriteAnswersFalse();
   aRefusedOpenQuotesTheReportPath();
   aRowWithoutARawEntryWritesNoColumns();
-  theFoldWithNoSeriesStandsSkipped();
+  {
+    sg::test::RdctCase rdctCase5(
+        "harness_json_report_test", "json.jitter_series", sg::test::failures);
+    theFoldWithNoSeriesStandsSkipped();
+  }
   theCounterLimitRecordRoundTrips();
   theGuardWordStandsPastTheTable();
   // specs/048-hwlat-probe T033: the eleven keys of the two detector
@@ -1500,7 +1585,11 @@ auto main() -> int
   theDetectorFiguresStandBesideTheHardwareFigure();
   aStandingEngineWritesNoDetectorName();
   aPartialDetectorSettingWritesNoName();
-  theLimitsKeyStandsBesideTheDisclosure();
+  {
+    sg::test::RdctCase rdctCase6(
+        "harness_json_report_test", "json.limits_key", sg::test::failures);
+    theLimitsKeyStandsBesideTheDisclosure();
+  }
   theDetectorDocumentPassesTheSchema();
   aRefusedMetricColumnWritesNullFigures();
   std::printf(sg::test::failures == 0 ? "ok\n" : "%d checks failed\n",

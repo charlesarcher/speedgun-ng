@@ -97,6 +97,7 @@ namespace sg::detail
 }  // namespace sg::detail
 #endif
 
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 
 namespace
@@ -475,14 +476,42 @@ auto aCountAboveTheAffinityCountRunsAndDisclosesItself() -> void
 
 auto main() -> int
 {
-  aSingleCountAnswersOneCount();
-  aRangeExpandsByDoubling();
-  aListKeepsOneCountPerItem();
-  aCountBelowOneIsRefused();
-  aRangeWithItsLowAboveItsHighIsRefused();
-  aMalformedItemIsRefused();
+  {
+    sg::test::RdctCase rdctCase1(
+        "harness_cli_threads_test", "threads.single_count", failures);
+    aSingleCountAnswersOneCount();
+  }
+  {
+    sg::test::RdctCase rdctCase2(
+        "harness_cli_threads_test", "threads.range_list", failures);
+    aRangeExpandsByDoubling();
+  }
+  {
+    sg::test::RdctCase rdctCase3(
+        "harness_cli_threads_test", "threads.range_list", failures);
+    aListKeepsOneCountPerItem();
+  }
+  {
+    sg::test::RdctCase rdctCase4(
+        "harness_cli_threads_test", "threads.refusals", failures);
+    aCountBelowOneIsRefused();
+  }
+  {
+    sg::test::RdctCase rdctCase5(
+        "harness_cli_threads_test", "threads.refusals", failures);
+    aRangeWithItsLowAboveItsHighIsRefused();
+  }
+  {
+    sg::test::RdctCase rdctCase6(
+        "harness_cli_threads_test", "threads.refusals", failures);
+    aMalformedItemIsRefused();
+  }
   aCountAboveTheThreadCapIsRefused();
-  aCountAboveTheAffinityCountRunsAndDisclosesItself();
+  {
+    sg::test::RdctCase rdctCase7(
+        "harness_cli_threads_test", "threads.affinity_count", failures);
+    aCountAboveTheAffinityCountRunsAndDisclosesItself();
+  }
   std::printf(failures == 0 ? "ok\n" : "%d checks failed\n", failures);
   return failures == 0 ? 0 : 1;
 }

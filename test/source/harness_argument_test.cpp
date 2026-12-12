@@ -31,6 +31,7 @@
 
 #include <unistd.h>
 
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters.hpp"
 
@@ -90,6 +91,8 @@ auto operator delete(void* block, std::size_t) noexcept -> void
 
 namespace
 {
+
+int rdctFailures = 0;
 
 auto fail(const char* what) -> void
 {
@@ -197,14 +200,18 @@ auto bmPair(sg::State& state) -> void
 
 auto twoArgumentFamily() -> void
 {
-  auto handle = sg::registerBenchmark(&bmPair, "bmPair");
-  handle.args({8, 64}).args({1, 2});
-  const std::string report =
-      captureRun({"--filter", "^bmPair/", "--iterations=1"});
-  check(linesOf(report, "bmPair/").size() == 2,
-        "the two args calls expanded two instances (FR-001)");
-  check(seenPairs == std::vector<std::int64_t> {8, 64, 1, 2},
-        "each instance read its own pair through range(index) (FR-008)");
+  {
+    sg::test::RdctCase cRegistrationArgIndex(
+        "harness_argument_test", "registration.arg_index", rdctFailures);
+    auto handle = sg::registerBenchmark(&bmPair, "bmPair");
+    handle.args({8, 64}).args({1, 2});
+    const std::string report =
+        captureRun({"--filter", "^bmPair/", "--iterations=1"});
+    check(linesOf(report, "bmPair/").size() == 2,
+          "the two args calls expanded two instances (FR-001)");
+    check(seenPairs == std::vector<std::int64_t> {8, 64, 1, 2},
+          "each instance read its own pair through range(index) (FR-008)");
+  }
 }
 
 // Case b: rangeCount() reports the arity of the running instance's
@@ -220,15 +227,19 @@ auto bmCounted(sg::State& state) -> void
 
 auto argumentCountReported() -> void
 {
-  auto pairHandle = sg::registerBenchmark(&bmCounted, "bmCountedPair");
-  pairHandle.args({8, 64});
-  (void)sg::registerBenchmark(&bmCounted, "bmCountedPlain");
-  const std::string report =
-      captureRun({"--filter", "^bmCounted", "--iterations=1"});
-  check(linesOf(report, "bmCounted").size() == 2,
-        "the family and the plain registration both ran");
-  check(seenCounts == std::vector<std::size_t> {2, 0},
-        "rangeCount reports the arity and zero for no family call (FR-008)");
+  {
+    sg::test::RdctCase cRegistrationArgCount(
+        "harness_argument_test", "registration.arg_count", rdctFailures);
+    auto pairHandle = sg::registerBenchmark(&bmCounted, "bmCountedPair");
+    pairHandle.args({8, 64});
+    (void)sg::registerBenchmark(&bmCounted, "bmCountedPlain");
+    const std::string report =
+        captureRun({"--filter", "^bmCounted", "--iterations=1"});
+    check(linesOf(report, "bmCounted").size() == 2,
+          "the family and the plain registration both ran");
+    check(seenCounts == std::vector<std::size_t> {2, 0},
+          "rangeCount reports the arity and zero for no family call (FR-008)");
+  }
 }
 
 // Case c: a range read inside the timed loop allocates nothing. The
@@ -249,14 +260,18 @@ auto bmRangeRead(sg::State& state) -> void
 
 auto rangeReadAllocatesNothing() -> void
 {
-  auto handle = sg::registerBenchmark(&bmRangeRead, "bmRangeRead");
-  handle.args({8, 64}).args({1, 2});
-  allocationCount = 0;
-  countAllocations = true;
-  captureRun({"--filter", "^bmRangeRead/", "--iterations=8"});
-  countAllocations = false;
-  check(loopAllocations == 0,
-        "the range reads inside the timed loops allocated nothing (FR-008)");
+  {
+    sg::test::RdctCase cRegistrationArgNoalloc(
+        "harness_argument_test", "registration.arg_noalloc", rdctFailures);
+    auto handle = sg::registerBenchmark(&bmRangeRead, "bmRangeRead");
+    handle.args({8, 64}).args({1, 2});
+    allocationCount = 0;
+    countAllocations = true;
+    captureRun({"--filter", "^bmRangeRead/", "--iterations=8"});
+    countAllocations = false;
+    check(loopAllocations == 0,
+          "the range reads inside the timed loops allocated nothing (FR-008)");
+  }
 }
 
 // Case d: range(0) on a family with no family call is a precondition

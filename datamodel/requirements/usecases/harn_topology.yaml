@@ -1,0 +1,794 @@
+metadata:
+  ownership: forge-core
+  domain: topology
+  version: 1.0.0
+  last_updated: '2026-12-06'
+usecases:
+- id: SG-HARN-TOPOLOGY-UC-001
+  name: Run one benchmark per L3 group
+  scope: harness.topology
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 025-topology-placement feature is available.
+  - The developer has the repository source.
+  trigger: A user measuring a cache-sensitive loop wants each context of a threaded
+    run sitting on a different L3 cache group.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user measuring a cache-sensitive loop wants each context of a threaded
+      run sitting on a different L3 cache group.
+  - step: 2
+    actor: user
+    action: The user names the shape, the harness reads the machine, and each context
+      gets one cpu of its own group.
+  - step: 3
+    actor: developer
+    action: No cpu number appears in the source or the command line.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: this is the whole point of the feature, and the shape
+      the target machine exists to test: the reference host carries four L3 groups, so a four-context
+      run gets one per group.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a process whose affinity mask covers cpus `0-11` only, **When** the
+      user selects `l3` for two contexts, **Then** the two contexts land on the two
+      groups inside that mask.'
+    failure:
+    - The Run one benchmark per L3 group operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-TOPOLOGY-001
+    - SG-HARN-TOPOLOGY-002
+    - SG-HARN-TOPOLOGY-003
+    - SG-HARN-TOPOLOGY-004
+    - SG-HARN-TOPOLOGY-005
+    - SG-HARN-TOPOLOGY-006
+    - SG-HARN-TOPOLOGY-007
+    - SG-HARN-TOPOLOGY-008
+    - SG-HARN-TOPOLOGY-009
+    - SG-HARN-TOPOLOGY-010
+    - SG-HARN-TOPOLOGY-011
+    - SG-HARN-TOPOLOGY-012
+    - SG-HARN-TOPOLOGY-013
+    - SG-HARN-TOPOLOGY-014
+    - SG-HARN-TOPOLOGY-015
+    - SG-HARN-TOPOLOGY-016
+    - SG-HARN-TOPOLOGY-017
+    - SG-HARN-TOPOLOGY-018
+    - SG-HARN-TOPOLOGY-019
+    - SG-HARN-TOPOLOGY-020
+    - SG-HARN-TOPOLOGY-021
+    - SG-HARN-TOPOLOGY-022
+    - SG-HARN-TOPOLOGY-024
+    - SG-HARN-TOPOLOGY-036
+- id: SG-HARN-TOPOLOGY-UC-002
+  name: Read where the contexts ran
+  scope: harness.topology
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 025-topology-placement feature is available.
+  - The developer has the repository source.
+  trigger: A user who reads a report needs to know what the machine looked like and
+    where each context ran, beside the wait mode the report already shows.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user who reads a report needs to know what the machine looked like and
+      where each context ran, beside the wait mode the report already shows.
+  - step: 2
+    actor: developer
+    action: '**Rationale**: a placement nobody can see is a measurement the reader
+      cannot reproduce or trust, and the disclosure already exists as the place for
+      it.'
+  - step: 3
+    actor: developer
+    action: '**Independent Test**: run a threaded benchmark with a preset on an injected
+      layout and read the topology line plus the per-context placement fields.'
+  - step: 4
+    actor: developer
+    action: '**Acceptance Scenarios**: 1.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a run with no preset, **When** the report prints, **Then** the bytes
+      match what the report prints today, with `NO_PIN` in every placement field and
+      no topology line.'
+    failure:
+    - The Read where the contexts ran operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-TOPOLOGY-001
+    - SG-HARN-TOPOLOGY-002
+    - SG-HARN-TOPOLOGY-003
+    - SG-HARN-TOPOLOGY-004
+    - SG-HARN-TOPOLOGY-005
+    - SG-HARN-TOPOLOGY-006
+    - SG-HARN-TOPOLOGY-007
+    - SG-HARN-TOPOLOGY-008
+    - SG-HARN-TOPOLOGY-009
+    - SG-HARN-TOPOLOGY-010
+    - SG-HARN-TOPOLOGY-011
+    - SG-HARN-TOPOLOGY-012
+    - SG-HARN-TOPOLOGY-013
+    - SG-HARN-TOPOLOGY-014
+    - SG-HARN-TOPOLOGY-015
+    - SG-HARN-TOPOLOGY-016
+    - SG-HARN-TOPOLOGY-017
+    - SG-HARN-TOPOLOGY-018
+    - SG-HARN-TOPOLOGY-019
+    - SG-HARN-TOPOLOGY-020
+    - SG-HARN-TOPOLOGY-021
+    - SG-HARN-TOPOLOGY-022
+    - SG-HARN-TOPOLOGY-024
+    - SG-HARN-TOPOLOGY-036
+- id: SG-HARN-TOPOLOGY-UC-003
+  name: Ask for a shape the machine cannot give
+  scope: harness.topology
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 025-topology-placement feature is available.
+  - The developer has the repository source.
+  trigger: A user types a preset name the harness does not know, or asks a shape the
+    mask cannot fill.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user types a preset name the harness does not know, or asks a shape
+      the mask cannot fill.
+  - step: 2
+    actor: developer
+    action: The run stops at once with one clear line and a nonzero exit, and no half-run
+      reaches the report.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: the failure is the common case on a small mask, and the
+      standing rule for a bad option value is one line and status 2.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: select each bad input in turn (an unknown name,
+      a cpu list, an over-subscribed preset) and read the exit status and the stderr
+      line.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a layout with one core and no siblings, **When** the user selects
+      `smt` for two contexts, **Then** the process prints one line and exits with
+      status 2, and no result row prints.'
+    failure:
+    - The Ask for a shape the machine cannot give operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-TOPOLOGY-001
+    - SG-HARN-TOPOLOGY-002
+    - SG-HARN-TOPOLOGY-003
+    - SG-HARN-TOPOLOGY-004
+    - SG-HARN-TOPOLOGY-005
+    - SG-HARN-TOPOLOGY-006
+    - SG-HARN-TOPOLOGY-007
+    - SG-HARN-TOPOLOGY-008
+    - SG-HARN-TOPOLOGY-009
+    - SG-HARN-TOPOLOGY-010
+    - SG-HARN-TOPOLOGY-011
+    - SG-HARN-TOPOLOGY-012
+    - SG-HARN-TOPOLOGY-013
+    - SG-HARN-TOPOLOGY-014
+    - SG-HARN-TOPOLOGY-015
+    - SG-HARN-TOPOLOGY-016
+    - SG-HARN-TOPOLOGY-017
+    - SG-HARN-TOPOLOGY-018
+    - SG-HARN-TOPOLOGY-019
+    - SG-HARN-TOPOLOGY-020
+    - SG-HARN-TOPOLOGY-021
+    - SG-HARN-TOPOLOGY-022
+    - SG-HARN-TOPOLOGY-024
+    - SG-HARN-TOPOLOGY-036
+- id: SG-HARN-TOPOLOGY-UC-004
+  name: Compare the siblings of one core
+  scope: harness.topology
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 025-topology-placement feature is available.
+  - The developer has the repository source.
+  trigger: A user who wants the SMT contention cost puts every context of a run on
+    the hardware threads of a single core, and compares that row against the same
+    benchmark with one context per core.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user who wants the SMT contention cost puts every context of a run on
+      the hardware threads of a single core, and compares that row against the same
+      benchmark with one context per core.
+  - step: 2
+    actor: developer
+    action: '**Rationale**: it is the second shape the request names, it is cheap
+      once the layout is read, and the reference host''s 48 threads make it the sharpest measurement
+      in the fleet.'
+  - step: 3
+    actor: developer
+    action: '**Independent Test**: run the same benchmark with `smt` and with `core`
+      on an injected layout with two siblings per core, and read the cpus in the disclosure.'
+  - step: 4
+    actor: developer
+    action: '**Acceptance Scenarios**: 1.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** the same layout, **When** the user selects `compact` for three contexts,
+      **Then** two contexts run on the siblings of one core and the third runs on
+      the next core.'
+    failure:
+    - The Compare the siblings of one core operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-TOPOLOGY-001
+    - SG-HARN-TOPOLOGY-002
+    - SG-HARN-TOPOLOGY-003
+    - SG-HARN-TOPOLOGY-004
+    - SG-HARN-TOPOLOGY-005
+    - SG-HARN-TOPOLOGY-006
+    - SG-HARN-TOPOLOGY-007
+    - SG-HARN-TOPOLOGY-008
+    - SG-HARN-TOPOLOGY-009
+    - SG-HARN-TOPOLOGY-010
+    - SG-HARN-TOPOLOGY-011
+    - SG-HARN-TOPOLOGY-012
+    - SG-HARN-TOPOLOGY-013
+    - SG-HARN-TOPOLOGY-014
+    - SG-HARN-TOPOLOGY-015
+    - SG-HARN-TOPOLOGY-016
+    - SG-HARN-TOPOLOGY-017
+    - SG-HARN-TOPOLOGY-018
+    - SG-HARN-TOPOLOGY-019
+    - SG-HARN-TOPOLOGY-020
+    - SG-HARN-TOPOLOGY-021
+    - SG-HARN-TOPOLOGY-022
+    - SG-HARN-TOPOLOGY-024
+    - SG-HARN-TOPOLOGY-036
+- id: SG-HARN-TOPOLOGY-UC-005
+  name: Read the page, copy the block, run the example
+  scope: harness.topology
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 025-topology-placement feature is available.
+  - The developer has the repository source.
+  trigger: A user reading the main page finds the preset table, copies the block,
+    builds it, and runs it on any Linux host.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user reading the main page finds the preset table, copies the block,
+      builds it, and runs it on any Linux host.
+  - step: 2
+    actor: developer
+    action: '**Rationale**: the feature is invisible until the page teaches it, and
+      the docs gate is the standing proof that the page runs.'
+  - step: 3
+    actor: developer
+    action: '**Independent Test**: run the docs drift gate and the example run entry
+      at the feature head.'
+  - step: 4
+    actor: developer
+    action: '**Acceptance Scenarios**: 1.'
+  extensions: []
+  postconditions:
+    success:
+    - '- Two contexts of one run on siblings of one core: the noise warning of feature
+      020 keeps its condition, which names the same cpu index, so the sibling pair
+      prints no warning.'
+    failure:
+    - The Read the page, copy the block, run the example operation fails with an error
+      status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-TOPOLOGY-001
+    - SG-HARN-TOPOLOGY-002
+    - SG-HARN-TOPOLOGY-003
+    - SG-HARN-TOPOLOGY-004
+    - SG-HARN-TOPOLOGY-005
+    - SG-HARN-TOPOLOGY-006
+    - SG-HARN-TOPOLOGY-007
+    - SG-HARN-TOPOLOGY-008
+    - SG-HARN-TOPOLOGY-009
+    - SG-HARN-TOPOLOGY-010
+    - SG-HARN-TOPOLOGY-011
+    - SG-HARN-TOPOLOGY-012
+    - SG-HARN-TOPOLOGY-013
+    - SG-HARN-TOPOLOGY-014
+    - SG-HARN-TOPOLOGY-015
+    - SG-HARN-TOPOLOGY-016
+    - SG-HARN-TOPOLOGY-017
+    - SG-HARN-TOPOLOGY-018
+    - SG-HARN-TOPOLOGY-019
+    - SG-HARN-TOPOLOGY-020
+    - SG-HARN-TOPOLOGY-021
+    - SG-HARN-TOPOLOGY-022
+    - SG-HARN-TOPOLOGY-024
+    - SG-HARN-TOPOLOGY-036
+- id: SG-HARN-TOPOLOGY-UC-006
+  name: The preset groups the contexts behind their own round
+  scope: harness.topology
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 039-context-groups feature is available.
+  - The developer has the repository source.
+  trigger: A user runs a benchmark with eight contexts over a machine whose four L3
+    groups hold eight cores under `--placement=core`.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user runs a benchmark with eight contexts over a machine whose four
+      L3 groups hold eight cores under `--placement=core`.
+  - step: 2
+    actor: developer
+    action: The run partitions the contexts by the L3 group each one's plan names,
+      so four groups of two stand behind rounds of their own.
+  - step: 3
+    actor: developer
+    action: Each group starts and paces as one unit, and no round waits for a context
+      of another group.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: the group round is the feature.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a one-context instance under any preset, **When** the instance runs,
+      **Then** the run carries no group and no threaded round.'
+    failure:
+    - The preset groups the contexts behind their own round operation fails with an
+      error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-TOPOLOGY-037
+    - SG-HARN-TOPOLOGY-038
+    - SG-HARN-TOPOLOGY-039
+    - SG-HARN-TOPOLOGY-040
+    - SG-HARN-TOPOLOGY-041
+    - SG-HARN-TOPOLOGY-042
+    - SG-HARN-TOPOLOGY-043
+    - SG-HARN-TOPOLOGY-044
+    - SG-HARN-TOPOLOGY-045
+    - SG-HARN-TOPOLOGY-046
+    - SG-HARN-TOPOLOGY-047
+    - SG-HARN-TOPOLOGY-048
+    - SG-HARN-TOPOLOGY-049
+    - SG-HARN-TOPOLOGY-050
+    - SG-HARN-TOPOLOGY-051
+    - SG-HARN-TOPOLOGY-052
+    - SG-HARN-TOPOLOGY-053
+    - SG-HARN-TOPOLOGY-054
+    - SG-HARN-TOPOLOGY-055
+    - SG-HARN-TOPOLOGY-056
+    - SG-HARN-TOPOLOGY-057
+    - SG-HARN-TOPOLOGY-058
+    - SG-HARN-TOPOLOGY-059
+    - SG-HARN-TOPOLOGY-060
+    - SG-HARN-TOPOLOGY-061
+    - SG-HARN-TOPOLOGY-062
+    - SG-HARN-TOPOLOGY-063
+    - SG-HARN-TOPOLOGY-064
+    - SG-HARN-TOPOLOGY-065
+    - SG-HARN-TOPOLOGY-067
+    - SG-HARN-TOPOLOGY-069
+    - SG-HARN-TOPOLOGY-071
+    - SG-HARN-TOPOLOGY-072
+- id: SG-HARN-TOPOLOGY-UC-007
+  name: The layout file names the groups explicitly
+  scope: harness.topology
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 039-context-groups feature is available.
+  - The developer has the repository source.
+  trigger: A user writes a layout file with two entries, one naming slots `0` and
+    `1`, one naming slots `2` and `3`, and runs with `--group-layout=<path>`.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user writes a layout file with two entries, one naming slots `0` and
+      `1`, one naming slots `2` and `3`, and runs with `--group-layout=<path>`.
+  - step: 2
+    actor: developer
+    action: The run builds exactly the two groups the file names, and the disclosure
+      names each context's group.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: the file is the second source, and the shape a user hand-writes
+      is the one the presets cannot name.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: with a written layout over a fixture layout, the
+      disclosure names exactly the file''s groups and names; the file''s absent `name`
+      entries take the document-order default.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a layout file whose one entry names every context, **When** the run
+      starts, **Then** the run carries one group naming every context, and its rounds
+      carry the standing participant set (D-9).'
+    failure:
+    - The layout file names the groups explicitly operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-TOPOLOGY-037
+    - SG-HARN-TOPOLOGY-038
+    - SG-HARN-TOPOLOGY-039
+    - SG-HARN-TOPOLOGY-040
+    - SG-HARN-TOPOLOGY-041
+    - SG-HARN-TOPOLOGY-042
+    - SG-HARN-TOPOLOGY-043
+    - SG-HARN-TOPOLOGY-044
+    - SG-HARN-TOPOLOGY-045
+    - SG-HARN-TOPOLOGY-046
+    - SG-HARN-TOPOLOGY-047
+    - SG-HARN-TOPOLOGY-048
+    - SG-HARN-TOPOLOGY-049
+    - SG-HARN-TOPOLOGY-050
+    - SG-HARN-TOPOLOGY-051
+    - SG-HARN-TOPOLOGY-052
+    - SG-HARN-TOPOLOGY-053
+    - SG-HARN-TOPOLOGY-054
+    - SG-HARN-TOPOLOGY-055
+    - SG-HARN-TOPOLOGY-056
+    - SG-HARN-TOPOLOGY-057
+    - SG-HARN-TOPOLOGY-058
+    - SG-HARN-TOPOLOGY-059
+    - SG-HARN-TOPOLOGY-060
+    - SG-HARN-TOPOLOGY-061
+    - SG-HARN-TOPOLOGY-062
+    - SG-HARN-TOPOLOGY-063
+    - SG-HARN-TOPOLOGY-064
+    - SG-HARN-TOPOLOGY-065
+    - SG-HARN-TOPOLOGY-067
+    - SG-HARN-TOPOLOGY-069
+    - SG-HARN-TOPOLOGY-071
+    - SG-HARN-TOPOLOGY-072
+- id: SG-HARN-TOPOLOGY-UC-008
+  name: A malformed layout refuses one line
+  scope: harness.topology
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 039-context-groups feature is available.
+  - The developer has the repository source.
+  trigger: A user hand-writes a layout and mis-types it.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user hand-writes a layout and mis-types it.
+  - step: 2
+    actor: developer
+    action: Each malformed shape refuses one line on standard error with exit status
+      2 before any instance runs, naming the file and the entry the fault stands in.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: the file is user-authored input on the path that decides
+      how a run paces, and a silent misread would pace a run wrong.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: each refusal shape in the list the requirement
+      names runs one command, and each answers one line and exit status 2.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a layout file beside `--placement=l3`, **When** the run starts, **Then**
+      one line names both names and the exit status is 2.'
+    failure:
+    - The A malformed layout refuses one line operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-TOPOLOGY-037
+    - SG-HARN-TOPOLOGY-038
+    - SG-HARN-TOPOLOGY-039
+    - SG-HARN-TOPOLOGY-040
+    - SG-HARN-TOPOLOGY-041
+    - SG-HARN-TOPOLOGY-042
+    - SG-HARN-TOPOLOGY-043
+    - SG-HARN-TOPOLOGY-044
+    - SG-HARN-TOPOLOGY-045
+    - SG-HARN-TOPOLOGY-046
+    - SG-HARN-TOPOLOGY-047
+    - SG-HARN-TOPOLOGY-048
+    - SG-HARN-TOPOLOGY-049
+    - SG-HARN-TOPOLOGY-050
+    - SG-HARN-TOPOLOGY-051
+    - SG-HARN-TOPOLOGY-052
+    - SG-HARN-TOPOLOGY-053
+    - SG-HARN-TOPOLOGY-054
+    - SG-HARN-TOPOLOGY-055
+    - SG-HARN-TOPOLOGY-056
+    - SG-HARN-TOPOLOGY-057
+    - SG-HARN-TOPOLOGY-058
+    - SG-HARN-TOPOLOGY-059
+    - SG-HARN-TOPOLOGY-060
+    - SG-HARN-TOPOLOGY-061
+    - SG-HARN-TOPOLOGY-062
+    - SG-HARN-TOPOLOGY-063
+    - SG-HARN-TOPOLOGY-064
+    - SG-HARN-TOPOLOGY-065
+    - SG-HARN-TOPOLOGY-067
+    - SG-HARN-TOPOLOGY-069
+    - SG-HARN-TOPOLOGY-071
+    - SG-HARN-TOPOLOGY-072
+- id: SG-HARN-TOPOLOGY-UC-009
+  name: The disclosure names the group beside the placement
+  scope: harness.topology
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 039-context-groups feature is available.
+  - The developer has the repository source.
+  trigger: A user reads the console and the report to see how the run paced.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user reads the console and the report to see how the run paced.
+  - step: 2
+    actor: developer
+    action: Each context line names its group beside its wait mode and placement,
+      and the report's per-context record carries the same name, so a reader recovers
+      the group set from the document.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: the pacing a run chose is a fact the run measured under,
+      and an undisclosed group would hide it.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: with a grouped fixture run, the console line carries
+      the group segment last and the report''s record carries the `group` key with
+      the same text; `loadReport` answers it.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** the same run''s document, **When** the reader loads it, **Then**
+      each context record carries `group` with the printed name, and the schema of
+      the record accepts the document.'
+    failure:
+    - The disclosure names the group beside the placement operation fails with an
+      error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-TOPOLOGY-037
+    - SG-HARN-TOPOLOGY-038
+    - SG-HARN-TOPOLOGY-039
+    - SG-HARN-TOPOLOGY-040
+    - SG-HARN-TOPOLOGY-041
+    - SG-HARN-TOPOLOGY-042
+    - SG-HARN-TOPOLOGY-043
+    - SG-HARN-TOPOLOGY-044
+    - SG-HARN-TOPOLOGY-045
+    - SG-HARN-TOPOLOGY-046
+    - SG-HARN-TOPOLOGY-047
+    - SG-HARN-TOPOLOGY-048
+    - SG-HARN-TOPOLOGY-049
+    - SG-HARN-TOPOLOGY-050
+    - SG-HARN-TOPOLOGY-051
+    - SG-HARN-TOPOLOGY-052
+    - SG-HARN-TOPOLOGY-053
+    - SG-HARN-TOPOLOGY-054
+    - SG-HARN-TOPOLOGY-055
+    - SG-HARN-TOPOLOGY-056
+    - SG-HARN-TOPOLOGY-057
+    - SG-HARN-TOPOLOGY-058
+    - SG-HARN-TOPOLOGY-059
+    - SG-HARN-TOPOLOGY-060
+    - SG-HARN-TOPOLOGY-061
+    - SG-HARN-TOPOLOGY-062
+    - SG-HARN-TOPOLOGY-063
+    - SG-HARN-TOPOLOGY-064
+    - SG-HARN-TOPOLOGY-065
+    - SG-HARN-TOPOLOGY-067
+    - SG-HARN-TOPOLOGY-069
+    - SG-HARN-TOPOLOGY-071
+    - SG-HARN-TOPOLOGY-072
+- id: SG-HARN-TOPOLOGY-UC-010
+  name: The ungrouped run stands today's shape
+  scope: harness.topology
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 039-context-groups feature is available.
+  - The developer has the repository source.
+  trigger: A user runs without a preset and without a layout.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user runs without a preset and without a layout.
+  - step: 2
+    actor: developer
+    action: The run carries no partition, keeps the standing pair of rounds over all
+      its contexts, and its console output stands byte-identical to master's.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: the standing shape is the default of every existing user,
+      and the acceptance criterion names it.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: the same fixture runs with no partition on this
+      branch and on master, and the console bytes match apart from the schema stamp.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** an ungrouped threaded run, **When** the report is written, **Then**
+      no context record carries the `group` key.'
+    failure:
+    - The ungrouped run stands today's shape operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-TOPOLOGY-037
+    - SG-HARN-TOPOLOGY-038
+    - SG-HARN-TOPOLOGY-039
+    - SG-HARN-TOPOLOGY-040
+    - SG-HARN-TOPOLOGY-041
+    - SG-HARN-TOPOLOGY-042
+    - SG-HARN-TOPOLOGY-043
+    - SG-HARN-TOPOLOGY-044
+    - SG-HARN-TOPOLOGY-045
+    - SG-HARN-TOPOLOGY-046
+    - SG-HARN-TOPOLOGY-047
+    - SG-HARN-TOPOLOGY-048
+    - SG-HARN-TOPOLOGY-049
+    - SG-HARN-TOPOLOGY-050
+    - SG-HARN-TOPOLOGY-051
+    - SG-HARN-TOPOLOGY-052
+    - SG-HARN-TOPOLOGY-053
+    - SG-HARN-TOPOLOGY-054
+    - SG-HARN-TOPOLOGY-055
+    - SG-HARN-TOPOLOGY-056
+    - SG-HARN-TOPOLOGY-057
+    - SG-HARN-TOPOLOGY-058
+    - SG-HARN-TOPOLOGY-059
+    - SG-HARN-TOPOLOGY-060
+    - SG-HARN-TOPOLOGY-061
+    - SG-HARN-TOPOLOGY-062
+    - SG-HARN-TOPOLOGY-063
+    - SG-HARN-TOPOLOGY-064
+    - SG-HARN-TOPOLOGY-065
+    - SG-HARN-TOPOLOGY-067
+    - SG-HARN-TOPOLOGY-069
+    - SG-HARN-TOPOLOGY-071
+    - SG-HARN-TOPOLOGY-072
+- id: SG-HARN-TOPOLOGY-UC-011
+  name: The batch that cannot carry the layout stops
+  scope: harness.topology
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 039-context-groups feature is available.
+  - The developer has the repository source.
+  trigger: A user runs a family of thread counts `2,4,8` with one layout file naming
+    four slots.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user runs a family of thread counts `2,4,8` with one layout file naming
+      four slots.
+  - step: 2
+    actor: developer
+    action: The fit step stops the batch before any instance runs, one line naming
+      the layout and the counts, exit status 2.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: a layout is a promise about one instance''s context count,
+      and a batch that breaks it must fail loudly at the standing checkpoint.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: the three-count family beside a four-slot layout
+      answers one line and exit status 2 with no row printed.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a layout file beside `--hunt`, **When** the run starts, **Then**
+      one line names both names and the exit status is 2 (the requirement).'
+    failure:
+    - The batch that cannot carry the layout stops operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-TOPOLOGY-037
+    - SG-HARN-TOPOLOGY-038
+    - SG-HARN-TOPOLOGY-039
+    - SG-HARN-TOPOLOGY-040
+    - SG-HARN-TOPOLOGY-041
+    - SG-HARN-TOPOLOGY-042
+    - SG-HARN-TOPOLOGY-043
+    - SG-HARN-TOPOLOGY-044
+    - SG-HARN-TOPOLOGY-045
+    - SG-HARN-TOPOLOGY-046
+    - SG-HARN-TOPOLOGY-047
+    - SG-HARN-TOPOLOGY-048
+    - SG-HARN-TOPOLOGY-049
+    - SG-HARN-TOPOLOGY-050
+    - SG-HARN-TOPOLOGY-051
+    - SG-HARN-TOPOLOGY-052
+    - SG-HARN-TOPOLOGY-053
+    - SG-HARN-TOPOLOGY-054
+    - SG-HARN-TOPOLOGY-055
+    - SG-HARN-TOPOLOGY-056
+    - SG-HARN-TOPOLOGY-057
+    - SG-HARN-TOPOLOGY-058
+    - SG-HARN-TOPOLOGY-059
+    - SG-HARN-TOPOLOGY-060
+    - SG-HARN-TOPOLOGY-061
+    - SG-HARN-TOPOLOGY-062
+    - SG-HARN-TOPOLOGY-063
+    - SG-HARN-TOPOLOGY-064
+    - SG-HARN-TOPOLOGY-065
+    - SG-HARN-TOPOLOGY-067
+    - SG-HARN-TOPOLOGY-069
+    - SG-HARN-TOPOLOGY-071
+    - SG-HARN-TOPOLOGY-072

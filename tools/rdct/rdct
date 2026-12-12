@@ -1,0 +1,257 @@
+#!/bin/sh
+""":"
+root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+if [ -x "$root/.venv/bin/python" ]; then exec "$root/.venv/bin/python" "$0" "$@"; fi
+echo "run uv sync" >&2
+exit 2
+":"""
+"""RDCT command line for speedgun-ng."""
+
+import argparse
+import json
+import random
+import sqlite3
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import rdct_common as c
+import rdct_db
+import rdct_validate
+import rdct_hierarchy
+import rdct_usecases
+import rdct_baseline
+import rdct_trace
+
+
+def ensure() -> None:
+    if not c.BUILD_DB.exists():
+        rdct_db.build()
+
+
+def query(text: str, fmt: str) -> int:
+    ensure()
+    con = sqlite3.connect(c.BUILD_DB)
+    con.row_factory = sqlite3.Row
+    rows = []
+    try:
+        for row in con.execute("SELECT id, statement FROM requirements_fts WHERE requirements_fts MATCH ? LIMIT 20", (text,)):
+            rows.append({"id": row["id"], "statement": row["statement"]})
+    except sqlite3.OperationalError:
+        for row in con.execute("SELECT id, statement FROM requirements WHERE statement LIKE ? LIMIT 20", (f"%{text}%",)):
+            rows.append({"id": row["id"], "statement": row["statement"]})
+    con.close()
+    if fmt == "json":
+        print(json.dumps(rows, indent=2))
+    else:
+        for row in rows:
+            print(f"{row['id']}: {row['statement'][:120]}")
+    return 0
+
+
+def show(rid: str, fmt: str) -> int:
+    ensure()
+    con = sqlite3.connect(c.BUILD_DB)
+    con.row_factory = sqlite3.Row
+    row = con.execute("SELECT * FROM requirements WHERE id=?", (rid,)).fetchone()
+    if row is None:
+        row = con.execute("SELECT * FROM use_cases WHERE id=?", (rid,)).fetchone()
+    if row is None:
+        row = con.execute("SELECT * FROM design_views WHERE id=?", (rid,)).fetchone()
+    if row is None:
+        row = con.execute("SELECT * FROM design_rationale WHERE id=?", (rid,)).fetchone()
+    con.close()
+    if row is None:
+        print(f"not found: {rid}", file=sys.stderr)
+        return 1
+    print(json.dumps(dict(row), indent=2) if fmt == "json" else dict(row))
+    return 0
+
+
+def trace(rid: str, fmt: str) -> int:
+    ensure()
+    con = sqlite3.connect(c.BUILD_DB)
+    rows = con.execute("SELECT src_id, relation, dst_id FROM edges WHERE src_id=? OR dst_id=? ORDER BY relation, dst_id", (rid, rid)).fetchall()
+    con.close()
+    data = [{"src": a, "relation": b, "dst": d} for a, b, d in rows]
+    print(json.dumps(data, indent=2) if fmt == "json" else "\n".join(f"{a} {b} {d}" for a, b, d in rows))
+    return 0
+
+
+def tests(rid: str, fmt: str) -> int:
+    ensure()
+    con = sqlite3.connect(c.BUILD_DB)
+    rows = con.execute("SELECT dst_id FROM edges WHERE src_id=? AND relation='verified_by'", (rid,)).fetchall()
+    con.close()
+    data = [r[0] for r in rows]
+    print(json.dumps(data, indent=2) if fmt == "json" else "\n".join(data))
+    return 0
+
+
+def orphans(fmt: str) -> int:
+    ensure()
+    con = sqlite3.connect(c.BUILD_DB)
+    reqs = con.execute("SELECT id FROM requirements").fetchall()
+    data = []
+    for (rid,) in reqs:
+        tests_count = con.execute("SELECT COUNT(*) FROM edges WHERE src_id=? AND relation='verified_by'", (rid,)).fetchone()[0]
+        views_count = con.execute("SELECT COUNT(*) FROM edges WHERE relation='specifies' AND dst_id=?", (rid,)).fetchone()[0]
+        ucs_count = con.execute("SELECT COUNT(*) FROM edges WHERE src_id=? AND relation='usecases'", (rid,)).fetchone()[0]
+        if not tests_count or not views_count or not ucs_count:
+            data.append({"id": rid, "tests": tests_count, "views": views_count, "usecases": ucs_count})
+    con.close()
+    print(json.dumps(data, indent=2) if fmt == "json" else "\n".join(str(row) for row in data))
+    return 0
+
+
+def design(rid: str, fmt: str) -> int:
+    ensure()
+    con = sqlite3.connect(c.BUILD_DB)
+    con.row_factory = sqlite3.Row
+    candidates = [rid]
+    if rid.startswith("view:"):
+        candidates.append(rid[len("view:"):])
+    else:
+        candidates.append("view:" + rid)
+    path = c.ROOT / rid
+    if path.exists():
+        rel = path.relative_to(c.ROOT).as_posix()
+        candidates.extend([rel, "view:" + rel])
+    row = None
+    for cand in candidates:
+        row = con.execute("SELECT * FROM design_views WHERE id=? OR source_path=?", (cand, cand)).fetchone()
+        if row is not None:
+            break
+        base = cand.rsplit("/", 1)[-1]
+        if not base.endswith(".puml"):
+            base += ".puml"
+        row = con.execute("SELECT * FROM design_views WHERE id LIKE ?", (f"%/{base}",)).fetchone()
+        if row is not None:
+            break
+    if row is None:
+        for cand in candidates:
+            row = con.execute("SELECT * FROM design_rationale WHERE id=? OR source_path=?", (cand, cand)).fetchone()
+            if row is not None:
+                break
+    con.close()
+    if row is None:
+        print(f"not found: {rid}", file=sys.stderr)
+        return 1
+    print(json.dumps(dict(row), indent=2) if fmt == "json" else dict(row))
+    return 0
+
+
+def sql(query_text: str) -> int:
+    ensure()
+    con = sqlite3.connect(f"file:{c.BUILD_DB}?mode=ro", uri=True)
+    try:
+        cur = con.execute(query_text)
+        rows = cur.fetchall()
+        print(json.dumps(rows, indent=2))
+    except Exception as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    finally:
+        con.close()
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="rdct")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    for name in ("build", "validate", "hierarchy", "usecases", "freshness", "verify"):
+        sub.add_parser(name)
+    baseline_parser = sub.add_parser("baseline")
+    baseline_parser.add_argument("--check", action="store_true")
+    sub.add_parser("matrix").add_argument("--format", default="json")
+    coverage_parser = sub.add_parser("coverage")
+    coverage_parser.add_argument("--require", type=int, default=100)
+    coverage_parser.add_argument("--junit", default=None)
+    verify_run_parser = sub.add_parser("verify-run")
+    verify_run_parser.add_argument("--junit", required=True)
+    verify_run_parser.add_argument("--area", default=None)
+    verify_run_parser.add_argument("--data-root", default=None)
+    verify_run_parser.add_argument("--skip-static", action="store_true")
+    verify_run_parser.add_argument("--require", type=int, default=None)
+    verify_run_parser.add_argument("--format", choices=["text", "json"], default="text")
+    for name in ("query",):
+        p = sub.add_parser(name); p.add_argument("--q", required=True); p.add_argument("--format", default="text")
+    for name in ("show", "usecase", "trace", "tests", "design"):
+        p = sub.add_parser(name); p.add_argument("id"); p.add_argument("--format", default="text")
+    sub.add_parser("orphans").add_argument("--format", default="text")
+    sub.add_parser("inventory").add_argument("--regen", action="store_true")
+    sample_parser = sub.add_parser("sample")
+    sample_parser.add_argument("--count", type=int, default=50)
+    sample_parser.add_argument("--seed", type=int, required=True)
+    sub.add_parser("sql").add_argument("--query", required=True)
+    args = parser.parse_args()
+    if args.cmd == "build":
+        print(rdct_db.build()); return 0
+    if args.cmd == "query":
+        return query(args.q, args.format)
+    if args.cmd in {"show", "usecase"}:
+        return show(args.id, args.format)
+    if args.cmd == "trace":
+        return trace(args.id, args.format)
+    if args.cmd == "tests":
+        return tests(args.id, args.format)
+    if args.cmd == "design":
+        return design(args.id, args.format)
+    if args.cmd == "orphans":
+        return orphans(args.format)
+    if args.cmd == "inventory":
+        import rdct_inventory
+        return rdct_inventory.main(["--regen"] if args.regen else [])
+    if args.cmd == "sample":
+        ids = sorted(r.get("id", "<missing>") for r in c.all_requirements())
+        for rid in random.Random(args.seed).sample(ids, min(args.count, len(ids))):
+            print(rid)
+        return 0
+    if args.cmd == "matrix":
+        return rdct_trace.main(["--format", args.format])
+    if args.cmd == "validate":
+        return rdct_validate.main([])
+    if args.cmd == "hierarchy":
+        return rdct_hierarchy.main([])
+    if args.cmd == "usecases":
+        return rdct_usecases.main([])
+    if args.cmd == "baseline":
+        return rdct_baseline.main(["--check"])
+    if args.cmd == "freshness":
+        return rdct_db.freshness()
+    if args.cmd == "coverage":
+        import rdct_coverage
+        rest = ["--require", str(args.require)]
+        if args.junit:
+            rest += ["--junit", args.junit]
+        return rdct_coverage.main(rest)
+    if args.cmd == "verify-run":
+        import rdct_verify_run
+        rest = ["--junit", args.junit]
+        if args.area:
+            rest += ["--area", args.area]
+        if args.data_root:
+            rest += ["--data-root", args.data_root]
+        if args.skip_static:
+            rest += ["--skip-static"]
+        if args.require is not None:
+            rest += ["--require", str(args.require)]
+        rest += ["--format", args.format]
+        return rdct_verify_run.main(rest)
+    if args.cmd == "verify":
+        result = rdct_baseline.main(["--check"])
+        import subprocess
+        ears = subprocess.run(
+            [sys.executable, str(c.ROOT / "tools" / "rdct" / "check_ears.py"),
+             "--store", str(c.ROOT / "datamodel" / "requirements"),
+             "--schemas", str(c.ROOT / "datamodel" / "schemas")],
+            cwd=c.ROOT,
+        )
+        return result or ears.returncode
+    if args.cmd == "sql":
+        return sql(args.query)
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

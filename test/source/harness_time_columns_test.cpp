@@ -261,8 +261,12 @@ auto metricScenario() -> void
   check(sameDouble(fieldOf(row, "cpu time/iter (ns)="),
                    perIteration(kThreadCpuStep)),
         "the CPU column keeps its scripted delta beside a metric (FR-001)");
+  std::printf("RDCT-CASE harness_time_columns_test::metric.fold BEGIN\n");
+  std::fflush(stdout);
   check(sameDouble(fieldOf(row, "work="), perIteration(kWorkStep)),
         "the metric keeps the H1 fold over the scripted step (FR-018)");
+  std::printf("RDCT-CASE harness_time_columns_test::metric.fold PASS\n");
+  std::fflush(stdout);
   const std::string metric = row.substr(row.find("work="));
   check(row.find("work=") > row.find("cpu time/iter (ns)="),
         "the metric column stands beside the two time columns (FR-018)");
@@ -270,6 +274,9 @@ auto metricScenario() -> void
       metric, "ratio=1.000", "the metric keeps its H1 ratio field (FR-018)");
   checkHas(metric, "scaled=0", "the metric keeps its H1 scaled field (FR-018)");
   checkHas(metric, "gap=0", "the metric keeps its H1 gap field (FR-018)");
+  std::printf(
+      "RDCT-CASE harness_time_columns_test::metric.attach_fields PASS\n");
+  std::fflush(stdout);
 }
 
 // The aggregate of FR-002 names the primary time and its statistics

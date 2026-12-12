@@ -89,7 +89,10 @@
 # of any speedgun-ng shared library dynamic table (FR-024).
 
 include_guard(GLOBAL)
-include(ExternalProject)
+if(NOT CMAKE_SCRIPT_MODE_FILE)
+  include(ExternalProject)
+endif()
+include("${CMAKE_CURRENT_LIST_DIR}/vendor_stamp.cmake")
 
 function(import_autotools_submodule)
   # ---- Shared logic: argument parse and validation (FR-019) ----
@@ -259,14 +262,15 @@ function(import_autotools_submodule)
         ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE
     )
 
-    string(JOIN " " _ias_args_joined "${IAS_CONFIGURE_ARGS}")
-    string(JOIN "|" _ias_hash_input
-        "${CMAKE_C_COMPILER}" "${_ias_cc_version}"
-        "${CMAKE_BUILD_TYPE}" "${_ias_sanitizer_state}"
-        "${_ias_submodule_sha}"
-        "${_ias_args_joined}")
-    string(SHA1 _ias_hash "${_ias_hash_input}")
-    string(SUBSTRING "${_ias_hash}" 0 8 _ias_hash8)
+    speedgun_vendor_stamp_prefix(
+        _ias_hash8
+        COMPILER "${CMAKE_C_COMPILER}"
+        COMPILER_VERSION "${_ias_cc_version}"
+        BUILD_TYPE "${CMAKE_BUILD_TYPE}"
+        SANITIZER "${_ias_sanitizer_state}"
+        SUBMODULE_SHA "${_ias_submodule_sha}"
+        CONFIGURE_ARGS "${IAS_CONFIGURE_ARGS}"
+    )
 
     # Everything vendor-side lives under this hash-keyed root in the
     # build tree: src (copy), build (out-of-tree), stage (the private

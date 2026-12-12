@@ -1,0 +1,56 @@
+# Mutation audit
+
+
+
+| record | deciding case | file:line | mutation | result |
+|---|---|---|---|---|
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |
+| SG-TEST-ALPHA-001 | case:alpha_test::one | source/alpha.cpp:1 | flip the comparison | killed |

@@ -1,0 +1,22 @@
+@startuml
+!include ../../puml_lib/styles/style.puml
+' Ref: include/speedgun-ng/benchmark.hpp
+title harness timing
+participant "State::openWindow" as OPEN ' Code: include/speedgun-ng/benchmark.hpp
+participant "State::takeChunkSample" as CHUNK ' Code: include/speedgun-ng/benchmark.hpp
+participant "ScopedPauseTiming" as SCOPE ' Code: include/speedgun-ng/benchmark.hpp
+participant "State::pauseTiming" as PAUSE ' Code: include/speedgun-ng/benchmark.hpp
+participant "State::resumeTiming" as RESUME ' Code: include/speedgun-ng/benchmark.hpp
+participant "State::closePausePair" as CLOSE ' Code: include/speedgun-ng/benchmark.hpp
+participant "State::takeExitSample" as EXIT ' Code: include/speedgun-ng/benchmark.hpp
+participant "Runner::run" as RUN ' Code: source/harness/runner.cpp
+RUN -> OPEN : open the window
+OPEN -> CHUNK : read the first chunk
+CHUNK -> SCOPE : construct the pause guard
+SCOPE -> PAUSE : pause the window
+PAUSE -> RESUME : resume the window
+RESUME -> CLOSE : close the pause pair
+CLOSE -> CHUNK : read the next chunk
+CHUNK -> EXIT : close the window with a final sample
+note over EXIT : one measured window
+@enduml

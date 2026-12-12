@@ -61,6 +61,7 @@
 
 #include "detail/internal.hpp"
 #include "detail/pass_fixture.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/barrier.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters.hpp"
@@ -1226,7 +1227,56 @@ auto main() -> int
       {"jitterEmptyStates", scenarioJitterEmptyStates},
   };
   std::size_t failed = 0;
+  int rdctFailures = 0;
+  auto run = [&failed, &scenarios](std::string_view name)
+  {
+    for (const auto& scenario : scenarios) {
+      if (std::string_view(scenario.name) == name) {
+        if (!runIsolated(scenario)) {
+          ++failed;
+        }
+        return;
+      }
+    }
+    fail("the scenario name is not one of this file's list");
+  };
+  {
+    sg::test::RdctCase cCtxDisclosure(
+        "harness_context_report_test", "ctx_report.disclosure", rdctFailures);
+    run("disclosure");
+    run("modesAndPlacements");
+  }
+  {
+    sg::test::RdctCase cCtxSingleContext("harness_context_report_test",
+                                         "ctx_report.single_context",
+                                         rdctFailures);
+    run("singleContext");
+  }
+  {
+    sg::test::RdctCase cCtxNoise("harness_context_report_test",
+                                 "ctx_report.noise_warning",
+                                 rdctFailures);
+    run("sharedCpuSpinPair");
+    run("oversubscribed");
+    run("narrowedAffinity");
+  }
   for (const auto& scenario : scenarios) {
+    const std::string_view mapped[] = {"disclosure",
+                                       "modesAndPlacements",
+                                       "singleContext",
+                                       "sharedCpuSpinPair",
+                                       "oversubscribed",
+                                       "narrowedAffinity"};
+    bool handled = false;
+    for (const auto& name : mapped) {
+      if (std::string_view(scenario.name) == name) {
+        handled = true;
+        break;
+      }
+    }
+    if (handled) {
+      continue;
+    }
     if (!runIsolated(scenario)) {
       ++failed;
     }

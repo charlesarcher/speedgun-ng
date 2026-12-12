@@ -1,0 +1,348 @@
+metadata:
+  ownership: forge-core
+  domain: graph
+  version: 1.0.0
+  last_updated: '2026-12-06'
+usecases:
+- id: SG-HARN-GRAPH-UC-001
+  name: A graph orders the starts of one threaded run
+  scope: harness.graph
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 037-execution-graphs feature is available.
+  - The developer has the repository source.
+  trigger: A user writes a graph file with three nodes in a chain and runs a three-context
+    benchmark with `--graph=stages.json`.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user writes a graph file with three nodes in a chain and runs a three-context
+      benchmark with `--graph=stages.json`.
+  - step: 2
+    actor: developer
+    action: Context 2 starts after context 1 finishes, context 1 after context 0 finishes,
+      and the console names that order.
+  - step: 3
+    actor: developer
+    action: A benchmark whose stages feed each other can now say so.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: the start rule is the feature.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** the same run, **When** the report prints, **Then** the console names
+      the nodes in the ascending slot order the requirement fixes, beside the standing
+      `contexts=` line, and the timed rows keep the bytes a graph-free run of the
+      same benchmark gives.'
+    failure:
+    - The A graph orders the starts of one threaded run operation fails with an error
+      status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-GRAPH-001
+    - SG-HARN-GRAPH-004
+    - SG-HARN-GRAPH-005
+    - SG-HARN-GRAPH-006
+    - SG-HARN-GRAPH-007
+    - SG-HARN-GRAPH-008
+    - SG-HARN-GRAPH-009
+    - SG-HARN-GRAPH-010
+    - SG-HARN-GRAPH-011
+    - SG-HARN-GRAPH-012
+    - SG-HARN-GRAPH-013
+    - SG-HARN-GRAPH-014
+    - SG-HARN-GRAPH-015
+    - SG-HARN-GRAPH-016
+    - SG-HARN-GRAPH-017
+    - SG-HARN-GRAPH-018
+    - SG-HARN-GRAPH-019
+    - SG-HARN-GRAPH-020
+    - SG-HARN-GRAPH-021
+    - SG-HARN-GRAPH-022
+    - SG-HARN-GRAPH-023
+    - SG-HARN-GRAPH-024
+    - SG-HARN-GRAPH-025
+    - SG-HARN-GRAPH-027
+- id: SG-HARN-GRAPH-UC-002
+  name: The report carries the graph
+  scope: harness.graph
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 037-execution-graphs feature is available.
+  - The developer has the repository source.
+  trigger: 'A reader of the JSON document sees the graph: the nodes in ascending slot
+    order, the edges, and the nodes the run held.'
+  main_flow:
+  - step: 1
+    actor: developer
+    action: 'A reader of the JSON document sees the graph: the nodes in ascending
+      slot order, the edges, and the nodes the run held.'
+  - step: 2
+    actor: developer
+    action: The record sits beside the placement and pre-check records, and `loadReport`
+      reads it back.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: a run whose order the report hides is a run a reader cannot
+      check, and the roadmap''s disclosure rule makes the graph part of the record
+      set.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: write a document for a diamond run, read it back
+      with `loadReport`, and fold the record''s nodes, edges and settled words against
+      the run''s own facts.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a batch of two threaded runs, **When** the run writes its document,
+      **Then** the `graph` record carries one entry per run, each naming its benchmark,
+      and each console block stands beside the `contexts=` line of its own run.'
+    failure:
+    - The report carries the graph operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-GRAPH-001
+    - SG-HARN-GRAPH-004
+    - SG-HARN-GRAPH-005
+    - SG-HARN-GRAPH-006
+    - SG-HARN-GRAPH-007
+    - SG-HARN-GRAPH-008
+    - SG-HARN-GRAPH-009
+    - SG-HARN-GRAPH-010
+    - SG-HARN-GRAPH-011
+    - SG-HARN-GRAPH-012
+    - SG-HARN-GRAPH-013
+    - SG-HARN-GRAPH-014
+    - SG-HARN-GRAPH-015
+    - SG-HARN-GRAPH-016
+    - SG-HARN-GRAPH-017
+    - SG-HARN-GRAPH-018
+    - SG-HARN-GRAPH-019
+    - SG-HARN-GRAPH-020
+    - SG-HARN-GRAPH-021
+    - SG-HARN-GRAPH-022
+    - SG-HARN-GRAPH-023
+    - SG-HARN-GRAPH-024
+    - SG-HARN-GRAPH-025
+    - SG-HARN-GRAPH-027
+- id: SG-HARN-GRAPH-UC-003
+  name: A graph the run cannot start refuses before any context starts
+  scope: harness.graph
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 037-execution-graphs feature is available.
+  - The developer has the repository source.
+  trigger: A user names a file with a cycle, a dependency the run cannot satisfy,
+    or a shape the parser rejects.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user names a file with a cycle, a dependency the run cannot satisfy,
+      or a shape the parser rejects.
+  - step: 2
+    actor: developer
+    action: The run prints one line and exits with status 2, and no benchmark output
+      prints.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: a graph the run cannot honor would order nothing, and
+      a silent fall-back to the standing shape would record a run the user did not
+      ask for.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: drive each refusal through an injected graph and
+      a planted file, and check one line, status 2, and no benchmark output.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a file with a repeated node name and a cycle, **When** the run starts,
+      **Then** one line names the repeated name, the exit status is 2, and no context
+      starts.'
+    failure:
+    - The A graph the run cannot start refuses before any context starts operation
+      fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-GRAPH-001
+    - SG-HARN-GRAPH-004
+    - SG-HARN-GRAPH-005
+    - SG-HARN-GRAPH-006
+    - SG-HARN-GRAPH-007
+    - SG-HARN-GRAPH-008
+    - SG-HARN-GRAPH-009
+    - SG-HARN-GRAPH-010
+    - SG-HARN-GRAPH-011
+    - SG-HARN-GRAPH-012
+    - SG-HARN-GRAPH-013
+    - SG-HARN-GRAPH-014
+    - SG-HARN-GRAPH-015
+    - SG-HARN-GRAPH-016
+    - SG-HARN-GRAPH-017
+    - SG-HARN-GRAPH-018
+    - SG-HARN-GRAPH-019
+    - SG-HARN-GRAPH-020
+    - SG-HARN-GRAPH-021
+    - SG-HARN-GRAPH-022
+    - SG-HARN-GRAPH-023
+    - SG-HARN-GRAPH-024
+    - SG-HARN-GRAPH-025
+    - SG-HARN-GRAPH-027
+- id: SG-HARN-GRAPH-UC-004
+  name: A failed node holds its dependents and the record names them
+  scope: harness.graph
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 037-execution-graphs feature is available.
+  - The developer has the repository source.
+  trigger: A context's body records an error.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A context's body records an error.
+  - step: 2
+    actor: developer
+    action: The nodes that depend on that context's node never start, and the record
+      names each held node with the failed node as its reason.
+  - step: 3
+    actor: developer
+    action: The run finishes the nodes that stand on their own, and the exit status
+      follows the standing run-failure status.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: the roadmap''s risk 3 is the open question of the item,
+      and a held node that no record names is a silent gap in a benchmarking report.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a fixture setup that fails on context 0 of a threaded run, **When**
+      the run finishes, **Then** the node at slot 0 settles failed, its dependents
+      settle held with that node as their reason, and the exit status is the standing
+      run-failure status.'
+    failure:
+    - The A failed node holds its dependents and the record names them operation fails
+      with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-GRAPH-001
+    - SG-HARN-GRAPH-004
+    - SG-HARN-GRAPH-005
+    - SG-HARN-GRAPH-006
+    - SG-HARN-GRAPH-007
+    - SG-HARN-GRAPH-008
+    - SG-HARN-GRAPH-009
+    - SG-HARN-GRAPH-010
+    - SG-HARN-GRAPH-011
+    - SG-HARN-GRAPH-012
+    - SG-HARN-GRAPH-013
+    - SG-HARN-GRAPH-014
+    - SG-HARN-GRAPH-015
+    - SG-HARN-GRAPH-016
+    - SG-HARN-GRAPH-017
+    - SG-HARN-GRAPH-018
+    - SG-HARN-GRAPH-019
+    - SG-HARN-GRAPH-020
+    - SG-HARN-GRAPH-021
+    - SG-HARN-GRAPH-022
+    - SG-HARN-GRAPH-023
+    - SG-HARN-GRAPH-024
+    - SG-HARN-GRAPH-025
+    - SG-HARN-GRAPH-027
+- id: SG-HARN-GRAPH-UC-006
+  name: The docs teach the graph
+  scope: harness.graph
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 037-execution-graphs feature is available.
+  - The developer has the repository source.
+  trigger: A reader of the README and the guide page learns the `--graph` row, the
+    file's shape, the start rule and the held-node rule from the sections that teach
+    the standing run shapes, and the runnable example shows a graph run whose bytes
+    the shape gate guards.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A reader of the README and the guide page learns the `--graph` row, the
+      file's shape, the start rule and the held-node rule from the sections that teach
+      the standing run shapes, and the runnable example shows a graph run whose bytes
+      the shape gate guards.
+  - step: 2
+    actor: developer
+    action: '**Rationale**: the docs gates bind every feature, and the drift gates
+      fail a page whose quoted run drifts from what the binary prints.'
+  - step: 3
+    actor: developer
+    action: '**Independent Test**: the example builds and runs, its `.expected` file
+      folds against the run through the shape gate, and the snippet compiles.'
+  - step: 4
+    actor: developer
+    action: '**Acceptance Scenarios**: 1.'
+  extensions: []
+  postconditions:
+    success:
+    - '- A host whose online set holds none of the planned cpus: the pin''s account
+      reads unapplied, the standing shape, and the record lists the graph''s nodes
+      in the ascending slot order the requirement fixes.'
+    failure:
+    - The docs teach the graph operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-GRAPH-001
+    - SG-HARN-GRAPH-004
+    - SG-HARN-GRAPH-005
+    - SG-HARN-GRAPH-006
+    - SG-HARN-GRAPH-007
+    - SG-HARN-GRAPH-008
+    - SG-HARN-GRAPH-009
+    - SG-HARN-GRAPH-010
+    - SG-HARN-GRAPH-011
+    - SG-HARN-GRAPH-012
+    - SG-HARN-GRAPH-013
+    - SG-HARN-GRAPH-014
+    - SG-HARN-GRAPH-015
+    - SG-HARN-GRAPH-016
+    - SG-HARN-GRAPH-017
+    - SG-HARN-GRAPH-018
+    - SG-HARN-GRAPH-019
+    - SG-HARN-GRAPH-020
+    - SG-HARN-GRAPH-021
+    - SG-HARN-GRAPH-022
+    - SG-HARN-GRAPH-023
+    - SG-HARN-GRAPH-024
+    - SG-HARN-GRAPH-025
+    - SG-HARN-GRAPH-027

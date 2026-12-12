@@ -139,6 +139,8 @@
 // translation unit can define, which is a compile error; external linkage lets
 // the missing definitions show up where a test-first file must meet them, at
 // the link.
+#include "detail/rdct_case.hpp"
+
 namespace execution_context_test
 {
 
@@ -1397,6 +1399,7 @@ auto scenarioBlockIdleWake() -> int
 // until the caller arrives. Nothing releasing before that arrival is the
 // wait's observable half, and the item completing after the caller's arrival
 // is the wake's (FR-014, Q-3).
+
 namespace
 {
 struct LateArriveItem
@@ -2383,7 +2386,119 @@ auto main(const int argc, char** argv) -> int
   }
 
   const char* const self = argv[0];
+  int rdctFailures = 0;
+  auto run = [self](std::string_view name)
+  {
+    const std::string text(name);
+    const int status = runChild(self, text.c_str(), false);
+    const std::string message =
+        std::string("the scenario passes: ") + std::string(name);
+    check(WIFEXITED(status) && WEXITSTATUS(status) == 0, message.c_str());
+  };
+  {
+    sg::test::RdctCase cCtxIdentity(
+        "harness_execution_context_test", "ctx.identity", rdctFailures);
+    run("identity");
+  }
+  {
+    sg::test::RdctCase cCtxNodeState(
+        "harness_execution_context_test", "ctx.node_state", rdctFailures);
+    run("undispatchedNode");
+  }
+  {
+    sg::test::RdctCase cCtxWaitModes(
+        "harness_execution_context_test", "ctx.wait_modes", rdctFailures);
+    run("waitModes");
+  }
+  {
+    sg::test::RdctCase cCtxLifecycle(
+        "harness_execution_context_test", "ctx.lifecycle", rdctFailures);
+    run("lifecycle");
+  }
+  {
+    sg::test::RdctCase cCtxOrder(
+        "harness_execution_context_test", "ctx.order", rdctFailures);
+    run("order");
+  }
+  {
+    sg::test::RdctCase cCtxLastAccess(
+        "harness_execution_context_test", "ctx.last_access", rdctFailures);
+    run("completionOrder");
+    run("refusedAfterStop");
+  }
+  {
+    sg::test::RdctCase cCtxNoalloc(
+        "harness_execution_context_test", "ctx.noalloc", rdctFailures);
+    run("noalloc");
+  }
+  {
+    sg::test::RdctCase cCtxConcept(
+        "harness_execution_context_test", "ctx.concept", rdctFailures);
+    run("compileRefusal");
+  }
+  {
+    sg::test::RdctCase cCtxPlacement(
+        "harness_execution_context_test", "ctx.placement", rdctFailures);
+    run("placement");
+  }
+  {
+    sg::test::RdctCase cCtxNested(
+        "harness_execution_context_test", "ctx.nested", rdctFailures);
+    run("nested");
+  }
+  {
+    sg::test::RdctCase cCtxStopToken(
+        "harness_execution_context_test", "ctx.stop_token", rdctFailures);
+    run("stopTokenOffContext");
+  }
+  {
+    sg::test::RdctCase cCtxBarrierRelease(
+        "harness_execution_context_test", "ctx.barrier_release", rdctFailures);
+    run("barrierLateArrival");
+  }
+  {
+    sg::test::RdctCase cCtxBarrierInside(
+        "harness_execution_context_test", "ctx.barrier_inside", rdctFailures);
+    run("barrierBlockMode");
+  }
+  {
+    sg::test::RdctCase cCtxDrainPending("harness_execution_context_test",
+                                        "ctx.drain_pending_inbox",
+                                        rdctFailures);
+    run("drainPendingInbox");
+  }
+  {
+    sg::test::RdctCase cCtxStopRace(
+        "harness_execution_context_test", "ctx.stop_race", rdctFailures);
+    run("stopRace");
+  }
   for (const auto& scenario : kScenarios) {
+    const std::string_view mapped[] = {"identity",
+                                       "undispatchedNode",
+                                       "waitModes",
+                                       "lifecycle",
+                                       "order",
+                                       "completionOrder",
+                                       "refusedAfterStop",
+                                       "noalloc",
+                                       "compileRefusal",
+                                       "placement",
+                                       "nested",
+                                       "stopTokenOffContext",
+                                       "barrierLateArrival",
+                                       "barrierBlockMode",
+                                       "drainPendingInbox",
+                                       "stopRace"};
+    bool handled = false;
+    for (const auto& name : mapped) {
+      if (std::string_view(scenario.name) == name) {
+        handled = true;
+        break;
+      }
+    }
+    if (handled) {
+      continue;
+    }
     const int status = runChild(self, scenario.name, false);
     const std::string message =
         std::string("the scenario passes: ") + scenario.name;
@@ -2393,7 +2508,17 @@ auto main(const int argc, char** argv) -> int
   // Each breach ends its child through the contract facility, which aborts. The
   // parent forks and execs directly and reads the signal from waitpid, the
   // pattern harness_pause_test.cpp carries for the same reason.
+  {
+    sg::test::RdctCase cCtxLiveNode(
+        "harness_execution_context_test", "ctx.live_node", rdctFailures);
+    const int status = runChild(self, "liveNode", true);
+    check(WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT,
+          "the breach ends its child by SIGABRT: liveNode");
+  }
   for (const auto& breach : kBreaches) {
+    if (std::string_view(breach.name) == "liveNode") {
+      continue;
+    }
     const int status = runChild(self, breach.name, true);
     const std::string message =
         std::string("the breach ends its child by SIGABRT: ") + breach.name;

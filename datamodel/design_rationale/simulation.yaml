@@ -1,0 +1,18 @@
+rationale:
+- id: DR-SIMULATION-001
+  title: A fixed immediate marker with a published tag
+  rationale: The trace-start marker is one inline assembly window with a published
+    32-bit tag and no memory barrier, guarded by a compile-time range assertion. We
+    rejected a runtime tag argument and a preprocessor macro wrapper. A runtime tag
+    cannot be a fixed immediate for a tracer to match, and a macro would push marker
+    spelling into caller code. The public constant keeps one tag for caller and tracer.
+  enforced_by:
+    requirements:
+    - SG-CNT-COLLECTION-072
+    - SG-CNT-COLLECTION-073
+    - SG-CNT-COLLECTION-076
+    - SG-CNT-COLLECTION-078
+    - SG-CNT-COLLECTION-087
+    - SG-CNT-COLLECTION-088
+  citations:
+  - datamodel/requirements/

@@ -69,9 +69,12 @@
 #include "detail/internal.hpp"
 #include "detail/jitter_probe.hpp"
 #include "detail/latency_counters.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters_fake.hpp"
 #include "speedgun-ng/counters_system.hpp"
+
+static int rdctFailures = 0;
 
 #ifndef SG_OPTIONS_SOURCE
 #  error "the registration passes the option table's source path (R-06)"
@@ -941,7 +944,11 @@ auto scenarioIdleNoPlans() -> int
                                          "--iterations=2",
                                          "--jitter-probe=idle"},
                                         &setupNoLayout);
-  check(run.status == 2, "a plan-free idle run stops (FR-017)");
+  {
+    sg::test::RdctCase cJitterIdleEmpty(
+        "harness_jitter_cli_test", "jitter.idle_empty", rdctFailures);
+    check(run.status == 2, "a plan-free idle run stops (FR-017)");
+  }
   checkOneLine(run.err, "the idle stop prints one line (FR-017)");
   check(run.err.find("idle") != std::string::npos,
         "the stop names the preset word (FR-017)");
@@ -995,7 +1002,11 @@ auto scenarioOverlapPlanned() -> int
                                          "^bmJitOverlap",
                                          "--jitter-probe=" + probe},
                                         &setupOverlap);
-  check(run.status == 2, "a planned probe cpu exits 2 (FR-018)");
+  {
+    sg::test::RdctCase cJitterOverlap(
+        "harness_jitter_cli_test", "jitter.overlap", rdctFailures);
+    check(run.status == 2, "a planned probe cpu exits 2 (FR-018)");
+  }
   checkOneLine(run.err, "the overlap stop prints one line (FR-018)");
   check(run.err.find(probe) != std::string::npos
             && run.err.find("bmJitOverlap") != std::string::npos,
@@ -1066,8 +1077,12 @@ auto scenarioPrecheckWholeMask() -> int
        "--iterations=2",
        "--jitter-probe=" + allCpus + ",mode=precheck,precheck=1"},
       &setupSingle);
-  check(run.status == 0,
-        "the precheck run over the whole mask continues (FR-006, R-10)");
+  {
+    sg::test::RdctCase cJitterPrecheckMode(
+        "harness_jitter_cli_test", "jitter.precheck_mode", rdctFailures);
+    check(run.status == 0,
+          "the precheck run over the whole mask continues (FR-006, R-10)");
+  }
   check(run.out.find("UNAPPLIED") == std::string::npos,
         "no pin stands unapplied (FR-005, VI)");
   check(run.out.find("affinity mask narrowed") == std::string::npos,
@@ -1184,8 +1199,12 @@ auto scenarioCpusetLimit() -> int
   check(run.status == 0, "the cpuset limit discloses and continues (FR-036)");
   check(run.out.find("UNAPPLIED") == std::string::npos,
         "no pin stands unapplied (FR-005, VI)");
-  check(run.out.find("cpusets limit the probe cpus") != std::string::npos,
-        "the disclosure names the cpuset limit (FR-036, D-12)");
+  {
+    sg::test::RdctCase cJitterCpusetLimit(
+        "harness_jitter_cli_test", "jitter.cpuset_limit", rdctFailures);
+    check(run.out.find("cpusets limit the probe cpus") != std::string::npos,
+          "the disclosure names the cpuset limit (FR-036, D-12)");
+  }
   check(run.out.find("bmJitLimitProbe") != std::string::npos,
         "the second benchmark ran (FR-036)");
   return 0;
@@ -1303,8 +1322,12 @@ auto scenarioUnavailableProbe() -> int
   const auto document = readDocument("harness_jitter_cli_unavailable.json");
   check(document.find("not available") != std::string::npos,
         "the document carries the unavailable record (E-07)");
-  check(document.find("\"thresholdNs\":200") != std::string::npos,
-        "the record carries the default threshold (E-07)");
+  {
+    sg::test::RdctCase cJitterDefaultThreshold(
+        "harness_jitter_cli_test", "jitter.default_threshold", rdctFailures);
+    check(document.find("\"thresholdNs\":200") != std::string::npos,
+          "the record carries the default threshold (E-07)");
+  }
   std::remove("harness_jitter_cli_unavailable.json");
   return 0;
 }
@@ -2275,9 +2298,14 @@ auto scenarioFamilyProbe() -> int
   const std::string plain = entrySegment(document, "bmQuiet");
   check(!probed.empty() && !plain.empty(),
         "the document carries both families' entries (FR-015)");
-  check(probed.find("\"jitter\":{\"stats\":[{\"cpu\":" + familyCpu)
+  {
+    sg::test::RdctCase cJitterFamilyFolds(
+        "harness_jitter_cli_test", "jitter.family_folds", rdctFailures);
+    check(
+        probed.find("\"jitter\":{\"stats\":[{\"cpu\":" + familyCpu)
             != std::string::npos,
         "the probed family's entries carry its own probe's folds " "(FR-015)");
+  }
   check(plain.find("\"jitter\":null") != std::string::npos,
         "the family the handle named not carries no fold (FR-015)");
   check(
@@ -2574,9 +2602,13 @@ auto scenarioFamilyUnavailableStrictThree() -> int
         "the strict stop over three probed families leaves status 2 (FR-037)");
   checkOneLine(run.err,
                "the strict stop over three families prints one line (FR-037)");
-  check(run.err.find("the machine/tsc leaf is not available")
-            != std::string::npos,
-        "the refusal names the missing leaf (FR-024)");
+  {
+    sg::test::RdctCase cJitterMissingLeaf(
+        "harness_jitter_cli_test", "jitter.missing_leaf", rdctFailures);
+    check(run.err.find("the machine/tsc leaf is not available")
+              != std::string::npos,
+          "the refusal names the missing leaf (FR-024)");
+  }
   return 0;
 }
 
@@ -3097,11 +3129,15 @@ auto scenarioThreadedUnpinnedProbed() -> int
         "the unpinned threaded run beside a batch probe continues (FR-019)");
   check(run.out.find("bmThreadedUnpinned") != std::string::npos,
         "the threaded instance ran beside the probe (FR-019)");
-  check(run.out.find("affinity mask narrowed for 'bmThreadedUnpinned")
+  {
+    sg::test::RdctCase cJitterUnpinnedNarrowed(
+        "harness_jitter_cli_test", "jitter.unpinned_narrowed", rdctFailures);
+    check(run.out.find("affinity mask narrowed for 'bmThreadedUnpinned")
             != std::string::npos,
         "the walk narrows the mask of an unpinned threaded entry beside the "
         "probe, the entry the skip of a placed instance leaves it (FR-019, "
         "R-01)");
+  }
   check(run.out.find("UNAPPLIED") == std::string::npos,
         "no pin stands unapplied (FR-005, VI)");
   return 0;
@@ -3295,6 +3331,8 @@ auto installCounterSources(const std::filesystem::path& root,
 // series group stands out of it, the way it stands out of a `tsc` run.
 auto scenarioDetectorWordAccepted() -> int
 {
+  sg::test::RdctCase rdctCase(
+      "harness_jitter_cli_test", "jitter.hwlat_method", rdctFailures);
   const auto probe = pickCpus(1).at(0);
   const std::string cpu = std::to_string(probe);
   const std::string path = "harness_jitter_cli_hwlat.json";
@@ -3327,6 +3365,8 @@ auto scenarioDetectorWordAccepted() -> int
 // the four words it accepts, on one line at status 2.
 auto scenarioDetectorWordRefused() -> int
 {
+  sg::test::RdctCase rdctCase(
+      "harness_jitter_cli_test", "jitter.hwlat_refusal", rdctFailures);
   auto arguments = quickArguments();
   arguments.push_back("--jitter-probe=idle,method=smi");
   const auto note = captureError(arguments, 2);
@@ -3342,6 +3382,8 @@ auto scenarioDetectorWordRefused() -> int
 // standing repeated-key line at status 2.
 auto scenarioDetectorMethodTwiceRefused() -> int
 {
+  sg::test::RdctCase rdctCase(
+      "harness_jitter_cli_test", "jitter.one_method", rdctFailures);
   const std::string cpu = std::to_string(pickCpus(1).at(0));
   auto arguments = quickArguments();
   arguments.push_back("--jitter-probe=" + cpu + ",method=hwlat,method=hwlat");
@@ -3365,9 +3407,13 @@ auto scenarioDetectorFileLineRefused() -> int
   auto arguments = quickArguments();
   arguments.push_back("--options=" + path);
   const auto note = captureError(arguments, 2);
-  check(note.find(path + ":1: --jitter-probe: ") == 0,
+  {
+    sg::test::RdctCase cJitterFileRefusal(
+        "harness_jitter_cli_test", "jitter.file_refusal", rdctFailures);
+    check(note.find(path + ":1: --jitter-probe: ") == 0,
         "a file line's detector-word refusal names the path and the line "
         "(FR-005, FR-027)");
+  }
   check(std::count(note.begin(), note.end(), '\n') == 1,
         "the file line's refusal stands one line (FR-005, SC-005)");
   check(note.find("'smi'") != std::string::npos,
@@ -3433,6 +3479,7 @@ auto scenarioDetectorStatusSurface() -> int
             != std::string::npos,
         "the tsc method keeps its own unused-noise sentence beside the same "
         "key (FR-021, D-9)");
+
   return 0;
 }
 
@@ -3675,8 +3722,12 @@ auto main(int argc, char** argv) -> int
     alongsideArguments.push_back("--jitter-probe=" + cpu
                                  + ",mode=alongside,precheck=1");
     const auto alongsideReport = captureRun(alongsideArguments);
-    check(alongsideReport.find("bmQuiet") != std::string::npos,
-          "the named alongside mode stands accepted (FR-011)");
+    {
+      sg::test::RdctCase cJitterAlongside(
+          "harness_jitter_cli_test", "jitter.alongside", rdctFailures);
+      check(alongsideReport.find("bmQuiet") != std::string::npos,
+            "the named alongside mode stands accepted (FR-011)");
+    }
   }
 
   // FR-011: a repeated key stands rejected on one line and status 2,
@@ -3819,12 +3870,16 @@ auto main(int argc, char** argv) -> int
 
   // FR-008, FR-038: threshold=0, a negative value, a non-number each
   // stand one line and status 2.
-  for (const auto* value : {"0", "-5", "abc"}) {
-    auto arguments = quickRun;
-    arguments.push_back(std::string("--jitter-probe=") + cpu
-                        + ",threshold=" + value);
-    const auto note = captureError(arguments, 2);
-    checkOneLine(note, "a bad threshold stands rejected (FR-008, FR-038)");
+  {
+    sg::test::RdctCase rdctCase1(
+        "harness_jitter_cli_test", "jitter.threshold_refusal", rdctFailures);
+    for (const auto* value : {"0", "-5", "abc"}) {
+      auto arguments = quickRun;
+      arguments.push_back(std::string("--jitter-probe=") + cpu
+                          + ",threshold=" + value);
+      const auto note = captureError(arguments, 2);
+      checkOneLine(note, "a bad threshold stands rejected (FR-008, FR-038)");
+    }
   }
 
   // FR-009: gaps=0, a value above 16777216, a non-number.
@@ -3844,12 +3899,16 @@ auto main(int argc, char** argv) -> int
     checkOneLine(captureError(arguments, 2),
                  "a mode word outside the three stands rejected (FR-014)");
   }
-  for (const auto* value : {"0", "abc"}) {
-    auto arguments = quickRun;
-    arguments.push_back(std::string("--jitter-probe=") + cpu
-                        + ",precheck=" + value);
-    checkOneLine(captureError(arguments, 2),
-                 "a bad precheck value stands rejected (FR-014, FR-038)");
+  {
+    sg::test::RdctCase cPrecheckValue(
+        "harness_jitter_cli_test", "jitter.precheck_value", rdctFailures);
+    for (const auto* value : {"0", "abc"}) {
+      auto arguments = quickRun;
+      arguments.push_back(std::string("--jitter-probe=") + cpu
+                          + ",precheck=" + value);
+      checkOneLine(captureError(arguments, 2),
+                   "a bad precheck value stands rejected (FR-014, FR-038)");
+    }
   }
 
   // specs/034 T001: the `serial` word of the `precheck` key (FR-002,
@@ -3857,18 +3916,21 @@ auto main(int argc, char** argv) -> int
   // run continuing the way the precheck=1 run continues, and a
   // misspelled or mixed token stands the standing one-line refusal.
   {
+    sg::test::RdctCase cSerial(
+        "harness_jitter_cli_test", "jitter.serial_word", rdctFailures);
     auto accepted = quickRun;
     accepted.push_back("--jitter-probe=" + cpu
                        + ",mode=precheck,precheck=serial");
     check(captureRun(accepted).find("bmQuiet") != std::string::npos,
           "a serial pre-check run continues (FR-002)");
-  }
-  for (const auto* value : {"searial", "12serial"}) {
-    auto arguments = quickRun;
-    arguments.push_back(std::string("--jitter-probe=") + cpu
-                        + ",precheck=" + value);
-    checkOneLine(captureError(arguments, 2),
-                 "a misspelled or mixed serial token stands rejected (FR-003)");
+    for (const auto* value : {"searial", "12serial"}) {
+      auto arguments = quickRun;
+      arguments.push_back(std::string("--jitter-probe=") + cpu
+                          + ",precheck=" + value);
+      checkOneLine(
+          captureError(arguments, 2),
+          "a misspelled or mixed serial token stands rejected " "(FR-003)");
+    }
   }
 
   // The option-file surface of the same grammar (FR-027, FR-033): the
@@ -3936,11 +3998,15 @@ auto main(int argc, char** argv) -> int
 
     // A cpu that stands twice in one value, in either form the tokens
     // name: the index and the whole value stand named (FR-011).
-    for (const auto* value : {"0,0", "0-1,1"}) {
-      auto arguments = quickRun;
-      arguments.push_back(std::string("--jitter-probe=") + value);
-      checkOneLine(captureError(arguments, 2),
-                   "a cpu repeated in one value stands rejected (FR-011)");
+    {
+      sg::test::RdctCase cDuplicateCpu(
+          "harness_jitter_cli_test", "jitter.duplicate_cpu", rdctFailures);
+      for (const auto* value : {"0,0", "0-1,1"}) {
+        auto arguments = quickRun;
+        arguments.push_back(std::string("--jitter-probe=") + value);
+        checkOneLine(captureError(arguments, 2),
+                     "a cpu repeated in one value stands rejected (FR-011)");
+      }
     }
 
     // The same refusal from an option file line (FR-027, FR-038).
@@ -3960,20 +4026,28 @@ auto main(int argc, char** argv) -> int
   // word, the head rule, the modes over every method, and the three
   // ranges (FR-001, FR-002, FR-004, R-02).
   check(scenarioMethodWordAccepted() == 0, "methodWordAccepted");
-  check(scenarioHeadStandsFirst() == 0, "headStandsFirst");
-  check(scenarioHeadCarriesEquals() == 0, "headCarriesEquals");
   check(scenarioModesRunEveryMethod() == 0, "modesRunEveryMethod");
-  check(scenarioQuantumRange() == 0, "quantumRange");
-  check(scenarioWorkRange() == 0, "workRange");
-  check(scenarioNoiseRange() == 0, "noiseRange");
+  {
+    sg::test::RdctCase rdctCase2(
+        "harness_jitter_cli_test", "jitter.value_keys", rdctFailures);
+    check(scenarioHeadStandsFirst() == 0, "headStandsFirst");
+    check(scenarioHeadCarriesEquals() == 0, "headCarriesEquals");
+    check(scenarioQuantumRange() == 0, "quantumRange");
+    check(scenarioWorkRange() == 0, "workRange");
+    check(scenarioNoiseRange() == 0, "noiseRange");
+    check(scenarioQuantumRefused() == 0, "quantumRefused");
+    check(scenarioWorkRefused() == 0, "workRefused");
+    check(scenarioNoiseRefused() == 0, "noiseRefused");
+  }
 
   // specs/043-fwq-ftq T006: the 16 refusal rows of the test plan, each
   // one line on standard error at status 2, the three fractional rows
   // closing the fractional clause of FR-003 (FR-003, SC-005).
   check(scenarioMethodWordRefused() == 0, "methodWordRefused");
-  check(scenarioQuantumRefused() == 0, "quantumRefused");
-  check(scenarioWorkRefused() == 0, "workRefused");
-  check(scenarioNoiseRefused() == 0, "noiseRefused");
+  {
+    sg::test::RdctCase rdctCase3(
+        "harness_jitter_cli_test", "jitter.value_refusals", rdctFailures);
+  }
   check(scenarioPairingRefused() == 0, "pairingRefused");
   check(scenarioMethodTwiceRefused() == 0, "methodTwiceRefused");
   check(scenarioFileLineRefused() == 0, "fileLineRefused");
@@ -4090,8 +4164,12 @@ auto main(int argc, char** argv) -> int
     captureRun(arguments);
     const auto document = readDocument(path);
     std::remove(path.c_str());
-    check(document.find("\"mode\":\"ALONGSIDE\"") != std::string::npos,
-          "no mode= value stands alongside (FR-012, D-1)");
+    {
+      sg::test::RdctCase cJitterDefaultMode(
+          "harness_jitter_cli_test", "jitter.default_mode", rdctFailures);
+      check(document.find("\"mode\":\"ALONGSIDE\"") != std::string::npos,
+            "no mode= value stands alongside (FR-012, D-1)");
+    }
   }
 
   // FR-015: the option sources stand in order: the command line's

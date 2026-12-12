@@ -1,0 +1,5247 @@
+metadata:
+  product: SG
+  category: reporting
+  version: 1.0.0
+  last_updated: '2026-12-06'
+requirements:
+- id: SG-HARN-REPORTING-001
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall leave one raw point per column at each chunk boundary of a run, for the
+    primary time, CPU time, and user counters.
+  verification:
+    method: test
+    criteria: Given one raw point per column at each chunk. The check confirms the fixture recorder holds
+      every scripted point.
+    deciding: case:harness_percentile_test::percentile.points
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-001
+    - SG-HARN-REPORTING-UC-002
+    - SG-HARN-REPORTING-UC-003
+    - SG-HARN-REPORTING-UC-004
+    - SG-HARN-REPORTING-UC-005
+    - SG-HARN-REPORTING-UC-006
+    verified_by:
+    - case:harness_percentile_test::percentile.points
+- id: SG-HARN-REPORTING-002
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall set the value of one chunk to the difference of that column's two boundary
+    points.
+  verification:
+    method: test
+    criteria: Given the value of one chunk. The check confirms the four chunk values read the scripted
+      column with each pause netted into its own chunk.
+    deciding: case:harness_percentile_test::percentile.chunk_diff
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-001
+    - SG-HARN-REPORTING-UC-002
+    - SG-HARN-REPORTING-UC-003
+    - SG-HARN-REPORTING-UC-004
+    - SG-HARN-REPORTING-UC-005
+    - SG-HARN-REPORTING-UC-006
+    verified_by:
+    - case:harness_percentile_test::percentile.chunk_diff
+- id: SG-HARN-REPORTING-002.2
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a run closes a count of chunks in a column, the run shall leave one more point than
+    that count in the column.
+  verification:
+    method: test
+    criteria: Given a run closes a count of chunks. The check confirms the run took one point per boundary
+      plus the exit point.
+    deciding: case:harness_percentile_test::percentile.endpoint_count
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:harness_percentile_test::percentile.endpoint_count
+- id: SG-HARN-REPORTING-002.1
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall divide the primary time chunk value by that chunk's iteration count before
+    printing it.
+  verification:
+    method: test
+    deciding: case:harness_percentile_test::percentile.chunk_diff
+    criteria: The printed primary time divides the chunk value by that chunk's own iteration count before
+      it reaches the row.
+  relationships:
+    verified_by:
+    - case:harness_percentile_test::percentile.chunk_diff
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-003
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall fold raw points into a reported value after the timed window closes.
+  verification:
+    method: test
+    deciding: case:harness_capture_test::capture.metric_fields
+    criteria: The fold that answers a reported value runs after the timed window closes, over the two
+      endpoint samples.
+  relationships:
+    verified_by:
+    - case:harness_capture_test::capture.metric_fields
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-001
+    - SG-HARN-REPORTING-UC-002
+    - SG-HARN-REPORTING-UC-003
+    - SG-HARN-REPORTING-UC-004
+    - SG-HARN-REPORTING-UC-005
+    - SG-HARN-REPORTING-UC-006
+- id: SG-HARN-REPORTING-004
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep the raw points of each execution context of a threaded run apart from
+    every other context.
+  verification:
+    method: test
+    criteria: Given the raw points of each execution context of. The check confirms each context answers
+      the four columns of its own fold. The check reports the observed output value for harness shall
+      points execution.
+    deciding: case:harness_percentile_test::percentile.context_folds
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-001
+    - SG-HARN-REPORTING-UC-002
+    - SG-HARN-REPORTING-UC-003
+    - SG-HARN-REPORTING-UC-004
+    - SG-HARN-REPORTING-UC-005
+    - SG-HARN-REPORTING-UC-006
+    verified_by:
+    - case:harness_percentile_test::percentile.context_folds
+- id: SG-HARN-REPORTING-004.1
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall read no other context's points when folding one context's points.
+  verification:
+    method: test
+    deciding: case:harness_pass_collect_test::pass.same_contexts
+    criteria: A fold over one context's raw points reads no point that another context recorded.
+  relationships:
+    verified_by:
+    - case:harness_pass_collect_test::pass.same_contexts
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-005
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall take the chunk size of a run from the calibration of that run.
+  verification:
+    method: test
+    deciding: case:harness_calibration_test::calib.chunk_plan
+    criteria: Given The chunk size comes from the run's own calibration of its measured iteration time.
+      The ctest entry completes. The check reports the observed output value for harness shall chunk calibration.
+  relationships:
+    verified_by:
+    - case:harness_calibration_test::calib.chunk_plan
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-001
+    - SG-HARN-REPORTING-UC-002
+    - SG-HARN-REPORTING-UC-003
+    - SG-HARN-REPORTING-UC-004
+    - SG-HARN-REPORTING-UC-005
+    - SG-HARN-REPORTING-UC-006
+- id: SG-HARN-REPORTING-005.1
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall pick a chunk whose sample cost stays at most 1% of that chunk's own measured
+    time.
+  verification:
+    method: test
+    deciding: case:harness_calibration_test::calib.chunk_plan
+    criteria: Given A ten nanosecond body samples every tenth iteration, keeping sample cost at one percent.
+      The ctest entry completes. The check reports the observed output value for harness shall chunk whose.
+  relationships:
+    verified_by:
+    - case:harness_calibration_test::calib.chunk_plan
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-006
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall bound the raw point count of one column with kMaxChunkPointsPerLeaf.
+  verification:
+    method: test
+    deciding: case:harness_calibration_test::calib.chunk_plan
+    criteria: Given The chunk count stays inside kMaxChunkPointsPerLeaf for a million iteration run. The
+      ctest entry completes. The check reports the observed output value for harness shall bound point.
+  relationships:
+    verified_by:
+    - case:harness_calibration_test::calib.chunk_plan
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-001
+    - SG-HARN-REPORTING-UC-002
+    - SG-HARN-REPORTING-UC-003
+    - SG-HARN-REPORTING-UC-004
+    - SG-HARN-REPORTING-UC-005
+    - SG-HARN-REPORTING-UC-006
+- id: SG-HARN-REPORTING-006.2
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall drop no raw point to keep the chunk count inside the bound.
+  verification:
+    method: test
+    deciding: case:harness_calibration_test::calib.chunk_ceiling
+    criteria: Given The raised chunk size still covers every iteration, so no raw point is dropped. The
+      ctest entry completes. The check reports the observed output value for harness shall point chunk.
+  relationships:
+    verified_by:
+    - case:harness_calibration_test::calib.chunk_ceiling
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-006.1
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep the chunk count inside the point bound by raising the chunk size.
+  verification:
+    method: test
+    deciding: case:harness_calibration_test::calib.chunk_ceiling
+    criteria: Given The planner raises the chunk size until the chunk count stands inside the point ceiling.
+      The ctest entry completes. The check reports the observed output value for harness shall chunk count.
+  relationships:
+    verified_by:
+    - case:harness_calibration_test::calib.chunk_ceiling
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-007
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall disclose the chunk size, in iterations per chunk, of a capturing run.
+  verification:
+    method: test
+    criteria: Given the chunk size. The check confirms a run that reports percentiles discloses its chunk
+      plan.
+    deciding: case:harness_percentile_test::percentile.chunk_line
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-001
+    - SG-HARN-REPORTING-UC-002
+    - SG-HARN-REPORTING-UC-003
+    - SG-HARN-REPORTING-UC-004
+    - SG-HARN-REPORTING-UC-005
+    - SG-HARN-REPORTING-UC-006
+    verified_by:
+    - case:harness_percentile_test::percentile.chunk_line
+- id: SG-HARN-REPORTING-008
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a timed window opens, the harness shall have reserved that context's raw point storage.
+  verification:
+    method: test
+    criteria: Given a timed window opens. The check confirms the recorder reserved the whole column before
+      the window opened.
+    deciding: case:harness_percentile_test::percentile.reservation
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-001
+    - SG-HARN-REPORTING-UC-002
+    - SG-HARN-REPORTING-UC-003
+    - SG-HARN-REPORTING-UC-004
+    - SG-HARN-REPORTING-UC-005
+    - SG-HARN-REPORTING-UC-006
+    verified_by:
+    - case:harness_percentile_test::percentile.reservation
+- id: SG-HARN-REPORTING-008.1
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: state_driven
+  statement: While a timed window stands open, the harness shall take no allocation.
+  verification:
+    method: test
+    criteria: Given a timed window stands open. The check confirms the timed window took no allocation
+      at all. The check reports the observed output value for While timed window stands.
+    deciding: case:harness_percentile_test::percentile.noalloc
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:harness_percentile_test::percentile.noalloc
+- id: SG-HARN-REPORTING-009
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The run shall keep its chunk values readable in the process after that run ends.
+  verification:
+    method: test
+    criteria: Given its chunk values readable. The check confirms the columns stay readable after the
+      recorder is gone.
+    deciding: case:harness_percentile_test::percentile.after_run
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-001
+    - SG-HARN-REPORTING-UC-002
+    - SG-HARN-REPORTING-UC-003
+    - SG-HARN-REPORTING-UC-004
+    - SG-HARN-REPORTING-UC-005
+    - SG-HARN-REPORTING-UC-006
+    verified_by:
+    - case:harness_percentile_test::percentile.after_run
+- id: SG-HARN-REPORTING-010
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: event_driven
+  statement: When percentile output is on, the harness shall report one value per requested percentile
+    for each column of each run and repetition.
+  verification:
+    method: test
+    criteria: Given percentile output is. The check confirms one percentile column per reported column.
+    deciding: case:harness_percentile_test::percentile.per_column
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-001
+    - SG-HARN-REPORTING-UC-002
+    - SG-HARN-REPORTING-UC-003
+    - SG-HARN-REPORTING-UC-004
+    - SG-HARN-REPORTING-UC-005
+    - SG-HARN-REPORTING-UC-006
+    verified_by:
+    - case:harness_percentile_test::percentile.per_column
+- id: SG-HARN-REPORTING-011
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall report each percentile as the exact nearest-rank value of the sorted chunk
+    values for that column.
+  verification:
+    method: test
+    criteria: Given each percentile. The check confirms p50 of four names rank two.
+    deciding: case:harness_percentile_test::percentile.rank_exact
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-001
+    - SG-HARN-REPORTING-UC-002
+    - SG-HARN-REPORTING-UC-003
+    - SG-HARN-REPORTING-UC-004
+    - SG-HARN-REPORTING-UC-005
+    - SG-HARN-REPORTING-UC-006
+    verified_by:
+    - case:harness_percentile_test::percentile.rank_exact
+- id: SG-HARN-REPORTING-012
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall default the percentile list to p50, p90, p99, and a top percentile at one
+    tenth of a percent.
+  verification:
+    method: test
+    criteria: Given the percentile list. The check confirms the empty request answers with the four default
+      points. The check reports the observed output value for harness shall default percentile.
+    deciding: case:harness_percentile_test::percentile.default_points
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-001
+    - SG-HARN-REPORTING-UC-002
+    - SG-HARN-REPORTING-UC-003
+    - SG-HARN-REPORTING-UC-004
+    - SG-HARN-REPORTING-UC-005
+    - SG-HARN-REPORTING-UC-006
+    verified_by:
+    - case:harness_percentile_test::percentile.default_points
+- id: SG-HARN-REPORTING-013
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: unwanted_behavior
+  statement: If a column holds no chunk value, then the harness shall report that percentile as not available.
+  verification:
+    method: test
+    criteria: Given a column with no chunk value. The check confirms an empty column answers nothing.
+    deciding: case:harness_percentile_test::percentile.no_chunk
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-001
+    - SG-HARN-REPORTING-UC-002
+    - SG-HARN-REPORTING-UC-003
+    - SG-HARN-REPORTING-UC-004
+    - SG-HARN-REPORTING-UC-005
+    - SG-HARN-REPORTING-UC-006
+    verified_by:
+    - case:harness_percentile_test::percentile.no_chunk
+- id: SG-HARN-REPORTING-013.2
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall answer a percentile with one of the chunk values that column already holds.
+  verification:
+    method: test
+    criteria: Given a percentile. The check confirms p90 of ten names rank nine.
+    deciding: case:harness_percentile_test::percentile.holds_chunk
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:harness_percentile_test::percentile.holds_chunk
+- id: SG-HARN-REPORTING-013.1
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: state_driven
+  statement: While a column holds fewer chunk values than ceil(100 / (100 - p)), the harness shall report
+    p as not available.
+  verification:
+    method: test
+    criteria: Given a column holds fewer chunk values than ceil(100. The check confirms p90 needs ten
+      chunks.
+    deciding: case:harness_percentile_test::percentile.min_samples
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:harness_percentile_test::percentile.min_samples
+- id: SG-HARN-REPORTING-014
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall report percentiles for each context and for the merged run, whose set unions
+    every context's chunk values.
+  verification:
+    method: test
+    criteria: Given each context. The check confirms the run discloses the percentiles of each of the
+      two contexts. The check reports the observed output value for harness shall report percentiles.
+    deciding: case:harness_percentile_test::percentile.merged_contexts
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-001
+    - SG-HARN-REPORTING-UC-002
+    - SG-HARN-REPORTING-UC-003
+    - SG-HARN-REPORTING-UC-004
+    - SG-HARN-REPORTING-UC-005
+    - SG-HARN-REPORTING-UC-006
+    verified_by:
+    - case:harness_percentile_test::percentile.merged_contexts
+- id: SG-HARN-REPORTING-015
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall remove a paused interval's time from that chunk's value, following the
+    run's pause netting rule.
+  verification:
+    method: test
+    criteria: Given a paused interval's time. The check confirms the pause interval nets out of the chunk
+      that holds it. The check reports the observed output value for harness shall remove paused.
+    deciding: case:harness_percentile_test::percentile.pause_net
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-001
+    - SG-HARN-REPORTING-UC-002
+    - SG-HARN-REPORTING-UC-003
+    - SG-HARN-REPORTING-UC-004
+    - SG-HARN-REPORTING-UC-005
+    - SG-HARN-REPORTING-UC-006
+    verified_by:
+    - case:harness_percentile_test::percentile.pause_net
+- id: SG-HARN-REPORTING-016
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall report every percentile of an uncountable column as not available.
+  verification:
+    method: test
+    criteria: Given every percentile of an uncountable column. The check confirms the gapped run answers
+      one column per reported column.
+    deciding: case:harness_percentile_test::percentile.gapped
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-001
+    - SG-HARN-REPORTING-UC-002
+    - SG-HARN-REPORTING-UC-003
+    - SG-HARN-REPORTING-UC-004
+    - SG-HARN-REPORTING-UC-005
+    - SG-HARN-REPORTING-UC-006
+    verified_by:
+    - case:harness_percentile_test::percentile.gapped
+- id: SG-HARN-REPORTING-017
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The run shall print no field beside the fields its row prints today.
+  verification:
+    method: test
+    deciding: case:harness_statistics_test::stats.row_shape
+    criteria: The report row prints exactly the fields its row prints today, with no additional field
+      beside them.
+  relationships:
+    verified_by:
+    - case:harness_statistics_test::stats.row_shape
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-001
+    - SG-HARN-REPORTING-UC-002
+    - SG-HARN-REPORTING-UC-003
+    - SG-HARN-REPORTING-UC-004
+    - SG-HARN-REPORTING-UC-005
+    - SG-HARN-REPORTING-UC-006
+- id: SG-HARN-REPORTING-018
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall source that cost from the counters library, like every other time and counter
+    value.
+  verification:
+    method: test
+    deciding: case:time_source_gate::registration.time_source
+    criteria: The row cost reads from the counters library registration path, so the time source gate
+      finds no direct clock read in the harness.
+  relationships:
+    verified_by:
+    - case:time_source_gate::registration.time_source
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-001
+    - SG-HARN-REPORTING-UC-002
+    - SG-HARN-REPORTING-UC-003
+    - SG-HARN-REPORTING-UC-004
+    - SG-HARN-REPORTING-UC-005
+    - SG-HARN-REPORTING-UC-006
+- id: SG-HARN-REPORTING-019
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall let a benchmark handle call turn percentile output on or off for one family.
+  verification:
+    method: test
+    criteria: Given a benchmark handle call turn percentile output. The check confirms the run with the
+      output off prints no chunk line and no percentile line.
+    deciding: case:harness_percentile_test::percentile.output_switch
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-001
+    - SG-HARN-REPORTING-UC-002
+    - SG-HARN-REPORTING-UC-003
+    - SG-HARN-REPORTING-UC-004
+    - SG-HARN-REPORTING-UC-005
+    - SG-HARN-REPORTING-UC-006
+    verified_by:
+    - case:harness_percentile_test::percentile.output_switch
+- id: SG-HARN-REPORTING-020
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall let a command-line option turn percentile output on or off for every family,
+    winning over a family setting.
+  verification:
+    method: test
+    deciding: case:harness_percentile_test::percentile.output_switch
+    criteria: The percentile option turns output on or off for every family, and the command line wins
+      over a family setting.
+  relationships:
+    verified_by:
+    - case:harness_percentile_test::percentile.output_switch
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-001
+    - SG-HARN-REPORTING-UC-002
+    - SG-HARN-REPORTING-UC-003
+    - SG-HARN-REPORTING-UC-004
+    - SG-HARN-REPORTING-UC-005
+    - SG-HARN-REPORTING-UC-006
+- id: SG-HARN-REPORTING-021
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall let a command-line option set the run's percentile list as comma-separated
+    values in the open interval zero to 100.
+  verification:
+    method: test
+    deciding: case:harness_percentile_test::percentile.point_list
+    criteria: The percentile list reads comma-separated values, and an invalid value prints one line and
+      exits with status two.
+  relationships:
+    verified_by:
+    - case:harness_percentile_test::percentile.point_list
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-001
+    - SG-HARN-REPORTING-UC-002
+    - SG-HARN-REPORTING-UC-003
+    - SG-HARN-REPORTING-UC-004
+    - SG-HARN-REPORTING-UC-005
+    - SG-HARN-REPORTING-UC-006
+- id: SG-HARN-REPORTING-022
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print one line on standard error and exit with status 2 before any benchmark
+    for an invalid percentile value.
+  verification:
+    method: test
+    deciding: case:harness_cli_test::option.invalid_value
+    criteria: An invalid percentile value prints one line on standard error and exits status two before
+      any benchmark runs.
+  relationships:
+    verified_by:
+    - case:harness_cli_test::option.invalid_value
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-001
+    - SG-HARN-REPORTING-UC-002
+    - SG-HARN-REPORTING-UC-003
+    - SG-HARN-REPORTING-UC-004
+    - SG-HARN-REPORTING-UC-005
+    - SG-HARN-REPORTING-UC-006
+- id: SG-HARN-REPORTING-023
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall leave percentile output off when neither the command line nor a family
+    asks for it.
+  verification:
+    method: test
+    deciding: case:harness_percentile_test::percentile.default_points
+    criteria: Percentile output stays off when neither the command line nor a family asks for it.
+  relationships:
+    verified_by:
+    - case:harness_percentile_test::percentile.default_points
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-001
+    - SG-HARN-REPORTING-UC-002
+    - SG-HARN-REPORTING-UC-003
+    - SG-HARN-REPORTING-UC-004
+    - SG-HARN-REPORTING-UC-005
+    - SG-HARN-REPORTING-UC-006
+- id: SG-HARN-REPORTING-023.1
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall count the points the cadence leaves in the endpoint samples field at any
+    output setting.
+  verification:
+    method: test
+    criteria: Given the points the cadence leaves. The check confirms a run with no chunk owns the two
+      endpoint samples. The check reports the observed output value for harness shall count points.
+    deciding: case:harness_percentile_test::percentile.endpoint_samples
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:harness_percentile_test::percentile.endpoint_samples
+- id: SG-HARN-REPORTING-024
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print one row per distinct percentile value, in ascending order, for a
+    list with repeats.
+  verification:
+    method: test
+    criteria: Given one row per distinct percentile value. The check confirms the stated list comes back
+      sorted and duplicate-free.
+    deciding: case:harness_percentile_test::percentile.point_list
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-001
+    - SG-HARN-REPORTING-UC-002
+    - SG-HARN-REPORTING-UC-003
+    - SG-HARN-REPORTING-UC-004
+    - SG-HARN-REPORTING-UC-005
+    - SG-HARN-REPORTING-UC-006
+    verified_by:
+    - case:harness_percentile_test::percentile.point_list
+- id: SG-HARN-REPORTING-036
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: event_driven
+  statement: When the user names an output path, the harness shall write one JSON document for the whole
+    run after every benchmark finishes.
+  verification:
+    method: test
+    criteria: The writer writes one JSON document for the whole run, and the reader loads that same document
+      with every written value.
+    deciding: case:harness_json_load_test::json.write_document
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-007
+    - SG-HARN-REPORTING-UC-008
+    - SG-HARN-REPORTING-UC-009
+    - SG-HARN-REPORTING-UC-010
+    - SG-HARN-REPORTING-UC-011
+    - SG-HARN-REPORTING-UC-012
+    verified_by:
+    - case:harness_json_load_test::json.write_document
+- id: SG-HARN-REPORTING-037
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall give the document one entry per benchmark the run produced, in run order.
+  verification:
+    method: test
+    deciding: case:harness_json_load_test::json.entry_fields
+    criteria: The document holds one entry per benchmark in run order, including each complexity fit entry
+      between its family rows.
+  relationships:
+    verified_by:
+    - case:harness_json_load_test::json.entry_fields
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-007
+    - SG-HARN-REPORTING-UC-008
+    - SG-HARN-REPORTING-UC-009
+    - SG-HARN-REPORTING-UC-010
+    - SG-HARN-REPORTING-UC-011
+    - SG-HARN-REPORTING-UC-012
+- id: SG-HARN-REPORTING-038
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall write into its document the figures its console report prints.
+  verification:
+    method: test
+    criteria: Given the document figures and console report. The check confirms the pre-check stats carry
+      the three figures after the standing sixteen.
+    deciding: case:harness_json_report_test::json.write_figures
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-007
+    - SG-HARN-REPORTING-UC-008
+    - SG-HARN-REPORTING-UC-009
+    - SG-HARN-REPORTING-UC-010
+    - SG-HARN-REPORTING-UC-011
+    - SG-HARN-REPORTING-UC-012
+    verified_by:
+    - case:harness_json_report_test::json.write_figures
+- id: SG-HARN-REPORTING-038.1
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print the console bytes it prints today beside the document it writes.
+  verification:
+    method: test
+    criteria: Given the console bytes it prints today beside the. The check confirms the console still
+      prints the chunk line and the percentile line beside the written document.
+    deciding: case:harness_json_report_test::json.console_beside
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:harness_json_report_test::json.console_beside
+- id: SG-HARN-REPORTING-039
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep the run's exit status unchanged by writing the file, except for the
+    write-failure row.
+  verification:
+    method: test
+    deciding: case:harness_cli_test::option.write_keeps_status
+    criteria: A run that writes its output document still exits zero, and the write failure row is the
+      only case where the status changes.
+  relationships:
+    verified_by:
+    - case:harness_cli_test::option.write_keeps_status
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-007
+    - SG-HARN-REPORTING-UC-008
+    - SG-HARN-REPORTING-UC-009
+    - SG-HARN-REPORTING-UC-010
+    - SG-HARN-REPORTING-UC-011
+    - SG-HARN-REPORTING-UC-012
+- id: SG-HARN-REPORTING-041
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The harness shall write no file when a run produces no benchmark result: no filter match
+    or early list or catalog end.'
+  verification:
+    method: test
+    deciding: case:harness_cli_test::option.empty_run_no_file
+    criteria: A run whose filter matched no benchmark writes no output document on the path it was given.
+  relationships:
+    verified_by:
+    - case:harness_cli_test::option.empty_run_no_file
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-007
+    - SG-HARN-REPORTING-UC-008
+    - SG-HARN-REPORTING-UC-009
+    - SG-HARN-REPORTING-UC-010
+    - SG-HARN-REPORTING-UC-011
+    - SG-HARN-REPORTING-UC-012
+- id: SG-HARN-REPORTING-042
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall stamp its document with a two-part schema version.
+  verification:
+    method: test
+    criteria: Given its document. The check confirms the document the writer produces stands at the stamped
+      minor 1.17.
+    deciding: case:harness_json_schema_test::json.schema_stamp
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-007
+    - SG-HARN-REPORTING-UC-008
+    - SG-HARN-REPORTING-UC-009
+    - SG-HARN-REPORTING-UC-010
+    - SG-HARN-REPORTING-UC-011
+    - SG-HARN-REPORTING-UC-012
+    verified_by:
+    - case:harness_json_schema_test::json.schema_stamp
+- id: SG-HARN-REPORTING-044
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall write its document keys in the order its schema states.
+  verification:
+    method: test
+    criteria: Given the document keys. The check confirms the top-level order holds the nine names the
+      schema states.
+    deciding: case:harness_json_schema_test::json.key_order
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-007
+    - SG-HARN-REPORTING-UC-008
+    - SG-HARN-REPORTING-UC-009
+    - SG-HARN-REPORTING-UC-010
+    - SG-HARN-REPORTING-UC-011
+    - SG-HARN-REPORTING-UC-012
+    verified_by:
+    - case:harness_json_schema_test::json.key_order
+- id: SG-HARN-REPORTING-045
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a backward-compatible schema change occurs, the harness shall add fields and keep every
+    carried field's meaning.
+  verification:
+    method: test
+    criteria: Given a backward-compatible schema change occurs. The check confirms a later minor of the
+      same major loads. The check reports the observed output value for backward compatible schema change.
+    deciding: case:harness_json_load_test::json.minor_loads
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-007
+    - SG-HARN-REPORTING-UC-008
+    - SG-HARN-REPORTING-UC-009
+    - SG-HARN-REPORTING-UC-010
+    - SG-HARN-REPORTING-UC-011
+    - SG-HARN-REPORTING-UC-012
+    verified_by:
+    - case:harness_json_load_test::json.minor_loads
+- id: SG-HARN-REPORTING-046
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall answer every written number with the value the run held.
+  verification:
+    method: test
+    criteria: The loaded report rewrites to bytes identical to the document the run wrote, so every number
+      keeps its value.
+    deciding: case:harness_json_load_test::json.round_trip_bytes
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-007
+    - SG-HARN-REPORTING-UC-008
+    - SG-HARN-REPORTING-UC-009
+    - SG-HARN-REPORTING-UC-010
+    - SG-HARN-REPORTING-UC-011
+    - SG-HARN-REPORTING-UC-012
+    verified_by:
+    - case:harness_json_load_test::json.round_trip_bytes
+- id: SG-HARN-REPORTING-046.1
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall write byte-identical documents for two runs of the same values.
+  verification:
+    method: test
+    criteria: Given two runs of the same values. The check confirms two runs of one scripted suite write
+      byte-identical files apart from the measured overhead floor.
+    deciding: case:harness_json_report_test::json.identical_bytes
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:harness_json_report_test::json.identical_bytes
+- id: SG-HARN-REPORTING-047
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall give each benchmark entry its name, suite, case, outcome, and reason text
+    when not measured.
+  verification:
+    method: test
+    criteria: Given each benchmark entry its name suite case outcome. The check confirms the entry answers
+      its outcome, reason, unit and flags. The check reports the observed output value for harness shall
+      benchmark entry.
+    deciding: case:harness_json_load_test::json.entry_fields
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-007
+    - SG-HARN-REPORTING-UC-008
+    - SG-HARN-REPORTING-UC-009
+    - SG-HARN-REPORTING-UC-010
+    - SG-HARN-REPORTING-UC-011
+    - SG-HARN-REPORTING-UC-012
+    verified_by:
+    - case:harness_json_load_test::json.entry_fields
+- id: SG-HARN-REPORTING-048
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall give each row entry its kind, iterations, time columns, sample count, pause
+    flag, availability, metric and counter columns, and chunk counts.
+  verification:
+    method: test
+    criteria: Given each row entry its kind iterations time columns. The check confirms the row answers
+      its kind, label and availability. The check reports the observed output value for harness shall
+      entry iterations.
+    deciding: case:harness_json_load_test::json.row_fields
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-007
+    - SG-HARN-REPORTING-UC-008
+    - SG-HARN-REPORTING-UC-009
+    - SG-HARN-REPORTING-UC-010
+    - SG-HARN-REPORTING-UC-011
+    - SG-HARN-REPORTING-UC-012
+    verified_by:
+    - case:harness_json_load_test::json.row_fields
+- id: SG-HARN-REPORTING-049
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall give each benchmark entry its metric labels, counter labels, counter statistics,
+    statistic values, time unit, pause flag, CPU-primary flag, and percentile points.
+  verification:
+    method: test
+    criteria: Given each benchmark entry its metric labels counter labels. The check confirms the entry
+      answers its counter statistics. The check reports the observed output value for harness shall benchmark
+      entry.
+    deciding: case:harness_json_load_test::json.counter_stats
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-007
+    - SG-HARN-REPORTING-UC-008
+    - SG-HARN-REPORTING-UC-009
+    - SG-HARN-REPORTING-UC-010
+    - SG-HARN-REPORTING-UC-011
+    - SG-HARN-REPORTING-UC-012
+    verified_by:
+    - case:harness_json_load_test::json.counter_stats
+- id: SG-HARN-REPORTING-050
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall write one percentile value for each reported column and each point of every
+    row.
+  verification:
+    method: test
+    deciding: case:harness_percentile_test::percentile.point_list
+    criteria: The report writes one percentile value for every reported column at every requested percentile
+      point.
+  relationships:
+    verified_by:
+    - case:harness_percentile_test::percentile.point_list
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-007
+    - SG-HARN-REPORTING-UC-008
+    - SG-HARN-REPORTING-UC-009
+    - SG-HARN-REPORTING-UC-010
+    - SG-HARN-REPORTING-UC-011
+    - SG-HARN-REPORTING-UC-012
+- id: SG-HARN-REPORTING-050.1
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall write the availability of every percentile cell.
+  verification:
+    method: test
+    criteria: Given the availability of every percentile cell. The check confirms the row answers its
+      percentile cell. The check reports the observed output value for harness shall write availability.
+    deciding: case:harness_json_load_test::json.percentile_cell
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:harness_json_load_test::json.percentile_cell
+- id: SG-HARN-REPORTING-051
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall write one context record per context, with its wait mode, its placement
+    text and its applied flag.
+  verification:
+    method: test
+    criteria: Given one context record per context. The check confirms the entry answers the disclosure
+      of each context.
+    deciding: case:harness_json_load_test::json.context_record
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-007
+    - SG-HARN-REPORTING-UC-008
+    - SG-HARN-REPORTING-UC-009
+    - SG-HARN-REPORTING-UC-010
+    - SG-HARN-REPORTING-UC-011
+    - SG-HARN-REPORTING-UC-012
+    verified_by:
+    - case:harness_json_load_test::json.context_record
+- id: SG-HARN-REPORTING-052
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall put a result's noise warning in the document as the condition the console
+    check applies, with its two counts.
+  verification:
+    method: test
+    criteria: Given a result's noise warning. The check confirms the stored warning answers its three
+      values.
+    deciding: case:harness_json_load_test::json.noise_warning
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-007
+    - SG-HARN-REPORTING-UC-008
+    - SG-HARN-REPORTING-UC-009
+    - SG-HARN-REPORTING-UC-010
+    - SG-HARN-REPORTING-UC-011
+    - SG-HARN-REPORTING-UC-012
+    verified_by:
+    - case:harness_json_load_test::json.noise_warning
+- id: SG-HARN-REPORTING-053
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall carry chunk value columns per row and context when the raw content option
+    is chunks, in percentile column order.
+  verification:
+    method: test
+    criteria: Given chunk value columns for a row and context. The check confirms the measured row carries
+      its chunk columns.
+    deciding: case:harness_json_report_test::json.raw_chunks
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-007
+    - SG-HARN-REPORTING-UC-008
+    - SG-HARN-REPORTING-UC-009
+    - SG-HARN-REPORTING-UC-010
+    - SG-HARN-REPORTING-UC-011
+    - SG-HARN-REPORTING-UC-012
+    verified_by:
+    - case:harness_json_report_test::json.raw_chunks
+- id: SG-HARN-REPORTING-054
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall carry no chunk value column when the raw content option is none.
+  verification:
+    method: test
+    criteria: Given no chunk value column. The check confirms a row with no retained entry writes no raw
+      key.
+    deciding: case:harness_json_report_test::json.raw_none
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-007
+    - SG-HARN-REPORTING-UC-008
+    - SG-HARN-REPORTING-UC-009
+    - SG-HARN-REPORTING-UC-010
+    - SG-HARN-REPORTING-UC-011
+    - SG-HARN-REPORTING-UC-012
+    verified_by:
+    - case:harness_json_report_test::json.raw_none
+- id: SG-HARN-REPORTING-055
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall turn chunk capture on for a run with percentile output off, keeping its
+    console report free of percentile lines.
+  verification:
+    method: test
+    criteria: Given turn chunk capture run percentile output off keeping. The check confirms the run retained
+      one raw entry for that row.
+    deciding: case:harness_json_report_test::json.raw_capture
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-007
+    - SG-HARN-REPORTING-UC-008
+    - SG-HARN-REPORTING-UC-009
+    - SG-HARN-REPORTING-UC-010
+    - SG-HARN-REPORTING-UC-011
+    - SG-HARN-REPORTING-UC-012
+    verified_by:
+    - case:harness_json_report_test::json.raw_capture
+- id: SG-HARN-REPORTING-056
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall carry no document value the console report does not compute, showing an
+    unanswerable value as null with its availability.
+  verification:
+    method: test
+    criteria: Given a document value the console report does not compute. The check confirms the loaded
+      refused column answers its refusal kind.
+    deciding: case:harness_json_report_test::json.refused_column
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-007
+    - SG-HARN-REPORTING-UC-008
+    - SG-HARN-REPORTING-UC-009
+    - SG-HARN-REPORTING-UC-010
+    - SG-HARN-REPORTING-UC-011
+    - SG-HARN-REPORTING-UC-012
+    verified_by:
+    - case:harness_json_report_test::json.refused_column
+- id: SG-HARN-REPORTING-057
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall let a public call read a report file and answer the run's result values,
+    including raw columns, for byte-identical write-back.
+  verification:
+    method: test
+    criteria: Given a public call read a report file. The check confirms the reader read the written document.
+    deciding: case:harness_json_report_test::json.load_call
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-007
+    - SG-HARN-REPORTING-UC-008
+    - SG-HARN-REPORTING-UC-009
+    - SG-HARN-REPORTING-UC-010
+    - SG-HARN-REPORTING-UC-011
+    - SG-HARN-REPORTING-UC-012
+    verified_by:
+    - case:harness_json_report_test::json.load_call
+- id: SG-HARN-REPORTING-058
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall refuse a document whose major schema version it does not know, with one
+    error naming the version.
+  verification:
+    method: test
+    criteria: Given a document whose major schema version it does. The check confirms a later major is
+      refused, naming the version it carries. The check reports the observed output value for harness
+      shall refuse document.
+    deciding: case:harness_json_load_test::json.major_refused
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-007
+    - SG-HARN-REPORTING-UC-008
+    - SG-HARN-REPORTING-UC-009
+    - SG-HARN-REPORTING-UC-010
+    - SG-HARN-REPORTING-UC-011
+    - SG-HARN-REPORTING-UC-012
+    verified_by:
+    - case:harness_json_load_test::json.major_refused
+- id: SG-HARN-REPORTING-059
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall answer one error for invalid JSON, a missing required field, a wrong-typed
+    field, or a chunk column of disagreeing size.
+  verification:
+    method: test
+    criteria: Given one error. The check confirms a document whose version key stands missing is refused
+      and named.
+    deciding: case:harness_json_load_test::json.loader_error
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-007
+    - SG-HARN-REPORTING-UC-008
+    - SG-HARN-REPORTING-UC-009
+    - SG-HARN-REPORTING-UC-010
+    - SG-HARN-REPORTING-UC-011
+    - SG-HARN-REPORTING-UC-012
+    verified_by:
+    - case:harness_json_load_test::json.loader_error
+- id: SG-HARN-REPORTING-060
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall load a null document value as a value whose availability is false.
+  verification:
+    method: test
+    deciding: case:harness_json_load_test::json.entry_fields
+    criteria: A document value held as null loads with its availability false rather than a numeric zero.
+  relationships:
+    verified_by:
+    - case:harness_json_load_test::json.entry_fields
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-007
+    - SG-HARN-REPORTING-UC-008
+    - SG-HARN-REPORTING-UC-009
+    - SG-HARN-REPORTING-UC-010
+    - SG-HARN-REPORTING-UC-011
+    - SG-HARN-REPORTING-UC-012
+- id: SG-HARN-REPORTING-061
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall write a loaded result with its producing settings back to the same bytes
+    as its file.
+  verification:
+    method: test
+    criteria: Given a loaded result. The check confirms the bare document round-trips byte for byte. The
+      check reports the observed output value for harness shall write loaded.
+    deciding: case:harness_json_load_test::json.round_trip_bytes
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-007
+    - SG-HARN-REPORTING-UC-008
+    - SG-HARN-REPORTING-UC-009
+    - SG-HARN-REPORTING-UC-010
+    - SG-HARN-REPORTING-UC-011
+    - SG-HARN-REPORTING-UC-012
+    verified_by:
+    - case:harness_json_load_test::json.round_trip_bytes
+- id: SG-HARN-REPORTING-062
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall make a command surface exit with status 2 after one line when the loader
+    answers an error.
+  verification:
+    method: test
+    deciding: case:harness_json_load_test::json.loader_error
+    criteria: A report load error answers one line and exit status two, with no successful run beside
+      it.
+  relationships:
+    verified_by:
+    - case:harness_json_load_test::json.loader_error
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-007
+    - SG-HARN-REPORTING-UC-008
+    - SG-HARN-REPORTING-UC-009
+    - SG-HARN-REPORTING-UC-010
+    - SG-HARN-REPORTING-UC-011
+    - SG-HARN-REPORTING-UC-012
+- id: SG-HARN-REPORTING-063
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall let a command-line option name the report file path for the run.
+  verification:
+    method: test
+    deciding: case:harness_json_report_test::json.write_figures
+    criteria: The report path option names the file the run writes, and the written document holds the
+      run figures.
+  relationships:
+    verified_by:
+    - case:harness_json_report_test::json.write_figures
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-007
+    - SG-HARN-REPORTING-UC-008
+    - SG-HARN-REPORTING-UC-009
+    - SG-HARN-REPORTING-UC-010
+    - SG-HARN-REPORTING-UC-011
+    - SG-HARN-REPORTING-UC-012
+- id: SG-HARN-REPORTING-064
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall let a command-line option set raw content to none or chunks, defaulting
+    to none.
+  verification:
+    method: test
+    deciding: case:harness_json_report_test::json.raw_none
+    criteria: The default raw setting writes no raw columns, and the two accepted words select none or
+      chunks.
+  relationships:
+    verified_by:
+    - case:harness_json_report_test::json.raw_none
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-007
+    - SG-HARN-REPORTING-UC-008
+    - SG-HARN-REPORTING-UC-009
+    - SG-HARN-REPORTING-UC-010
+    - SG-HARN-REPORTING-UC-011
+    - SG-HARN-REPORTING-UC-012
+- id: SG-HARN-REPORTING-065
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall exit with status 2 before any benchmark for an empty path or invalid raw
+    value, printing one line.
+  verification:
+    method: test
+    deciding: case:harness_cli_test::option.report_refusal
+    criteria: An empty report path or a raw setting outside none and chunks prints one line and exits
+      status two.
+  relationships:
+    verified_by:
+    - case:harness_cli_test::option.report_refusal
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-007
+    - SG-HARN-REPORTING-UC-008
+    - SG-HARN-REPORTING-UC-009
+    - SG-HARN-REPORTING-UC-010
+    - SG-HARN-REPORTING-UC-011
+    - SG-HARN-REPORTING-UC-012
+- id: SG-HARN-REPORTING-066
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall write no file and behave as the base commit when no output option is given.
+  verification:
+    method: test
+    deciding: case:harness_cli_test::option.no_output_file
+    criteria: A run that names no output option writes no file and keeps its console report and status
+      as at the base commit.
+  relationships:
+    verified_by:
+    - case:harness_cli_test::option.no_output_file
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-007
+    - SG-HARN-REPORTING-UC-008
+    - SG-HARN-REPORTING-UC-009
+    - SG-HARN-REPORTING-UC-010
+    - SG-HARN-REPORTING-UC-011
+    - SG-HARN-REPORTING-UC-012
+- id: SG-HARN-REPORTING-067
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep allocation and I/O out of every timed window at any setting of the
+    new options.
+  verification:
+    method: test
+    deciding: case:harness_capture_test::capture.loop_no_alloc
+    criteria: Given The probe body inside the timed loop counts allocations and finds none, and ten thousand
+      runs keep the two endpoint samples each. The ctest entry completes. The check reports the observed
+      output value for harness shall allocation every.
+  relationships:
+    verified_by:
+    - case:harness_capture_test::capture.loop_no_alloc
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-007
+    - SG-HARN-REPORTING-UC-008
+    - SG-HARN-REPORTING-UC-009
+    - SG-HARN-REPORTING-UC-010
+    - SG-HARN-REPORTING-UC-011
+    - SG-HARN-REPORTING-UC-012
+- id: SG-HARN-REPORTING-068
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall run the writer after the batch's last run and after every context joins.
+  verification:
+    method: test
+    deciding: case:harness_pass_collect_test::pass.threaded_order
+    criteria: A threaded pass writes its report after every context of the run has joined, so no writer
+      runs beside a live context.
+  relationships:
+    verified_by:
+    - case:harness_pass_collect_test::pass.threaded_order
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-007
+    - SG-HARN-REPORTING-UC-008
+    - SG-HARN-REPORTING-UC-009
+    - SG-HARN-REPORTING-UC-010
+    - SG-HARN-REPORTING-UC-011
+    - SG-HARN-REPORTING-UC-012
+- id: SG-HARN-REPORTING-086
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall compare baseline and contender report values under a rule list, answering
+    one entry per matched benchmark and rule plus an overall verdict.
+  verification:
+    method: test
+    criteria: Given compare baseline contender report values rule list answering. The check confirms the
+      entry carries both values in the stored unit.
+    deciding: case:harness_compare_test::compare.entry_values
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.entry_values
+- id: SG-HARN-REPORTING-087
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The comparison shall answer its entries in the run order of the baseline report, with the
+    added names after them in the contender's order.
+  verification:
+    method: test
+    criteria: The compared entry list holds one row per benchmark and rule in baseline run order, with
+      added names after.
+    deciding: case:harness_compare_test::compare.entry_order
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.entry_order
+- id: SG-HARN-REPORTING-088
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The comparison shall answer one error text, and no partial entries, for a rule it cannot
+    read or a value it cannot find.
+  verification:
+    method: test
+    criteria: The parse of a malformed rule answers no partial entry, one error line, and the fault name
+      with the text it read.
+    deciding: case:harness_compare_test::compare.parse_error
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.parse_error
+- id: SG-HARN-REPORTING-089
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall parse one rule text into a rule value through one call shared by the command
+    surface and library callers.
+  verification:
+    method: test
+    criteria: Given one rule text. The check confirms the rule keeps the text the call read.
+    deciding: case:harness_compare_test::compare.parse_fields
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.parse_fields
+- id: SG-HARN-REPORTING-090
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall answer one error text naming the fault for a rule text it cannot read.
+  verification:
+    method: test
+    criteria: The parse of an unreadable rule answers one error text naming the faulty field and the text
+      it read.
+    deciding: case:harness_compare_test::compare.parse_error
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.parse_error
+- id: SG-HARN-REPORTING-092
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The comparison shall run no benchmark, read no clock and sample nothing.
+  verification:
+    method: test
+    criteria: Given no benchmark read no clock. The check confirms the no-match rule prints no table and
+      runs no benchmark.
+    deciding: case:harness_compare_cli_test::compare_cli.no_benchmark
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_cli_test::compare_cli.no_benchmark
+- id: SG-HARN-REPORTING-093
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall match baseline and contender benchmarks by full instance name, including
+    arguments and thread count.
+  verification:
+    method: test
+    criteria: Given The comparison matches benchmarks by full instance name, so a reordered pair answers
+      two matching entries and no added or removed row. The ctest entry completes. The check reports the
+      observed output value for harness shall match baseline.
+    deciding: case:harness_compare_test::compare.match_names
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.match_names
+- id: SG-HARN-REPORTING-094
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall answer an ADDED entry for a contender-only name and a REMOVED entry for
+    a baseline-only name, each with state word only.
+  verification:
+    method: test
+    criteria: A name held on one side alone answers ADDED or REMOVED with no values beside it.
+    deciding: case:harness_compare_test::compare.added_removed
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.added_removed
+- id: SG-HARN-REPORTING-095
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall ignore document benchmark order when matching, so a reordered run still
+    matches.
+  verification:
+    method: test
+    criteria: Given ignore document benchmark order matching reordered run still. The check confirms a
+      reordered pair compares. The check reports the observed output value for harness shall ignore document.
+    deciding: case:harness_compare_test::compare.order_ignored
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.order_ignored
+- id: SG-HARN-REPORTING-096
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall answer a SKIPPED entry with no values when a benchmark is unmeasured in
+    either report or has no readable row.
+  verification:
+    method: test
+    criteria: Given a SKIPPED entry. The check confirms the SKIPPED entry carries no values.
+    deciding: case:harness_compare_test::compare.skipped_entry
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.skipped_entry
+- id: SG-HARN-REPORTING-097
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall make a rule name one report value, aggregate, direction, threshold pair,
+    and optional benchmark filter.
+  verification:
+    method: test
+    criteria: Given a rule name one report value aggregate direction. The check confirms the value name
+      is time.
+    deciding: case:harness_compare_test::compare.rule_fields
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.rule_fields
+- id: SG-HARN-REPORTING-098
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall make time name the primary time per iteration and real_time and cpu_time
+    name those columns directly.
+  verification:
+    method: test
+    criteria: Given the primary time per iteration. The check confirms real_time names the real column
+      under a cpu primary. The check reports the observed output value for harness shall primary iteration.
+    deciding: case:harness_compare_test::compare.time_names
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.time_names
+- id: SG-HARN-REPORTING-099
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall make a p<point> value name the percentile cell of that point in the primary
+    time column.
+  verification:
+    method: test
+    criteria: Given a p<point> value name the percentile cell of. The check confirms p99 reads the column
+      0 cell of the 99 point.
+    deciding: case:harness_compare_test::compare.percentile_cell
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.percentile_cell
+- id: SG-HARN-REPORTING-100
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall make counter:<label>, metric:<label>, and stat:<name> name the counter,
+    metric, or custom statistic under that label.
+  verification:
+    method: test
+    criteria: 'Given the counter:, metric:, and stat: label prefixes. The check confirms the value name
+      is the prefix plus the unescaped label.'
+    deciding: case:harness_compare_test::compare.prefixed_label
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.prefixed_label
+- id: SG-HARN-REPORTING-101
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall default the aggregate suffix to @median and answer @mean, @min, and @max
+    beside it.
+  verification:
+    method: test
+    criteria: Given the aggregate suffix. The check confirms a rule with no aggregate suffix defaults
+      to the median. The check reports the observed output value for harness shall default aggregate.
+    deciding: case:harness_compare_test::compare.default_aggregate
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.default_aggregate
+- id: SG-HARN-REPORTING-102
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall answer every aggregate with the single row's value when a result carries
+    one row and no statistics record.
+  verification:
+    method: test
+    criteria: Given every aggregate. The check confirms a single row answers the median aggregate with
+      its own value.
+    deciding: case:harness_compare_test::compare.single_row_aggregate
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.single_row_aggregate
+- id: SG-HARN-REPORTING-103
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall give percentile and custom statistic values one value per benchmark and
+    no aggregate, rejecting a written aggregate suffix.
+  verification:
+    method: test
+    criteria: Given give percentile custom statistic values value benchmark aggregate. The check confirms
+      a written aggregate suffix on a percentile cell faults.
+    deciding: case:harness_compare_test::compare.percentile_no_aggregate
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.percentile_no_aggregate
+- id: SG-HARN-REPORTING-104
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall treat value names, labels, and statistic names as case-sensitive.
+  verification:
+    method: test
+    deciding: case:harness_compare_test::compare.match_names
+    criteria: Value names, labels and statistic names compare case-sensitively, so a case change answers
+      no match.
+  relationships:
+    verified_by:
+    - case:harness_compare_test::compare.match_names
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+- id: SG-HARN-REPORTING-105
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall accept backslash escapes for colon, comma, at sign, and backslash inside
+    a prefixed value label.
+  verification:
+    method: test
+    criteria: Given accept backslash escapes colon comma at sign backslash. The check confirms the escaped
+      comma inside a metric label parses.
+    deciding: case:harness_compare_test::compare.escaped_label
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.escaped_label
+- id: SG-HARN-REPORTING-106
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The harness shall read the counter:, metric:, or stat: prefix before splitting the remaining
+    text, so a label''s own colon reads whole.'
+  verification:
+    method: test
+    criteria: 'Given the counter: metric:. The check confirms the filter holds the text after the threshold
+      field.'
+    deciding: case:harness_compare_test::compare.prefix_first
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.prefix_first
+- id: SG-HARN-REPORTING-107
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall require a relative threshold, an absolute threshold, or both, rejecting
+    a rule with neither.
+  verification:
+    method: test
+    deciding: case:harness_compare_test::compare.threshold_forms
+    criteria: Given A rule carries a relative threshold, an absolute threshold or both, and a rule with
+      neither answers a fault. The ctest entry completes. The check reports the observed output value
+      for harness shall require relative.
+  relationships:
+    verified_by:
+    - case:harness_compare_test::compare.threshold_forms
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+- id: SG-HARN-REPORTING-108
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall accept a percent fraction, an abs= absolute, or both as threshold text,
+    rejecting any other text.
+  verification:
+    method: test
+    criteria: Given a percent fraction an abs= absolute. The check confirms the percent answers the fraction
+      0.05.
+    deciding: case:harness_compare_test::compare.threshold_forms
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.threshold_forms
+- id: SG-HARN-REPORTING-109
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall apply the batch filter pattern rule to the rule filter, rejecting an invalid
+    pattern.
+  verification:
+    method: test
+    criteria: Given the batch filter pattern rule. The check confirms an invalid filter regex faults the
+      filter field.
+    deciding: case:harness_compare_test::compare.filter_regex
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.filter_regex
+- id: SG-HARN-REPORTING-110
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall compute a lower-is-better delta as contender minus baseline and a higher-is-better
+    delta as baseline minus contender.
+  verification:
+    method: test
+    criteria: Given a lower-is-better delta. The check confirms a lower-is-better delta is the contender
+      minus the baseline and regresses.
+    deciding: case:harness_compare_test::compare.delta_direction
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.delta_direction
+- id: SG-HARN-REPORTING-111
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall regress a row when the delta over the baseline magnitude exceeds the relative
+    threshold.
+  verification:
+    method: test
+    criteria: Given a row. The check confirms the relative test divides the delta by the magnitude of
+      a negative baseline.
+    deciding: case:harness_compare_test::compare.relative_test
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.relative_test
+- id: SG-HARN-REPORTING-112
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall regress a row when the delta exceeds the absolute threshold in the value's
+    stored unit.
+  verification:
+    method: test
+    criteria: Given a row. The check confirms a row with delta 15 over an abs=10 threshold answers REGRESSED
+      with a 15.0 change.
+    deciding: case:harness_compare_test::compare.absolute_test
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.absolute_test
+- id: SG-HARN-REPORTING-113
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall regress a row only when both tests exceed their thresholds in a rule carrying
+    both.
+  verification:
+    method: test
+    criteria: Given a row. The check confirms with both thresholds the row regresses when both are exceeded.
+      The check reports the observed output value for harness shall regress tests.
+    deciding: case:harness_compare_test::compare.both_thresholds
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.both_thresholds
+- id: SG-HARN-REPORTING-114
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall never regress an improving row and print IMPROVED.
+  verification:
+    method: test
+    criteria: Given an improving row. The check confirms a delta below zero answers IMPROVED. The check
+      reports the observed output value for harness shall never regress.
+    deciding: case:harness_compare_test::compare.improved
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.improved
+- id: SG-HARN-REPORTING-115
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print OK for a row whose delta clears every threshold of its rule.
+  verification:
+    method: test
+    criteria: Given a row whose delta clears every threshold of. The check confirms a delta of zero answers
+      OK. The check reports the observed output value for harness shall print whose.
+    deciding: case:harness_compare_test::compare.ok_word
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.ok_word
+- id: SG-HARN-REPORTING-116
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall treat a zero baseline under a relative rule as a fault naming the benchmark
+    and value, exiting 2.
+  verification:
+    method: test
+    criteria: Given a zero baseline under a relative rule. The check confirms the zero-baseline fault
+      names the benchmark and the value in one line.
+    deciding: case:harness_compare_test::compare.zero_baseline
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.zero_baseline
+- id: SG-HARN-REPORTING-117
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall read the aggregate row of a result when that result carries one, and the single
+    measured row when it carries none.
+  verification:
+    method: test
+    criteria: Given the aggregate row of a result. The check confirms two measured rows with no aggregate
+      row hold no single readable row.
+    deciding: case:harness_compare_test::compare.aggregate_row
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.aggregate_row
+- id: SG-HARN-REPORTING-118
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall default to the median primary time, lower-is-better, five percent relative,
+    only when the caller gave no rule.
+  verification:
+    method: test
+    criteria: Given the median primary time lower-is-better five percent relative. The check confirms
+      the empty rule list answers the entries of one rule. The check reports the observed output value
+      for harness shall default median.
+    deciding: case:harness_compare_test::compare.default_rule
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.default_rule
+- id: SG-HARN-REPORTING-119
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: event_driven
+  statement: When the caller gave rules, the harness shall not add the default rule to them.
+  verification:
+    method: test
+    criteria: Given the caller gave rules. The check confirms one named rule answers one entry. The check
+      reports the observed output value for caller rules harness shall.
+    deciding: case:harness_compare_test::compare.named_rule_only
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.named_rule_only
+- id: SG-HARN-REPORTING-120
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall check every rule against both reports, inside the scope of that rule's own
+    filter, before it compares any value.
+  verification:
+    method: test
+    criteria: Given every rule against both reports inside the scope. The check confirms the filter fault
+      outranks the missing-value fault and stops the call.
+    deciding: case:harness_compare_test::compare.first_fault
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.first_fault
+- id: SG-HARN-REPORTING-121
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall stop with one line naming the rule, benchmark, and report, status 2, when
+    a value name matches nothing.
+  verification:
+    method: test
+    criteria: The CLI comparison of a rule naming an absent node stops with status 2 and one line naming
+      the rule, value, benchmark and report.
+    deciding: case:harness_compare_cli_test::compare_cli.absent_node
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_cli_test::compare_cli.absent_node
+- id: SG-HARN-REPORTING-122
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall count a metric unavailable in either report as a missing value.
+  verification:
+    method: test
+    criteria: Given a metric unavailable. The check confirms a metric that is not countable counts as
+      a missing value.
+    deciding: case:harness_compare_test::compare.uncountable
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.uncountable
+- id: SG-HARN-REPORTING-123
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall count a percentile point present in one report and absent from the other
+    as missing.
+  verification:
+    method: test
+    criteria: Given a percentile point present. The check confirms a percentile point the contender lacks
+      is a missing value.
+    deciding: case:harness_compare_test::compare.percentile_missing
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.percentile_missing
+- id: SG-HARN-REPORTING-124
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall stop with one line naming the rule and filter, status 2, when a filter
+    matches no benchmark.
+  verification:
+    method: test
+    criteria: Given one line naming the rule. The check confirms a rule filter matching nothing faults
+      the rule.
+    deciding: case:harness_compare_test::compare.filter_nothing
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.filter_nothing
+- id: SG-HARN-REPORTING-125
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall stop with one line naming the rule and benchmark, status 2, when its filter
+    reaches only incomparable results.
+  verification:
+    method: test
+    criteria: Given one line naming the rule. The check confirms a scope holding only results with no
+      readable row faults.
+    deciding: case:harness_compare_test::compare.scope_unreadable
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.scope_unreadable
+- id: SG-HARN-REPORTING-126
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall mark a benchmark's rows NOISY when either document carries a noise warning.
+  verification:
+    method: test
+    criteria: Given a benchmark's rows NOISY. The check confirms the carried warning marks the row NOISY.
+      The check reports the observed output value for harness shall benchmark NOISY.
+    deciding: case:harness_compare_cli_test::compare_cli.noisy_reason
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_cli_test::compare_cli.noisy_reason
+- id: SG-HARN-REPORTING-127
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall mark a row NOISY when the value's statistics record exceeds the rule's
+    bound, either report sufficing.
+  verification:
+    method: test
+    criteria: Given a row NOISY. The check confirms a baseline record over the absolute threshold marks
+      the row.
+    deciding: case:harness_compare_test::compare.noisy_stddev
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.noisy_stddev
+- id: SG-HARN-REPORTING-128
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall mark a row NOISY when a metric's running ratio sits below one in either
+    report.
+  verification:
+    method: test
+    criteria: Given a row NOISY. The check confirms a baseline metric ratio below one marks the row.
+    deciding: case:harness_compare_test::compare.noisy_ratio
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.noisy_ratio
+- id: SG-HARN-REPORTING-129
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall not fail the run for a NOISY row and print the reason beside the state
+    word.
+  verification:
+    method: test
+    criteria: Given a run whose result carries a noise warning. The check confirms the NOISY row names
+      the reason that fired. The check reports the observed output value for harness shall NOISY print.
+    deciding: case:harness_compare_test::compare.noisy_reason
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.noisy_reason
+- id: SG-HARN-REPORTING-130
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall turn every NOISY row into a failure under the strict option, keeping the
+    reason in the table.
+  verification:
+    method: test
+    criteria: Given every NOISY row. The check confirms a NOISY row does not fail the run while strict
+      stands off. The check reports the observed output value for harness shall every NOISY.
+    deciding: case:harness_compare_test::compare.strict_off
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.strict_off
+- id: SG-HARN-REPORTING-131
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall answer the noise guard from the carried warning and running ratio alone
+    when a value has no statistics record.
+  verification:
+    method: test
+    criteria: Given the noise guard. The check confirms a carried warning guards a value that carries
+      no record.
+    deciding: case:harness_compare_test::compare.no_record_guard
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.no_record_guard
+- id: SG-HARN-REPORTING-132
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall make the compare option name a baseline and contender path, run the comparison,
+    and run no benchmark.
+  verification:
+    method: test
+    deciding: case:harness_compare_cli_test::compare_cli.no_benchmark
+    criteria: The compare option names a baseline and a contender path, runs the comparison and runs no
+      benchmark.
+  relationships:
+    verified_by:
+    - case:harness_compare_cli_test::compare_cli.no_benchmark
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+- id: SG-HARN-REPORTING-133
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall split the compare argument at the first comma, treating a missing comma
+    or empty path as a usage fault.
+  verification:
+    method: test
+    criteria: Given the compare argument at the first comma treating. The check confirms the usage fault
+      prints one line and no table.
+    deciding: case:harness_compare_cli_test::compare_cli.usage_fault
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_cli_test::compare_cli.usage_fault
+- id: SG-HARN-REPORTING-134
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall make each repeatable rule option occurrence add one rule text in the D-6
+    grammar.
+  verification:
+    method: test
+    deciding: case:harness_compare_cli_test::compare_cli.rules_order
+    criteria: Given Each repeated compare-rule option carries one rule text in the grammar, and each occurrence
+      adds one rule. The ctest entry completes. The check reports the observed output value for harness
+      shall repeatable option.
+  relationships:
+    verified_by:
+    - case:harness_compare_cli_test::compare_cli.rules_order
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+- id: SG-HARN-REPORTING-135
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall make the batch filter limit the benchmarks every rule applies to in both
+    modes.
+  verification:
+    method: test
+    deciding: case:harness_compare_cli_test::compare_cli.filter_limits
+    criteria: A compare run whose filter matches no shared benchmark prints one line saying the pair matched
+      nothing at status zero.
+  relationships:
+    verified_by:
+    - case:harness_compare_cli_test::compare_cli.filter_limits
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+- id: SG-HARN-REPORTING-136
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print one line and answer status 2 for each listed input fault.
+  verification:
+    method: test
+    deciding: case:harness_compare_cli_test::compare_cli.refused_path
+    criteria: A missing document and a mismatched schema pair answer one line naming the refused path
+      with status two.
+  relationships:
+    verified_by:
+    - case:harness_compare_cli_test::compare_cli.refused_path
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+- id: SG-HARN-REPORTING-138
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print a table with one row per benchmark and rule, carrying the name, rule,
+    values, changes, and state word.
+  verification:
+    method: test
+    criteria: The printed comparison table holds one row per benchmark and rule, and each row carries
+      both values, the change and the state.
+    deciding: case:harness_compare_test::compare.table_rows
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.table_rows
+- id: SG-HARN-REPORTING-139
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall use only the state words OK, REGRESSED, IMPROVED, NOISY, ADDED, REMOVED,
+    and SKIPPED.
+  verification:
+    method: test
+    criteria: A state outside the seven prints the guard word, so the table carries only the seven state
+      words.
+    deciding: case:harness_compare_test::compare.table_states
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.table_states
+- id: SG-HARN-REPORTING-140
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall follow the console column and unit rules, printing time values in the baseline
+    report's declared unit.
+  verification:
+    method: test
+    criteria: Given the console column. The check confirms the table divides the value cells and the absolute
+      change by the unit the baseline declares.
+    deciding: case:harness_compare_test::compare.table_units
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.table_units
+- id: SG-HARN-REPORTING-141
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall print a header naming the two files, the speedgun version of each report and
+    the schema version of each.
+  verification:
+    method: test
+    deciding: case:harness_compare_cli_test::compare_cli.headers
+    criteria: Each compare header line names its file, the speedgun version and the schema version the
+      load call read.
+  relationships:
+    verified_by:
+    - case:harness_compare_cli_test::compare_cli.headers
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+- id: SG-HARN-REPORTING-142
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall make `--json`=<path> in compare mode write one comparison document built
+    with the vendored JSON writer, described by its schema.
+  verification:
+    method: test
+    criteria: Given the compare --json=<path> document. The check confirms the compare mode writes a non-empty
+      document at the --json= path.
+    deciding: case:harness_compare_cli_test::compare_cli.json_document
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_cli_test::compare_cli.json_document
+- id: SG-HARN-REPORTING-143
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall make two compare runs over the same files and rules write byte-identical
+    documents, checked against the comparison schema.
+  verification:
+    method: test
+    criteria: Given two compare runs over the same files. The check confirms the two runs wrote the same
+      bytes at two paths.
+    deciding: case:harness_compare_cli_test::compare_cli.identical_bytes
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_cli_test::compare_cli.identical_bytes
+- id: SG-HARN-REPORTING-153
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall write the comparison document with the vendored JSON writer, adding no
+    new library.
+  verification:
+    method: test
+    criteria: Given the comparison document. The check confirms the written bytes hold no disagreement
+      with the key set, the key order and the value kinds of the checked file.
+    deciding: case:harness_compare_cli_test::compare_cli.schema_checked
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_cli_test::compare_cli.schema_checked
+- id: SG-HARN-REPORTING-155
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall make the reader answer a report's noise warning as one optional record
+    per result beside the loaded results.
+  verification:
+    method: test
+    criteria: Given the reader answer a report's noise warning. The check confirms a named tracer cpu
+      whose figure stands absent reads 0.
+    deciding: case:harness_compare_test::compare.absent_detector
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_test::compare.absent_detector
+- id: SG-HARN-REPORTING-158
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall let the reader accept an unrecognized key wherever the report schema leaves
+    an object open.
+  verification:
+    method: test
+    criteria: Given the reader accept an unrecognized key wherever the. The check confirms the document
+      carries no date, host or pid key beside the six the schema lists.
+    deciding: case:harness_compare_cli_test::compare_cli.no_volatile_key
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_cli_test::compare_cli.no_volatile_key
+- id: SG-HARN-REPORTING-159
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print one line naming the path and answer status 2 when the file system
+    refuses a comparison document.
+  verification:
+    method: test
+    criteria: Given one line naming the path. The check confirms the comparison file the file system refuses
+      answers status 2.
+    deciding: case:harness_compare_cli_test::compare_cli.refused_path
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-013
+    - SG-HARN-REPORTING-UC-014
+    - SG-HARN-REPORTING-UC-015
+    - SG-HARN-REPORTING-UC-016
+    - SG-HARN-REPORTING-UC-017
+    - SG-HARN-REPORTING-UC-018
+    verified_by:
+    - case:harness_compare_cli_test::compare_cli.refused_path
+- id: SG-HARN-REPORTING-161
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall produce, for each probe cpu, one JitterStats result holding the sixteen canonical
+    fields, with nearest-rank percentiles.
+  verification:
+    method: test
+    deciding: case:harness_jitter_window_test::jitter.root_stats
+    criteria: Each probe cpu answers sixteen JitterStats fields in the canonical order, from gap count
+      to dropped gaps.
+  relationships:
+    verified_by:
+    - case:harness_jitter_window_test::jitter.root_stats
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023
+- id: SG-HARN-REPORTING-162
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall make the probe's public entry points take one options struct, JitterProbeOptions,
+    and no bool parameter.
+  verification:
+    method: test
+    deciding: case:harness_fwq_ftq_test::fwq_options
+    criteria: Given The probe entry takes one JitterProbeOptions struct with six default members and no
+      boolean parameter. The ctest entry completes. The check reports the observed output value for library
+      shall probe public.
+  relationships:
+    verified_by:
+    - case:harness_fwq_ftq_test::fwq_options
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023
+- id: SG-HARN-REPORTING-164
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall make the probe loop perform no allocation, syscall, or I/O, reading the
+    TSC, writing one gap record, and reading a stop flag.
+  verification:
+    method: test
+    deciding: case:harness_jitter_probe_alloc_test::jitter.loop_no_alloc
+    criteria: Given The armed probe loop takes no allocation, and a planted allocation and an aligned
+      plant each move the count. The ctest entry completes. The check reports the observed output value
+      for library shall probe perform.
+  relationships:
+    verified_by:
+    - case:harness_jitter_probe_alloc_test::jitter.loop_no_alloc
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023
+- id: SG-HARN-REPORTING-166
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall set the default threshold to 200 ns or ten times its measured loop period
+    when larger, disclosing both.
+  verification:
+    method: test
+    criteria: Given the default threshold. The check confirms the record carries the default threshold.
+    deciding: case:harness_jitter_cli_test::jitter.default_threshold
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023
+    verified_by:
+    - case:harness_jitter_cli_test::jitter.default_threshold
+- id: SG-HARN-REPORTING-167
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall let threshold=<ns> set the threshold, printing one line and exiting 2 for
+    zero, negative, or non-numeric values.
+  verification:
+    method: test
+    deciding: case:harness_jitter_cli_test::jitter.threshold_refusal
+    criteria: A threshold of zero, a negative threshold and a non-number each print one line and answer
+      status two.
+  relationships:
+    verified_by:
+    - case:harness_jitter_cli_test::jitter.threshold_refusal
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023
+- id: SG-HARN-REPORTING-168
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall presize each probe cpu's gap buffer to 65,536 gaps, letting gaps=<n> set
+    1 to 16,777,216 or exit 2.
+  verification:
+    method: test
+    deciding: case:harness_jitter_probe_test::jitter.buffer_pre_size
+    criteria: The gap buffer pre-sizes to 65,536 sixteen-byte records before the probe window, and its
+      stop flag reads false.
+  relationships:
+    verified_by:
+    - case:harness_jitter_probe_test::jitter.buffer_pre_size
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023
+- id: SG-HARN-REPORTING-169
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a probe cpu's buffer fills, the probe shall keep counting gaps, totals, and maxima,
+    drop time stamps, and disclose droppedGaps.
+  verification:
+    method: test
+    criteria: Given a probe cpu's buffer fills. The check confirms the buffer-full path counts the drops.
+      The check reports the observed output value for probe buffer fills probe.
+    deciding: case:harness_jitter_probe_test::jitter.dropped_gaps
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023
+    verified_by:
+    - case:harness_jitter_probe_test::jitter.dropped_gaps
+- id: SG-HARN-REPORTING-170
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall carry a `--jitter-probe` option with no short letter, distinct long-option
+    values of 256 or more, and a repeated cpu as invalid.
+  verification:
+    method: test
+    criteria: The --jitter-probe value accepts the named alongside mode and runs the batch.
+    deciding: case:harness_jitter_cli_test::jitter.alongside
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023
+    verified_by:
+    - case:harness_jitter_cli_test::jitter.alongside
+- id: SG-HARN-REPORTING-171
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall default to alongside mode when the option is given with no mode= value.
+  verification:
+    method: test
+    criteria: A probe value with no mode key writes the ALONGSIDE mode into the JSON document.
+    deciding: case:harness_jitter_cli_test::jitter.default_mode
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023
+    verified_by:
+    - case:harness_jitter_cli_test::jitter.default_mode
+- id: SG-HARN-REPORTING-172
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall produce no probe and leave console and JSON fields unchanged when no `--jitter-probe`
+    option is given.
+  verification:
+    method: test
+    deciding: case:harness_jitter_cli_test::jitter.default_mode
+    criteria: A run with no jitter-probe option writes the master console and JSON fields with no probe
+      block.
+  relationships:
+    verified_by:
+    - case:harness_jitter_cli_test::jitter.default_mode
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023
+- id: SG-HARN-REPORTING-173
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall run precheck only before the first benchmark for 200 ms, with both running
+    it alongside and as a pre-check.
+  verification:
+    method: test
+    criteria: Given the first benchmark. The check confirms the precheck run over the whole mask continues.
+      The check reports the observed output value for probe shall precheck before.
+    deciding: case:harness_jitter_cli_test::jitter.precheck_mode
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023
+    verified_by:
+    - case:harness_jitter_cli_test::jitter.precheck_mode
+- id: SG-HARN-REPORTING-174
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall expose the probe through a suite-level call and a BenchmarkHandle::jitterProbe
+    fluent form, both taking JitterProbeOptions.
+  verification:
+    method: test
+    deciding: case:harness_jitter_cli_test::jitter.family_folds
+    criteria: Given A suite-level probe call and the handle jitterProbe form drive the same probe for
+      the suite run. The ctest entry completes. The check reports the observed output value for library
+      shall expose probe.
+  relationships:
+    verified_by:
+    - case:harness_jitter_cli_test::jitter.family_folds
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023
+- id: SG-HARN-REPORTING-175
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall make the idle preset give one probe cpu per planned L3 group, choosing lowest
+    free cpu that is no planned cpu's sibling.
+  verification:
+    method: test
+    deciding: case:harness_jitter_preset_test::preset.idle_group
+    criteria: The idle preset returns the lowest free cpu of each touched L3 group and records the covered
+      groups it skipped.
+  relationships:
+    verified_by:
+    - case:harness_jitter_preset_test::preset.idle_group
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023
+- id: SG-HARN-REPORTING-176
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall skip and disclose a group with no free cpu, exiting with status 2 when no
+    cpu is free.
+  verification:
+    method: test
+    criteria: Given a group with no free cpu. The check confirms a plan-free idle run stops. The check
+      reports the observed output value for probe shall disclose group.
+    deciding: case:harness_jitter_cli_test::jitter.idle_empty
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023
+    verified_by:
+    - case:harness_jitter_cli_test::jitter.idle_empty
+- id: SG-HARN-REPORTING-177
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall reject probe cpu that is planned cpu or its sibling in alongside mode, exiting
+    2, while precheck uses benchmark cpus.
+  verification:
+    method: test
+    criteria: Given a probe cpu that is a planned cpu or its sibling. The check confirms a planned probe
+      cpu exits 2.
+    deciding: case:harness_jitter_cli_test::jitter.overlap
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023
+    verified_by:
+    - case:harness_jitter_cli_test::jitter.overlap
+- id: SG-HARN-REPORTING-178
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall remove probe cpus from an unplaced benchmark's affinity mask, disclosing
+    it, and exit 2 when none remain.
+  verification:
+    method: test
+    criteria: Given an unplaced benchmark's affinity mask disclosing it. The check confirms the walk narrows
+      the mask of an unpinned threaded entry beside the probe, the entry the skip of a placed instance
+      leaves it.
+    deciding: case:harness_jitter_cli_test::jitter.unpinned_narrowed
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023
+    verified_by:
+    - case:harness_jitter_cli_test::jitter.unpinned_narrowed
+- id: SG-HARN-REPORTING-181
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall split each probe cpu's recorded gaps by time stamp into each benchmark's
+    timed windows, giving per-benchmark JitterStats.
+  verification:
+    method: test
+    deciding: case:harness_jitter_window_test::jitter.split_windows
+    criteria: The three-repetition gate run writes one JSON entry whose gap count is at least three and
+      whose maximum gap is the scripted jump, so every repetition's windows reach the split.
+  relationships:
+    verified_by:
+    - case:harness_jitter_window_test::jitter.split_windows
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023
+- id: SG-HARN-REPORTING-182
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall give each pass its own timed windows and cover all of them in the split.
+  verification:
+    method: test
+    deciding: case:harness_pass_collect_test::pass.window_span
+    criteria: Given Each pass of a multi-pass run owns its timed windows, and the split covers every window
+      of every pass. The ctest entry completes. The check reports the observed output value for harness
+      shall timed windows.
+  relationships:
+    verified_by:
+    - case:harness_pass_collect_test::pass.window_span
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023
+- id: SG-HARN-REPORTING-183
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print one probe block after the benchmark tables, one column per probe
+    cpu, listing JitterStats fields in order.
+  verification:
+    method: test
+    deciding: case:harness_jitter_window_test::jitter.block_order
+    criteria: The console probe block prints after the benchmark tables with one column per probe cpu
+      and the stats fields in order.
+  relationships:
+    verified_by:
+    - case:harness_jitter_window_test::jitter.block_order
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023
+- id: SG-HARN-REPORTING-184
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print one line naming the worst probe cpu for each benchmark's windows.
+  verification:
+    method: test
+    criteria: Given one line naming the worst probe cpu. The check confirms the line names the worst probe
+      cpu.
+    deciding: case:harness_jitter_window_test::jitter.worst_cpu_line
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023
+    verified_by:
+    - case:harness_jitter_window_test::jitter.worst_cpu_line
+- id: SG-HARN-REPORTING-185
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall disclose the probe cpus, loop period, threshold, dropped gaps, and kept-gap
+    basis in the jitter console disclosure.
+  verification:
+    method: test
+    criteria: Given a probed run. The console output names the probe cpus, the loop period and threshold,
+      the kept and dropped gap counts, and the kept-gaps-only rule.
+    deciding: case:harness_jitter_window_test::jitter.disclosure
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023
+    verified_by:
+    - case:harness_jitter_window_test::jitter.disclosure
+- id: SG-HARN-REPORTING-185.1
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall disclose the skipped L3 groups in the precheck measured set.
+  verification:
+    method: test
+    deciding: case:harness_jitter_preset_test::preset.idle_group
+    criteria: Given three groups with cpus 0, 1, and 2 planned. The measured set carries skippedGroups
+      0 and 1.
+  relationships:
+    verified_by:
+    - case:harness_jitter_preset_test::preset.idle_group
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from:
+    - SG-HARN-REPORTING-185
+    usecases: []
+- id: SG-HARN-REPORTING-185.2
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall disclose the affinity mask change the run makes.
+  verification:
+    method: test
+    deciding: case:harness_context_report_test::ctx_report.noise_warning
+    criteria: Given a narrowed mask holding one cpu. The console prints the disclosure and the noise warning
+      for the narrowed cpu count.
+  relationships:
+    verified_by:
+    - case:harness_context_report_test::ctx_report.noise_warning
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from:
+    - SG-HARN-REPORTING-185
+    usecases: []
+- id: SG-HARN-REPORTING-186
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall carry a run-level jitter object holding mode, threshold, loop period, cpus,
+    per-cpu stats, dropped gaps, and disclosure text.
+  verification:
+    method: test
+    criteria: Given a run-level jitter object holding mode threshold loop. The check confirms the root
+      record carries the stats array.
+    deciding: case:harness_jitter_window_test::jitter.root_stats
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023
+    verified_by:
+    - case:harness_jitter_window_test::jitter.root_stats
+- id: SG-HARN-REPORTING-187
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall carry a per-benchmark jitter object holding each probe cpu's stats over
+    that benchmark's windows.
+  verification:
+    method: test
+    criteria: Given a per-benchmark jitter object holding each probe cpu's. The check confirms the probed
+      family's entries carry its own probe's folds. The check reports the observed output value for harness
+      shall carry benchmark.
+    deciding: case:harness_jitter_cli_test::jitter.family_folds
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023
+    verified_by:
+    - case:harness_jitter_cli_test::jitter.family_folds
+- id: SG-HARN-REPORTING-188
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall carry no gap list in JSON unless `--json-raw`=gaps is given, joining chunks
+    and none.
+  verification:
+    method: test
+    criteria: Given no gap list. The check confirms the raw gap list carries its records.
+    deciding: case:harness_jitter_window_test::jitter.raw_gaps
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023
+    verified_by:
+    - case:harness_jitter_window_test::jitter.raw_gaps
+- id: SG-HARN-REPORTING-189
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall carry the new fields in the report schema and loader, with round-trip tests
+    reading written reports back to equal values.
+  verification:
+    method: test
+    deciding: case:harness_json_load_test::json.round_trip_bytes
+    criteria: The written document carries the new jitter fields, and the reader returns them with equal
+      values.
+  relationships:
+    verified_by:
+    - case:harness_json_load_test::json.round_trip_bytes
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023
+- id: SG-HARN-REPORTING-190
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall add jitter:<cpu>:<field> and jitter:any:<field> value names to the parser,
+    with camelCase field names.
+  verification:
+    method: test
+    deciding: case:harness_compare_test::compare.rule_fields
+    criteria: The value name parser accepts jitter:<cpu>:<field> and jitter:any:<field> with the grown
+      detector field names.
+  relationships:
+    verified_by:
+    - case:harness_compare_test::compare.rule_fields
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023
+- id: SG-HARN-REPORTING-191
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The harness shall make a jitter: rule name per-benchmark values by default, while jitter:run:
+    names whole-run values.'
+  verification:
+    method: test
+    deciding: case:harness_compare_test::compare.rule_fields
+    criteria: A jitter rule names the per-benchmark values by default, and the run prefix names whole-run
+      values.
+  relationships:
+    verified_by:
+    - case:harness_compare_test::compare.rule_fields
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023
+- id: SG-HARN-REPORTING-192
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The harness shall print one line and exit with status 2 for a jitter: rule on a probe-free
+    report.'
+  verification:
+    method: test
+    deciding: case:harness_compare_test::compare.jitter_no_probe
+    criteria: A jitter rule evaluated on an entry with no probe answers one line naming the rule and status
+      two.
+  relationships:
+    verified_by:
+    - case:harness_compare_test::compare.jitter_no_probe
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023
+- id: SG-HARN-REPORTING-196
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall need no root privilege and change no kernel setting, with the report disclosing
+    cpuset limits.
+  verification:
+    method: test
+    criteria: Given no root privilege. The check confirms the disclosure names the cpuset limit. The check
+      reports the observed output value for probe shall privilege change.
+    deciding: case:harness_jitter_cli_test::jitter.cpuset_limit
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023
+    verified_by:
+    - case:harness_jitter_cli_test::jitter.cpuset_limit
+- id: SG-HARN-REPORTING-197
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall check the catalog for the machine/tsc leaf, disclose not available and continue
+    at status 0 when missing, or exit 2 under strict.
+  verification:
+    method: test
+    criteria: Given a jitter plan that names a missing leaf. The check confirms the refusal names the
+      missing leaf. The check reports the observed output value for probe shall check catalog.
+    deciding: case:harness_jitter_cli_test::jitter.missing_leaf
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023
+    verified_by:
+    - case:harness_jitter_cli_test::jitter.missing_leaf
+- id: SG-HARN-REPORTING-198
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print one line and exit with status 2 for each listed invalid option or
+    value.
+  verification:
+    method: test
+    criteria: Given an invalid option or value. The check confirms a file line's detector-word refusal
+      names the path and the line.
+    deciding: case:harness_jitter_cli_test::jitter.file_refusal
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023
+    verified_by:
+    - case:harness_jitter_cli_test::jitter.file_refusal
+- id: SG-HARN-REPORTING-206
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep the report schema version unchanged, adding no key to the document
+    or reader.
+  verification:
+    method: test
+    criteria: 'Given the report schema version unchanged adding no key. The check confirms page: the schemaVersion
+      the document records stands.'
+    deciding: case:views_test::views.schema_version
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-024
+    - SG-HARN-REPORTING-UC-025
+    - SG-HARN-REPORTING-UC-026
+    - SG-HARN-REPORTING-UC-027
+    - SG-HARN-REPORTING-UC-028
+    - SG-HARN-REPORTING-UC-029
+    verified_by:
+    - case:views_test::views.schema_version
+- id: SG-HARN-REPORTING-207
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall make each view function take the loaded report, benchmark name, column
+    selector, and its own arguments without reading files, clocks, or aborting.
+  verification:
+    method: test
+    deciding: case:views_test::views.column_selector
+    criteria: Each view function takes the loaded report, the benchmark name, the column selector and
+      its own arguments.
+  relationships:
+    verified_by:
+    - case:views_test::views.column_selector
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-024
+    - SG-HARN-REPORTING-UC-025
+    - SG-HARN-REPORTING-UC-026
+    - SG-HARN-REPORTING-UC-027
+    - SG-HARN-REPORTING-UC-028
+    - SG-HARN-REPORTING-UC-029
+- id: SG-HARN-REPORTING-208
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall make each view function answer an expected string or error, the error naming
+    missing input.
+  verification:
+    method: test
+    deciding: case:views_test::views.not_available
+    criteria: Each view answers an expected string or an error that names the input the document lacks.
+  relationships:
+    verified_by:
+    - case:views_test::views.not_available
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-024
+    - SG-HARN-REPORTING-UC-025
+    - SG-HARN-REPORTING-UC-026
+    - SG-HARN-REPORTING-UC-027
+    - SG-HARN-REPORTING-UC-028
+    - SG-HARN-REPORTING-UC-029
+- id: SG-HARN-REPORTING-209
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall make the column selector read time, cpu, or a metric label, rendering no
+    figure outside recorded columns.
+  verification:
+    method: test
+    criteria: 'Given the column selector read time cpu. The check confirms resolver: time answers the
+      value form.'
+    deciding: case:views_test::views.column_selector
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-024
+    - SG-HARN-REPORTING-UC-025
+    - SG-HARN-REPORTING-UC-026
+    - SG-HARN-REPORTING-UC-027
+    - SG-HARN-REPORTING-UC-028
+    - SG-HARN-REPORTING-UC-029
+    verified_by:
+    - case:views_test::views.column_selector
+- id: SG-HARN-REPORTING-210
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall render a histogram of one column's distribution over one benchmark from
+    repetition rows, with bins covering the range and proportional bars.
+  verification:
+    method: test
+    criteria: 'Given a histogram of one column''s distribution over one. The check confirms histogram:
+      the bars stand proportional to the counts. The check reports the observed output value for harness
+      shall render histogram.'
+    deciding: case:views_test::views.histogram_bars
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-024
+    - SG-HARN-REPORTING-UC-025
+    - SG-HARN-REPORTING-UC-026
+    - SG-HARN-REPORTING-UC-027
+    - SG-HARN-REPORTING-UC-028
+    - SG-HARN-REPORTING-UC-029
+    verified_by:
+    - case:views_test::views.histogram_bars
+- id: SG-HARN-REPORTING-211
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall answer a not-available error naming the sample count when a benchmark has
+    fewer than two column values, inventing no sample.
+  verification:
+    method: test
+    criteria: 'Given a not-available error naming the sample count. The check confirms histogram: the
+      disclosure names the sample count.'
+    deciding: case:views_test::views.histogram_sample
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-024
+    - SG-HARN-REPORTING-UC-025
+    - SG-HARN-REPORTING-UC-026
+    - SG-HARN-REPORTING-UC-027
+    - SG-HARN-REPORTING-UC-028
+    - SG-HARN-REPORTING-UC-029
+    verified_by:
+    - case:views_test::views.histogram_sample
+- id: SG-HARN-REPORTING-212
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall render one column's values across repetition rows in document order as
+    one SVG polyline with labeled axes.
+  verification:
+    method: test
+    criteria: 'Given one column''s values across repetition rows. The check confirms plot: the points
+      stand in document order.'
+    deciding: case:views_test::views.plot_order
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-024
+    - SG-HARN-REPORTING-UC-025
+    - SG-HARN-REPORTING-UC-026
+    - SG-HARN-REPORTING-UC-027
+    - SG-HARN-REPORTING-UC-028
+    - SG-HARN-REPORTING-UC-029
+    verified_by:
+    - case:views_test::views.plot_order
+- id: SG-HARN-REPORTING-213
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall answer not available naming the column and sample count when the series
+    is empty, rendering a single value as one point.
+  verification:
+    method: test
+    criteria: 'Given a column selector for the plot. The check confirms plot: the empty series answers
+      the error form.'
+    deciding: case:views_test::views.plot_empty
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-024
+    - SG-HARN-REPORTING-UC-025
+    - SG-HARN-REPORTING-UC-026
+    - SG-HARN-REPORTING-UC-027
+    - SG-HARN-REPORTING-UC-028
+    - SG-HARN-REPORTING-UC-029
+    verified_by:
+    - case:views_test::views.plot_empty
+- id: SG-HARN-REPORTING-214
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall render one static HTML document carrying the run identity, histogram, and
+    plot, with text escaped and no script.
+  verification:
+    method: test
+    criteria: 'Given one static HTML document carrying the run identity. The check confirms page: the
+      speedgun version the document records stands.'
+    deciding: case:views_test::views.page_identity
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-024
+    - SG-HARN-REPORTING-UC-025
+    - SG-HARN-REPORTING-UC-026
+    - SG-HARN-REPORTING-UC-027
+    - SG-HARN-REPORTING-UC-028
+    - SG-HARN-REPORTING-UC-029
+    verified_by:
+    - case:views_test::views.page_identity
+- id: SG-HARN-REPORTING-215
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall render not available for a missing identity field and the disclosure text
+    in a figure's place, inventing no field.
+  verification:
+    method: test
+    criteria: 'Given a missing identity field. The check confirms page: the absent identity field renders
+      the disclosure.'
+    deciding: case:views_test::views.page_absent
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-024
+    - SG-HARN-REPORTING-UC-025
+    - SG-HARN-REPORTING-UC-026
+    - SG-HARN-REPORTING-UC-027
+    - SG-HARN-REPORTING-UC-028
+    - SG-HARN-REPORTING-UC-029
+    verified_by:
+    - case:views_test::views.page_absent
+- id: SG-HARN-REPORTING-216
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The harness shall render the text view''s figures as terminal text: one line per histogram
+    bin with a proportional bar, one per recorded plot value.'
+  verification:
+    method: test
+    criteria: 'Given the text view''s figures. The check confirms text: the column, the four bin lines
+      and the four value lines stand.'
+    deciding: case:views_test::views.text_figures
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-024
+    - SG-HARN-REPORTING-UC-025
+    - SG-HARN-REPORTING-UC-026
+    - SG-HARN-REPORTING-UC-027
+    - SG-HARN-REPORTING-UC-028
+    - SG-HARN-REPORTING-UC-029
+    verified_by:
+    - case:views_test::views.text_figures
+- id: SG-HARN-REPORTING-218
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall refuse one line on standard error with exit status 2 before any view output
+    for each listed request fault.
+  verification:
+    method: test
+    deciding: case:views_test::views.page_absent
+    criteria: The view driver refuses one line on standard error with status two before any view output
+      when the load fails.
+  relationships:
+    verified_by:
+    - case:views_test::views.page_absent
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-024
+    - SG-HARN-REPORTING-UC-025
+    - SG-HARN-REPORTING-UC-026
+    - SG-HARN-REPORTING-UC-027
+    - SG-HARN-REPORTING-UC-028
+    - SG-HARN-REPORTING-UC-029
+- id: SG-HARN-REPORTING-219
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print the not-available disclosure on standard output and exit 0 for a
+    view answering it.
+  verification:
+    method: test
+    criteria: 'Given the not-available disclosure. The check confirms histogram: the disclosure names
+      not available. The check reports the observed output value for harness shall print available.'
+    deciding: case:views_test::views.not_available
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-024
+    - SG-HARN-REPORTING-UC-025
+    - SG-HARN-REPORTING-UC-026
+    - SG-HARN-REPORTING-UC-027
+    - SG-HARN-REPORTING-UC-028
+    - SG-HARN-REPORTING-UC-029
+    verified_by:
+    - case:views_test::views.not_available
+- id: SG-HARN-REPORTING-145
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall run the graph example through the example run test with its expected file.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.example.ci_entry
+    criteria: Given test/CMakeLists.txt and the graph expected file. confirms the example_run test, the
+      the checked file script, the expected file, and a planted missing run entry.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.example.ci_entry
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-033
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall register no test that sleeps.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.tests.no_sleep_verdict
+    criteria: Given every registered test source. reports no sleep call and detects a planted sleep.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.tests.no_sleep_verdict
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-033.1
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall report every test source that names a banned time source.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.gate.time_source_reports
+    criteria: Given a scratch tree with three planted banned sources. confirms the gate is refused and
+      each planted file name in its output.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.gate.time_source_reports
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-040
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall read no clock while it writes the report.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.source.writer_no_clock
+    criteria: Given the checked file. confirms no banned clock term in the writer and detects a planted
+      std::clock call.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.source.writer_no_clock
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-043
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall carry its report schema in the docs schema file named report-v1.
+  verification:
+    method: test
+    deciding: case:foundation_docs::mainpage.report_schema
+    criteria: Given the checked file. confirms the file stands, parses as JSON, and names schemaVersion
+      in its properties.
+  relationships:
+    verified_by:
+    - case:foundation_docs::mainpage.report_schema
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-069
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall report no hit over every harness reporting file and its writer.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.gate.time_source_reporting
+    criteria: Given a scratch harness reporting tree with a planted clock call. confirms the gate is refused
+      and the planted file name in its output.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.gate.time_source_reporting
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-070
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall pass a timed loop and fail a loop with one extra action per iteration.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.gate.loop_shape
+    criteria: Given the timed loop and the gate's planted probe. confirms the gate completes and its live
+      probe line.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.gate.loop_shape
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-077
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall add its report writer and reader in new translation units and edit no console
+    printer.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.source.writer_reader_tus
+    criteria: Given the writer, reader, and console printer files. confirms the two units stand, an empty
+      diff against origin/master for the checked file and the checked file, and a planted printer edit
+      detected in a scratch repository.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.source.writer_reader_tus
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-082
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall add no new library, use the vendored simdjson for the report, and keep
+    its pin unchanged.
+  verification:
+    method: test
+    deciding: case:vendored_cases::vendored.simdjson.pin.1
+    criteria: Given the vendored pin and the installed link line. confirms the pinned version, and rdct_product_cases::product.dependency.no_third_party
+      confirms no third-party runtime and no simdjson in the install.
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.simdjson.pin.1
+    - case:rdct_product_cases::product.dependency.no_third_party
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-091
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The comparison shall read report documents only through the report load call.
+  verification:
+    method: test
+    deciding: case:harness_json_report_test::json.load_call
+    criteria: Given the comparison source and the report reader. confirms the one load call the comparison
+      makes.
+  relationships:
+    verified_by:
+    - case:harness_json_report_test::json.load_call
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-149
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall export the comparison calls and their rule, option, and result values and
+    follow the naming rules.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.comparison.exports
+    criteria: Given the harness archive and a consumer. confirms the nm output for the exported names,
+      the consumer compile completes, and the scratch archive output that lacks the checked file.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.comparison.exports
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-152
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall answer one passing case for each loader error code.
+  verification:
+    method: test
+    deciding: case:harness_json_load_test::json.loader_error
+    criteria: Given the reader and its planted documents. confirms the one case line and its PASS result
+      over each error code.
+  relationships:
+    verified_by:
+    - case:harness_json_load_test::json.loader_error
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-217
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The facility shall parse each report view argument and render the named benchmark and view.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.report_view.driver
+    criteria: Given the report view driver and a fixture report. confirms the completes, the metric and
+      value lines, the help rows, and a planted source that omits the view argument.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.report_view.driver
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-221.1
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The facility shall render from documents the fixtures build.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.report.fixture_render
+    criteria: Given two fixture documents and a missing path. confirms both exit statuses, different output
+      for the two documents, and a nonzero exit for the missing path.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.report.fixture_render
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-221.2
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall pass under taskset on two cpus and read no clock.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.counters.taskset
+    criteria: Given the harness suite under taskset -c 0,1 and every test source. Running product.counters.taskset
+      confirms the ctest completes, and product.tests.no_sleep_verdict reports no sleep call and detects
+      a planted sleep.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.counters.taskset
+    - case:rdct_product_cases::product.tests.no_sleep_verdict
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-223
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall carry doxygen preconditions and postconditions on every public interface,
+    enforce them, and stand documented.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.dbc.public_contracts
+    criteria: Given a good and a bad public-interface fixture. confirms the good completes with 0 gaps
+      and the bad nonzero exit naming documented-not-enforced invariant.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.dbc.public_contracts
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-193
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall add the reporting names through the merged parser and copy no parser code.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.reporting.no_parser_copy
+    criteria: Given the merged reader and the origin/master diff. confirms the merged parser names and
+      an empty parser-file diff, and detects a planted parser copy in a scratch repository.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.reporting.no_parser_copy
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-199
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall script the time series and gaps through the fake provider with barriers
+    for start and stop.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.counters.fake_provider
+    criteria: Given the test build file and the value tests. confirms the skipped real-PMU unit and the
+      fixture host in every value test.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.counters.fake_provider
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-200
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall take cpus from sched_getaffinity and pass on two and four allowed cpus
+    without a skip.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.tests.cpu_affinity
+    criteria: Given the counters suite under one and two allowed cpus. confirms each ctest completes over
+      the cpus the mask offers. The check reports the observed output value for harness shall sched getaffinity.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.tests.cpu_affinity
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-201
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall carry its own replaceable new and delete hooks in the probe loop test and
+    prove no allocation.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.test.local_alloc_hooks
+    criteria: Given the probe loop test source and its binary. confirms the file-local hooks, the completes,
+      the jitter.loop_no_alloc PASS line, and a planted source without the hooks.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.test.local_alloc_hooks
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-204
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall expose the view calls through one public header and keep the implementation
+    under source/views.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.views.header
+    criteria: Given a consumer of the checked file and the implementation directory. confirms the compile
+      completes, source/views stands, and a planted private include fails. The check reports the observed
+      output value for library shall expose calls.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.views.header
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-160
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall carry the jitter probe as a built-in of every linked binary and no separate
+    tool.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.jitter.built_in
+    criteria: Given the example binary and the probe test. confirms the example completes, its probe line,
+      both probe PASS lines, and no separate jitter executable.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.jitter.built_in
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-163
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall read time only through sg::counters and keep the time-source gate green.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.source.harness_time_source
+    criteria: Given the harness sources and the gate. confirms no clock term in the harness sources and
+      detects a planted clock_gettime; the gate case confirms exit 0 and PASS.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.source.harness_time_source
+    - case:time_source_gate::registration.time_source
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-179
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall read the N4 placement plan and layout with synthetic seams and change no
+    preset name or inheritance rule.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.jitter.placement_plan
+    criteria: Given the probe test and the preset file. confirms the probe test completes, the synthetic
+      seams in the source, and no added or removed preset name or inheritance line in the origin/master
+      the checked file diff.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.jitter.placement_plan
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-165
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall start before the first benchmark and stop after the last.
+  verification:
+    method: test
+    deciding: case:harness_jitter_cli_test::jitter.alongside
+    criteria: Given the jitter alongside scenario. confirms the probe runs beside the benchmark and its
+      block prints after the rows.
+  relationships:
+    verified_by:
+    - case:harness_jitter_cli_test::jitter.alongside
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-040.1
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall write no run date into its document.
+  verification:
+    method: test
+    deciding: case:harness_json_report_test::json.no_date
+    criteria: Given the written document. confirms no key names a date, a time, a host, or a process.
+  relationships:
+    verified_by:
+    - case:harness_json_report_test::json.no_date
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-043.1
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall check the keys, key order, and value kinds of every written document against
+    its schema.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.schema.key_guard
+    criteria: Given the schema test. confirms the completes and the json.key_order and json.schema_stamp
+      PASS lines.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.schema.key_guard
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-156
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall run report tests with fixture files and built values, no benchmark run,
+    no sleep, and no clock.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.tests.no_sleep_clock_reporting
+    criteria: Given the report test sources. Running product.tests.no_sleep_clock_reporting confirms the
+      files for clock and sleep terms.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.tests.no_sleep_clock_reporting
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-221
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall run report tests from fixture documents with no sleep and no clock.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.tests.no_sleep_clock_reporting
+    criteria: Given the report test sources. Running product.tests.no_sleep_clock_reporting confirms the
+      files and the planted std::clock call.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.tests.no_sleep_clock_reporting
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-053.1
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall write the chunk columns beside the result value and keep the ResultRow
+    fields.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.report.chunk_columns
+    criteria: Given the fixture run, pinned field list, or seam-scanned sources. Running product.report.chunk_columns
+      confirms the named output and plants a bad fixture.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.report.chunk_columns
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-069.1
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep the report writer free of any clock read.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.source.writer_no_clock
+    criteria: Given the checked file. Running product.source.writer_no_clock confirms the writer for clock
+      terms and plants a std::clock call that the detector reports.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.source.writer_no_clock
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-069.2
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep the report time-source gate clean over every report source.
+  verification:
+    method: test
+    deciding: case:time_source_gate::report_clean
+    criteria: Given the report sources and a scratch report source. Running test/time_source_gate.sh confirms
+      the report scope is clean and reports a planted clock_gettime call.
+  relationships:
+    verified_by:
+    - case:time_source_gate::report_clean
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-170.2
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall refuse a cpu that stands more than once in one jitter-probe value.
+  verification:
+    method: test
+    deciding: case:harness_jitter_cli_test::jitter.duplicate_cpu
+    criteria: Given --jitter-probe values 0,0 and 0-1,1. confirms each value prints one line and exits
+      with status 2.
+  relationships:
+    verified_by:
+    - case:harness_jitter_cli_test::jitter.duplicate_cpu
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-195
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall run one precheck benchmark of the docs jitter example and match its block
+    header, field names and cpu count rule.
+  verification:
+    method: test
+    deciding: case:report_shape_jitter_sample::sample
+    criteria: Given the docs jitter example and its expected report. The example runs one precheck benchmark
+      and the report fold observes the block header, field names and cpu count rule with no host-dependent
+      values.
+  relationships:
+    verified_by:
+    - case:report_shape_jitter_sample::sample
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023

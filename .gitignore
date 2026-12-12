@@ -50,3 +50,6 @@ harness_precheck_fake_root_/
 # host-record suites write and read back in the working directory
 # (harness_host_record_test, harness_host_record_schema_test).
 /harness_host_record_*
+
+# uv virtual environment
+.venv/

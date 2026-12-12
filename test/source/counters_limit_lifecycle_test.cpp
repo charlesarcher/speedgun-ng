@@ -85,6 +85,9 @@ auto readLimit(System& system, const char* path) -> std::optional<std::size_t>
 // and each one reads back the count it scripted.
 auto caseTwoSystemsCarryTheirOwnLimits() -> void
 {
+  std::printf(
+      "RDCT-CASE counters_limit_lifecycle_test::limit.two_systems BEGIN\n");
+  std::fflush(stdout);
   System first;
   script(first, "cpu", "cpu", 4);
   System second;
@@ -103,6 +106,9 @@ auto caseTwoSystemsCarryTheirOwnLimits() -> void
   const auto firstAgain = readLimit(first, "cpu");
   check(firstAgain.value_or(0) == 4,
         "the first System keeps its count while both live (FR-004)");
+  std::printf(
+      "RDCT-CASE counters_limit_lifecycle_test::limit.two_systems PASS\n");
+  std::fflush(stdout);
 }
 
 // FR-006: the second `System` declares `cpu` with one leaf and scripts
@@ -110,6 +116,9 @@ auto caseTwoSystemsCarryTheirOwnLimits() -> void
 // nothing.
 auto caseDeclaredPathWithoutScriptAnswersNothing() -> void
 {
+  std::printf(
+      "RDCT-CASE counters_limit_lifecycle_test::limit.no_entry BEGIN\n");
+  std::fflush(stdout);
   System first;
   script(first, "cpu", "cpu", 4);
   System second;
@@ -122,6 +131,8 @@ auto caseDeclaredPathWithoutScriptAnswersNothing() -> void
   const auto firstLimit = readLimit(first, "cpu");
   check(firstLimit.value_or(0) == 4,
         "the first System still answers its own count (FR-004)");
+  std::printf("RDCT-CASE counters_limit_lifecycle_test::limit.no_entry PASS\n");
+  std::fflush(stdout);
 }
 
 // FR-002 keeps the single-`System` answers where they stand, so this case
@@ -129,6 +140,9 @@ auto caseDeclaredPathWithoutScriptAnswersNothing() -> void
 // `machine` root answer exactly the base readings.
 auto caseOneSystemAnswersAsAtTheBase() -> void
 {
+  std::printf(
+      "RDCT-CASE counters_limit_lifecycle_test::limit.base_answer BEGIN\n");
+  std::fflush(stdout);
   System system;
   script(system, "cpu", "cpu", 4);
 
@@ -154,6 +168,9 @@ auto caseOneSystemAnswersAsAtTheBase() -> void
   check(machine.kind() == "machine", "the clock root is the machine object");
   check(!machine.programmableCounters().has_value(),
         "the machine clock root answers nothing (FR-002)");
+  std::printf(
+      "RDCT-CASE counters_limit_lifecycle_test::limit.base_answer PASS\n");
+  std::fflush(stdout);
 }
 
 // FR-009: each walk read answers the tree of the `System` that owns the
@@ -161,6 +178,9 @@ auto caseOneSystemAnswersAsAtTheBase() -> void
 // and the process-shared local `System` holds its `machine` root alone.
 auto caseTheWalkReadsStayOnTheirOwnTree() -> void
 {
+  std::printf(
+      "RDCT-CASE counters_limit_lifecycle_test::limit.walk_tree BEGIN\n");
+  std::fflush(stdout);
   System built;
   auto tree = std::make_unique<FakeProvider>();
   tree->addObject("cpu", "cpu", "one scripted cluster");
@@ -195,6 +215,9 @@ auto caseTheWalkReadsStayOnTheirOwnTree() -> void
         "the local machine root answers no parent (FR-009)");
   check((*shared).children().empty(),
         "the local machine root answers no child (FR-009)");
+  std::printf(
+      "RDCT-CASE counters_limit_lifecycle_test::limit.walk_tree PASS\n");
+  std::fflush(stdout);
 }
 
 // FR-005 and FR-006: the table one `System` filled ends with it, so a fresh
@@ -204,6 +227,9 @@ auto caseTheWalkReadsStayOnTheirOwnTree() -> void
 // and a third `System` that scripts 1 answers 1, the second scenario of US-2.
 auto caseAnEndedSystemLeavesNoEntry() -> void
 {
+  std::printf(
+      "RDCT-CASE counters_limit_lifecycle_test::limit.ended_system BEGIN\n");
+  std::fflush(stdout);
   {
     System ended;
     script(ended, "cpu", "cpu", 8);
@@ -220,6 +246,9 @@ auto caseAnEndedSystemLeavesNoEntry() -> void
   const auto laterLimit = readLimit(later, "cpu");
   check(laterLimit.value_or(0) == 1,
         "a later System answers its own scripted count (US-2)");
+  std::printf(
+      "RDCT-CASE counters_limit_lifecycle_test::limit.ended_system PASS\n");
+  std::fflush(stdout);
 }
 
 }  // namespace

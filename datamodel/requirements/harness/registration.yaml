@@ -1,0 +1,1101 @@
+metadata:
+  product: SG
+  category: registration
+  version: 1.0.0
+  last_updated: '2026-12-06'
+requirements:
+- id: SG-HARN-REGISTRATION-001
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall offer `arg`, `args`, `range`, `rangeMultiplier`, `ranges`, `denseRange`,
+    `argsProduct`, `apply`, `argName` and `argNames` in lowerCamelCase.
+  verification:
+    method: test
+    deciding: case:harness_family_test::registration.family_calls
+    criteria: Given offer `arg` `args` `range` `rangeMultiplier` `ranges` `denseRange` `argsProduct`.
+      The check confirms the ten argument functions arg, args, range, rangeMultiplier, ranges, denseRange,
+      argsProduct, apply, argName, and argNames appear in lowerCamelCase. The check reports the observed
+      output value for library shall offer range.
+  relationships:
+    verified_by:
+    - case:harness_family_test::registration.family_calls
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REGISTRATION-UC-001
+    - SG-HARN-REGISTRATION-UC-002
+    - SG-HARN-REGISTRATION-UC-003
+    - SG-HARN-REGISTRATION-UC-004
+    - SG-HARN-REGISTRATION-UC-005
+    - SG-HARN-REGISTRATION-UC-006
+- id: SG-HARN-REGISTRATION-001.4
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall replace the whole label list when a label call follows another label call.
+  verification:
+    method: test
+    deciding: case:harness_instance_name_test::registration.label_forms
+    criteria: Given the whole label list. The check confirms a later label call replaces the whole label
+      list. The check reports the observed output value for library shall replace whole.
+  relationships:
+    verified_by:
+    - case:harness_instance_name_test::registration.label_forms
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REGISTRATION-001.3
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall set the label list of a family to the list an `argNames` call gives.
+  verification:
+    method: test
+    deciding: case:harness_instance_name_test::registration.label_forms
+    criteria: Given the label list of a family. The check confirms an argNames call sets the family label
+      list to its list. The check reports the observed output value for library shall label family.
+  relationships:
+    verified_by:
+    - case:harness_instance_name_test::registration.label_forms
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REGISTRATION-001.2
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall set the label list of a family to the one label an `argName` call gives.
+  verification:
+    method: test
+    deciding: case:harness_instance_name_test::registration.label_forms
+    criteria: Given the label list of a family. The check confirms an argName call sets the family label
+      list to its one label. The check reports the observed output value for library shall label family.
+  relationships:
+    verified_by:
+    - case:harness_instance_name_test::registration.label_forms
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REGISTRATION-001.1
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall expand each family call with the semantics of the cited revision.
+  verification:
+    method: test
+    deciding: case:harness_family_test::registration.family_calls
+    criteria: Given each family call. The check confirms each family call expands to the instance set
+      the cited revision gives. The check reports the observed output value for library shall expand family.
+  relationships:
+    verified_by:
+    - case:harness_family_test::registration.family_calls
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REGISTRATION-002
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall build an argument list from `createRange` and `createDenseRange` with the
+    semantics of the cited revision.
+  verification:
+    method: test
+    deciding: case:harness_family_test::registration.builders
+    criteria: Given an argument list. The check confirms createRange and createDenseRange build argument
+      lists with the cited revision semantics. The check reports the observed output value for library
+      shall build argument.
+  relationships:
+    verified_by:
+    - case:harness_family_test::registration.builders
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REGISTRATION-UC-001
+    - SG-HARN-REGISTRATION-UC-002
+    - SG-HARN-REGISTRATION-UC-003
+    - SG-HARN-REGISTRATION-UC-004
+    - SG-HARN-REGISTRATION-UC-005
+    - SG-HARN-REGISTRATION-UC-006
+- id: SG-HARN-REGISTRATION-002.2
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall return each built argument list as a `std::vector<std::int64_t>`.
+  verification:
+    method: test
+    deciding: case:harness_family_test::registration.builders
+    criteria: Given each built argument list. The check confirms each built argument list stands as a
+      std::vector<std::int64_t>.
+  relationships:
+    verified_by:
+    - case:harness_family_test::registration.builders
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REGISTRATION-002.1
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall let a family call take an argument list that `createRange` or `createDenseRange`
+    built.
+  verification:
+    method: test
+    deciding: case:harness_family_test::registration.builders
+    criteria: Given a family call take an argument list. The check confirms a family call accepts an argument
+      list that createRange or createDenseRange built.
+  relationships:
+    verified_by:
+    - case:harness_family_test::registration.builders
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REGISTRATION-003
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall expand each family call into the instance set of the cited revision.
+  verification:
+    method: test
+    deciding: case:harness_family_test::registration.expansion
+    criteria: Given each family call. The check confirms each family call expands to the instance set
+      the cited revision gives. The check reports the observed output value for library shall expand family.
+      The check reports the observed output value for the registration harness rule.
+  relationships:
+    verified_by:
+    - case:harness_family_test::registration.expansion
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REGISTRATION-UC-001
+    - SG-HARN-REGISTRATION-UC-002
+    - SG-HARN-REGISTRATION-UC-003
+    - SG-HARN-REGISTRATION-UC-004
+    - SG-HARN-REGISTRATION-UC-005
+    - SG-HARN-REGISTRATION-UC-006
+- id: SG-HARN-REGISTRATION-003.1
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall finish the expansion and the naming before the filter and the first run.
+  verification:
+    method: test
+    deciding: case:harness_family_test::registration.expansion
+    criteria: Given the expansion. The check confirms the expansion and naming finish before the filter
+      and the first run. The check reports the observed output value for harness shall finish expansion.
+  relationships:
+    verified_by:
+    - case:harness_family_test::registration.expansion
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REGISTRATION-004
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall grow a `range` or `ranges` bound pair by powers of the multiplier, default
+    8, with both bounds included.
+  verification:
+    method: test
+    deciding: case:harness_family_test::registration.range_growth
+    criteria: Given a `range`. The check confirms a range or ranges bound pair grows by powers of 8 with
+      both bounds included.
+  relationships:
+    verified_by:
+    - case:harness_family_test::registration.range_growth
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REGISTRATION-UC-001
+    - SG-HARN-REGISTRATION-UC-002
+    - SG-HARN-REGISTRATION-UC-003
+    - SG-HARN-REGISTRATION-UC-004
+    - SG-HARN-REGISTRATION-UC-005
+    - SG-HARN-REGISTRATION-UC-006
+- id: SG-HARN-REGISTRATION-004.2
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall apply a `rangeMultiplier` call to the later `range` calls of that family.
+  verification:
+    method: test
+    deciding: case:harness_family_test::registration.multiplier
+    criteria: Given a `rangeMultiplier` call. The check confirms a rangeMultiplier call applies to the
+      later range calls of that family. The check reports the observed output value for library shall
+      apply rangeMultiplier.
+  relationships:
+    verified_by:
+    - case:harness_family_test::registration.multiplier
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REGISTRATION-004.1
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall grow the negative side of a wholly negative bound pair by the same powers.
+  verification:
+    method: test
+    deciding: case:harness_family_test::registration.range_growth
+    criteria: Given the negative side of a wholly negative bound. The check confirms a wholly negative
+      bound pair grows its negative side by the same powers. The check reports the observed output value
+      for library shall negative wholly.
+  relationships:
+    verified_by:
+    - case:harness_family_test::registration.range_growth
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REGISTRATION-005
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall make denseRange step from the lower bound to the upper bound inclusive,
+    default step 1.
+  verification:
+    method: test
+    deciding: case:harness_family_test::registration.dense_range
+    criteria: Given the lower bound. The check confirms denseRange steps from the lower bound to the upper
+      bound inclusive with default step 1.
+  relationships:
+    verified_by:
+    - case:harness_family_test::registration.dense_range
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REGISTRATION-UC-001
+    - SG-HARN-REGISTRATION-UC-002
+    - SG-HARN-REGISTRATION-UC-003
+    - SG-HARN-REGISTRATION-UC-004
+    - SG-HARN-REGISTRATION-UC-005
+    - SG-HARN-REGISTRATION-UC-006
+- id: SG-HARN-REGISTRATION-006
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The harness shall enforce invalid family arguments as source preconditions: multiplier below
+    2, lower above upper, step below 1, or arity mismatch.'
+  verification:
+    method: test
+    deciding: case:harness_family_test::registration.preconditions
+    criteria: 'Given enforce invalid family arguments source preconditions: multiplier below. The check
+      confirms a multiplier below 2, lower above upper, step below 1, or arity mismatch is a precondition
+      violation.'
+  relationships:
+    verified_by:
+    - case:harness_family_test::registration.preconditions
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REGISTRATION-UC-001
+    - SG-HARN-REGISTRATION-UC-002
+    - SG-HARN-REGISTRATION-UC-003
+    - SG-HARN-REGISTRATION-UC-004
+    - SG-HARN-REGISTRATION-UC-005
+    - SG-HARN-REGISTRATION-UC-006
+- id: SG-HARN-REGISTRATION-007
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print one warning naming the bound when a family expands past it.
+  verification:
+    method: test
+    deciding: case:harness_family_test::registration.oversize
+    criteria: Given one warning naming the bound. The check confirms a family that expands past the bound
+      prints one warning naming the bound.
+  relationships:
+    verified_by:
+    - case:harness_family_test::registration.oversize
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REGISTRATION-UC-001
+    - SG-HARN-REGISTRATION-UC-002
+    - SG-HARN-REGISTRATION-UC-003
+    - SG-HARN-REGISTRATION-UC-004
+    - SG-HARN-REGISTRATION-UC-005
+    - SG-HARN-REGISTRATION-UC-006
+- id: SG-HARN-REGISTRATION-007.1
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep every instance of a family above the bound.
+  verification:
+    method: test
+    deciding: case:harness_family_test::registration.oversize
+    criteria: Given every instance of a family above the bound. The check confirms every instance of a
+      family stays inside the bound. The check reports the observed output value for harness shall every
+      instance.
+  relationships:
+    verified_by:
+    - case:harness_family_test::registration.oversize
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REGISTRATION-008
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall report the argument count of the running instance.
+  verification:
+    method: test
+    deciding: case:harness_argument_test::registration.arg_count
+    criteria: Given the argument count of the running instance. The check confirms the running instance
+      reports its argument count.
+  relationships:
+    verified_by:
+    - case:harness_argument_test::registration.arg_count
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REGISTRATION-UC-001
+    - SG-HARN-REGISTRATION-UC-002
+    - SG-HARN-REGISTRATION-UC-003
+    - SG-HARN-REGISTRATION-UC-004
+    - SG-HARN-REGISTRATION-UC-005
+    - SG-HARN-REGISTRATION-UC-006
+- id: SG-HARN-REGISTRATION-008.2
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The run shall allocate nothing while its instance reads an argument inside the timed loop.
+  verification:
+    method: test
+    deciding: case:harness_argument_test::registration.arg_noalloc
+    criteria: Given an argument read inside the timed region. The check confirms the timed loop reads
+      an argument with no allocation.
+  relationships:
+    verified_by:
+    - case:harness_argument_test::registration.arg_noalloc
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REGISTRATION-008.1
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall give the running instance each family argument at its index.
+  verification:
+    method: test
+    deciding: case:harness_argument_test::registration.arg_index
+    criteria: Given the running instance each family argument at its. The check confirms the running instance
+      returns each family argument at its index.
+  relationships:
+    verified_by:
+    - case:harness_argument_test::registration.arg_index
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REGISTRATION-010
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall name each instance with the family name plus one slash-joined segment per
+    argument, labeled by argName when set.
+  verification:
+    method: test
+    deciding: case:harness_instance_name_test::registration.instance_names
+    criteria: Given each instance. The check confirms each instance name carries the family name plus
+      one slash-joined segment per argument, labeled by argName when set. The check reports the observed
+      output value for harness shall instance family.
+  relationships:
+    verified_by:
+    - case:harness_instance_name_test::registration.instance_names
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REGISTRATION-UC-001
+    - SG-HARN-REGISTRATION-UC-002
+    - SG-HARN-REGISTRATION-UC-003
+    - SG-HARN-REGISTRATION-UC-004
+    - SG-HARN-REGISTRATION-UC-005
+    - SG-HARN-REGISTRATION-UC-006
+- id: SG-HARN-REGISTRATION-011
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall match filter and list mode against instance names.
+  verification:
+    method: test
+    deciding: case:harness_instance_name_test::registration.filter_match
+    criteria: Given match filter list mode against instance names. The check confirms filter and list
+      mode match against instance names. The check reports the observed output value for harness shall
+      match filter.
+  relationships:
+    verified_by:
+    - case:harness_instance_name_test::registration.filter_match
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REGISTRATION-UC-001
+    - SG-HARN-REGISTRATION-UC-002
+    - SG-HARN-REGISTRATION-UC-003
+    - SG-HARN-REGISTRATION-UC-004
+    - SG-HARN-REGISTRATION-UC-005
+    - SG-HARN-REGISTRATION-UC-006
+- id: SG-HARN-REGISTRATION-012
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall find the clash during expansion when two registrations claim one instance
+    name.
+  verification:
+    method: test
+    deciding: case:harness_instance_name_test::registration.clash_keep
+    criteria: Given the clash during expansion. The check confirms expansion finds the clash when two
+      registrations claim one instance name. The check reports the observed output value for harness shall
+      clash during.
+  relationships:
+    verified_by:
+    - case:harness_instance_name_test::registration.clash_keep
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REGISTRATION-UC-001
+    - SG-HARN-REGISTRATION-UC-002
+    - SG-HARN-REGISTRATION-UC-003
+    - SG-HARN-REGISTRATION-UC-004
+    - SG-HARN-REGISTRATION-UC-005
+    - SG-HARN-REGISTRATION-UC-006
+- id: SG-HARN-REGISTRATION-012.5
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep the exit status of a normal run when an instance name clashes.
+  verification:
+    method: test
+    deciding: case:harness_instance_name_test::registration.clash_line
+    criteria: Given the exit status of a normal run. The check confirms a run with a clashing instance
+      name keeps its normal exit status.
+  relationships:
+    verified_by:
+    - case:harness_instance_name_test::registration.clash_line
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REGISTRATION-012.4
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print one line on the standard error stream naming both names of a clashing
+    pair.
+  verification:
+    method: test
+    deciding: case:harness_instance_name_test::registration.clash_line
+    criteria: Given one standard-error line naming both clashing names. The check confirms one line on
+      standard error names both names of a clashing pair.
+  relationships:
+    verified_by:
+    - case:harness_instance_name_test::registration.clash_line
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REGISTRATION-012.3
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall run every instance outside a clashing pair.
+  verification:
+    method: test
+    deciding: case:harness_instance_name_test::registration.clash_line
+    criteria: Given every instance outside a clashing pair. The check confirms every instance outside
+      a clashing pair runs. The check reports the observed output value for harness shall every instance.
+  relationships:
+    verified_by:
+    - case:harness_instance_name_test::registration.clash_line
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REGISTRATION-012.2
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall not run the later instance of a clashing pair.
+  verification:
+    method: test
+    deciding: case:harness_instance_name_test::registration.clash_keep
+    criteria: Given the later instance of a clashing pair. The check confirms the later instance of a
+      clashing pair does not run. The check reports the observed output value for harness shall later
+      instance.
+  relationships:
+    verified_by:
+    - case:harness_instance_name_test::registration.clash_keep
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REGISTRATION-012.1
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep the instance of the earlier registration of a clashing pair.
+  verification:
+    method: test
+    deciding: case:harness_instance_name_test::registration.clash_keep
+    criteria: Given the instance of the earlier registration of a. The check confirms the earlier registration
+      keeps the instance of a clashing pair. The check reports the observed output value for harness shall
+      instance earlier.
+  relationships:
+    verified_by:
+    - case:harness_instance_name_test::registration.clash_keep
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REGISTRATION-013
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall register one function with its captured arguments under the family name.
+  verification:
+    method: test
+    deciding: case:harness_capture_macro_test::registration.capture
+    criteria: Given one function. The check confirms one function registers with its captured arguments
+      under the family name. The check reports the observed output value for library shall register function.
+  relationships:
+    verified_by:
+    - case:harness_capture_macro_test::registration.capture
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REGISTRATION-UC-001
+    - SG-HARN-REGISTRATION-UC-002
+    - SG-HARN-REGISTRATION-UC-003
+    - SG-HARN-REGISTRATION-UC-004
+    - SG-HARN-REGISTRATION-UC-005
+    - SG-HARN-REGISTRATION-UC-006
+- id: SG-HARN-REGISTRATION-013.1
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall add the capture name as one name segment of a captured registration.
+  verification:
+    method: test
+    deciding: case:harness_capture_macro_test::registration.capture_name
+    criteria: Given the capture name. The check confirms a captured registration adds the capture name
+      as one name segment. The check reports the observed output value for library shall capture segment.
+  relationships:
+    verified_by:
+    - case:harness_capture_macro_test::registration.capture_name
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REGISTRATION-014
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall register a function template for one or more type arguments.
+  verification:
+    method: test
+    deciding: case:harness_template_test::registration.template
+    criteria: Given a function template. The check confirms one type argument registers one instance and
+      list mode prints sortOf<int> exactly once.
+  relationships:
+    verified_by:
+    - case:harness_template_test::registration.template
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REGISTRATION-UC-001
+    - SG-HARN-REGISTRATION-UC-002
+    - SG-HARN-REGISTRATION-UC-003
+    - SG-HARN-REGISTRATION-UC-004
+    - SG-HARN-REGISTRATION-UC-005
+    - SG-HARN-REGISTRATION-UC-006
+- id: SG-HARN-REGISTRATION-014.1
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall enter the type list in the instance name in the stringified form of the
+    cited revision.
+  verification:
+    method: test
+    deciding: case:harness_template_test::registration.template
+    criteria: Given the type list. The check confirms the instance name carries the type list stringified
+      as sortOf<int> with no extra spacing. The check reports the observed output value for library shall
+      enter instance.
+  relationships:
+    verified_by:
+    - case:harness_template_test::registration.template
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REGISTRATION-015
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall carry a fixture base class sg::Fixture with virtual setUp and tearDown
+    methods having empty defaults.
+  verification:
+    method: test
+    deciding: case:harness_fixture_test::registration.fixture_base
+    criteria: Given a fixture base class sg::Fixture. The check confirms sg::Fixture carries virtual setUp
+      and tearDown with empty defaults. The check reports the observed output value for library shall
+      carry fixture.
+  relationships:
+    verified_by:
+    - case:harness_fixture_test::registration.fixture_base
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REGISTRATION-UC-001
+    - SG-HARN-REGISTRATION-UC-002
+    - SG-HARN-REGISTRATION-UC-003
+    - SG-HARN-REGISTRATION-UC-004
+    - SG-HARN-REGISTRATION-UC-005
+    - SG-HARN-REGISTRATION-UC-006
+- id: SG-HARN-REGISTRATION-016
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall provide the F-2 fixture macros under the SG_ prefix, each expanding to
+    a namespace-scope BenchmarkHandle declaration.
+  verification:
+    method: test
+    deciding: case:harness_fixture_test::registration.fixture_macros
+    criteria: Given the F-2 fixture macros under the SG_ prefix. The check confirms the F-2 fixture macros
+      under SG_ expand to a namespace-scope BenchmarkHandle declaration.
+  relationships:
+    verified_by:
+    - case:harness_fixture_test::registration.fixture_macros
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REGISTRATION-UC-001
+    - SG-HARN-REGISTRATION-UC-002
+    - SG-HARN-REGISTRATION-UC-003
+    - SG-HARN-REGISTRATION-UC-004
+    - SG-HARN-REGISTRATION-UC-005
+    - SG-HARN-REGISTRATION-UC-006
+- id: SG-HARN-REGISTRATION-017
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall run fixture setUp and tearDown in the untimed region of every run, including
+    warm-up, calibration, and measured runs.
+  verification:
+    method: test
+    deciding: case:harness_fixture_test::registration.fixture_untimed
+    criteria: Given run fixture setUp tearDown untimed region run including. The check confirms fixture
+      setUp and tearDown run in the untimed region of warm-up, calibration, and measured runs. The check
+      reports the observed output value for harness shall fixture setUp.
+  relationships:
+    verified_by:
+    - case:harness_fixture_test::registration.fixture_untimed
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REGISTRATION-UC-001
+    - SG-HARN-REGISTRATION-UC-002
+    - SG-HARN-REGISTRATION-UC-003
+    - SG-HARN-REGISTRATION-UC-004
+    - SG-HARN-REGISTRATION-UC-005
+    - SG-HARN-REGISTRATION-UC-006
+- id: SG-HARN-REGISTRATION-018
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall run setup and teardown callbacks once per run, in the untimed region, with
+    the instance arguments in State.
+  verification:
+    method: test
+    deciding: case:harness_callback_test::registration.callbacks
+    criteria: Given run setup teardown callbacks once run untimed region. The check confirms setup and
+      teardown callbacks run once per run in the untimed region with the instance arguments in State.
+  relationships:
+    verified_by:
+    - case:harness_callback_test::registration.callbacks
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REGISTRATION-UC-001
+    - SG-HARN-REGISTRATION-UC-002
+    - SG-HARN-REGISTRATION-UC-003
+    - SG-HARN-REGISTRATION-UC-004
+    - SG-HARN-REGISTRATION-UC-005
+    - SG-HARN-REGISTRATION-UC-006
+- id: SG-HARN-REGISTRATION-020
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall register but never run an instance whose expanded name starts with DISABLED_,
+    hiding it from filter and list mode.
+  verification:
+    method: test
+    deciding: case:harness_disabled_test::registration.disabled
+    criteria: Given an instance whose expanded name starts. The check confirms an instance whose expanded
+      name starts with DISABLED_ registers but never runs and hides from filter and list mode. The check
+      reports the observed output value for harness shall register never.
+  relationships:
+    verified_by:
+    - case:harness_disabled_test::registration.disabled
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REGISTRATION-UC-001
+    - SG-HARN-REGISTRATION-UC-002
+    - SG-HARN-REGISTRATION-UC-003
+    - SG-HARN-REGISTRATION-UC-004
+    - SG-HARN-REGISTRATION-UC-005
+    - SG-HARN-REGISTRATION-UC-006
+- id: SG-HARN-REGISTRATION-021
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall give each instance a suite and case name, keeping suite and case unique
+    and readable on the result value.
+  verification:
+    method: test
+    deciding: case:harness_instance_name_test::registration.suite_case
+    criteria: Given each instance a suite. The check confirms each instance carries a unique readable
+      suite and case name on the result value.
+  relationships:
+    verified_by:
+    - case:harness_instance_name_test::registration.suite_case
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REGISTRATION-UC-001
+    - SG-HARN-REGISTRATION-UC-002
+    - SG-HARN-REGISTRATION-UC-003
+    - SG-HARN-REGISTRATION-UC-004
+    - SG-HARN-REGISTRATION-UC-005
+    - SG-HARN-REGISTRATION-UC-006
+- id: SG-HARN-REGISTRATION-025
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall source every time and counter value from the counters library, keeping
+    the time-source gate clean.
+  verification:
+    method: test
+    deciding: case:time_source_gate::registration.time_source
+    criteria: Given every time. The check confirms the time-source scan exits 0 and reports no time or
+      counter read outside the counters library.
+  relationships:
+    verified_by:
+    - case:time_source_gate::registration.time_source
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REGISTRATION-UC-001
+    - SG-HARN-REGISTRATION-UC-002
+    - SG-HARN-REGISTRATION-UC-003
+    - SG-HARN-REGISTRATION-UC-004
+    - SG-HARN-REGISTRATION-UC-005
+    - SG-HARN-REGISTRATION-UC-006
+- id: SG-HARN-REGISTRATION-009
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall keep the timed loop no longer than the hand-written count-down loop.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.gate.loop_shape
+    criteria: Given the timed loop and the loop-shape gate. confirms the gate completes and its live probe
+      line.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.gate.loop_shape
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REGISTRATION-009.2
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The run shall take no lock inside the timed loop.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.gate.loop_shape
+    criteria: Given the timed loop and the loop-shape gate. confirms the gate completes, so no out-of-line
+      call, which a lock would be, stands in the loop.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.gate.loop_shape
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REGISTRATION-009.4
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall keep the timed loop shape at the O2 optimization level.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.gate.loop_shape_o2
+    criteria: Given the loop-shape gate. confirms the gate completes and its no out-of-line call and count-down
+      reference lines.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.gate.loop_shape_o2
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REGISTRATION-019
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall run one thread in the registration component.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.registration.one_thread
+    criteria: Given the registry and context tests. confirms the registry.one_registration PASS line,
+      the ctx.identity PASS line, and one worker thread in the source.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.registration.one_thread
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REGISTRATION-009.3
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The run shall reach no contract check inside the timed loop.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.gate.loop_shape_contracts
+    criteria: Given the loop-shape gate. confirms the gate completes and its no out-of-line call line,
+      which a contract check would violate.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.gate.loop_shape_contracts
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REGISTRATION-009.1
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The run shall allocate nothing inside the timed loop.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.loop.no_allocation
+    criteria: Given the loop-shape gate. confirms the shipped completes and the live counter allocation
+      rejection line.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.loop.no_allocation
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REGISTRATION-021.6
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall carry the suite and case fields in the JSON report.
+  verification:
+    method: test
+    deciding: case:harness_json_report_test::json.round_trip_fields
+    criteria: Given a result carrying suite family and case case. confirms completes and the suite and
+      case fields round-tripping through the document.
+  relationships:
+    verified_by:
+    - case:harness_json_report_test::json.round_trip_fields
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REGISTRATION-021.2
+  tier: microarchitecture
+  area: harness
+  component: registration
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print suites in the order of their first registered instance.
+  verification:
+    method: test
+    deciding: case:harness_instance_name_test::registration.suite_order
+    criteria: Given three families registered as order/first, second, and order/second. confirms completes
+      and the suite list grouping in first-appearance order. The check reports the observed output value
+      for harness shall print suites.
+  relationships:
+    verified_by:
+    - case:harness_instance_name_test::registration.suite_order
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []

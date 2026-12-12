@@ -78,6 +78,7 @@
 
 #include "detail/graph.hpp"
 #include "detail/internal.hpp"
+#include "detail/rdct_case.hpp"
 
 namespace
 {
@@ -452,8 +453,40 @@ auto main(const int argc, char** argv) -> int
     }
     fail("the scenario name is not one of this file's list");
   }
-  for (const auto& scenario : scenarios()) {
-    scenario.body();
+  int rdctFailures = 0;
+  {
+    sg::test::RdctCase cGraphNodes(
+        "harness_graph_model_test", "graph.nodes", rdctFailures);
+    nodeNamesSlotAndDeps();
+  }
+  {
+    sg::test::RdctCase cGraphOutcomes(
+        "harness_graph_model_test", "graph.outcomes", rdctFailures);
+    fourOutcomeWords();
+  }
+  {
+    sg::test::RdctCase cGraphStartOrder(
+        "harness_graph_model_test", "graph.start_order", rdctFailures);
+    {
+      sg::test::RdctCase cGraphLowSlot(
+          "harness_graph_model_test", "graph.low_slot_first", rdctFailures);
+      topologicalOrderRespectsSlots();
+    }
+  }
+  {
+    sg::test::RdctCase cGraphSlotMap(
+        "harness_graph_model_test", "graph.slot_map", rdctFailures);
+    slotMapBijection();
+  }
+  {
+    sg::test::RdctCase cGraphSeam(
+        "harness_graph_model_test", "graph.seam", rdctFailures);
+    seamInstallsAndClears();
+  }
+  {
+    sg::test::RdctCase cGraphReadOnce(
+        "harness_graph_model_test", "graph.read_once", rdctFailures);
+    graphInputAnswersInstall();
   }
   std::printf("harness_graph_model_test: ok\n");
   return 0;

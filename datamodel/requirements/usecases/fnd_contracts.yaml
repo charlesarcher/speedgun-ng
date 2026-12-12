@@ -1,0 +1,456 @@
+metadata:
+  ownership: forge-core
+  domain: contracts
+  version: 1.0.0
+  last_updated: '2026-12-06'
+usecases:
+- id: SG-FND-CONTRACTS-UC-001
+  name: Express and enforce contracts on the public interface
+  scope: foundation.contracts
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 001-dbc-facility feature is available.
+  - The developer has the repository source.
+  trigger: As a speedgun-ng developer, when I write or review a public function, loop,
+    or class, I want to declare its preconditions, postconditions, and invariants
+    so that intent is explicit, misuse is caught at the earliest possible moment,
+    and the test surface is narrowed to what the contracts do not already rule out.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: As a speedgun-ng developer, when I write or review a public function,
+      loop, or class, I want to declare its preconditions, postconditions, and invariants
+      so that intent is explicit, misuse is caught at the earliest possible moment,
+      and the test surface is narrowed to what the contracts do not already rule out.
+  - step: 2
+    actor: developer
+    action: '**Rationale**: This is the constitution''s non-negotiable (Principle
+      II): every interface documents its contracts and every implementation enforces
+      them, from the first commit.'
+  - step: 3
+    actor: developer
+    action: Nothing else in the feature is useful without the contract primitives
+      working end to end.
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: Can be fully tested by writing a small fixture
+      interface with a documented precondition, postcondition, loop invariant, and
+      class invariant, building with contracts enabled, and observing (a) normal execution
+      when contracts hold and (b) a loud, well-identified termination when each contract
+      is violated.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a constraint that is evaluable at compile time for a given instantiation
+      (a type property or a template-parameter range or size relation), **when** the
+      code is compiled in any configuration, **then** the constraint is verified at
+      compile time with a clear diagnostic, and no runtime contract check exists for
+      it.'
+    failure:
+    - The Express and enforce contracts on the public interface operation fails with
+      an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-FND-CONTRACTS-001
+    - SG-FND-CONTRACTS-002
+    - SG-FND-CONTRACTS-003
+    - SG-FND-CONTRACTS-004
+    - SG-FND-CONTRACTS-005
+    - SG-FND-CONTRACTS-006
+    - SG-FND-CONTRACTS-007
+    - SG-FND-CONTRACTS-008
+    - SG-FND-CONTRACTS-009
+    - SG-FND-CONTRACTS-010
+    - SG-FND-CONTRACTS-011
+    - SG-FND-CONTRACTS-012
+    - SG-FND-CONTRACTS-013
+    - SG-FND-CONTRACTS-014
+    - SG-FND-CONTRACTS-015
+    - SG-FND-CONTRACTS-016
+    - SG-FND-CONTRACTS-017
+    - SG-FND-CONTRACTS-018
+    - SG-FND-CONTRACTS-019
+    - SG-FND-CONTRACTS-020
+    - SG-FND-CONTRACTS-021
+    - SG-FND-CONTRACTS-022
+    - SG-FND-CONTRACTS-023
+    - SG-FND-CONTRACTS-024
+    - SG-FND-CONTRACTS-025
+    - SG-FND-CONTRACTS-026
+    - SG-FND-CONTRACTS-027
+    - SG-FND-CONTRACTS-028
+    - SG-FND-CONTRACTS-029
+    - SG-FND-CONTRACTS-030
+    - SG-FND-CONTRACTS-031
+    - SG-FND-CONTRACTS-032
+    - SG-FND-CONTRACTS-033
+    - SG-FND-CONTRACTS-034
+    - SG-FND-CONTRACTS-035
+    - SG-FND-CONTRACTS-036
+    - SG-FND-CONTRACTS-037
+    - SG-FND-CONTRACTS-038
+    - SG-FND-CONTRACTS-039
+    - SG-FND-CONTRACTS-040
+- id: SG-FND-CONTRACTS-UC-002
+  name: Zero contract cost in release builds
+  scope: foundation.contracts
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 001-dbc-facility feature is available.
+  - The developer has the repository source.
+  trigger: As a maintainer and as a consumer of speedgun-ng, when the library is built
+    for release, I want the produced binary to contain no contract-check code at all,
+    so that benchmark measurements are never perturbed by the safety machinery and
+    the release binary stays lean.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: As a maintainer and as a consumer of speedgun-ng, when the library is
+      built for release, I want the produced binary to contain no contract-check code
+      at all, so that benchmark measurements are never perturbed by the safety machinery
+      and the release binary stays lean.
+  - step: 2
+    actor: developer
+    action: '**Rationale**: The constitution (Principle II) makes zero release cost
+      non-negotiable, and a benchmarking framework''s credibility rests on unmeasurable-noise-free
+      binaries.'
+  - step: 3
+    actor: developer
+    action: A DBC facility that silently ships checks into release would corrupt the
+      product's core purpose.
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: Can be fully tested by a measurable fixture: a
+      contract site that provably traps in a contract-enabled (checked) build must
+      run silently in a release build; additionally the release artifact is inspected
+      for the absence of contract-machinery code/symbols.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** any optimization level and any state of the standard assertion-control
+      macro, **when** the dedicated contract switch is set to ignore, **then** contract
+      code is excluded regardless: the contract switch is fully independent of optimization
+      and of the standard assertion macro, and vice versa.'
+    failure:
+    - The Zero contract cost in release builds operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-FND-CONTRACTS-001
+    - SG-FND-CONTRACTS-002
+    - SG-FND-CONTRACTS-003
+    - SG-FND-CONTRACTS-004
+    - SG-FND-CONTRACTS-005
+    - SG-FND-CONTRACTS-006
+    - SG-FND-CONTRACTS-007
+    - SG-FND-CONTRACTS-008
+    - SG-FND-CONTRACTS-009
+    - SG-FND-CONTRACTS-010
+    - SG-FND-CONTRACTS-011
+    - SG-FND-CONTRACTS-012
+    - SG-FND-CONTRACTS-013
+    - SG-FND-CONTRACTS-014
+    - SG-FND-CONTRACTS-015
+    - SG-FND-CONTRACTS-016
+    - SG-FND-CONTRACTS-017
+    - SG-FND-CONTRACTS-018
+    - SG-FND-CONTRACTS-019
+    - SG-FND-CONTRACTS-020
+    - SG-FND-CONTRACTS-021
+    - SG-FND-CONTRACTS-022
+    - SG-FND-CONTRACTS-023
+    - SG-FND-CONTRACTS-024
+    - SG-FND-CONTRACTS-025
+    - SG-FND-CONTRACTS-026
+    - SG-FND-CONTRACTS-027
+    - SG-FND-CONTRACTS-028
+    - SG-FND-CONTRACTS-029
+    - SG-FND-CONTRACTS-030
+    - SG-FND-CONTRACTS-031
+    - SG-FND-CONTRACTS-032
+    - SG-FND-CONTRACTS-033
+    - SG-FND-CONTRACTS-034
+    - SG-FND-CONTRACTS-035
+    - SG-FND-CONTRACTS-036
+    - SG-FND-CONTRACTS-037
+    - SG-FND-CONTRACTS-038
+    - SG-FND-CONTRACTS-039
+    - SG-FND-CONTRACTS-040
+- id: SG-FND-CONTRACTS-UC-003
+  name: Observe violations deterministically in tests
+  scope: foundation.contracts
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 001-dbc-facility feature is available.
+  - The developer has the repository source.
+  trigger: As a test author, I need to assert that a contract is enforced in the running
+    process.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: As a test author, I need to assert that a contract is enforced in the
+      running process.
+  - step: 2
+    actor: developer
+    action: Documentation alone leaves the fail side unproven.
+  - step: 3
+    actor: developer
+    action: 'I want to install a substitute violation observer and inspect the structured
+      violation record without killing the test process, so that every contract is
+      proven to fail loudly when it should fail: the fail side of 100% DBC coverage.'
+  - step: 4
+    actor: developer
+    action: '**Rationale**: A contract that is documented but never proven to fire
+      provides no protection and would silently hollow out the coverage gate.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** the default response, **when** a violation occurs, **then** the response
+      does not throw an exception and is not catchable by application code: termination
+      is the outcome.'
+    failure:
+    - The Observe violations deterministically in tests operation fails with an error
+      status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-FND-CONTRACTS-001
+    - SG-FND-CONTRACTS-002
+    - SG-FND-CONTRACTS-003
+    - SG-FND-CONTRACTS-004
+    - SG-FND-CONTRACTS-005
+    - SG-FND-CONTRACTS-006
+    - SG-FND-CONTRACTS-007
+    - SG-FND-CONTRACTS-008
+    - SG-FND-CONTRACTS-009
+    - SG-FND-CONTRACTS-010
+    - SG-FND-CONTRACTS-011
+    - SG-FND-CONTRACTS-012
+    - SG-FND-CONTRACTS-013
+    - SG-FND-CONTRACTS-014
+    - SG-FND-CONTRACTS-015
+    - SG-FND-CONTRACTS-016
+    - SG-FND-CONTRACTS-017
+    - SG-FND-CONTRACTS-018
+    - SG-FND-CONTRACTS-019
+    - SG-FND-CONTRACTS-020
+    - SG-FND-CONTRACTS-021
+    - SG-FND-CONTRACTS-022
+    - SG-FND-CONTRACTS-023
+    - SG-FND-CONTRACTS-024
+    - SG-FND-CONTRACTS-025
+    - SG-FND-CONTRACTS-026
+    - SG-FND-CONTRACTS-027
+    - SG-FND-CONTRACTS-028
+    - SG-FND-CONTRACTS-029
+    - SG-FND-CONTRACTS-030
+    - SG-FND-CONTRACTS-031
+    - SG-FND-CONTRACTS-032
+    - SG-FND-CONTRACTS-033
+    - SG-FND-CONTRACTS-034
+    - SG-FND-CONTRACTS-035
+    - SG-FND-CONTRACTS-036
+    - SG-FND-CONTRACTS-037
+    - SG-FND-CONTRACTS-038
+    - SG-FND-CONTRACTS-039
+    - SG-FND-CONTRACTS-040
+- id: SG-FND-CONTRACTS-UC-004
+  name: CI fails on undocumented or unenforced contracts
+  scope: foundation.contracts
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 001-dbc-facility feature is available.
+  - The developer has the repository source.
+  trigger: As a maintainer, when CI evaluates any change, I want the build to fail
+    if a public interface lacks documented contracts or lacks the runtime enforcement
+    that matches its documentation, so that 100% DBC coverage (documented AND enforced,
+    with no drift) is preserved from the feature forward and the coverage stays in
+    force.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: As a maintainer, when CI evaluates any change, I want the build to fail
+      if a public interface lacks documented contracts or lacks the runtime enforcement
+      that matches its documentation, so that 100% DBC coverage (documented AND enforced,
+      with no drift) is preserved from the feature forward and the coverage stays
+      in force.
+  - step: 2
+    actor: developer
+    action: '**Rationale**: Without the gate, Principle II''s hard coverage requirement
+      is unenforceable and the facility rots into "documents say one thing, code enforces
+      another".'
+  - step: 3
+    actor: developer
+    action: 'This is the Phase 0 gate: a real CI failure mechanism now, with a stricter
+      AST-level hard gate (feature 002) replacing its weakest half later.'
+  - step: 4
+    actor: developer
+    action: It depends on Stories 1 and 2 (a facility whose sites are mechanically
+      detectable).
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** any gate run, **when** it completes, **then** a per-interface matrix
+      (documented kinds vs enforced kinds) is produced as a CI artifact.'
+    failure:
+    - The CI fails on undocumented or unenforced contracts operation fails with an
+      error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-FND-CONTRACTS-001
+    - SG-FND-CONTRACTS-002
+    - SG-FND-CONTRACTS-003
+    - SG-FND-CONTRACTS-004
+    - SG-FND-CONTRACTS-005
+    - SG-FND-CONTRACTS-006
+    - SG-FND-CONTRACTS-007
+    - SG-FND-CONTRACTS-008
+    - SG-FND-CONTRACTS-009
+    - SG-FND-CONTRACTS-010
+    - SG-FND-CONTRACTS-011
+    - SG-FND-CONTRACTS-012
+    - SG-FND-CONTRACTS-013
+    - SG-FND-CONTRACTS-014
+    - SG-FND-CONTRACTS-015
+    - SG-FND-CONTRACTS-016
+    - SG-FND-CONTRACTS-017
+    - SG-FND-CONTRACTS-018
+    - SG-FND-CONTRACTS-019
+    - SG-FND-CONTRACTS-020
+    - SG-FND-CONTRACTS-021
+    - SG-FND-CONTRACTS-022
+    - SG-FND-CONTRACTS-023
+    - SG-FND-CONTRACTS-024
+    - SG-FND-CONTRACTS-025
+    - SG-FND-CONTRACTS-026
+    - SG-FND-CONTRACTS-027
+    - SG-FND-CONTRACTS-028
+    - SG-FND-CONTRACTS-029
+    - SG-FND-CONTRACTS-030
+    - SG-FND-CONTRACTS-031
+    - SG-FND-CONTRACTS-032
+    - SG-FND-CONTRACTS-033
+    - SG-FND-CONTRACTS-034
+    - SG-FND-CONTRACTS-035
+    - SG-FND-CONTRACTS-036
+    - SG-FND-CONTRACTS-037
+    - SG-FND-CONTRACTS-038
+    - SG-FND-CONTRACTS-039
+    - SG-FND-CONTRACTS-040
+- id: SG-FND-CONTRACTS-UC-005
+  name: Migrate mechanically when language contracts land
+  scope: foundation.contracts
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 001-dbc-facility feature is available.
+  - The developer has the repository source.
+  trigger: As a future maintainer, when native language contract support becomes available
+    on all supported compiler families, I want this facility's contract vocabulary
+    and build-mode semantics to map one-to-one onto the standard's constructs (precondition/postcondition/in-body
+    assertion; ignore/observe/enforce/quick_enforce; replaceable violation hook),
+    so that migration is a mechanical rename rather than a redesign, and loop and
+    type invariants (absent from the language) keep working unchanged.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: As a future maintainer, when native language contract support becomes
+      available on all supported compiler families, I want this facility's contract
+      vocabulary and build-mode semantics to map one-to-one onto the standard's constructs
+      (precondition/postcondition/in-body assertion; ignore/observe/enforce/quick_enforce;
+      replaceable violation hook), so that migration is a mechanical rename rather
+      than a redesign, and loop and type invariants (absent from the language) keep
+      working unchanged.
+  - step: 2
+    actor: developer
+    action: '**Rationale**: Real value only when the compiler support arrives, but
+      the cost of getting the naming and semantics right now is near zero, while retrofitting
+      them later would touch every contract site in the codebase.'
+  - step: 3
+    actor: developer
+    action: Lowest priority because it constrains design choices It constrains design
+      choices.
+  - step: 4
+    actor: developer
+    action: It delivers no current functionality.
+  extensions: []
+  postconditions:
+    success:
+    - The record states the requirement.
+    failure:
+    - The Migrate mechanically when language contracts land operation fails with an
+      error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-FND-CONTRACTS-001
+    - SG-FND-CONTRACTS-002
+    - SG-FND-CONTRACTS-003
+    - SG-FND-CONTRACTS-004
+    - SG-FND-CONTRACTS-005
+    - SG-FND-CONTRACTS-006
+    - SG-FND-CONTRACTS-007
+    - SG-FND-CONTRACTS-008
+    - SG-FND-CONTRACTS-009
+    - SG-FND-CONTRACTS-010
+    - SG-FND-CONTRACTS-011
+    - SG-FND-CONTRACTS-012
+    - SG-FND-CONTRACTS-013
+    - SG-FND-CONTRACTS-014
+    - SG-FND-CONTRACTS-015
+    - SG-FND-CONTRACTS-016
+    - SG-FND-CONTRACTS-017
+    - SG-FND-CONTRACTS-018
+    - SG-FND-CONTRACTS-019
+    - SG-FND-CONTRACTS-020
+    - SG-FND-CONTRACTS-021
+    - SG-FND-CONTRACTS-022
+    - SG-FND-CONTRACTS-023
+    - SG-FND-CONTRACTS-024
+    - SG-FND-CONTRACTS-025
+    - SG-FND-CONTRACTS-026
+    - SG-FND-CONTRACTS-027
+    - SG-FND-CONTRACTS-028
+    - SG-FND-CONTRACTS-029
+    - SG-FND-CONTRACTS-030
+    - SG-FND-CONTRACTS-031
+    - SG-FND-CONTRACTS-032
+    - SG-FND-CONTRACTS-033
+    - SG-FND-CONTRACTS-034
+    - SG-FND-CONTRACTS-035
+    - SG-FND-CONTRACTS-036
+    - SG-FND-CONTRACTS-037
+    - SG-FND-CONTRACTS-038
+    - SG-FND-CONTRACTS-039
+    - SG-FND-CONTRACTS-040

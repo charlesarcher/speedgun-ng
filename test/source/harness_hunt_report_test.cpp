@@ -74,12 +74,18 @@
 #include "detail/hunt_fixture.hpp"
 #include "detail/hunt_topdown.hpp"
 #include "detail/internal.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters.hpp"
 #include "speedgun-ng/counters_fake.hpp"
 #include "speedgun-ng/counters_system.hpp"
 #include "speedgun-ng/counters_topdown.hpp"
 #include "speedgun-ng/hunt.hpp"
+
+namespace
+{
+int rdctFailures = 0;
+}  // namespace
 
 // `detail/internal.hpp` declares the plan printer, where the test lane reads
 // it. The two printers that stand below it print the ranked table and the
@@ -485,24 +491,29 @@ template<typename Print>
 // stage, no normalization field on a plan that found its anchors.
 auto scenarioPlanLineShape() -> void
 {
-  const auto run = captureRun(withCase({"--hunt=" + selection({0, 1, 2})}));
-  check(planLine(run)
+  {
+    sg::test::RdctCase cReportPlanLineFields(
+        "harness_hunt_report_test", "report.plan_line_fields", rdctFailures);
+
+    const auto run = captureRun(withCase({"--hunt=" + selection({0, 1, 2})}));
+    check(planLine(run)
             == "hunt: plan events=3 passes=1 method=PASSES estimate="
                    "<host-calibrated>ns budget=none",
         "the plan line prints E-07 row one, one pass of four events per pass "
         "at the limit of 6, and no field the run did not settle (FR-012)");
 
-  // The other arm of the estimate field: the nanoseconds of a pass the hunt
-  // timed, so a hunt that ran nothing to time prints the word. The entry of a
-  // dry run is the route that answers it (T119); the byte shape of the line
-  // stands pinned here on the record the contract states.
-  const auto record = contractRecord(std::nullopt, {}, 0);
-  check(capturePrint([&record] { sg::detail::printHuntPlan(record); })
+    // The other arm of the estimate field: the nanoseconds of a pass the hunt
+    // timed, so a hunt that ran nothing to time prints the word. The entry of a
+    // dry run is the route that answers it (T119); the byte shape of the line
+    // stands pinned here on the record the contract states.
+    const auto record = contractRecord(std::nullopt, {}, 0);
+    check(capturePrint([&record] { sg::detail::printHuntPlan(record); })
             == "hunt: plan events=0 passes=14 method=PASSES "
                "estimate=not available budget=120s\n",
         "a record with no estimate prints the word the contract states for the "
         "field, beside the budget in the unit it was given (FR-012, E-07)");
-  std::printf("plan-line-shape: ok\n");
+    std::printf("plan-line-shape: ok\n");
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -617,23 +628,28 @@ auto scenarioPlanLineBudgetFits() -> void
 // answer (D-16).
 auto scenarioPlanLineMultiplex() -> void
 {
-  const auto run = captureRun(
-      withCase({"--hunt=" + selection({0, 1}), "--metric-method=multiplex"}));
-  check(planLine(run)
+  {
+    sg::test::RdctCase cReportPlanMuxWord(
+        "harness_hunt_report_test", "report.plan_mux_word", rdctFailures);
+
+    const auto run = captureRun(
+        withCase({"--hunt=" + selection({0, 1}), "--metric-method=multiplex"}));
+    check(planLine(run)
             == "hunt: plan events=2 passes=1 method=MULTIPLEX estimate="
                    "<host-calibrated>ns budget=none",
         "the plan line carries the method word the data model spells for a "
         "multiplexed hunt (D-19, E-07)");
-  const auto block = huntBlock(run);
-  const std::string expectedRows {
+    const auto block = huntBlock(run);
+    const std::string expectedRows {
       "hunt: rank 1 cpu/hunt001 instr=50.000 cv=0.00 correlation=n/a "
           "slope=n/a delta=n/a area=unmapped multiplexed\n"
       "hunt: rank 2 cpu/hunt000 instr=25.000 cv=0.00 correlation=n/a "
           "slope=n/a delta=n/a area=unmapped multiplexed\n"};
-  check(block.find(expectedRows) != std::string::npos,
-        "every row of the multiplexed hunt carries the word, in the rank order "
-        "of the rate column (D-19, PD-07)");
-  std::printf("plan-line-multiplex: ok\n");
+    check(block.find(expectedRows) != std::string::npos,
+          "every row of the multiplexed hunt carries the word, in the rank "
+          "order " "of the rate column (D-19, PD-07)");
+    std::printf("plan-line-multiplex: ok\n");
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -992,9 +1008,13 @@ auto scenarioPlanLineMuxPassesNoGroups() -> void
 
 auto scenarioHuntBlockOrder() -> void
 {
-  const auto run = captureRun(withCase(
-      {"--hunt=" + selection({0, 1, 2, kRefusedEvent}), "--hunt-top=2"}));
-  check(huntBlock(run)
+  {
+    sg::test::RdctCase cReportHuntBlockOrder(
+        "harness_hunt_report_test", "report.hunt_block_order", rdctFailures);
+
+    const auto run = captureRun(withCase(
+        {"--hunt=" + selection({0, 1, 2, kRefusedEvent}), "--hunt-top=2"}));
+    check(huntBlock(run)
             == "hunt: plan events=3 passes=1 method=PASSES estimate="
                    "<host-calibrated>ns budget=none\n"
                    "hunt: rank 1 cpu/hunt002 instr=75.000 cv=0.00 "
@@ -1009,42 +1029,44 @@ auto scenarioHuntBlockOrder() -> void
         "the hunt lines of one run print the shapes of E-07 in the order PD-15 "
         "fixes, the tail marked beyond-top and the summary counting the "
         "refusal in its denominator (FR-040, FR-041, SC-08)");
-  const auto row = firstRowIndex(run);
-  check(row != std::string::npos, "the run printed the row of its case");
-  check(lineIndex(run, "hunt: plan events=") < row,
-        "the plan line stands above the first row it bought (PD-15)");
-  check(row < lineIndex(run, "hunt: rank 1 "),
-        "the table that ranks stands behind the row it ranked (PD-15)");
-  check(lineIndex(run, "hunt: rank 1 ")
+    const auto row = firstRowIndex(run);
+    check(row != std::string::npos, "the run printed the row of its case");
+    check(lineIndex(run, "hunt: plan events=") < row,
+          "the plan line stands above the first row it bought (PD-15)");
+    check(row < lineIndex(run, "hunt: rank 1 "),
+          "the table that ranks stands behind the row it ranked (PD-15)");
+    check(lineIndex(run, "hunt: rank 1 ")
             < lineIndex(run, "hunt: plan summary events="),
         "the summary closes the hunt lines, below the list it summarizes "
         "(PD-15)");
 
-  // The one block of the companion, read beside the block it follows. The
-  // library states which arm this host answers, so both arms carry a claim and
-  // neither reads a host fact the scenario has to assume (FR-016, FR-017).
-  const auto answered = sg::counters::topdownTree(companionAsk());
-  const auto refusal = answered.has_value()
-      ? std::string {}
-      : std::string {answered.error().message()};
-  const auto header = std::string {"topdown: level="};
-  if (answered.has_value()) {
-    check(countOf(run, header) == 1,
+    // The one block of the companion, read beside the block it follows. The
+    // library states which arm this host answers, so both arms carry a claim
+    // and neither reads a host fact the scenario has to assume (FR-016,
+    // FR-017).
+    const auto answered = sg::counters::topdownTree(companionAsk());
+    const auto refusal = answered.has_value()
+        ? std::string {}
+        : std::string {answered.error().message()};
+    const auto header = std::string {"topdown: level="};
+    if (answered.has_value()) {
+      check(countOf(run, header) == 1,
           "one hunter run prints one level-1 block, so the standing call "
           "stands suppressed on that route (FR-016, D-9)");
-    check(lineIndex(run, header)
+      check(lineIndex(run, header)
               > lineIndex(run, "hunt: plan summary events="),
           "the block opens after the hunt block of its benchmark closes, "
           "which is after the summary line (FR-016, D-9)");
-  } else {
-    check(countOf(run, header) == 0,
+    } else {
+      check(countOf(run, header) == 0,
           "a host the selection refuses prints no block, because no tree "
           "stands to answer one (FR-017)");
-    check(countOf(run, refusal) == 1,
+      check(countOf(run, refusal) == 1,
           "the refusal of the companion prints the one line the run prints "
           "for its host, once for the process (FR-017)");
+    }
+    std::printf("hunt-block-order: ok\n");
   }
-  std::printf("hunt-block-order: ok\n");
 }
 
 // ---------------------------------------------------------------------------
@@ -1180,53 +1202,58 @@ auto scenarioRankRowMarks() -> void
 // the row tail print the one cell.
 auto scenarioAreaCellAfterDeltaAndBeforeTheFlag() -> void
 {
-  constexpr std::string_view kArea {
-      "topdown.backend_bound > topdown.intel.tma_l1_bound"};
-  auto table = sg::hunt::EntryHunt {};
-  table.entries = {
-      sg::hunt::RankedEvent {
-          .address = address(1),
-          .rate = 50.0,
-          .cv = 0.0,
-          .samples = 3,
-          .noisy = false,
-          .repeated = true,
-          .multiplexed = true,
-          .rank = 1,
-          .sensitivityCorrelation = std::nullopt,
-          .sensitivitySlope = std::nullopt,
-          .delta = std::nullopt,
-          .topdownArea = std::string {kArea},
-      },
-      sg::hunt::RankedEvent {
-          .address = address(2),
-          .rate = 30.0,
-          .cv = 24.8,
-          .samples = 3,
-          .noisy = true,
-          .repeated = true,
-          .multiplexed = false,
-          .rank = std::nullopt,
-          .sensitivityCorrelation = std::nullopt,
-          .sensitivitySlope = std::nullopt,
-          .delta = std::nullopt,
-          .topdownArea = std::string {kArea},
-      },
-  };
-  const std::string expectedRows {
+  {
+    sg::test::RdctCase cReportAreaCellPosition(
+        "harness_hunt_report_test", "report.area_cell_position", rdctFailures);
+
+    constexpr std::string_view kArea {
+        "topdown.backend_bound > topdown.intel.tma_l1_bound"};
+    auto table = sg::hunt::EntryHunt {};
+    table.entries = {
+        sg::hunt::RankedEvent {
+            .address = address(1),
+            .rate = 50.0,
+            .cv = 0.0,
+            .samples = 3,
+            .noisy = false,
+            .repeated = true,
+            .multiplexed = true,
+            .rank = 1,
+            .sensitivityCorrelation = std::nullopt,
+            .sensitivitySlope = std::nullopt,
+            .delta = std::nullopt,
+            .topdownArea = std::string {kArea},
+        },
+        sg::hunt::RankedEvent {
+            .address = address(2),
+            .rate = 30.0,
+            .cv = 24.8,
+            .samples = 3,
+            .noisy = true,
+            .repeated = true,
+            .multiplexed = false,
+            .rank = std::nullopt,
+            .sensitivityCorrelation = std::nullopt,
+            .sensitivitySlope = std::nullopt,
+            .delta = std::nullopt,
+            .topdownArea = std::string {kArea},
+        },
+    };
+    const std::string expectedRows {
       "hunt: rank 1 cpu/hunt001 instr=50.000 cv=0.00 correlation=n/a "
       "slope=n/a delta=n/a area=topdown.backend_bound > "
       "topdown.intel.tma_l1_bound multiplexed\n"
       "hunt: rank - cpu/hunt002 instr=30.000 cv=24.80 correlation=n/a "
       "slope=n/a delta=n/a area=topdown.backend_bound > "
       "topdown.intel.tma_l1_bound mark=noisy\n"};
-  check(capturePrint(
+    check(capturePrint(
             [&table]
             { sg::detail::printHuntRanking(table, sg::hunt::HuntNorm::INSTR); })
             == expectedRows,
         "the area cell stands between the delta cell and the flag, and the "
         "mark " "row prints the same cell before its mark (FR-013, D-13)");
-  std::printf("area-cell-after-delta-and-before-the-flag: ok\n");
+    std::printf("area-cell-after-delta-and-before-the-flag: ok\n");
+  }
 }
 
 // FR-014: a record whose area stands empty prints no cell and no separator, so
@@ -1235,75 +1262,79 @@ auto scenarioAreaCellAfterDeltaAndBeforeTheFlag() -> void
 // whole, because a stray space there moves a byte a document already quotes.
 auto scenarioNoAreaCellForAnEmptyMember() -> void
 {
-  auto table = sg::hunt::EntryHunt {};
-  table.entries = {
-      sg::hunt::RankedEvent {
-          .address = "cpu/hunt_branches",
-          .rate = 2000.0,
-          .cv = 0.0,
-          .samples = 3,
-          .noisy = false,
-          .repeated = true,
-          .multiplexed = false,
-          .rank = 1,
-          .sensitivityCorrelation = std::nullopt,
-          .sensitivitySlope = std::nullopt,
-          .delta = std::nullopt,
-      },
-      sg::hunt::RankedEvent {
-          .address = "cpu/hunt_loads",
-          .rate = 1000.0,
-          .cv = 0.0,
-          .samples = 3,
-          .noisy = false,
-          .repeated = true,
-          .multiplexed = false,
-          .rank = 2,
-          .sensitivityCorrelation = std::nullopt,
-          .sensitivitySlope = std::nullopt,
-          .delta = std::nullopt,
-      },
-      sg::hunt::RankedEvent {
-          .address = "cpu/hunt_rtls",
-          .rate = 0.0,
-          .cv = 0.0,
-          .samples = 1,
-          .noisy = false,
-          .repeated = false,
-          .multiplexed = false,
-          .rank = std::nullopt,
-          .sensitivityCorrelation = std::nullopt,
-          .sensitivitySlope = std::nullopt,
-          .delta = std::nullopt,
-      },
-      sg::hunt::RankedEvent {
-          .address = "cpu/hunt_stalls",
-          .rate = 3000.0,
-          .cv = 33.33,
-          .samples = 3,
-          .noisy = true,
-          .repeated = true,
-          .multiplexed = false,
-          .rank = std::nullopt,
-          .sensitivityCorrelation = std::nullopt,
-          .sensitivitySlope = std::nullopt,
-          .delta = std::nullopt,
-      },
-      sg::hunt::RankedEvent {
-          .address = "cpu/hunt_stores",
-          .rate = 0.0,
-          .cv = 0.0,
-          .samples = 3,
-          .noisy = false,
-          .repeated = true,
-          .multiplexed = false,
-          .rank = std::nullopt,
-          .sensitivityCorrelation = std::nullopt,
-          .sensitivitySlope = std::nullopt,
-          .delta = std::nullopt,
-      },
-  };
-  const std::string expectedRows {
+  {
+    sg::test::RdctCase cReportAreaCellPresence(
+        "harness_hunt_report_test", "report.area_cell_presence", rdctFailures);
+
+    auto table = sg::hunt::EntryHunt {};
+    table.entries = {
+        sg::hunt::RankedEvent {
+            .address = "cpu/hunt_branches",
+            .rate = 2000.0,
+            .cv = 0.0,
+            .samples = 3,
+            .noisy = false,
+            .repeated = true,
+            .multiplexed = false,
+            .rank = 1,
+            .sensitivityCorrelation = std::nullopt,
+            .sensitivitySlope = std::nullopt,
+            .delta = std::nullopt,
+        },
+        sg::hunt::RankedEvent {
+            .address = "cpu/hunt_loads",
+            .rate = 1000.0,
+            .cv = 0.0,
+            .samples = 3,
+            .noisy = false,
+            .repeated = true,
+            .multiplexed = false,
+            .rank = 2,
+            .sensitivityCorrelation = std::nullopt,
+            .sensitivitySlope = std::nullopt,
+            .delta = std::nullopt,
+        },
+        sg::hunt::RankedEvent {
+            .address = "cpu/hunt_rtls",
+            .rate = 0.0,
+            .cv = 0.0,
+            .samples = 1,
+            .noisy = false,
+            .repeated = false,
+            .multiplexed = false,
+            .rank = std::nullopt,
+            .sensitivityCorrelation = std::nullopt,
+            .sensitivitySlope = std::nullopt,
+            .delta = std::nullopt,
+        },
+        sg::hunt::RankedEvent {
+            .address = "cpu/hunt_stalls",
+            .rate = 3000.0,
+            .cv = 33.33,
+            .samples = 3,
+            .noisy = true,
+            .repeated = true,
+            .multiplexed = false,
+            .rank = std::nullopt,
+            .sensitivityCorrelation = std::nullopt,
+            .sensitivitySlope = std::nullopt,
+            .delta = std::nullopt,
+        },
+        sg::hunt::RankedEvent {
+            .address = "cpu/hunt_stores",
+            .rate = 0.0,
+            .cv = 0.0,
+            .samples = 3,
+            .noisy = false,
+            .repeated = true,
+            .multiplexed = false,
+            .rank = std::nullopt,
+            .sensitivityCorrelation = std::nullopt,
+            .sensitivitySlope = std::nullopt,
+            .delta = std::nullopt,
+        },
+    };
+    const std::string expectedRows {
       "hunt: rank 1 cpu/hunt_branches instr=2000.000 cv=0.00 "
       "correlation=n/a slope=n/a delta=n/a\n"
       "hunt: rank 2 cpu/hunt_loads instr=1000.000 cv=0.00 "
@@ -1314,13 +1345,14 @@ auto scenarioNoAreaCellForAnEmptyMember() -> void
       "correlation=n/a slope=n/a delta=n/a mark=noisy\n"
       "hunt: rank - cpu/hunt_stores instr=0.000 cv=0.00 "
       "correlation=n/a slope=n/a delta=n/a mark=beyond-top\n"};
-  check(capturePrint([&table] {
+    check(capturePrint([&table] {
           sg::detail::printHuntRanking(table, sg::hunt::HuntNorm::INSTR);
         })
             == expectedRows,
         "an empty area prints no cell and no separator, so the row keeps the "
         "bytes the recorded block pins (FR-014)");
-  std::printf("no-area-cell-for-an-empty-member: ok\n");
+    std::printf("no-area-cell-for-an-empty-member: ok\n");
+  }
 }
 
 // FR-005, FR-009: a hunt run stamps every ranked row it prints. The scripted
@@ -1595,46 +1627,52 @@ struct HuntedPair
 // the split D-9 states and FR-016 words (FR-016, FR-033, D-9).
 auto scenarioAHunterRunPrintsOneTopdownBlock() -> void
 {
-  const auto pair = huntedPair();
-  auto result = pair.result;
-  result.topdown = levelRecord(2, "arch/x86/entrydir");
-  const auto carrier = sg::detail::TopdownCompanion {
-      .record = levelRecord(1, "arch/x86/companiondir"),
-      .passCount = 3,
-  };
-  const auto printed = capturePrint(
-      [&]
-      { sg::detail::printResult(result, pair.run, std::nullopt, carrier); });
+  {
+    sg::test::RdctCase cReportOneTopdownBlock(
+        "harness_hunt_report_test", "report.one_topdown_block", rdctFailures);
 
-  check(countOf(printed, "topdown: level=") == 1,
+    const auto pair = huntedPair();
+    auto result = pair.result;
+    result.topdown = levelRecord(2, "arch/x86/entrydir");
+    const auto carrier = sg::detail::TopdownCompanion {
+        .record = levelRecord(1, "arch/x86/companiondir"),
+        .passCount = 3,
+    };
+    const auto printed = capturePrint(
+        [&]
+        { sg::detail::printResult(result, pair.run, std::nullopt, carrier); });
+
+    check(countOf(printed, "topdown: level=") == 1,
         "the hunter run prints one block, because the standing call of the "
         "entry record stands suppressed where the carrier prints (FR-016, D-9)");
-  check(lineHolding(printed, "topdown: level=")
+    check(lineHolding(printed, "topdown: level=")
             == "topdown: level=1 passes=3 table=arch/x86/companiondir",
         "the block that prints carries the companion record, under the pass "
         "count of the collection that measured it (FR-016, FR-033)");
-  check(lineIndex(printed, "topdown: level=")
+    check(lineIndex(printed, "topdown: level=")
             > lineIndex(printed, "hunt: plan summary events="),
         "the block opens after the hunt block of that benchmark closes "
         "(FR-016, D-9)");
-  // A collection that reached no strip leaves a record that states no support,
-  // and the block of such a carrier prints no line: the hunt block closes and
-  // the run reads the bytes it read before the companion stood (FR-017).
-  const auto silent = sg::detail::TopdownCompanion {
-      .record = sg::TopdownRecord {},
-      .passCount = 0,
-  };
-  const auto silentPrint = capturePrint(
-      [&] -> void
-      { sg::detail::printResult(result, pair.run, std::nullopt, silent); });
-  check(countOf(silentPrint, "topdown:") == 0,
-        "the carrier of a record that states no support prints no line at all, "
-        "the hunt rows included (FR-017, FR-016)");
-  check(
-      lineHolding(silentPrint, "hunt: plan summary events=")
-          == lineHolding(printed, "hunt: plan summary events="),
-      "the silent carrier moves no byte of the hunt block it follows (FR-015)");
-  std::printf("a-hunter-run-prints-one-topdown-block: ok\n");
+    // A collection that reached no strip leaves a record that states no
+    // support, and the block of such a carrier prints no line: the hunt block
+    // closes and the run reads the bytes it read before the companion stood
+    // (FR-017).
+    const auto silent = sg::detail::TopdownCompanion {
+        .record = sg::TopdownRecord {},
+        .passCount = 0,
+    };
+    const auto silentPrint = capturePrint(
+        [&] -> void
+        { sg::detail::printResult(result, pair.run, std::nullopt, silent); });
+    check(countOf(silentPrint, "topdown:") == 0,
+          "the carrier of a record that states no support prints no line at "
+          "all, " "the hunt rows included (FR-017, FR-016)");
+    check(lineHolding(silentPrint, "hunt: plan summary events=")
+              == lineHolding(printed, "hunt: plan summary events="),
+          "the silent carrier moves no byte of the hunt block it follows "
+          "(FR-015)");
+    std::printf("a-hunter-run-prints-one-topdown-block: ok\n");
+  }
 }
 
 // The print of the block reads the same predicate the assembly of the node
@@ -1670,45 +1708,50 @@ auto scenarioANodeOfNoCountableStatePrintsNoFigure() -> void
 // head.
 auto scenarioEntryRunFiguresStandEqual() -> void
 {
-  const auto pair = huntedPair();
-  auto result = pair.result;
-  auto row = result.rows.front();
-  row.metrics = {sg::MetricValue {.value = 12.5, .pass = 7}};
-  result.rows = {row};
-  result.metricLabels = {address(0)};
-  result.metricMethod = sg::MetricMethod::PASSES;
-  result.passCount = 12;
-  result.passSpread = 1.5;
-  const auto carrier = sg::detail::TopdownCompanion {
-      .record = levelRecord(1, "arch/x86/companiondir"),
-      .passCount = 4,
-  };
-  const auto withCarrier = capturePrint(
-      [&]
-      { sg::detail::printResult(result, pair.run, std::nullopt, carrier); });
+  {
+    sg::test::RdctCase cReportEntryFigures(
+        "harness_hunt_report_test", "report.entry_figures", rdctFailures);
 
-  check(lineHolding(withCarrier, "  passes  method=")
+    const auto pair = huntedPair();
+    auto result = pair.result;
+    auto row = result.rows.front();
+    row.metrics = {sg::MetricValue {.value = 12.5, .pass = 7}};
+    result.rows = {row};
+    result.metricLabels = {address(0)};
+    result.metricMethod = sg::MetricMethod::PASSES;
+    result.passCount = 12;
+    result.passSpread = 1.5;
+    const auto carrier = sg::detail::TopdownCompanion {
+        .record = levelRecord(1, "arch/x86/companiondir"),
+        .passCount = 4,
+    };
+    const auto withCarrier = capturePrint(
+        [&]
+        { sg::detail::printResult(result, pair.run, std::nullopt, carrier); });
+
+    check(lineHolding(withCarrier, "  passes  method=")
             == "bmHuntReport                 passes  method=passes  count=12"
                "  spread=1.5%",
         "the one disclosure line reads the pass figures of the entry record "
         "(FR-015, FR-035)");
-  check(countOf(withCarrier, "  passes  method=") == 1,
-        "the collection of the companion answers no disclosure line of its own "
-        "(FR-035)");
-  check(countOf(withCarrier, " pass=7") == 1,
-        "the pass cell of the row of the entry record stands (FR-015)");
-  check(lineHolding(withCarrier, "topdown: level=")
-            == "topdown: level=1 passes=4 table=arch/x86/companiondir",
-        "the header of the block states the passes of the collection that ran, "
-        "and no figure of the entry record (FR-033)");
+    check(countOf(withCarrier, "  passes  method=") == 1,
+          "the collection of the companion answers no disclosure line of its "
+          "own " "(FR-035)");
+    check(countOf(withCarrier, " pass=7") == 1,
+          "the pass cell of the row of the entry record stands (FR-015)");
+    check(lineHolding(withCarrier, "topdown: level=")
+              == "topdown: level=1 passes=4 table=arch/x86/companiondir",
+          "the header of the block states the passes of the collection that "
+          "ran, " "and no figure of the entry record (FR-033)");
 
-  const auto withoutCarrier =
-      capturePrint([&] { sg::detail::printResult(result, pair.run); });
-  check(withoutTopdownLines(withCarrier) == withoutTopdownLines(withoutCarrier),
+    const auto withoutCarrier =
+        capturePrint([&] { sg::detail::printResult(result, pair.run); });
+    check(withoutTopdownLines(withCarrier) == withoutTopdownLines(withoutCarrier),
         "every byte the entry record owns stands equal between the print that "
         "carries the companion and the print that carries none, which is the "
         "base and the head of one record (FR-015)");
-  std::printf("entry-run-figures-stand-equal-between-base-and-head: ok\n");
+    std::printf("entry-run-figures-stand-equal-between-base-and-head: ok\n");
+  }
 }
 
 // The assertion of `topdownDeepestNode` reads its answer over the whole list
@@ -1752,6 +1795,8 @@ auto scenarioDeepestNodeAssertAnswersEachArm() -> void
 [[nodiscard]] auto scenarios() -> const std::vector<Scenario>&
 {
   static const std::vector<Scenario> kList {
+      Scenario {"no-area-cell-for-an-empty-member",
+                &scenarioNoAreaCellForAnEmptyMember},
       Scenario {"plan-line-shape", &scenarioPlanLineShape},
       Scenario {"plan-line-two-stage", &scenarioPlanLineTwoStage},
       Scenario {"plan-line-budget-fits", &scenarioPlanLineBudgetFits},
@@ -1774,8 +1819,6 @@ auto scenarioDeepestNodeAssertAnswersEachArm() -> void
       Scenario {"rank-row-marks", &scenarioRankRowMarks},
       Scenario {"area-cell-after-delta-and-before-the-flag",
                 &scenarioAreaCellAfterDeltaAndBeforeTheFlag},
-      Scenario {"no-area-cell-for-an-empty-member",
-                &scenarioNoAreaCellForAnEmptyMember},
       Scenario {"every-ranked-row-of-a-hunt-run-carries-an-area-cell",
                 &scenarioEveryRankedRowOfAHuntRunCarriesAnAreaCell},
       Scenario {"skipped-list-line", &scenarioSkippedListLine},
@@ -1812,6 +1855,7 @@ auto runInOwnProcess(const char* self, const std::string_view name) -> void
 
 auto main(const int argc, char** argv) -> int
 {
+  sg::test::RdctFallback rdctFallback;
   const auto& list = scenarios();
   // One name selects one scenario through `argv[1]`, so a name that stands
   // twice would hide the scenario it repeats.

@@ -326,12 +326,9 @@ auto describeMetric(std::string_view name) -> void
 `--metric` puts the same metric in a report column, one column per name, in the order the names are given; attaching a composed expression and folding a named metric against a window are at [hardware counter metrics](docs/pages/harness.md#hardware-counter-metrics).
 ### Multi-pass collection
 A metric set wider than the host's published `programmableCounters` limit needs more than one measurement window, and `metricMethod` names how the run collects it: `auto` lets the harness choose, `passes` forces one replay per group of columns, `multiplex` keeps the single kernel-rotated plan.
+<!-- sg-requires: example/docs/metric_passes.cpp#metric-passes-includes -->
 <!-- sg-example: example/docs/metric_passes.cpp#metric-passes -->
 ```cpp
-#include <ranges>
-
-#include "speedgun-ng/counters.hpp"
-
 auto attachOverLimit(sg::BenchmarkHandle& handle) -> void
 {
   using Leaf = sg::counters::Dim<0, 1>;
@@ -340,13 +337,16 @@ auto attachOverLimit(sg::BenchmarkHandle& handle) -> void
     return;
   }
   const auto limit = cpu->programmableCounters().value_or(0);
-  for (const auto& entry : cpu->counters() | std::views::take(limit + 1)) {
+  for (const auto& entry : cpu->counters() | std::views::filter(isCountable)
+           | std::views::take(limit + 1))
+  {
     if (const auto leaf = cpu->counter<Leaf>(entry.name); leaf.has_value()) {
       handle.addMetric(sg::counters::Expression<Leaf> {*leaf}, entry.name);
     }
   }
 }
 ```
+The example filters counters whose catalog availability is countable before it takes the limit, so it attaches the requested number of counters.
 Each pass times its own columns, every metric field carries a `pass=<index>` tag, and a `passes` line discloses the settled `method=`, the pass `count=` and the `spread=`; the split rule, the merge rule, the spread formula and the fallback for a host that publishes no limit are at [multi-pass collection](docs/pages/harness.md#multi-pass-collection).
 ### Top-down analysis
 One call reads the level-1 split of the running CPU's own table.
@@ -1001,4 +1001,4 @@ The run writes its document at `--json=path`, loads it back with `loadReport`, a
 
 - Top-down tables for AMD level 2, parts with `PERF_METRICS`, Intel hybrid parts and Arm parts
 
-The build page covers the platform matrix, the vendored dependencies, and the quality gates: [Building speedgun-ng](docs/pages/building.md). The name marks this library as a rethink of Speedgun, a tool its author built at Akuna: it shares no code with that project, and everything here came from the author and a local AI army.
+The build page covers the platform matrix, the vendored dependencies, and the quality gates: [Building speedgun-ng](docs/pages/building.md). The name marks this library as a rethink of Speedgun, a tool its author built at Akuna: it shares no code with that project, and everything here came from the author and a local AI army. The requirement registry lives under `datamodel/`; see [RDCT registry](docs/pages/rdct.md).

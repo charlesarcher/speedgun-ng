@@ -1,0 +1,26 @@
+@startuml
+!include ../../puml_lib/styles/style.puml
+' Source: source/harness/runner.cpp
+title harness block
+class Runner ' Code: include/speedgun-ng/benchmark.hpp
+class BenchmarkHandle ' Code: include/speedgun-ng/benchmark.hpp
+class State ' Code: include/speedgun-ng/benchmark.hpp
+class ThreadRun ' Code: include/speedgun-ng/benchmark.hpp
+class ExecutionContext ' Code: include/speedgun-ng/execution_context.hpp
+class ReportData ' Code: include/speedgun-ng/benchmark.hpp
+class CompareResult ' Code: include/speedgun-ng/benchmark.hpp
+class GraphRecord ' Code: include/speedgun-ng/benchmark.hpp
+class Fixture ' Code: include/speedgun-ng/benchmark.hpp
+component Registry ' Code: source/harness/registry.cpp
+component JsonReport ' Code: source/harness/json_report.cpp
+Registry --> BenchmarkHandle : build entries
+BenchmarkHandle --> Runner : hand over the entry
+Runner --> State : run one instance
+State --> ThreadRun : dispatch contexts
+ThreadRun --> ExecutionContext : place and join work
+Runner --> ReportData : collect rows
+ReportData --> JsonReport : write the document
+ReportData --> CompareResult : compare two runs
+ReportData --> GraphRecord : form the execution graph
+BenchmarkHandle --> Fixture : create the fixture
+@enduml

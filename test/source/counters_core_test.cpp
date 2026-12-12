@@ -14,9 +14,17 @@
 #include <cstdlib>
 #include <memory>
 #include <string>
+#include <type_traits>
 #include <utility>
 
 #include "speedgun-ng/counters.hpp"
+
+namespace
+{
+int rdctFailures = 0;
+}  // namespace
+
+#include "detail/rdct_case.hpp"
 
 namespace
 {
@@ -41,12 +49,38 @@ auto sameDouble(const double lhs, const double rhs) -> bool
   return std::bit_cast<std::uint64_t>(lhs) == std::bit_cast<std::uint64_t>(rhs);
 }
 
+// A compile-time probe for a runtime dimension member, so a type that has
+// none answers false without an ill-formed expression outside a template.
+template<class T, class = void>
+struct HasTimeExponent : std::false_type
+{
+};
+
+template<class T>
+struct HasTimeExponent<T, std::void_t<decltype(std::declval<T>().timeExponent)>>
+    : std::true_type
+{
+};
+
+template<class T, class = void>
+struct HasEventsExponent : std::false_type
+{
+};
+
+template<class T>
+struct HasEventsExponent<
+    T,
+    std::void_t<decltype(std::declval<T>().eventsExponent)>> : std::true_type
+{
+};
+
 using sg::counters::Availability;
 using sg::counters::CatalogEntry;
 using sg::counters::compile;
 using sg::counters::Dim;
 using sg::counters::dimensionOf;
 using sg::counters::DimQuotient;
+using sg::counters::Expression;
 using sg::counters::FakeProvider;
 using sg::counters::kDimSame;
 using sg::counters::ReadMode;
@@ -56,16 +90,93 @@ using sg::counters::unitFromToken;
 using sg::counters::unitName;
 
 using Events = Dim<0, 1>;
+using TimeDim = Dim<1, 0>;
 
 // Compile-time dimension algebra (T005, FR-015).
-static_assert(kDimSame<Dim<0, 1>, Dim<0, 1>>, "identical tags are the same");
-static_assert(!kDimSame<Dim<0, 1>, Dim<1, 0>>, "events^1 differs from time^1");
-static_assert(kDimSame<DimQuotient<Dim<0, 1>, Dim<0, 1>>, Dim<0, 0>>,
-              "instructions / cycles is dim<0,0>");
-static_assert(kDimSame<DimQuotient<Dim<0, 1>, Dim<1, 0>>, Dim<-1, 1>>,
-              "bytes / monotonic is dim<-1,1>");
-static_assert(kDimSame<DimQuotient<Dim<1, 0>, Dim<1, 0>>, Dim<0, 0>>,
-              "monotonic / monotonic is dim<0,0>");
+auto testDimensionTraits() -> void
+{
+  sg::test::RdctCase cCoreDimensionQuotient(
+      "counters_core_test", "core.dimension_quotient", rdctFailures);
+  static_assert(kDimSame<Dim<0, 1>, Dim<0, 1>>, "identical tags are the same");
+  static_assert(!kDimSame<Dim<0, 1>, Dim<1, 0>>,
+                "events^1 differs from time^1");
+  static_assert(kDimSame<DimQuotient<Dim<0, 1>, Dim<0, 1>>, Dim<0, 0>>,
+                "instructions / cycles is dim<0,0>");
+  static_assert(kDimSame<DimQuotient<Dim<0, 1>, Dim<1, 0>>, Dim<-1, 1>>,
+                "bytes / monotonic is dim<-1,1>");
+  static_assert(kDimSame<DimQuotient<Dim<1, 0>, Dim<1, 0>>, Dim<0, 0>>,
+                "monotonic / monotonic is dim<0,0>");
+}
+
+// FR-014: the resolved counter and its expression carry the dimension tag
+// in their types, and the recorded columns hold plain counts.
+auto testDeltaTagAlgebra() -> void
+{
+  sg::test::RdctCase cCoreDeltasCarryTags(
+      "counters_core_test", "core.deltas_carry_tags", rdctFailures);
+  static_assert(
+      kDimSame<typename sg::counters::Counter<Events>::DimensionTag, Events>,
+      "a resolved counter carries the tag of the delta it names (FR-014)");
+  static_assert(
+      kDimSame<typename sg::counters::Expression<Events>::DimensionTag, Events>,
+      "an expression carries the tag its operands carry (FR-014)");
+  using Columns = std::remove_cv_t<std::remove_pointer_t<
+      decltype(std::declval<const sg::counters::RecorderApi&>().columns)>>;
+  static_assert(std::is_same_v<Columns, std::uint64_t>,
+                "the recorded columns hold plain counts and carry no tag "
+                "(FR-014, FR-016)");
+}
+
+// FR-015.3: scaling an expression keeps the operand's dimension tag.
+auto testScalarKeepsTag() -> void
+{
+  sg::test::RdctCase cCoreScalarKeepsTag(
+      "counters_core_test", "core.scalar_keeps_tag", rdctFailures);
+  using Scaled = decltype(2.0 * std::declval<const Expression<Events>&>());
+  static_assert(kDimSame<typename Scaled::DimensionTag, Events>,
+                "a scalar multiple carries the operand's own tag (FR-015)");
+  using Quotient = decltype(std::declval<const Expression<TimeDim>&>()
+                            / std::declval<const Expression<Events>&>());
+  static_assert(
+      kDimSame<typename Quotient::DimensionTag, Dim<1, -1>>,
+      "division still subtracts the exponents it always did " "(FR-015)");
+}
+
+// FR-016: no read-path type stores a dimension tag.
+auto testReadPathErasesTags() -> void
+{
+  sg::test::RdctCase cCoreReadPathNoTags(
+      "counters_core_test", "core.read_path_no_tags", rdctFailures);
+  static_assert(
+      std::is_same_v<
+          decltype(std::declval<const sg::counters::RecorderApi&>().columns),
+          const std::uint64_t*>,
+      "a recorder view carries one plain column pointer (FR-016)");
+  static_assert(!HasTimeExponent<sg::counters::RecorderApi>::value,
+                "the recorder view carries no tag field (FR-016)");
+  static_assert(!HasTimeExponent<sg::counters::MetricResult>::value,
+                "the fold result carries no tag field (FR-016)");
+  static_assert(!HasEventsExponent<sg::counters::PointsView>::value,
+                "the raw view carries no tag field (FR-016)");
+}
+
+// FR-012 D-10: the availability enumeration names a gap beside a scope
+// refusal, and the fixed-size target mask stays a 32-bit value.
+auto testGapAndTargetMask() -> void
+{
+  sg::test::RdctCase cCoreGapAndTargetMask(
+      "counters_core_test", "core.gap_and_target_mask", rdctFailures);
+  static_assert(
+      static_cast<int>(sg::counters::Availability::SCOPE_REFUSED) == 4,
+      "the scope-refused value keeps the place it held (FR-012)");
+  static_assert(static_cast<int>(sg::counters::Availability::GAP) == 5,
+                "the gap value stands beside the scope refusal (FR-012)");
+  static_assert(std::is_same_v<sg::counters::TargetMask, std::uint32_t>,
+                "the target mask is a fixed-size 32-bit value (FR-012)");
+  static_assert(
+      sg::counters::kTargetThreadBit == 1U && sg::counters::kTargetCpuBit == 2U,
+      "the thread and cpu target bits keep their places (FR-012)");
+}
 
 auto testUnitSwitch() -> void
 {
@@ -74,7 +185,11 @@ auto testUnitSwitch() -> void
 
   const auto dims = dimensionOf(*unitFromToken("nanoseconds"));
   check(dims.has_value(), "nanoseconds resolves");
-  check(dims->time == 1 && dims->events == 0, "nanoseconds is time^1");
+  {
+    sg::test::RdctCase cCoreUnitDimension(
+        "counters_core_test", "core.unit_dimension", rdctFailures);
+    check(dims->time == 1 && dims->events == 0, "nanoseconds is time^1");
+  }
 
   const auto bytes = dimensionOf(*unitFromToken("bytes"));
   check(bytes.has_value() && bytes->time == 0 && bytes->events == 1,
@@ -98,10 +213,18 @@ auto testUnknownUnitNamesTheUnit() -> void
 {
   const auto bad = unitFromToken("furlongs");
   check(!bad.has_value(), "unrecognized unit is rejected");
-  check(bad.error().message.find("furlongs") != std::string::npos,
-        "error message names the rejected unit");
-  check(bad.error().suggestions.empty(),
-        "unit errors carry no catalog suggestions");
+  {
+    sg::test::RdctCase cCoreUnknownUnitNamed(
+        "counters_core_test", "core.unknown_unit_named", rdctFailures);
+    check(bad.error().message.find("furlongs") != std::string::npos,
+          "error message names the rejected unit");
+  }
+  {
+    sg::test::RdctCase cCoreUnknownUnitNoSubstitute(
+        "counters_core_test", "core.unknown_unit_no_substitute", rdctFailures);
+    check(bad.error().suggestions.empty(),
+          "unit errors carry no catalog suggestions");
+  }
 }
 
 auto testUnitNamesRoundTrip() -> void
@@ -147,11 +270,19 @@ auto testMetricResultFields() -> void
   // 6300 retired over 200 cycles, the two scripted steps committed
   // beside the fixture above.
   const auto metric = window.metric(perCycle);
-  check(sameDouble(metric.value, 31.5),
-        "the fold value is the hand-computed quotient 6300 / 200 (FR-030)");
-  check(sameDouble(metric.runningRatio, 1.0) && !metric.scaled,
-        "a window with no multiplexed source discloses ratio 1.0 and "
-        "unscaled ticks (FR-019)");
+  {
+    sg::test::RdctCase cCoreFoldFromDeltas(
+        "counters_core_test", "core.fold_from_deltas", rdctFailures);
+    check(sameDouble(metric.value, 31.5),
+          "the fold value is the hand-computed quotient 6300 / 200 (FR-030)");
+  }
+  {
+    sg::test::RdctCase cCoreResultDisclosureFields(
+        "counters_core_test", "core.result_disclosure_fields", rdctFailures);
+    check(sameDouble(metric.runningRatio, 1.0) && !metric.scaled,
+    "a window with no multiplexed source discloses ratio 1.0 and "
+    "unscaled ticks (FR-019)");
+  }
 }
 
 // The recoverable error the resolution path builds: it names the object
@@ -166,10 +297,14 @@ auto testErrorShape() -> void
   check(reported.message.find("core-0") != std::string::npos
             && reported.message.find("cycle") != std::string::npos,
         "the error names the object and the rejected name (FR-008)");
-  check(reported.suggestions.size() == 1
-            && reported.suggestions[0] == "cycles",
-        "the ranked list offers the one name within the edit distance "
-        "(FR-008)");
+  {
+    sg::test::RdctCase cCoreNearMissSuggestion(
+        "counters_core_test", "core.near_miss_suggestion", rdctFailures);
+    check(reported.suggestions.size() == 1
+    && reported.suggestions[0] == "cycles",
+    "the ranked list offers the one name within the edit distance "
+    "(FR-008)");
+  }
   const auto byWord = core.counter<Events>("elapsed");
   check(!byWord.has_value() && byWord.error().suggestions.size() == 1
             && byWord.error().suggestions[0] == "cycles",
@@ -189,15 +324,19 @@ auto testCatalogEntryShape() -> void
                                           [](const CatalogEntry& entry)
                                           { return entry.name == "retired"; });
   check(found != entries.end(), "the registered counter is in the catalog");
-  check(found->description == "instructions retired"
-            && found->unit == Unit::OPS
-            && found->avail == Availability::COUNTABLE
-            && found->mode == ReadMode::SYSCALL,
-        "the entry carries the declared description, unit, state, and read "
-        "mode (FR-005, FR-006)");
+  {
+    sg::test::RdctCase cCoreCatalogFields(
+        "counters_core_test", "core.catalog_fields", rdctFailures);
+    check(found->description == "instructions retired"
+    && found->unit == Unit::OPS
+    && found->avail == Availability::COUNTABLE
+    && found->mode == ReadMode::SYSCALL,
+    "the entry carries the declared description, unit, state, and read "
+    "mode (FR-005, FR-006)");
+  }
   check(found->frequencyHz == 0 && !found->scaled,
-        "a counter declaring neither calibration nor a scaled tick source "
-        "discloses frequency 0 and unscaled (FR-019)");
+    "a counter declaring neither calibration nor a scaled tick source "
+    "discloses frequency 0 and unscaled (FR-019)");
 }
 
 // The defensive close of the closed unit enumeration, which the header
@@ -210,8 +349,12 @@ auto testClosedEnumerationDefensiveClose() -> void
 {
   const auto outside = static_cast<Unit>(99);
   const auto mapped = dimensionOf(outside);
-  check(!mapped.has_value(),
-        "a unit value outside the enumeration maps to " "nothing");
+  {
+    sg::test::RdctCase cCoreOutsideUnitUnmapped(
+        "counters_core_test", "core.outside_unit_unmapped", rdctFailures);
+    check(!mapped.has_value(),
+          "a unit value outside the enumeration maps to " "nothing");
+  }
   check(mapped.error().message == "unit value outside the closed enumeration",
         "the defensive close names the closed enumeration");
   check(mapped.error().suggestions.empty(),
@@ -224,7 +367,13 @@ auto testClosedEnumerationDefensiveClose() -> void
 
 auto main() -> int
 {
+  sg::test::RdctFallback rdctFallback;
   registerShapeFixture();
+  testDimensionTraits();
+  testDeltaTagAlgebra();
+  testScalarKeepsTag();
+  testReadPathErasesTags();
+  testGapAndTargetMask();
   testUnitSwitch();
   testUnknownUnitNamesTheUnit();
   testUnitNamesRoundTrip();

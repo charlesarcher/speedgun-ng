@@ -22,10 +22,16 @@
 
 #include "speedgun-ng/counters.hpp"
 
+namespace
+{
+int rdctFailures = 0;
+}  // namespace
+
 #include "../source/counters/detail/pmu.hpp"
 #include "../source/counters/linux_pmu/embedded_tables.hpp"
 #include "../source/counters/linux_pmu/metric_tables.hpp"
 #include "detail/metric_fixture.hpp"
+#include "detail/rdct_case.hpp"
 
 namespace
 {
@@ -198,10 +204,14 @@ auto valueScenario() -> void
 
   const auto cpi = resolved("cpi");
   const Expression<Dim<0, 0>> hand = cycles / instructions;
-  checkSame(foldValue(coreOf(cpi)),
-            foldValue(hand),
-            "cpi folds to the value the same hand-composed quotient folds to "
-            "(FR-015)");
+  {
+    sg::test::RdctCase cMetricsLookupByName(
+        "counters_metric_lookup_test", "metrics.lookup_by_name", rdctFailures);
+    checkSame(foldValue(coreOf(cpi)),
+              foldValue(hand),
+              "cpi folds to the value the same hand-composed quotient folds "
+              "to (FR-015)");
+  }
   checkSame(foldValue(coreOf(cpi)),
             sg::test::kCyclesDelta / sg::test::kInstructionsDelta,
             "cpi is the scripted delta ratio (FR-015)");
@@ -211,11 +221,20 @@ auto valueScenario() -> void
         "the listing prints the row under its first leaf's object (FR-020)");
 
   const auto mpi = resolved("l2_mpi");
-  check(sameDouble(foldValue(coreOf(mpi)),
+  {
+    sg::test::RdctCase cMetricsScaleFactor(
+        "counters_metric_lookup_test", "metrics.scale_factor", rdctFailures);
+    check(
+        sameDouble(foldValue(coreOf(mpi)),
                    sg::test::kL2Delta * 1000.0 / sg::test::kInstructionsDelta),
         "the table's scale factor enters the folded value once (FR-018)");
-  check(mpi.unit == "1e3per_1k_instr",
-        "the scale-and-unit text stays the table's own (FR-018, FR-021)");
+  }
+  {
+    sg::test::RdctCase cMetricsScaleUnitText(
+        "counters_metric_lookup_test", "metrics.scale_unit_text", rdctFailures);
+    check(mpi.unit == "1e3per_1k_instr",
+          "the scale-and-unit text stays the table's own (FR-018, FR-021)");
+  }
 
   const auto percent = resolved("percent");
   check(sameDouble(foldValue(coreOf(percent)),
@@ -289,11 +308,16 @@ auto valueScenario() -> void
   check(sameDouble(foldValue(eventsOf(devCpu)), sg::test::kCyclesDelta),
         "the cpu token reaches the same counted leaves (FR-003)");
   const auto heTrue = resolved("he_mul_true");
-  check(sameDouble(foldValue(eventsOf(heTrue)), sg::test::kCyclesDelta),
-        "a settled helper outside a test walks as one (FR-004)");
   const auto heFalse = resolved("he_mul_false");
-  check(sameDouble(foldValue(eventsOf(heFalse)), 0.0),
-        "a helper the host answers no walks as zero (FR-004, FR-011)");
+  {
+    sg::test::RdctCase cMetricsHasEventSettled("counters_metric_lookup_test",
+                                               "metrics.has_event_settled",
+                                               rdctFailures);
+    check(sameDouble(foldValue(eventsOf(heTrue)), sg::test::kCyclesDelta),
+          "a settled helper outside a test walks as one (FR-004)");
+    check(sameDouble(foldValue(eventsOf(heFalse)), 0.0),
+          "a helper the host answers no walks as zero (FR-004, FR-011)");
+  }
   const auto guardRight = resolved("guard_right_dim");
   check(sameDouble(foldValue(eventsOf(guardRight)), sg::test::kCyclesDelta),
         "a guard's literal may sit on the helper's right (FR-004)");
@@ -333,9 +357,14 @@ auto nestedScenario() -> void
   const Expression<Dim<0, 0>> hand =
       instructions / (2.0 * Expression<Events> {cycles});
   const auto ipc = resolved("tma_info_thread_ipc");
-  check(sameDouble(foldValue(coreOf(ipc)), foldValue(hand)),
-        "the outer metric inlines the inner one, so the value is the "
-        "hand-composed expansion (FR-008)");
+  {
+    sg::test::RdctCase cMetricsReferenceExpands("counters_metric_lookup_test",
+                                                "metrics.reference_expands",
+                                                rdctFailures);
+    check(sameDouble(foldValue(coreOf(ipc)), foldValue(hand)),
+          "the outer metric inlines the inner one, so the value is the "
+          "hand-composed expansion (FR-008)");
+  }
 }
 
 // T029, T030: the table's own name rules.
@@ -343,30 +372,47 @@ auto tableScenario() -> void
 {
   const auto& rows = allRows();
   const auto& loopA = refused("loop_a");
-  check(loopA.refusal == MetricRefusal::CYCLE,
-        "a reference chain that returns to the metric refuses (FR-012)");
+  {
+    sg::test::RdctCase cMetricsCycleRefused(
+        "counters_metric_lookup_test", "metrics.cycle_refused", rdctFailures);
+    check(loopA.refusal == MetricRefusal::CYCLE,
+          "a reference chain that returns to the metric refuses (FR-012)");
+  }
   check(loopA.reason.find("loop_b") != std::string::npos,
         "the cycle reason names the chain (FR-021)");
 
-  std::size_t dupes = 0;
-  std::size_t cycles = 0;
-  for (const auto& row : rows) {
-    dupes += row.name == "dupe" ? 1U : 0U;
-    cycles += row.refusal == MetricRefusal::CYCLE ? 1U : 0U;
-  }
-  check(dupes == 2, "both rows of a duplicated name stay visible (FR-021)");
-  check(cycles == 2,
-        "every member of a cycle is refused, not only the entry point "
-        "(FR-012)");
+  {
+    sg::test::RdctCase cMetricsDuplicateCollision("counters_metric_lookup_test",
+                                                  "metrics.duplicate_collision",
+                                                  rdctFailures);
+    std::size_t dupes = 0;
+    std::size_t cycles = 0;
+    for (const auto& row : rows) {
+      dupes += row.name == "dupe" ? 1U : 0U;
+      cycles += row.refusal == MetricRefusal::CYCLE ? 1U : 0U;
+    }
+    check(dupes == 2, "both rows of a duplicated name stay visible (FR-021)");
+    check(cycles == 2,
+          "every member of a cycle is refused, not only the entry point "
+          "(FR-012)");
 
-  const auto dupe = resolved("dupe");
-  check(sameDouble(foldValue(coreOf(dupe)), sg::test::kCyclesDelta),
-        "the first row of a duplicated name is the one the lookup reaches "
-        "(FR-011)");
-  for (const auto& row : rows) {
-    if (row.name == "dupe" && !row.published) {
-      check(row.refusal == MetricRefusal::COLLISION,
-            "the later row carries the collision refusal (FR-011)");
+    {
+      sg::test::RdctCase cMetricsOutsideCycleAvailable(
+          "counters_metric_lookup_test",
+          "metrics.outside_cycle_available",
+          rdctFailures);
+      const auto dupe = resolved("dupe");
+      check(sameDouble(foldValue(coreOf(dupe)), sg::test::kCyclesDelta),
+            "the first row of a duplicated name is the one the lookup reaches "
+            "(FR-011)");
+    }
+    for (const auto& row : rows) {
+      if (row.name == "dupe" && !row.published) {
+        check(row.refusal == MetricRefusal::COLLISION,
+              "the later row carries the collision refusal (FR-011)");
+        check(row.reason.find("dupe") != std::string::npos,
+              "the collision reason names the duplicate metric (FR-011)");
+      }
     }
   }
 }
@@ -378,12 +424,16 @@ auto lookupScenario() -> void
                                      sg::test::fixtureEvents(),
                                      sg::test::fixtureHost(),
                                      "cp1");
-  check(!miss.has_value(), "a name the table lacks refuses (FR-016)");
-  if (miss.has_value()) {
-    return;
+  {
+    sg::test::RdctCase cMetricsMissReason(
+        "counters_metric_lookup_test", "metrics.miss_reason", rdctFailures);
+    check(!miss.has_value(), "a name the table lacks refuses (FR-016)");
+    if (miss.has_value()) {
+      return;
+    }
+    check(miss.error().message.find("cp1") != std::string::npos,
+          "the miss names the queried text (FR-016)");
   }
-  check(miss.error().message.find("cp1") != std::string::npos,
-        "the miss names the queried text (FR-016)");
   const auto& names = miss.error().suggestions;
   check(std::find(names.begin(), names.end(), "cpi") != names.end(),
         "the near-miss name rides beside the miss (FR-016)");
@@ -396,11 +446,21 @@ auto lookupScenario() -> void
         "a host that selected no event table has no metric to name (FR-017)");
 
   const auto directory = std::string("fixture/021/");
-  check(&parsedMetricTable(directory) == &parsedMetricTable(directory),
-        "one directory parses its metric rows once (FR-019)");
+  {
+    sg::test::RdctCase cMetricsDirectoryParseOnce(
+        "counters_metric_lookup_test",
+        "metrics.directory_parse_once",
+        rdctFailures);
+    check(&parsedMetricTable(directory) == &parsedMetricTable(directory),
+          "one directory parses its metric rows once (FR-019)");
+  }
   const auto host = sg::test::fixtureHost();
-  check(&resolvedMetricTable(host) == &resolvedMetricTable(host),
-        "one host resolves its table once and reuses it (FR-019)");
+  {
+    sg::test::RdctCase cMetricsHostTableOnce(
+        "counters_metric_lookup_test", "metrics.host_table_once", rdctFailures);
+    check(&resolvedMetricTable(host) == &resolvedMetricTable(host),
+          "one host resolves its table once and reuses it (FR-019)");
+  }
   // The shared table of the directory this CPU selected is the same rows the
   // catalog prints, so the lookup and the listing read one table (FR-021).
   const auto listed = sg::counters::catalogMetrics();
@@ -418,20 +478,36 @@ auto refusalScenario() -> void
   const auto cycles = *core.counter<Events>(sg::test::kCycles);
   const auto l2 = *core.counter<Events>(sg::test::kL2Requests);
 
-  check(refused("bad_scale").refusal == MetricRefusal::UNKNOWN_SCALE,
-        "a ScaleUnit text the scale table lacks refuses (FR-018)");
+  {
+    sg::test::RdctCase cMetricsUnknownScaleRefused(
+        "counters_metric_lookup_test",
+        "metrics.unknown_scale_refused",
+        rdctFailures);
+    check(refused("bad_scale").refusal == MetricRefusal::UNKNOWN_SCALE,
+          "a ScaleUnit text the scale table lacks refuses (FR-018)");
+  }
   check(refused("bad_pmem").refusal == MetricRefusal::UNKNOWN_CONSTANT,
         "a constant with no reader refuses (FR-006)");
   const auto& leaf = refused("bad_leaf");
-  check(leaf.refusal == MetricRefusal::UNRESOLVED,
-        "a reference that names no leaf this host counts refuses (FR-013)");
-  check(leaf.reason.find("fixture_no_such_event") != std::string::npos,
-        "the unresolved reason names the reference (FR-021)");
+  {
+    sg::test::RdctCase cMetricsUnavailableReason("counters_metric_lookup_test",
+                                                 "metrics.unavailable_reason",
+                                                 rdctFailures);
+    check(leaf.refusal == MetricRefusal::UNRESOLVED,
+          "a reference that names no leaf this host counts refuses (FR-013)");
+    check(leaf.reason.find("fixture_no_such_event") != std::string::npos,
+          "the unresolved reason names the reference (FR-021)");
+  }
   const auto& add = refused("bad_add");
-  check(add.refusal == MetricRefusal::DIMENSION,
-        "terms of different dimensions refuse the row (FR-010)");
-  check(add.reason.find("terms do not compose") != std::string::npos,
-        "the reason says which rule refused (FR-021)");
+  {
+    sg::test::RdctCase cMetricsTermsDoNotCompose("counters_metric_lookup_test",
+                                                 "metrics.terms_do_not_compose",
+                                                 rdctFailures);
+    check(add.refusal == MetricRefusal::DIMENSION,
+          "terms of different dimensions refuse the row (FR-010)");
+    check(add.reason.find("terms do not compose") != std::string::npos,
+          "the reason says which rule refused (FR-021)");
+  }
   check(refused("bad_divide").refusal == MetricRefusal::UNSUPPORTED,
         "a formula that divides by zero refuses (FR-012)");
   check(refused("bad_modifier").refusal == MetricRefusal::UNSUPPORTED,
@@ -654,15 +730,24 @@ auto hostScenario() -> void
       sg::test::noMetricHost(), "cpi");
   check(!noTable.has_value(),
         "a host that named no directory names no metric (FR-017)");
-  check(noTable.error().message.find("no event-table directory")
-            != std::string::npos,
-        "the reason says the CPU matched no directory (FR-017)");
+  {
+    sg::test::RdctCase cMetricsNoTableReason(
+        "counters_metric_lookup_test", "metrics.no_table_reason", rdctFailures);
+    check(noTable.error().message.find("no event-table directory")
+              != std::string::npos,
+          "the reason says the CPU matched no directory (FR-017)");
+  }
   check(
       sg::counters::detail::metricRowsOnHost(sg::test::noMetricHost()).empty(),
       "a host that named no directory lists no metric row (FR-017)");
-  check(sg::counters::detail::metricListingsOnHost(sg::test::noMetricHost())
-            .empty(),
-        "a host that named no directory lists no catalog line (FR-017)");
+  {
+    sg::test::RdctCase cMetricsNoTableNoListing("counters_metric_lookup_test",
+                                                "metrics.no_table_no_listing",
+                                                rdctFailures);
+    check(sg::counters::detail::metricListingsOnHost(sg::test::noMetricHost())
+              .empty(),
+          "a host that named no directory lists no catalog line (FR-017)");
+  }
   // The lines of the directory this CPU selected mirror its rows row for
   // row; where no directory was selected both sides are empty and the
   // equality holds the same way (FR-021, FR-022).
@@ -779,8 +864,24 @@ auto verdictSweepScenario() -> void
     const auto& table = parsedMetricTable(directory);
     const auto definitions =
         metricRows(table, sg::counters::detail::pmuLoadTable(directory), host);
-    check(definitions.size() == table.rows.size(),
-          "no metric row of a vendored directory is dropped (FR-038)");
+    {
+      sg::test::RdctCase cMetricsEveryDefinitionRow(
+          "counters_metric_lookup_test",
+          "metrics.every_definition_row",
+          rdctFailures);
+      check(definitions.size() == table.rows.size(),
+            "no metric row of a vendored directory is dropped (FR-038)");
+      bool fields = definitions.size() == table.rows.size();
+      for (std::size_t i = 0; fields && i < definitions.size(); ++i) {
+        fields = definitions[i].name == table.rows[i].name
+            && definitions[i].description == table.rows[i].description
+            && definitions[i].group == table.rows[i].group
+            && definitions[i].unit == table.rows[i].scaleUnit;
+      }
+      check(fields,
+            "every metric definition keeps the row's name, description, group, "
+            "and scale-unit text (FR-001)");
+    }
     for (const auto& def : definitions) {
       ++rows;
       if (def.published) {
@@ -809,10 +910,31 @@ auto verdictSweepScenario() -> void
   check(directories >= 40,
         "the sweep walks the directories of the vendored tree (FR-038)");
   check(rows >= 5000, "the sweep reads every metric row of the tree (FR-038)");
-  check(reasonless == 0,
-        "no refused row is left without its reason (FR-021, FR-038)");
-  check(unknownScale == 0,
-        "no ScaleUnit spelling of the tree lacks a rule (FR-018, FR-038)");
+  {
+    sg::test::RdctCase cMetricsEveryRowVerdict("counters_metric_lookup_test",
+                                               "metrics.every_row_verdict",
+                                               rdctFailures);
+    if (reasonless != 0) {
+      std::fprintf(stderr,
+                   "METRIC LOOKUP TEST FAIL: no refused row is left without "
+                   "its reason (FR-021, FR-038)\n");
+      ++rdctFailures;
+    }
+    if (refused == 0) {
+      std::fprintf(stderr,
+                   "METRIC LOOKUP TEST FAIL: a row the table cannot publish "
+                   "still lands as a refusal, not a silent drop (FR-038)\n");
+      ++rdctFailures;
+    }
+  }
+  {
+    sg::test::RdctCase cMetricsScaleTableComplete(
+        "counters_metric_lookup_test",
+        "metrics.scale_table_complete",
+        rdctFailures);
+    check(unknownScale == 0,
+          "no ScaleUnit spelling of the tree lacks a rule (FR-018, FR-038)");
+  }
   std::printf(
       "sweep: %zu directories, %zu metric rows, %zu published, " "%zu "
                                                                  "refused\n",
@@ -841,6 +963,7 @@ auto wideListScenario() -> void
 
 auto main() -> int
 {
+  sg::test::RdctFallback rdctFallback;
   // The scripted leaves are what a folded value or a stated refusal reads,
   // so only those scenarios need the fixture provider. The sweep over the
   // vendored directories and the host-parameterised lookup answer from the
@@ -871,5 +994,5 @@ auto main() -> int
               "hand-composed expressions, the nested expansion, the cycle and "
               "duplicate-name rules, the scale factor, the miss and "
               "once-only load, and every refusal kind\n");
-  return 0;
+  return rdctFailures == 0 ? 0 : 1;
 }

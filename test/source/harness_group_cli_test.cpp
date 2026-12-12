@@ -99,10 +99,13 @@
 
 #include "detail/internal.hpp"
 #include "detail/options.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 
 namespace
 {
+
+int rdctFailures = 0;
 
 using Scan = std::expected<sg::detail::CommandLineOptions, std::string>;
 using Gathered = std::expected<sg::detail::ResolvedOptions, std::string>;
@@ -925,7 +928,11 @@ auto run() -> int
 auto main() -> int
 {
   try {
-    return run();
+    {
+      sg::test::RdctCase cTopologyGroupOption(
+          "harness_group_cli_test", "topology.group_option", rdctFailures);
+      return run();
+    }
   } catch (...) {
     std::fprintf(stderr, "SPEEDGUN-NG TEST FAIL: unhandled exception\n");
     return 1;

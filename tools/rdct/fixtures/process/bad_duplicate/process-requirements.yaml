@@ -1,0 +1,14 @@
+metadata:
+  kind: process
+  note: Fixture process obligations.
+requirements:
+- id: SG-FND-CONTRACTS-001
+  tier: microarchitecture
+  area: harness
+  component: comparison
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The lane shall run the acceptance command at the pushed head.
+  verification:
+    method: script_gate
+    criteria: The gate prints the pushed head beside every reading.

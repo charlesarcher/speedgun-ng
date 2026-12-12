@@ -1,0 +1,2196 @@
+metadata:
+  ownership: forge-core
+  domain: reporting
+  version: 1.0.0
+  last_updated: '2026-12-06'
+usecases:
+- id: SG-HARN-REPORTING-UC-001
+  name: See the tail of a run
+  scope: harness.reporting
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 021-percentiles-raw-capture feature is available.
+  - The developer has the repository source.
+  trigger: A developer measuring a lock-free queue cares about the worst iteration
+    as much as the average.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A developer measuring a lock-free queue cares about the worst iteration
+      as much as the average.
+  - step: 2
+    actor: developer
+    action: They turn percentile output on, run the family, and read p50, p90, p99
+      and p99.9 of the time per iteration beside the row they already read.
+  - step: 3
+    actor: developer
+    action: The tail is where a pause, a page fault, or a cache miss shows up, and
+      the mean hides it.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: this is the whole reason the item exists.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** percentile output on, **When** the report prints the row, **Then**
+      the chunk size in iterations is disclosed.'
+    failure:
+    - The See the tail of a run operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REPORTING-001
+    - SG-HARN-REPORTING-002
+    - SG-HARN-REPORTING-003
+    - SG-HARN-REPORTING-004
+    - SG-HARN-REPORTING-005
+    - SG-HARN-REPORTING-006
+    - SG-HARN-REPORTING-007
+    - SG-HARN-REPORTING-008
+    - SG-HARN-REPORTING-009
+    - SG-HARN-REPORTING-010
+    - SG-HARN-REPORTING-011
+    - SG-HARN-REPORTING-012
+    - SG-HARN-REPORTING-013
+    - SG-HARN-REPORTING-014
+    - SG-HARN-REPORTING-015
+    - SG-HARN-REPORTING-016
+    - SG-HARN-REPORTING-017
+    - SG-HARN-REPORTING-018
+    - SG-HARN-REPORTING-019
+    - SG-HARN-REPORTING-020
+    - SG-HARN-REPORTING-021
+    - SG-HARN-REPORTING-022
+    - SG-HARN-REPORTING-023
+    - SG-HARN-REPORTING-024
+- id: SG-HARN-REPORTING-UC-002
+  name: Read the tail of every column
+  scope: harness.reporting
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 021-percentiles-raw-capture feature is available.
+  - The developer has the repository source.
+  trigger: The same developer attached a counter metric and a user counter to the
+    family.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: The same developer attached a counter metric and a user counter to the
+      family.
+  - step: 2
+    actor: developer
+    action: 'With percentile output on, each reported column gets its own percentile
+      set: the time columns and each counter column, in the unit that column already
+      prints in.'
+  - step: 3
+    actor: developer
+    action: '**Rationale**: a tail on a cache-miss counter is the diagnosis the time
+      tail only hints at, and the roadmap goal names "each user counter" beside the
+      time.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: run a docs example that attaches one counter metric
+      and one user counter with percentile output on, and check that every reported
+      column carries the requested percentiles in its own unit.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a column the run cannot count, **When** the report prints its percentiles,
+      **Then** each of them reports as not available.'
+    failure:
+    - The Read the tail of every column operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REPORTING-001
+    - SG-HARN-REPORTING-002
+    - SG-HARN-REPORTING-003
+    - SG-HARN-REPORTING-004
+    - SG-HARN-REPORTING-005
+    - SG-HARN-REPORTING-006
+    - SG-HARN-REPORTING-007
+    - SG-HARN-REPORTING-008
+    - SG-HARN-REPORTING-009
+    - SG-HARN-REPORTING-010
+    - SG-HARN-REPORTING-011
+    - SG-HARN-REPORTING-012
+    - SG-HARN-REPORTING-013
+    - SG-HARN-REPORTING-014
+    - SG-HARN-REPORTING-015
+    - SG-HARN-REPORTING-016
+    - SG-HARN-REPORTING-017
+    - SG-HARN-REPORTING-018
+    - SG-HARN-REPORTING-019
+    - SG-HARN-REPORTING-020
+    - SG-HARN-REPORTING-021
+    - SG-HARN-REPORTING-022
+    - SG-HARN-REPORTING-023
+    - SG-HARN-REPORTING-024
+- id: SG-HARN-REPORTING-UC-003
+  name: Read the tail of a threaded run
+  scope: harness.reporting
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 021-percentiles-raw-capture feature is available.
+  - The developer has the repository source.
+  trigger: A run on two contexts merges into one row today.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A run on two contexts merges into one row today.
+  - step: 2
+    actor: developer
+    action: With percentile output on, the merged row carries the percentiles of the
+      union of both contexts' chunk values, and each context carries its own row,
+      so a reader can see that one context took the tail and the other did not.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: threaded runs are already a first-class report shape (H5),
+      and a merged tail can hide a per-context problem.'
+  - step: 4
+    actor: developer
+    action: It waits behind P1 because the single-context case delivers the value
+      on its own.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** the same run, **When** the values are folded, **Then** no fold reads
+      the points of another context.'
+    failure:
+    - The Read the tail of a threaded run operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REPORTING-001
+    - SG-HARN-REPORTING-002
+    - SG-HARN-REPORTING-003
+    - SG-HARN-REPORTING-004
+    - SG-HARN-REPORTING-005
+    - SG-HARN-REPORTING-006
+    - SG-HARN-REPORTING-007
+    - SG-HARN-REPORTING-008
+    - SG-HARN-REPORTING-009
+    - SG-HARN-REPORTING-010
+    - SG-HARN-REPORTING-011
+    - SG-HARN-REPORTING-012
+    - SG-HARN-REPORTING-013
+    - SG-HARN-REPORTING-014
+    - SG-HARN-REPORTING-015
+    - SG-HARN-REPORTING-016
+    - SG-HARN-REPORTING-017
+    - SG-HARN-REPORTING-018
+    - SG-HARN-REPORTING-019
+    - SG-HARN-REPORTING-020
+    - SG-HARN-REPORTING-021
+    - SG-HARN-REPORTING-022
+    - SG-HARN-REPORTING-023
+    - SG-HARN-REPORTING-024
+- id: SG-HARN-REPORTING-UC-004
+  name: Choose the percentiles you want
+  scope: harness.reporting
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 021-percentiles-raw-capture feature is available.
+  - The developer has the repository source.
+  trigger: 'A developer chasing a p99.9 regression asks for one number: `--percentiles=99.9`.'
+  main_flow:
+  - step: 1
+    actor: developer
+    action: 'A developer chasing a p99.9 regression asks for one number: `--percentiles=99.9`.'
+  - step: 2
+    actor: developer
+    action: A developer comparing two builds asks for a wider set.
+  - step: 3
+    actor: developer
+    action: A mistyped value stops the run before any benchmark executes.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: the default set covers the common case, so the value is
+      in control and in the failure behavior.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** `--percentiles=100`, **When** the program starts, **Then** it prints
+      one line and exits with status 2, and no benchmark runs.'
+    failure:
+    - The Choose the percentiles you want operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REPORTING-001
+    - SG-HARN-REPORTING-002
+    - SG-HARN-REPORTING-003
+    - SG-HARN-REPORTING-004
+    - SG-HARN-REPORTING-005
+    - SG-HARN-REPORTING-006
+    - SG-HARN-REPORTING-007
+    - SG-HARN-REPORTING-008
+    - SG-HARN-REPORTING-009
+    - SG-HARN-REPORTING-010
+    - SG-HARN-REPORTING-011
+    - SG-HARN-REPORTING-012
+    - SG-HARN-REPORTING-013
+    - SG-HARN-REPORTING-014
+    - SG-HARN-REPORTING-015
+    - SG-HARN-REPORTING-016
+    - SG-HARN-REPORTING-017
+    - SG-HARN-REPORTING-018
+    - SG-HARN-REPORTING-019
+    - SG-HARN-REPORTING-020
+    - SG-HARN-REPORTING-021
+    - SG-HARN-REPORTING-022
+    - SG-HARN-REPORTING-023
+    - SG-HARN-REPORTING-024
+- id: SG-HARN-REPORTING-UC-005
+  name: See what the capture costs
+  scope: harness.reporting
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 021-percentiles-raw-capture feature is available.
+  - The developer has the repository source.
+  trigger: Sampling more often costs something.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: Sampling more often costs something.
+  - step: 2
+    actor: developer
+    action: The report shows the measured cost of one sample point beside the percentiles,
+      so a reader can tell how much of a chunk's time the capture itself pays, and
+      can push the chunk size until that share is acceptable.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: a benchmarking framework that adds unmeasured cost to
+      a measurement is a defect, and the roadmap names this as the risk of the item.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: read the disclosed cost from a scripted run and
+      check it against the calibration bound of 1% of the chunk time.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** the calibrated chunk size, **When** the disclosed cost is compared
+      with the chunk''s own measured time, **Then** the cost stays at most 1%.'
+    failure:
+    - The See what the capture costs operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REPORTING-001
+    - SG-HARN-REPORTING-002
+    - SG-HARN-REPORTING-003
+    - SG-HARN-REPORTING-004
+    - SG-HARN-REPORTING-005
+    - SG-HARN-REPORTING-006
+    - SG-HARN-REPORTING-007
+    - SG-HARN-REPORTING-008
+    - SG-HARN-REPORTING-009
+    - SG-HARN-REPORTING-010
+    - SG-HARN-REPORTING-011
+    - SG-HARN-REPORTING-012
+    - SG-HARN-REPORTING-013
+    - SG-HARN-REPORTING-014
+    - SG-HARN-REPORTING-015
+    - SG-HARN-REPORTING-016
+    - SG-HARN-REPORTING-017
+    - SG-HARN-REPORTING-018
+    - SG-HARN-REPORTING-019
+    - SG-HARN-REPORTING-020
+    - SG-HARN-REPORTING-021
+    - SG-HARN-REPORTING-022
+    - SG-HARN-REPORTING-023
+    - SG-HARN-REPORTING-024
+- id: SG-HARN-REPORTING-UC-006
+  name: Read the page, copy the block, run the example
+  scope: harness.reporting
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 021-percentiles-raw-capture feature is available.
+  - The developer has the repository source.
+  trigger: A reader opens the main page, reads the Percentiles section, copies the
+    block over the canonical includes, builds it, and gets the rows the section's
+    result sentence names.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A reader opens the main page, reads the Percentiles section, copies the
+      block over the canonical includes, builds it, and gets the rows the section's
+      result sentence names.
+  - step: 2
+    actor: developer
+    action: '**Rationale**: Principle IV.1 makes the main page an obligation of the
+      feature, and the drift and run gates enforce it.'
+  - step: 3
+    actor: developer
+    action: '**Independent Test**: `python3 tools/docs/example_drift.py .` reports
+      no finding, and the `example_run` gate runs the program that carries the region
+      and prints the rows.'
+  - step: 4
+    actor: developer
+    action: '**Acceptance Scenarios**: 1.'
+  extensions: []
+  postconditions:
+    success:
+    - '- Percentile output on with `--dry-run`: no run happens, so no percentile row
+      prints.'
+    failure:
+    - The Read the page, copy the block, run the example operation fails with an error
+      status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REPORTING-001
+    - SG-HARN-REPORTING-002
+    - SG-HARN-REPORTING-003
+    - SG-HARN-REPORTING-004
+    - SG-HARN-REPORTING-005
+    - SG-HARN-REPORTING-006
+    - SG-HARN-REPORTING-007
+    - SG-HARN-REPORTING-008
+    - SG-HARN-REPORTING-009
+    - SG-HARN-REPORTING-010
+    - SG-HARN-REPORTING-011
+    - SG-HARN-REPORTING-012
+    - SG-HARN-REPORTING-013
+    - SG-HARN-REPORTING-014
+    - SG-HARN-REPORTING-015
+    - SG-HARN-REPORTING-016
+    - SG-HARN-REPORTING-017
+    - SG-HARN-REPORTING-018
+    - SG-HARN-REPORTING-019
+    - SG-HARN-REPORTING-020
+    - SG-HARN-REPORTING-021
+    - SG-HARN-REPORTING-022
+    - SG-HARN-REPORTING-023
+    - SG-HARN-REPORTING-024
+- id: SG-HARN-REPORTING-UC-007
+  name: Get a machine-readable report of a run
+  scope: harness.reporting
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 023-json-reports feature is available.
+  - The developer has the repository source.
+  trigger: A developer wants the numbers of a run somewhere a program can read them.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A developer wants the numbers of a run somewhere a program can read them.
+  - step: 2
+    actor: developer
+    action: 'They add `--json=run.json` to the command line, run the suite as they
+      always did, and find one file with every benchmark of that run: the rows, the
+      aggregate statistics, the percentile points N1 landed, the labels, and the context
+      disclosure.'
+  - step: 3
+    actor: developer
+    action: The console report prints exactly what it printed before.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: this is the item in one sentence.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a run whose benchmark failed, **When** `--json` names a path, **Then**
+      the file carries that benchmark with its outcome and its reason, and the exit
+      status follows the table of `contracts/cli.md`.'
+    failure:
+    - The Get a machine-readable report of a run operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REPORTING-036
+    - SG-HARN-REPORTING-037
+    - SG-HARN-REPORTING-038
+    - SG-HARN-REPORTING-039
+    - SG-HARN-REPORTING-041
+    - SG-HARN-REPORTING-042
+    - SG-HARN-REPORTING-044
+    - SG-HARN-REPORTING-045
+    - SG-HARN-REPORTING-046
+    - SG-HARN-REPORTING-047
+    - SG-HARN-REPORTING-048
+    - SG-HARN-REPORTING-049
+    - SG-HARN-REPORTING-050
+    - SG-HARN-REPORTING-051
+    - SG-HARN-REPORTING-052
+    - SG-HARN-REPORTING-053
+    - SG-HARN-REPORTING-054
+    - SG-HARN-REPORTING-055
+    - SG-HARN-REPORTING-056
+    - SG-HARN-REPORTING-057
+    - SG-HARN-REPORTING-058
+    - SG-HARN-REPORTING-059
+    - SG-HARN-REPORTING-060
+    - SG-HARN-REPORTING-061
+    - SG-HARN-REPORTING-062
+    - SG-HARN-REPORTING-063
+    - SG-HARN-REPORTING-064
+    - SG-HARN-REPORTING-065
+    - SG-HARN-REPORTING-066
+    - SG-HARN-REPORTING-067
+    - SG-HARN-REPORTING-068
+- id: SG-HARN-REPORTING-UC-008
+  name: Read a report back
+  scope: harness.reporting
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 023-json-reports feature is available.
+  - The developer has the repository source.
+  trigger: A developer loads yesterday's file and gets the same C++ values the run
+    produced.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A developer loads yesterday's file and gets the same C++ values the run
+      produced.
+  - step: 2
+    actor: developer
+    action: A test writes a file, loads it, writes it again, and the two files match
+      byte for byte, so the loader and the writer agree and the format loses nothing.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: N5 compares two files, and a comparison is only as sound
+      as the load that produced the second side.'
+  - step: 4
+    actor: developer
+    action: A writer with no reader is a format nobody can prove.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a file whose every percentile value stands as `null`, **When** the
+      loader reads it, **Then** each of those values answers with its availability
+      false.'
+    failure:
+    - The Read a report back operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REPORTING-036
+    - SG-HARN-REPORTING-037
+    - SG-HARN-REPORTING-038
+    - SG-HARN-REPORTING-039
+    - SG-HARN-REPORTING-041
+    - SG-HARN-REPORTING-042
+    - SG-HARN-REPORTING-044
+    - SG-HARN-REPORTING-045
+    - SG-HARN-REPORTING-046
+    - SG-HARN-REPORTING-047
+    - SG-HARN-REPORTING-048
+    - SG-HARN-REPORTING-049
+    - SG-HARN-REPORTING-050
+    - SG-HARN-REPORTING-051
+    - SG-HARN-REPORTING-052
+    - SG-HARN-REPORTING-053
+    - SG-HARN-REPORTING-054
+    - SG-HARN-REPORTING-055
+    - SG-HARN-REPORTING-056
+    - SG-HARN-REPORTING-057
+    - SG-HARN-REPORTING-058
+    - SG-HARN-REPORTING-059
+    - SG-HARN-REPORTING-060
+    - SG-HARN-REPORTING-061
+    - SG-HARN-REPORTING-062
+    - SG-HARN-REPORTING-063
+    - SG-HARN-REPORTING-064
+    - SG-HARN-REPORTING-065
+    - SG-HARN-REPORTING-066
+    - SG-HARN-REPORTING-067
+    - SG-HARN-REPORTING-068
+- id: SG-HARN-REPORTING-UC-009
+  name: Put the raw chunk values in the file
+  scope: harness.reporting
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 023-json-reports feature is available.
+  - The developer has the repository source.
+  trigger: A developer chasing a tail wants every chunk value beside the ranks computed
+    from them.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A developer chasing a tail wants every chunk value beside the ranks computed
+      from them.
+  - step: 2
+    actor: developer
+    action: '`--json-raw=chunks` writes the per-context chunk value columns beside
+      `chunkCount` and `chunkIterations`.'
+  - step: 3
+    actor: developer
+    action: The default `none` keeps the file small, and the console report looks
+      the same at either value.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: the ranks cover the common diagnosis, so the raw column
+      is control and volume, and it waits behind the file itself.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** either value, **When** the console report prints, **Then** its bytes
+      match the report of the same run with no JSON option.'
+    failure:
+    - The Put the raw chunk values in the file operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REPORTING-036
+    - SG-HARN-REPORTING-037
+    - SG-HARN-REPORTING-038
+    - SG-HARN-REPORTING-039
+    - SG-HARN-REPORTING-041
+    - SG-HARN-REPORTING-042
+    - SG-HARN-REPORTING-044
+    - SG-HARN-REPORTING-045
+    - SG-HARN-REPORTING-046
+    - SG-HARN-REPORTING-047
+    - SG-HARN-REPORTING-048
+    - SG-HARN-REPORTING-049
+    - SG-HARN-REPORTING-050
+    - SG-HARN-REPORTING-051
+    - SG-HARN-REPORTING-052
+    - SG-HARN-REPORTING-053
+    - SG-HARN-REPORTING-054
+    - SG-HARN-REPORTING-055
+    - SG-HARN-REPORTING-056
+    - SG-HARN-REPORTING-057
+    - SG-HARN-REPORTING-058
+    - SG-HARN-REPORTING-059
+    - SG-HARN-REPORTING-060
+    - SG-HARN-REPORTING-061
+    - SG-HARN-REPORTING-062
+    - SG-HARN-REPORTING-063
+    - SG-HARN-REPORTING-064
+    - SG-HARN-REPORTING-065
+    - SG-HARN-REPORTING-066
+    - SG-HARN-REPORTING-067
+    - SG-HARN-REPORTING-068
+- id: SG-HARN-REPORTING-UC-010
+  name: Get one clear line when the file or the option is wrong
+  scope: harness.reporting
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 023-json-reports feature is available.
+  - The developer has the repository source.
+  trigger: A mistyped `--json-raw=chunk` stops the run before any benchmark executes.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A mistyped `--json-raw=chunk` stops the run before any benchmark executes.
+  - step: 2
+    actor: developer
+    action: A path in a directory that does not exist runs the benchmarks, prints
+      the report, then says one line and exits with status 2.
+  - step: 3
+    actor: developer
+    action: A file with an unknown schema version, a missing field, or a field of
+      the wrong type gives one error that names what it found.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: the failure paths are where a machine-readable format
+      costs the most when it is wrong, and the house rule for a bad option is one
+      line and status 2.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a run where one benchmark failed and `--json` names an unwritable
+      path, **When** the run finishes, **Then** the console report prints, one line
+      names the path, and the exit status is 2.'
+    failure:
+    - The Get one clear line when the file or the option is wrong operation fails
+      with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REPORTING-036
+    - SG-HARN-REPORTING-037
+    - SG-HARN-REPORTING-038
+    - SG-HARN-REPORTING-039
+    - SG-HARN-REPORTING-041
+    - SG-HARN-REPORTING-042
+    - SG-HARN-REPORTING-044
+    - SG-HARN-REPORTING-045
+    - SG-HARN-REPORTING-046
+    - SG-HARN-REPORTING-047
+    - SG-HARN-REPORTING-048
+    - SG-HARN-REPORTING-049
+    - SG-HARN-REPORTING-050
+    - SG-HARN-REPORTING-051
+    - SG-HARN-REPORTING-052
+    - SG-HARN-REPORTING-053
+    - SG-HARN-REPORTING-054
+    - SG-HARN-REPORTING-055
+    - SG-HARN-REPORTING-056
+    - SG-HARN-REPORTING-057
+    - SG-HARN-REPORTING-058
+    - SG-HARN-REPORTING-059
+    - SG-HARN-REPORTING-060
+    - SG-HARN-REPORTING-061
+    - SG-HARN-REPORTING-062
+    - SG-HARN-REPORTING-063
+    - SG-HARN-REPORTING-064
+    - SG-HARN-REPORTING-065
+    - SG-HARN-REPORTING-066
+    - SG-HARN-REPORTING-067
+    - SG-HARN-REPORTING-068
+- id: SG-HARN-REPORTING-UC-011
+  name: Compare two runs without a diff of noise
+  scope: harness.reporting
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 023-json-reports feature is available.
+  - The developer has the repository source.
+  trigger: A developer keeps a baseline file and diffs a new run against it.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A developer keeps a baseline file and diffs a new run against it.
+  - step: 2
+    actor: developer
+    action: 'Two runs of the same measurements write the same bytes: the key order
+      is fixed, the benchmarks keep run order, and every number uses one format.'
+  - step: 3
+    actor: developer
+    action: The schema version at the top tells a reader, and N5, which schema a file
+      carries.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: the value is in the comparison N5 will build, and it costs
+      nothing to fix the order and the number format now, while the writer is being
+      written.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a value the run cannot answer, **When** the file writes it, **Then**
+      it stands as `null` with its availability, and reading the written numbers back
+      gives the values the run held.'
+    failure:
+    - The Compare two runs without a diff of noise operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REPORTING-036
+    - SG-HARN-REPORTING-037
+    - SG-HARN-REPORTING-038
+    - SG-HARN-REPORTING-039
+    - SG-HARN-REPORTING-041
+    - SG-HARN-REPORTING-042
+    - SG-HARN-REPORTING-044
+    - SG-HARN-REPORTING-045
+    - SG-HARN-REPORTING-046
+    - SG-HARN-REPORTING-047
+    - SG-HARN-REPORTING-048
+    - SG-HARN-REPORTING-049
+    - SG-HARN-REPORTING-050
+    - SG-HARN-REPORTING-051
+    - SG-HARN-REPORTING-052
+    - SG-HARN-REPORTING-053
+    - SG-HARN-REPORTING-054
+    - SG-HARN-REPORTING-055
+    - SG-HARN-REPORTING-056
+    - SG-HARN-REPORTING-057
+    - SG-HARN-REPORTING-058
+    - SG-HARN-REPORTING-059
+    - SG-HARN-REPORTING-060
+    - SG-HARN-REPORTING-061
+    - SG-HARN-REPORTING-062
+    - SG-HARN-REPORTING-063
+    - SG-HARN-REPORTING-064
+    - SG-HARN-REPORTING-065
+    - SG-HARN-REPORTING-066
+    - SG-HARN-REPORTING-067
+    - SG-HARN-REPORTING-068
+- id: SG-HARN-REPORTING-UC-012
+  name: Read the page, copy the block, run the example
+  scope: harness.reporting
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 023-json-reports feature is available.
+  - The developer has the repository source.
+  trigger: A reader opens the main page, reads the JSON reports section, copies the
+    block over the canonical includes, builds it, and gets the file the section's
+    result sentence names.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A reader opens the main page, reads the JSON reports section, copies the
+      block over the canonical includes, builds it, and gets the file the section's
+      result sentence names.
+  - step: 2
+    actor: developer
+    action: The quick-reference table carries the two new options and the load call,
+      and the harness guide carries the field list.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: Principle IV.1 makes the main page an obligation of the
+      feature, and the drift and run gates enforce it.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: `python3 tools/docs/example_drift.py .` reports
+      no finding, and the `example_run` gate runs the program that carries the region
+      and produces the file the result sentence names.'
+  extensions: []
+  postconditions:
+    success:
+    - '- A run with the raw option on and a large chunk count: the file grows with
+      the chunk count, and the loader reads it within the parser''s own document bound
+      (the requirement, Assumptions).'
+    failure:
+    - The Read the page, copy the block, run the example operation fails with an error
+      status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REPORTING-036
+    - SG-HARN-REPORTING-037
+    - SG-HARN-REPORTING-038
+    - SG-HARN-REPORTING-039
+    - SG-HARN-REPORTING-041
+    - SG-HARN-REPORTING-042
+    - SG-HARN-REPORTING-044
+    - SG-HARN-REPORTING-045
+    - SG-HARN-REPORTING-046
+    - SG-HARN-REPORTING-047
+    - SG-HARN-REPORTING-048
+    - SG-HARN-REPORTING-049
+    - SG-HARN-REPORTING-050
+    - SG-HARN-REPORTING-051
+    - SG-HARN-REPORTING-052
+    - SG-HARN-REPORTING-053
+    - SG-HARN-REPORTING-054
+    - SG-HARN-REPORTING-055
+    - SG-HARN-REPORTING-056
+    - SG-HARN-REPORTING-057
+    - SG-HARN-REPORTING-058
+    - SG-HARN-REPORTING-059
+    - SG-HARN-REPORTING-060
+    - SG-HARN-REPORTING-061
+    - SG-HARN-REPORTING-062
+    - SG-HARN-REPORTING-063
+    - SG-HARN-REPORTING-064
+    - SG-HARN-REPORTING-065
+    - SG-HARN-REPORTING-066
+    - SG-HARN-REPORTING-067
+    - SG-HARN-REPORTING-068
+- id: SG-HARN-REPORTING-UC-013
+  name: Get a pass or fail answer over two reports
+  scope: harness.reporting
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 026-regression-gate feature is available.
+  - The developer has the repository source.
+  trigger: A developer or a CI job holds a baseline report from a known-good build
+    and a report from the build under test.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A developer or a CI job holds a baseline report from a known-good build
+      and a report from the build under test.
+  - step: 2
+    actor: developer
+    action: One command loads both, matches the benchmarks by name, applies the rules,
+      prints one line per benchmark and rule, and answers a status the CI job can
+      branch on.
+  - step: 3
+    actor: developer
+    action: With no rule given, the gate compares the median primary time per iteration
+      and tolerates a 5% drift.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: this is the whole deliverable.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a baseline report and a contender report that name different benchmarks,
+      **When** the gate runs, **Then** the names that appear in one document only
+      print `ADDED` or `REMOVED`, and the process answers status 0 while strict mode
+      stands off.'
+    failure:
+    - The Get a pass or fail answer over two reports operation fails with an error
+      status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REPORTING-086
+    - SG-HARN-REPORTING-087
+    - SG-HARN-REPORTING-088
+    - SG-HARN-REPORTING-089
+    - SG-HARN-REPORTING-090
+    - SG-HARN-REPORTING-092
+    - SG-HARN-REPORTING-093
+    - SG-HARN-REPORTING-094
+    - SG-HARN-REPORTING-095
+    - SG-HARN-REPORTING-096
+    - SG-HARN-REPORTING-097
+    - SG-HARN-REPORTING-098
+    - SG-HARN-REPORTING-099
+    - SG-HARN-REPORTING-100
+    - SG-HARN-REPORTING-101
+    - SG-HARN-REPORTING-102
+    - SG-HARN-REPORTING-103
+    - SG-HARN-REPORTING-104
+    - SG-HARN-REPORTING-105
+    - SG-HARN-REPORTING-106
+    - SG-HARN-REPORTING-107
+    - SG-HARN-REPORTING-108
+    - SG-HARN-REPORTING-109
+    - SG-HARN-REPORTING-110
+    - SG-HARN-REPORTING-111
+    - SG-HARN-REPORTING-112
+    - SG-HARN-REPORTING-113
+    - SG-HARN-REPORTING-114
+    - SG-HARN-REPORTING-115
+    - SG-HARN-REPORTING-116
+    - SG-HARN-REPORTING-117
+    - SG-HARN-REPORTING-118
+    - SG-HARN-REPORTING-119
+    - SG-HARN-REPORTING-120
+    - SG-HARN-REPORTING-121
+    - SG-HARN-REPORTING-122
+    - SG-HARN-REPORTING-123
+    - SG-HARN-REPORTING-124
+    - SG-HARN-REPORTING-125
+    - SG-HARN-REPORTING-126
+    - SG-HARN-REPORTING-127
+    - SG-HARN-REPORTING-128
+    - SG-HARN-REPORTING-129
+    - SG-HARN-REPORTING-130
+    - SG-HARN-REPORTING-131
+    - SG-HARN-REPORTING-132
+    - SG-HARN-REPORTING-133
+    - SG-HARN-REPORTING-134
+    - SG-HARN-REPORTING-135
+    - SG-HARN-REPORTING-136
+    - SG-HARN-REPORTING-138
+    - SG-HARN-REPORTING-139
+    - SG-HARN-REPORTING-140
+    - SG-HARN-REPORTING-141
+    - SG-HARN-REPORTING-142
+    - SG-HARN-REPORTING-143
+    - SG-HARN-REPORTING-153
+    - SG-HARN-REPORTING-155
+    - SG-HARN-REPORTING-158
+    - SG-HARN-REPORTING-159
+- id: SG-HARN-REPORTING-UC-014
+  name: Name the value and the rule
+  scope: harness.reporting
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 026-regression-gate feature is available.
+  - The developer has the repository source.
+  trigger: 'A maintainer who cares about a percentile, a counter metric or a custom
+    statistic writes one rule per value they care about: the value name, the aggregate,
+    the direction, the threshold and an optional benchmark filter.'
+  main_flow:
+  - step: 1
+    actor: developer
+    action: 'A maintainer who cares about a percentile, a counter metric or a custom
+      statistic writes one rule per value they care about: the value name, the aggregate,
+      the direction, the threshold and an optional benchmark filter.'
+  - step: 2
+    actor: developer
+    action: The gate applies exactly those rules and no others.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: a gate that only checks the median time cannot protect
+      the values a performance owner watches by name, and the value name space is
+      what makes a rule readable in a CI log.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: build two report values in code that carry a percentile
+      column, a counter column, a metric column and three attached statistics, then
+      run the comparison over each value kind with each aggregate, each direction
+      and each threshold form.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** two rules on the command line, **When** the gate runs, **Then** the
+      median time rule is absent unless the caller wrote it.'
+    failure:
+    - The Name the value and the rule operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REPORTING-086
+    - SG-HARN-REPORTING-087
+    - SG-HARN-REPORTING-088
+    - SG-HARN-REPORTING-089
+    - SG-HARN-REPORTING-090
+    - SG-HARN-REPORTING-092
+    - SG-HARN-REPORTING-093
+    - SG-HARN-REPORTING-094
+    - SG-HARN-REPORTING-095
+    - SG-HARN-REPORTING-096
+    - SG-HARN-REPORTING-097
+    - SG-HARN-REPORTING-098
+    - SG-HARN-REPORTING-099
+    - SG-HARN-REPORTING-100
+    - SG-HARN-REPORTING-101
+    - SG-HARN-REPORTING-102
+    - SG-HARN-REPORTING-103
+    - SG-HARN-REPORTING-104
+    - SG-HARN-REPORTING-105
+    - SG-HARN-REPORTING-106
+    - SG-HARN-REPORTING-107
+    - SG-HARN-REPORTING-108
+    - SG-HARN-REPORTING-109
+    - SG-HARN-REPORTING-110
+    - SG-HARN-REPORTING-111
+    - SG-HARN-REPORTING-112
+    - SG-HARN-REPORTING-113
+    - SG-HARN-REPORTING-114
+    - SG-HARN-REPORTING-115
+    - SG-HARN-REPORTING-116
+    - SG-HARN-REPORTING-117
+    - SG-HARN-REPORTING-118
+    - SG-HARN-REPORTING-119
+    - SG-HARN-REPORTING-120
+    - SG-HARN-REPORTING-121
+    - SG-HARN-REPORTING-122
+    - SG-HARN-REPORTING-123
+    - SG-HARN-REPORTING-124
+    - SG-HARN-REPORTING-125
+    - SG-HARN-REPORTING-126
+    - SG-HARN-REPORTING-127
+    - SG-HARN-REPORTING-128
+    - SG-HARN-REPORTING-129
+    - SG-HARN-REPORTING-130
+    - SG-HARN-REPORTING-131
+    - SG-HARN-REPORTING-132
+    - SG-HARN-REPORTING-133
+    - SG-HARN-REPORTING-134
+    - SG-HARN-REPORTING-135
+    - SG-HARN-REPORTING-136
+    - SG-HARN-REPORTING-138
+    - SG-HARN-REPORTING-139
+    - SG-HARN-REPORTING-140
+    - SG-HARN-REPORTING-141
+    - SG-HARN-REPORTING-142
+    - SG-HARN-REPORTING-143
+    - SG-HARN-REPORTING-153
+    - SG-HARN-REPORTING-155
+    - SG-HARN-REPORTING-158
+    - SG-HARN-REPORTING-159
+- id: SG-HARN-REPORTING-UC-015
+  name: Get one clear line when the rule or the file is wrong
+  scope: harness.reporting
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 026-regression-gate feature is available.
+  - The developer has the repository source.
+  trigger: A rule typed at a keyboard can be malformed, can name a value the reports
+    do not hold, or can filter down to nothing.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A rule typed at a keyboard can be malformed, can name a value the reports
+      do not hold, or can filter down to nothing.
+  - step: 2
+    actor: developer
+    action: A file can be missing, unparseable, or written by a schema this build
+      cannot read.
+  - step: 3
+    actor: developer
+    action: Each fault answers one line that names the fault and a status that tells
+      CI the run never started.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: a gate that answers a silent pass on a typo is worse than
+      no gate, so the fault path carries as much weight as the comparison path.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a rule with a relative threshold over a baseline value of zero, **When**
+      the gate runs, **Then** one line names the benchmark and the value, and the
+      process answers status 2.'
+    failure:
+    - The Get one clear line when the rule or the file is wrong operation fails with
+      an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REPORTING-086
+    - SG-HARN-REPORTING-087
+    - SG-HARN-REPORTING-088
+    - SG-HARN-REPORTING-089
+    - SG-HARN-REPORTING-090
+    - SG-HARN-REPORTING-092
+    - SG-HARN-REPORTING-093
+    - SG-HARN-REPORTING-094
+    - SG-HARN-REPORTING-095
+    - SG-HARN-REPORTING-096
+    - SG-HARN-REPORTING-097
+    - SG-HARN-REPORTING-098
+    - SG-HARN-REPORTING-099
+    - SG-HARN-REPORTING-100
+    - SG-HARN-REPORTING-101
+    - SG-HARN-REPORTING-102
+    - SG-HARN-REPORTING-103
+    - SG-HARN-REPORTING-104
+    - SG-HARN-REPORTING-105
+    - SG-HARN-REPORTING-106
+    - SG-HARN-REPORTING-107
+    - SG-HARN-REPORTING-108
+    - SG-HARN-REPORTING-109
+    - SG-HARN-REPORTING-110
+    - SG-HARN-REPORTING-111
+    - SG-HARN-REPORTING-112
+    - SG-HARN-REPORTING-113
+    - SG-HARN-REPORTING-114
+    - SG-HARN-REPORTING-115
+    - SG-HARN-REPORTING-116
+    - SG-HARN-REPORTING-117
+    - SG-HARN-REPORTING-118
+    - SG-HARN-REPORTING-119
+    - SG-HARN-REPORTING-120
+    - SG-HARN-REPORTING-121
+    - SG-HARN-REPORTING-122
+    - SG-HARN-REPORTING-123
+    - SG-HARN-REPORTING-124
+    - SG-HARN-REPORTING-125
+    - SG-HARN-REPORTING-126
+    - SG-HARN-REPORTING-127
+    - SG-HARN-REPORTING-128
+    - SG-HARN-REPORTING-129
+    - SG-HARN-REPORTING-130
+    - SG-HARN-REPORTING-131
+    - SG-HARN-REPORTING-132
+    - SG-HARN-REPORTING-133
+    - SG-HARN-REPORTING-134
+    - SG-HARN-REPORTING-135
+    - SG-HARN-REPORTING-136
+    - SG-HARN-REPORTING-138
+    - SG-HARN-REPORTING-139
+    - SG-HARN-REPORTING-140
+    - SG-HARN-REPORTING-141
+    - SG-HARN-REPORTING-142
+    - SG-HARN-REPORTING-143
+    - SG-HARN-REPORTING-153
+    - SG-HARN-REPORTING-155
+    - SG-HARN-REPORTING-158
+    - SG-HARN-REPORTING-159
+- id: SG-HARN-REPORTING-UC-016
+  name: Refuse to fail on a noisy measurement
+  scope: harness.reporting
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 026-regression-gate feature is available.
+  - The developer has the repository source.
+  trigger: A run whose contexts oversubscribed the cpus, a metric the hardware multiplexed,
+    or a value whose own spread is wider than the threshold it is being held to, cannot
+    carry a verdict.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A run whose contexts oversubscribed the cpus, a metric the hardware multiplexed,
+      or a value whose own spread is wider than the threshold it is being held to,
+      cannot carry a verdict.
+  - step: 2
+    actor: developer
+    action: The gate marks such a row `NOISY`, prints the reason, and keeps the run
+      passing; strict mode turns those rows back into failures.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: the gate''s first CI use is a job that must not go red
+      on a measurement the harness itself distrusts.'
+  - step: 4
+    actor: developer
+    action: The guard refines the verdict of stories 1 and 2 without changing them.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** the same pair, **When** the gate runs with `--compare-strict`, **Then**
+      the `NOISY` rows fail and the process answers status 1.'
+    failure:
+    - The Refuse to fail on a noisy measurement operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REPORTING-086
+    - SG-HARN-REPORTING-087
+    - SG-HARN-REPORTING-088
+    - SG-HARN-REPORTING-089
+    - SG-HARN-REPORTING-090
+    - SG-HARN-REPORTING-092
+    - SG-HARN-REPORTING-093
+    - SG-HARN-REPORTING-094
+    - SG-HARN-REPORTING-095
+    - SG-HARN-REPORTING-096
+    - SG-HARN-REPORTING-097
+    - SG-HARN-REPORTING-098
+    - SG-HARN-REPORTING-099
+    - SG-HARN-REPORTING-100
+    - SG-HARN-REPORTING-101
+    - SG-HARN-REPORTING-102
+    - SG-HARN-REPORTING-103
+    - SG-HARN-REPORTING-104
+    - SG-HARN-REPORTING-105
+    - SG-HARN-REPORTING-106
+    - SG-HARN-REPORTING-107
+    - SG-HARN-REPORTING-108
+    - SG-HARN-REPORTING-109
+    - SG-HARN-REPORTING-110
+    - SG-HARN-REPORTING-111
+    - SG-HARN-REPORTING-112
+    - SG-HARN-REPORTING-113
+    - SG-HARN-REPORTING-114
+    - SG-HARN-REPORTING-115
+    - SG-HARN-REPORTING-116
+    - SG-HARN-REPORTING-117
+    - SG-HARN-REPORTING-118
+    - SG-HARN-REPORTING-119
+    - SG-HARN-REPORTING-120
+    - SG-HARN-REPORTING-121
+    - SG-HARN-REPORTING-122
+    - SG-HARN-REPORTING-123
+    - SG-HARN-REPORTING-124
+    - SG-HARN-REPORTING-125
+    - SG-HARN-REPORTING-126
+    - SG-HARN-REPORTING-127
+    - SG-HARN-REPORTING-128
+    - SG-HARN-REPORTING-129
+    - SG-HARN-REPORTING-130
+    - SG-HARN-REPORTING-131
+    - SG-HARN-REPORTING-132
+    - SG-HARN-REPORTING-133
+    - SG-HARN-REPORTING-134
+    - SG-HARN-REPORTING-135
+    - SG-HARN-REPORTING-136
+    - SG-HARN-REPORTING-138
+    - SG-HARN-REPORTING-139
+    - SG-HARN-REPORTING-140
+    - SG-HARN-REPORTING-141
+    - SG-HARN-REPORTING-142
+    - SG-HARN-REPORTING-143
+    - SG-HARN-REPORTING-153
+    - SG-HARN-REPORTING-155
+    - SG-HARN-REPORTING-158
+    - SG-HARN-REPORTING-159
+- id: SG-HARN-REPORTING-UC-017
+  name: Read the comparison as a library, and as a document
+  scope: harness.reporting
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 026-regression-gate feature is available.
+  - The developer has the repository source.
+  trigger: 'A build on top of the harness wants the comparison as values it can read:
+    one entry per benchmark and rule with both values, the change and the state, plus
+    one overall verdict.'
+  main_flow:
+  - step: 1
+    actor: developer
+    action: 'A build on top of the harness wants the comparison as values it can read:
+      one entry per benchmark and rule with both values, the change and the state,
+      plus one overall verdict.'
+  - step: 2
+    actor: developer
+    action: A CI job wants the same comparison as a file it can archive next to the
+      two reports.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: the library call is what N7 and any consumer build on,
+      and the written document is what makes a gate result inspectable after the job
+      ends.'
+  - step: 4
+    actor: developer
+    action: The console table already serves the human, so this story deepens what
+      that table answers.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** the same two reports, **When** the compare mode runs twice with the
+      same rules, **Then** the two written files are byte for byte equal.'
+    failure:
+    - The Read the comparison as a library, and as a document operation fails with
+      an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REPORTING-086
+    - SG-HARN-REPORTING-087
+    - SG-HARN-REPORTING-088
+    - SG-HARN-REPORTING-089
+    - SG-HARN-REPORTING-090
+    - SG-HARN-REPORTING-092
+    - SG-HARN-REPORTING-093
+    - SG-HARN-REPORTING-094
+    - SG-HARN-REPORTING-095
+    - SG-HARN-REPORTING-096
+    - SG-HARN-REPORTING-097
+    - SG-HARN-REPORTING-098
+    - SG-HARN-REPORTING-099
+    - SG-HARN-REPORTING-100
+    - SG-HARN-REPORTING-101
+    - SG-HARN-REPORTING-102
+    - SG-HARN-REPORTING-103
+    - SG-HARN-REPORTING-104
+    - SG-HARN-REPORTING-105
+    - SG-HARN-REPORTING-106
+    - SG-HARN-REPORTING-107
+    - SG-HARN-REPORTING-108
+    - SG-HARN-REPORTING-109
+    - SG-HARN-REPORTING-110
+    - SG-HARN-REPORTING-111
+    - SG-HARN-REPORTING-112
+    - SG-HARN-REPORTING-113
+    - SG-HARN-REPORTING-114
+    - SG-HARN-REPORTING-115
+    - SG-HARN-REPORTING-116
+    - SG-HARN-REPORTING-117
+    - SG-HARN-REPORTING-118
+    - SG-HARN-REPORTING-119
+    - SG-HARN-REPORTING-120
+    - SG-HARN-REPORTING-121
+    - SG-HARN-REPORTING-122
+    - SG-HARN-REPORTING-123
+    - SG-HARN-REPORTING-124
+    - SG-HARN-REPORTING-125
+    - SG-HARN-REPORTING-126
+    - SG-HARN-REPORTING-127
+    - SG-HARN-REPORTING-128
+    - SG-HARN-REPORTING-129
+    - SG-HARN-REPORTING-130
+    - SG-HARN-REPORTING-131
+    - SG-HARN-REPORTING-132
+    - SG-HARN-REPORTING-133
+    - SG-HARN-REPORTING-134
+    - SG-HARN-REPORTING-135
+    - SG-HARN-REPORTING-136
+    - SG-HARN-REPORTING-138
+    - SG-HARN-REPORTING-139
+    - SG-HARN-REPORTING-140
+    - SG-HARN-REPORTING-141
+    - SG-HARN-REPORTING-142
+    - SG-HARN-REPORTING-143
+    - SG-HARN-REPORTING-153
+    - SG-HARN-REPORTING-155
+    - SG-HARN-REPORTING-158
+    - SG-HARN-REPORTING-159
+- id: SG-HARN-REPORTING-UC-018
+  name: Read the page, copy the block, run the example
+  scope: harness.reporting
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 026-regression-gate feature is available.
+  - The developer has the repository source.
+  trigger: 'A reader of the main page learns the gate from one short section: the
+    two options, one rule example, the state words, and the recorded output of a run
+    that CI executes.'
+  main_flow:
+  - step: 1
+    actor: developer
+    action: 'A reader of the main page learns the gate from one short section: the
+      two options, one rule example, the state words, and the recorded output of a
+      run that CI executes.'
+  - step: 2
+    actor: developer
+    action: '**Rationale**: the feature ships once a reader can use it, and the documentation
+      gates bind the page to a runnable example.'
+  - step: 3
+    actor: developer
+    action: '**Independent Test**: run the example gate and the drift gate over the
+      page, and read the recorded output of the new example against its expected file.'
+  - step: 4
+    actor: developer
+    action: '**Acceptance Scenarios**: 1.'
+  extensions: []
+  postconditions:
+    success:
+    - '- A report whose schema major version this build does not know: the load call
+      answers one error naming the version, and the gate answers status 2.'
+    failure:
+    - The Read the page, copy the block, run the example operation fails with an error
+      status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REPORTING-086
+    - SG-HARN-REPORTING-087
+    - SG-HARN-REPORTING-088
+    - SG-HARN-REPORTING-089
+    - SG-HARN-REPORTING-090
+    - SG-HARN-REPORTING-092
+    - SG-HARN-REPORTING-093
+    - SG-HARN-REPORTING-094
+    - SG-HARN-REPORTING-095
+    - SG-HARN-REPORTING-096
+    - SG-HARN-REPORTING-097
+    - SG-HARN-REPORTING-098
+    - SG-HARN-REPORTING-099
+    - SG-HARN-REPORTING-100
+    - SG-HARN-REPORTING-101
+    - SG-HARN-REPORTING-102
+    - SG-HARN-REPORTING-103
+    - SG-HARN-REPORTING-104
+    - SG-HARN-REPORTING-105
+    - SG-HARN-REPORTING-106
+    - SG-HARN-REPORTING-107
+    - SG-HARN-REPORTING-108
+    - SG-HARN-REPORTING-109
+    - SG-HARN-REPORTING-110
+    - SG-HARN-REPORTING-111
+    - SG-HARN-REPORTING-112
+    - SG-HARN-REPORTING-113
+    - SG-HARN-REPORTING-114
+    - SG-HARN-REPORTING-115
+    - SG-HARN-REPORTING-116
+    - SG-HARN-REPORTING-117
+    - SG-HARN-REPORTING-118
+    - SG-HARN-REPORTING-119
+    - SG-HARN-REPORTING-120
+    - SG-HARN-REPORTING-121
+    - SG-HARN-REPORTING-122
+    - SG-HARN-REPORTING-123
+    - SG-HARN-REPORTING-124
+    - SG-HARN-REPORTING-125
+    - SG-HARN-REPORTING-126
+    - SG-HARN-REPORTING-127
+    - SG-HARN-REPORTING-128
+    - SG-HARN-REPORTING-129
+    - SG-HARN-REPORTING-130
+    - SG-HARN-REPORTING-131
+    - SG-HARN-REPORTING-132
+    - SG-HARN-REPORTING-133
+    - SG-HARN-REPORTING-134
+    - SG-HARN-REPORTING-135
+    - SG-HARN-REPORTING-136
+    - SG-HARN-REPORTING-138
+    - SG-HARN-REPORTING-139
+    - SG-HARN-REPORTING-140
+    - SG-HARN-REPORTING-141
+    - SG-HARN-REPORTING-142
+    - SG-HARN-REPORTING-143
+    - SG-HARN-REPORTING-153
+    - SG-HARN-REPORTING-155
+    - SG-HARN-REPORTING-158
+    - SG-HARN-REPORTING-159
+- id: SG-HARN-REPORTING-UC-019
+  name: Deploy a probe alongside a run
+  scope: harness.reporting
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 027-jitter-probe feature is available.
+  - The developer has the repository source.
+  trigger: An engineer runs a benchmark suite on the acceptance host and suspects
+    the host adds noise the benchmark numbers absorb.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: An engineer runs a benchmark suite on the acceptance host and suspects
+      the host adds noise the benchmark numbers absorb.
+  - step: 2
+    actor: developer
+    action: The engineer adds `--jitter-probe=idle` to the standard command line.
+  - step: 3
+    actor: harness
+    action: 'The harness pins one spinning context per L3 group the plans leave free,
+      runs the probe from before the first benchmark to after the last, and prints
+      a probe block after the benchmark tables: one column per probe cpu, the fields
+      of the sysjitter order.'
+  - step: 4
+    actor: developer
+    action: The JSON report of the run carries the same result as a `jitter` object,
+      and a reader loads the report back with equal values.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a run with no `--jitter-probe` option, **When** the run finishes,
+      **Then** the console report and the JSON carry the same fields and shape as
+      master''s (D-1).'
+    failure:
+    - The Deploy a probe alongside a run operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REPORTING-161
+    - SG-HARN-REPORTING-162
+    - SG-HARN-REPORTING-164
+    - SG-HARN-REPORTING-166
+    - SG-HARN-REPORTING-167
+    - SG-HARN-REPORTING-168
+    - SG-HARN-REPORTING-169
+    - SG-HARN-REPORTING-170
+    - SG-HARN-REPORTING-171
+    - SG-HARN-REPORTING-172
+    - SG-HARN-REPORTING-173
+    - SG-HARN-REPORTING-174
+    - SG-HARN-REPORTING-175
+    - SG-HARN-REPORTING-176
+    - SG-HARN-REPORTING-177
+    - SG-HARN-REPORTING-178
+    - SG-HARN-REPORTING-181
+    - SG-HARN-REPORTING-182
+    - SG-HARN-REPORTING-183
+    - SG-HARN-REPORTING-184
+    - SG-HARN-REPORTING-185
+    - SG-HARN-REPORTING-186
+    - SG-HARN-REPORTING-187
+    - SG-HARN-REPORTING-188
+    - SG-HARN-REPORTING-189
+    - SG-HARN-REPORTING-190
+    - SG-HARN-REPORTING-191
+    - SG-HARN-REPORTING-192
+    - SG-HARN-REPORTING-196
+    - SG-HARN-REPORTING-197
+    - SG-HARN-REPORTING-198
+    - SG-HARN-REPORTING-195
+- id: SG-HARN-REPORTING-UC-020
+  name: Place the probe safely
+  scope: harness.reporting
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 027-jitter-probe feature is available.
+  - The developer has the repository source.
+  trigger: An engineer asks for the `idle` preset and the harness picks one probe
+    cpu per L3 group from the cpus the plans leave free.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: An engineer asks for the `idle` preset and the harness picks one probe
+      cpu per L3 group from the cpus the plans leave free.
+  - step: 2
+    actor: developer
+    action: When the engineer instead names a cpu a benchmark context is planned onto,
+      or an SMT sibling of one, the process refuses with one line naming the cpu and
+      the benchmark.
+  - step: 3
+    actor: developer
+    action: The engineer never sees a probe share a core with a measured context in
+      `alongside` mode.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: a probe that shares a core with the measured work corrupts
+      both the measurement and the probe; the safety rules are what make the numbers
+      trustworthy.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** the same overlap in `precheck` mode, **When** the run starts, **Then**
+      the probe runs on that cpu, because it stops before the benchmark starts (D-3).'
+    failure:
+    - The Place the probe safely operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REPORTING-161
+    - SG-HARN-REPORTING-162
+    - SG-HARN-REPORTING-164
+    - SG-HARN-REPORTING-166
+    - SG-HARN-REPORTING-167
+    - SG-HARN-REPORTING-168
+    - SG-HARN-REPORTING-169
+    - SG-HARN-REPORTING-170
+    - SG-HARN-REPORTING-171
+    - SG-HARN-REPORTING-172
+    - SG-HARN-REPORTING-173
+    - SG-HARN-REPORTING-174
+    - SG-HARN-REPORTING-175
+    - SG-HARN-REPORTING-176
+    - SG-HARN-REPORTING-177
+    - SG-HARN-REPORTING-178
+    - SG-HARN-REPORTING-181
+    - SG-HARN-REPORTING-182
+    - SG-HARN-REPORTING-183
+    - SG-HARN-REPORTING-184
+    - SG-HARN-REPORTING-185
+    - SG-HARN-REPORTING-186
+    - SG-HARN-REPORTING-187
+    - SG-HARN-REPORTING-188
+    - SG-HARN-REPORTING-189
+    - SG-HARN-REPORTING-190
+    - SG-HARN-REPORTING-191
+    - SG-HARN-REPORTING-192
+    - SG-HARN-REPORTING-196
+    - SG-HARN-REPORTING-197
+    - SG-HARN-REPORTING-198
+    - SG-HARN-REPORTING-195
+- id: SG-HARN-REPORTING-UC-021
+  name: Attribute noise to each benchmark
+  scope: harness.reporting
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 027-jitter-probe feature is available.
+  - The developer has the repository source.
+  trigger: An engineer runs a suite where one benchmark is noisy and the rest are
+    clean.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: An engineer runs a suite where one benchmark is noisy and the rest are
+      clean.
+  - step: 2
+    actor: harness
+    action: The harness splits the recorded gaps of each probe cpu into each benchmark's
+      timed windows by time stamp, so each benchmark carries its own `JitterStats`
+      for each probe cpu, and the console report prints one line per benchmark naming
+      the worst cpu.
+  - step: 3
+    actor: developer
+    action: A multi-pass run splits the gaps into every pass's windows.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: whole-run numbers hide which benchmark absorbed the noise;
+      per-benchmark attribution is the finding an engineer acts on.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a benchmark with gaps above the max the buffer kept, **When** the
+      report prints, **Then** the benchmark line reads `jitter: worst cpu <n> gaps=<k>
+      max=<ns> total=<percent>`.'
+    failure:
+    - The Attribute noise to each benchmark operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REPORTING-161
+    - SG-HARN-REPORTING-162
+    - SG-HARN-REPORTING-164
+    - SG-HARN-REPORTING-166
+    - SG-HARN-REPORTING-167
+    - SG-HARN-REPORTING-168
+    - SG-HARN-REPORTING-169
+    - SG-HARN-REPORTING-170
+    - SG-HARN-REPORTING-171
+    - SG-HARN-REPORTING-172
+    - SG-HARN-REPORTING-173
+    - SG-HARN-REPORTING-174
+    - SG-HARN-REPORTING-175
+    - SG-HARN-REPORTING-176
+    - SG-HARN-REPORTING-177
+    - SG-HARN-REPORTING-178
+    - SG-HARN-REPORTING-181
+    - SG-HARN-REPORTING-182
+    - SG-HARN-REPORTING-183
+    - SG-HARN-REPORTING-184
+    - SG-HARN-REPORTING-185
+    - SG-HARN-REPORTING-186
+    - SG-HARN-REPORTING-187
+    - SG-HARN-REPORTING-188
+    - SG-HARN-REPORTING-189
+    - SG-HARN-REPORTING-190
+    - SG-HARN-REPORTING-191
+    - SG-HARN-REPORTING-192
+    - SG-HARN-REPORTING-196
+    - SG-HARN-REPORTING-197
+    - SG-HARN-REPORTING-198
+    - SG-HARN-REPORTING-195
+- id: SG-HARN-REPORTING-UC-022
+  name: Fail a run on noise from CI
+  scope: harness.reporting
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 027-jitter-probe feature is available.
+  - The developer has the repository source.
+  trigger: After N5 merges, an engineer adds `--compare-rule=jitter:any:p99Ns:lower:abs=5000`
+    to a comparison run.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: After N5 merges, an engineer adds `--compare-rule=jitter:any:p99Ns:lower:abs=5000`
+      to a comparison run.
+  - step: 2
+    actor: developer
+    action: When the p99 of the whole-run probe moves more than 5000 ns, the comparison
+      fails with status 1.
+  - step: 3
+    actor: developer
+    action: A `jitter:` rule against a report that carries no probe is a usage error
+      with status 2.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: the gate is the reason the numbers reach CI, and it stands
+      on the parser N5 ships.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a per-benchmark rule with no `run` prefix, **When** the comparison
+      evaluates it, **Then** the rule reads that benchmark''s per-benchmark values
+      (D-11).'
+    failure:
+    - The Fail a run on noise from CI operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REPORTING-161
+    - SG-HARN-REPORTING-162
+    - SG-HARN-REPORTING-164
+    - SG-HARN-REPORTING-166
+    - SG-HARN-REPORTING-167
+    - SG-HARN-REPORTING-168
+    - SG-HARN-REPORTING-169
+    - SG-HARN-REPORTING-170
+    - SG-HARN-REPORTING-171
+    - SG-HARN-REPORTING-172
+    - SG-HARN-REPORTING-173
+    - SG-HARN-REPORTING-174
+    - SG-HARN-REPORTING-175
+    - SG-HARN-REPORTING-176
+    - SG-HARN-REPORTING-177
+    - SG-HARN-REPORTING-178
+    - SG-HARN-REPORTING-181
+    - SG-HARN-REPORTING-182
+    - SG-HARN-REPORTING-183
+    - SG-HARN-REPORTING-184
+    - SG-HARN-REPORTING-185
+    - SG-HARN-REPORTING-186
+    - SG-HARN-REPORTING-187
+    - SG-HARN-REPORTING-188
+    - SG-HARN-REPORTING-189
+    - SG-HARN-REPORTING-190
+    - SG-HARN-REPORTING-191
+    - SG-HARN-REPORTING-192
+    - SG-HARN-REPORTING-196
+    - SG-HARN-REPORTING-197
+    - SG-HARN-REPORTING-198
+    - SG-HARN-REPORTING-195
+- id: SG-HARN-REPORTING-UC-023
+  name: Learn and verify from the docs
+  scope: harness.reporting
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 027-jitter-probe feature is available.
+  - The developer has the repository source.
+  trigger: A reader opens the README, reads the "Jitter probe" section, copies the
+    snippet's example, and runs it; the example runs one benchmark with `--jitter-probe=idle,mode=precheck`
+    through the library, and CI runs it on every push.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A reader opens the README, reads the "Jitter probe" section, copies the
+      snippet's example, and runs it; the example runs one benchmark with `--jitter-probe=idle,mode=precheck`
+      through the library, and CI runs it on every push.
+  - step: 2
+    actor: developer
+    action: The detail page `docs/pages/harness.md` carries the full option table
+      and the field reference.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: the docs gate (IV.1) binds the feature, and the example
+      is the runnable proof the page teaches something that runs.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: the drift gate compares the page block with the
+      example region; `example_run` executes the example and fails on a row that never
+      prints.'
+  extensions: []
+  postconditions:
+    success:
+    - '- A two-cpu host and a four-cpu CI runner: every test passes on both and none
+      skips (the requirement).'
+    failure:
+    - The Learn and verify from the docs operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REPORTING-161
+    - SG-HARN-REPORTING-162
+    - SG-HARN-REPORTING-164
+    - SG-HARN-REPORTING-166
+    - SG-HARN-REPORTING-167
+    - SG-HARN-REPORTING-168
+    - SG-HARN-REPORTING-169
+    - SG-HARN-REPORTING-170
+    - SG-HARN-REPORTING-171
+    - SG-HARN-REPORTING-172
+    - SG-HARN-REPORTING-173
+    - SG-HARN-REPORTING-174
+    - SG-HARN-REPORTING-175
+    - SG-HARN-REPORTING-176
+    - SG-HARN-REPORTING-177
+    - SG-HARN-REPORTING-178
+    - SG-HARN-REPORTING-181
+    - SG-HARN-REPORTING-182
+    - SG-HARN-REPORTING-183
+    - SG-HARN-REPORTING-184
+    - SG-HARN-REPORTING-185
+    - SG-HARN-REPORTING-186
+    - SG-HARN-REPORTING-187
+    - SG-HARN-REPORTING-188
+    - SG-HARN-REPORTING-189
+    - SG-HARN-REPORTING-190
+    - SG-HARN-REPORTING-191
+    - SG-HARN-REPORTING-192
+    - SG-HARN-REPORTING-196
+    - SG-HARN-REPORTING-197
+    - SG-HARN-REPORTING-198
+    - SG-HARN-REPORTING-195
+- id: SG-HARN-REPORTING-UC-024
+  name: The histogram renders the recorded distribution
+  scope: harness.reporting
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 038-report-view-generators feature is available.
+  - The developer has the repository source.
+  trigger: A user who ran a benchmark with several repetitions loads the JSON report
+    with `loadReport` and asks the library for the histogram of one column over one
+    benchmark.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user who ran a benchmark with several repetitions loads the JSON report
+      with `loadReport` and asks the library for the histogram of one column over
+      one benchmark.
+  - step: 2
+    actor: developer
+    action: The answer carries one bin block per bin over the recorded value range,
+      each block naming its range and its count, and no figure the document does not
+      record.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: the histogram is the distribution view the statistics
+      of the record summarize; without it the report''s numbers stand unviewed.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: with a fixture-built document, the histogram renders;
+      with a fixture whose benchmark stands with fewer than two values, the answer
+      is the disclosure naming the sample count.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a fixture whose benchmark stands with one repetition row, **When**
+      the library renders the histogram, **Then** the answer names `not available`
+      and the sample count.'
+    failure:
+    - The histogram renders the recorded distribution operation fails with an error
+      status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REPORTING-206
+    - SG-HARN-REPORTING-207
+    - SG-HARN-REPORTING-208
+    - SG-HARN-REPORTING-209
+    - SG-HARN-REPORTING-210
+    - SG-HARN-REPORTING-211
+    - SG-HARN-REPORTING-212
+    - SG-HARN-REPORTING-213
+    - SG-HARN-REPORTING-214
+    - SG-HARN-REPORTING-215
+    - SG-HARN-REPORTING-216
+    - SG-HARN-REPORTING-218
+    - SG-HARN-REPORTING-219
+- id: SG-HARN-REPORTING-UC-025
+  name: The plot renders the recorded series
+  scope: harness.reporting
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 038-report-view-generators feature is available.
+  - The developer has the repository source.
+  trigger: A user asks the library for the plot of one column over one benchmark.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user asks the library for the plot of one column over one benchmark.
+  - step: 2
+    actor: developer
+    action: The answer carries one SVG polyline with labeled axes, one point per repetition
+      row in document order; a multipass run's rows stand the passes in order.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: the series over the repetitions is the figure the run
+      measures repetition by repetition; the histogram summarizes it, the plot shows
+      its order.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: with a fixture-built document with repetition rows
+      and with a multipass fixture, the plot renders one point per recorded row; with
+      a fixture whose benchmark records no repetition row, the plot answers the disclosure.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a fixture whose benchmark carries the aggregate row alone, **When**
+      the library renders the plot, **Then** the answer names `not available`.'
+    failure:
+    - The plot renders the recorded series operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REPORTING-206
+    - SG-HARN-REPORTING-207
+    - SG-HARN-REPORTING-208
+    - SG-HARN-REPORTING-209
+    - SG-HARN-REPORTING-210
+    - SG-HARN-REPORTING-211
+    - SG-HARN-REPORTING-212
+    - SG-HARN-REPORTING-213
+    - SG-HARN-REPORTING-214
+    - SG-HARN-REPORTING-215
+    - SG-HARN-REPORTING-216
+    - SG-HARN-REPORTING-218
+    - SG-HARN-REPORTING-219
+- id: SG-HARN-REPORTING-UC-026
+  name: The page carries the views with the run's identity
+  scope: harness.reporting
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 038-report-view-generators feature is available.
+  - The developer has the repository source.
+  trigger: A user asks the library for the page of one column over one benchmark.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user asks the library for the page of one column over one benchmark.
+  - step: 2
+    actor: developer
+    action: 'The answer carries one static HTML document: the run''s identity as the
+      document records it, the histogram and the plot inline, the text escaped, and
+      no script.'
+  - step: 3
+    actor: developer
+    action: '**Rationale**: the page is the deliverable a browser reads; the figures
+      and the identity stand in one artifact.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: with a fixture-built document, the page renders;
+      the identity fields name the document''s values; a fixture whose identity field
+      stands absent renders `not available` in its place.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a fixture whose document carries a metric label with a markup character,
+      **When** the library renders the page, **Then** the label stands escaped in
+      the answer.'
+    failure:
+    - The page carries the views with the run's identity operation fails with an error
+      status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REPORTING-206
+    - SG-HARN-REPORTING-207
+    - SG-HARN-REPORTING-208
+    - SG-HARN-REPORTING-209
+    - SG-HARN-REPORTING-210
+    - SG-HARN-REPORTING-211
+    - SG-HARN-REPORTING-212
+    - SG-HARN-REPORTING-213
+    - SG-HARN-REPORTING-214
+    - SG-HARN-REPORTING-215
+    - SG-HARN-REPORTING-216
+    - SG-HARN-REPORTING-218
+    - SG-HARN-REPORTING-219
+- id: SG-HARN-REPORTING-UC-027
+  name: The text views render the same figures for the terminal
+  scope: harness.reporting
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 038-report-view-generators feature is available.
+  - The developer has the repository source.
+  trigger: A user at a terminal asks for the text view of one column over one benchmark.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user at a terminal asks for the text view of one column over one benchmark.
+  - step: 2
+    actor: developer
+    action: The answer carries the histogram as one line per bin with a proportional
+      bar and the plot as one line per recorded value in row order.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: the terminal is where the run happened; the text views
+      name the same figures the graphics name, so one rendering stands behind both.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: with the fixtures of the two stories above, the
+      text view renders and names the same bins and values the graphic views render.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a fixture-built document, **When** the library renders the text view,
+      **Then** the histogram lines name the bin ranges and counts the graphic histogram
+      renders, and the plot lines name the values in row order.'
+    failure:
+    - The text views render the same figures for the terminal operation fails with
+      an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REPORTING-206
+    - SG-HARN-REPORTING-207
+    - SG-HARN-REPORTING-208
+    - SG-HARN-REPORTING-209
+    - SG-HARN-REPORTING-210
+    - SG-HARN-REPORTING-211
+    - SG-HARN-REPORTING-212
+    - SG-HARN-REPORTING-213
+    - SG-HARN-REPORTING-214
+    - SG-HARN-REPORTING-215
+    - SG-HARN-REPORTING-216
+    - SG-HARN-REPORTING-218
+    - SG-HARN-REPORTING-219
+- id: SG-HARN-REPORTING-UC-028
+  name: The driver drives the library from the command line
+  scope: harness.reporting
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 038-report-view-generators feature is available.
+  - The developer has the repository source.
+  trigger: A user runs `report_view` with the report file, the benchmark, the metric
+    and the view.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user runs `report_view` with the report file, the benchmark, the metric
+      and the view.
+  - step: 2
+    actor: developer
+    action: The driver prints the view on standard output and exits 0; a malformed
+      document, a name the document does not carry, and a bad argument each refuse
+      one line on standard error with exit status 2 before any view output.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: the driver is the entry point the current build prompt
+      names; the library stands whole without it, and the refusals keep a script''s
+      pipeline loud.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: with a fixture document written to a file, the
+      driver prints each view and exits 0; with a malformed file and with each refusal
+      case, one line and exit status 2.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** `--help`, **When** the driver runs, **Then** one line per argument
+      stands on standard output and the exit status is 0.'
+    failure:
+    - The driver drives the library from the command line operation fails with an
+      error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REPORTING-206
+    - SG-HARN-REPORTING-207
+    - SG-HARN-REPORTING-208
+    - SG-HARN-REPORTING-209
+    - SG-HARN-REPORTING-210
+    - SG-HARN-REPORTING-211
+    - SG-HARN-REPORTING-212
+    - SG-HARN-REPORTING-213
+    - SG-HARN-REPORTING-214
+    - SG-HARN-REPORTING-215
+    - SG-HARN-REPORTING-216
+    - SG-HARN-REPORTING-218
+    - SG-HARN-REPORTING-219
+- id: SG-HARN-REPORTING-UC-029
+  name: The disclosure names the absent record
+  scope: harness.reporting
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 038-report-view-generators feature is available.
+  - The developer has the repository source.
+  trigger: 'A user asks for a view whose record the run left absent: a benchmark hidden
+    its repetition rows, a run captured no metric the request names, the page''s identity
+    field stands absent.'
+  main_flow:
+  - step: 1
+    actor: user
+    action: 'A user asks for a view whose record the run left absent: a benchmark
+      hidden its repetition rows, a run captured no metric the request names, the
+      page''s identity field stands absent.'
+  - step: 2
+    actor: developer
+    action: The view answers `not available` naming the input, the driver prints the
+      disclosure on standard output, and the exit status is 0.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: the standing disclosure rule keeps a view from inventing
+      a figure; the record the document does not carry names itself.'
+  - step: 4
+    actor: developer
+    action: '**Independent Test**: with fixtures whose records stand absent, each
+      view answers the disclosure naming its input, and the driver exits 0.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a fixture whose document carries no `speedgun` header, **When** the
+      library renders the page, **Then** the identity field renders `not available`.'
+    failure:
+    - The disclosure names the absent record operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-REPORTING-206
+    - SG-HARN-REPORTING-207
+    - SG-HARN-REPORTING-208
+    - SG-HARN-REPORTING-209
+    - SG-HARN-REPORTING-210
+    - SG-HARN-REPORTING-211
+    - SG-HARN-REPORTING-212
+    - SG-HARN-REPORTING-213
+    - SG-HARN-REPORTING-214
+    - SG-HARN-REPORTING-215
+    - SG-HARN-REPORTING-216
+    - SG-HARN-REPORTING-218
+    - SG-HARN-REPORTING-219

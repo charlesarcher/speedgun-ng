@@ -1,0 +1,4170 @@
+metadata:
+  product: SG
+  category: core
+  version: 1.0.0
+  last_updated: '2026-12-06'
+requirements:
+- id: SG-HUNT-CORE-001
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall build EventCatalog's event list from the counters catalog, user lists,
+    and globs over catalog addresses.
+  verification:
+    method: test
+    criteria: The selection expands comma, newline, glob and file forms to the scripted addresses.
+    deciding: case:harness_hunt_cli_test::cli.selection_forms
+  relationships:
+    verified_by:
+    - case:harness_hunt_cli_test::cli.selection_forms
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-001
+    - SG-HUNT-CORE-UC-002
+    - SG-HUNT-CORE-UC-003
+    - SG-HUNT-CORE-UC-004
+- id: SG-HUNT-CORE-002
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall drop a repeated catalog address from a selection and keep its first position.
+  verification:
+    method: test
+    criteria: A list that names the same address twice keeps its first position and drops the repeated
+      value.
+    deciding: case:harness_hunt_plan_test::plan.repeat_first
+  relationships:
+    verified_by:
+    - case:harness_hunt_plan_test::plan.repeat_first
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-001
+    - SG-HUNT-CORE-UC-002
+    - SG-HUNT-CORE-UC-003
+    - SG-HUNT-CORE-UC-004
+- id: SG-HUNT-CORE-002.1
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep the catalog scan order as the base order the seed shuffle later reorders.
+  verification:
+    method: test
+    criteria: The all selection lists the scripted catalog addresses in scan order, so the first planned
+      column is the first catalog leaf.
+    deciding: case:harness_hunt_plan_test::plan.catalog_order
+  relationships:
+    verified_by:
+    - case:harness_hunt_plan_test::plan.catalog_order
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-004
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: event_driven
+  statement: When -hunt=all names the selection, the harness shall admit every catalog event whose device
+    part names a core PMU device.
+  verification:
+    method: test
+    criteria: The all selection yields one plan row per core catalog event and no anchor leaf.
+    deciding: case:harness_hunt_cli_test::cli.all_selection
+  relationships:
+    verified_by:
+    - case:harness_hunt_cli_test::cli.all_selection
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-001
+    - SG-HUNT-CORE-UC-002
+    - SG-HUNT-CORE-UC-003
+    - SG-HUNT-CORE-UC-004
+- id: SG-HUNT-CORE-004.1
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: event_driven
+  statement: When -hunt=all names the selection, the harness shall leave out every catalog event whose
+    device part names an uncore device.
+  verification:
+    method: test
+    criteria: The whole core catalog excludes every event whose device part names uncore.
+    deciding: case:harness_hunt_cli_test::cli.core_catalog
+  relationships:
+    verified_by:
+    - case:harness_hunt_cli_test::cli.core_catalog
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-005
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall exit 2 and name the value for a list entry naming a raw code.
+  verification:
+    method: test
+    criteria: A raw event code in a selection exits 2 and prints one line naming that code.
+    deciding: case:harness_hunt_cli_test::cli.raw_code
+  relationships:
+    verified_by:
+    - case:harness_hunt_cli_test::cli.raw_code
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-001
+    - SG-HUNT-CORE-UC-002
+    - SG-HUNT-CORE-UC-003
+    - SG-HUNT-CORE-UC-004
+- id: SG-HUNT-CORE-006
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The harness shall accept one catalog address per list-file line, treat # as a comment, and
+    exit 2 on a missing file or malformed line.'
+  verification:
+    method: test
+    criteria: A missing selection file exits 2 and one line names the path it could not open.
+    deciding: case:harness_hunt_cli_test::cli.list_file_refusals
+  relationships:
+    verified_by:
+    - case:harness_hunt_cli_test::cli.list_file_refusals
+    - case:harness_hunt_cli_test::cli.selection_forms
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-001
+    - SG-HUNT-CORE-UC-002
+    - SG-HUNT-CORE-UC-003
+    - SG-HUNT-CORE-UC-004
+- id: SG-HUNT-CORE-007
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall build one plan column per hunt event holding that event and the anchor
+    pair of its own device.
+  verification:
+    method: test
+    criteria: Each planned column names its own event and its field carries the two anchor leaves published
+      by that device.
+    deciding: case:harness_hunt_plan_test::plan.column_shape
+  relationships:
+    verified_by:
+    - case:harness_hunt_plan_test::plan.column_shape
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-001
+    - SG-HUNT-CORE-UC-002
+    - SG-HUNT-CORE-UC-003
+    - SG-HUNT-CORE-UC-004
+- id: SG-HUNT-CORE-007.1
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall claim each anchor of a device once in every pass that seats an event of
+    that device.
+  verification:
+    method: test
+    criteria: Every pass shows both anchor leaves of its device once each, beside the events it seats.
+    deciding: case:harness_hunt_plan_test::plan.anchor_once
+  relationships:
+    verified_by:
+    - case:harness_hunt_plan_test::plan.anchor_once
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-008
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a device publishes a counter limit L, the harness shall seat at most L minus 2 hunt
+    events in one pass.
+  verification:
+    method: test
+    criteria: A device that publishes limit six plans four events per pass, and the pass count value follows
+      that limit.
+    deciding: case:harness_hunt_plan_test::plan.limit_rule
+  relationships:
+    verified_by:
+    - case:harness_hunt_plan_test::plan.limit_rule
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-001
+    - SG-HUNT-CORE-UC-002
+    - SG-HUNT-CORE-UC-003
+    - SG-HUNT-CORE-UC-004
+- id: SG-HUNT-CORE-008.1
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: event_driven
+  statement: When no needed device publishes a counter limit, the harness shall settle the plan method
+    on MULTIPLEX.
+  verification:
+    method: test
+    criteria: A plan over a device that publishes no counter limit reports MULTIPLEX as its settled method.
+    deciding: case:harness_hunt_plan_test::plan.no_limit_mux
+  relationships:
+    verified_by:
+    - case:harness_hunt_plan_test::plan.no_limit_mux
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-008.2
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: state_driven
+  statement: While the plan method stands MULTIPLEX, the harness shall print the word MULTIPLEX on the
+    plan line.
+  verification:
+    method: test
+    criteria: A multiplexed run prints the capital word MULTIPLEX in the plan line method field.
+    deciding: case:harness_hunt_report_test::report.plan_mux_word
+  relationships:
+    verified_by:
+    - case:harness_hunt_report_test::report.plan_mux_word
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-009
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print the plan line above the first result row of the run.
+  verification:
+    method: test
+    criteria: The plan line prints above the first benchmark result row of the run.
+    deciding: case:harness_hunt_cli_test::cli.plan_line_first
+  relationships:
+    verified_by:
+    - case:harness_hunt_cli_test::cli.plan_line_first
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-001
+    - SG-HUNT-CORE-UC-002
+    - SG-HUNT-CORE-UC-003
+    - SG-HUNT-CORE-UC-004
+- id: SG-HUNT-CORE-009.1
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print on the plan line the event count, the pass count, the method and
+    the time estimate.
+  verification:
+    method: test
+    criteria: The plan line prints the event count, pass count, method word and estimate between its prefix
+      and budget field.
+    deciding: case:harness_hunt_report_test::report.plan_line_fields
+  relationships:
+    verified_by:
+    - case:harness_hunt_report_test::report.plan_line_fields
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-009.2
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: event_driven
+  statement: When the planner receives a calibration figure, the harness shall price the estimate as that
+    figure times the passes times the repeats.
+  verification:
+    method: test
+    criteria: The plan estimate equals the calibration nanoseconds times the pass count times the repeat
+      count.
+    deciding: case:harness_hunt_plan_test::plan.estimate_product
+  relationships:
+    verified_by:
+    - case:harness_hunt_plan_test::plan.estimate_product
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-009.3
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall reach no time source while it plans a hunt.
+  verification:
+    method: test
+    criteria: The time-source scan finds no clock read in the hunt planning sources outside the counters
+      library and exits zero.
+    deciding: case:time_source_gate::hunt.no_plan_time_source
+  relationships:
+    verified_by:
+    - case:time_source_gate::hunt.no_plan_time_source
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-010
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: event_driven
+  statement: When -hunt-budget names a budget, the harness shall plan stage 1 over every event at one
+    repeat.
+  verification:
+    method: test
+    criteria: A budgeted split keeps stage one over every planned column at exactly one repeat value.
+    deciding: case:harness_hunt_plan_test::plan.stage_one
+  relationships:
+    verified_by:
+    - case:harness_hunt_plan_test::plan.stage_one
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-001
+    - SG-HUNT-CORE-UC-002
+    - SG-HUNT-CORE-UC-003
+    - SG-HUNT-CORE-UC-004
+- id: SG-HUNT-CORE-010.1
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: event_driven
+  statement: When -hunt-budget names a budget, the harness shall plan stage 2 over three times the top
+    events at the settled repeats.
+  verification:
+    method: test
+    criteria: A budgeted split places three times the top columns in stage two at the settled repeat count
+      value.
+    deciding: case:harness_hunt_plan_test::plan.stage_two
+  relationships:
+    verified_by:
+    - case:harness_hunt_plan_test::plan.stage_two
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-010.2
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: event_driven
+  statement: When no -hunt-budget stands, the harness shall run every event at the settled repeats.
+  verification:
+    method: test
+    criteria: With no budget option the plan keeps one stage that measures every column at the settled
+      repeat value.
+    deciding: case:harness_hunt_plan_test::plan.no_budget
+  relationships:
+    verified_by:
+    - case:harness_hunt_plan_test::plan.no_budget
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-010.3
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: unwanted_behavior
+  statement: If -hunt-budget names a value the option grammar rejects, then the harness shall exit with
+    status 2 naming that value.
+  verification:
+    method: test
+    criteria: A budget value without a unit exits with status 2 and prints one line naming that value.
+    deciding: case:harness_hunt_plan_test::plan.budget_grammar
+  relationships:
+    verified_by:
+    - case:harness_hunt_plan_test::plan.budget_grammar
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-011
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall derive stage order from the seed and catalog order only.
+  verification:
+    method: test
+    criteria: Two plans of the same seed return the same column order, and a different seed returns a
+      permutation.
+    deciding: case:harness_hunt_plan_test::plan.seed_order
+  relationships:
+    verified_by:
+    - case:harness_hunt_plan_test::plan.seed_order
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-001
+    - SG-HUNT-CORE-UC-002
+    - SG-HUNT-CORE-UC-003
+    - SG-HUNT-CORE-UC-004
+- id: SG-HUNT-CORE-012
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a hunt runs a plan, the harness shall run the benchmark body once per pass for every
+    settled repeat.
+  verification:
+    method: test
+    criteria: The benchmark body runs once for every pass value and settled repeat of the plan.
+    deciding: case:harness_hunt_collect_test::collect.body_once_per_pass
+  relationships:
+    verified_by:
+    - case:harness_hunt_collect_test::collect.body_once_per_pass
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-001
+    - SG-HUNT-CORE-UC-002
+    - SG-HUNT-CORE-UC-003
+    - SG-HUNT-CORE-UC-004
+- id: SG-HUNT-CORE-012.1
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall settle three repeats per pass when no -hunt-repeats option names a count.
+  verification:
+    method: test
+    criteria: A settled hunt options record names three repeats per pass when no option names a count.
+    deciding: case:harness_hunt_plan_test::plan.default_repeats
+  relationships:
+    verified_by:
+    - case:harness_hunt_plan_test::plan.default_repeats
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-012.2
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: unwanted_behavior
+  statement: If -hunt-repeats names a count below 1 or above 1000, then the harness shall exit with status
+    2 naming that value.
+  verification:
+    method: test
+    criteria: A repeat count outside one through one thousand exits 2 and names the count.
+    deciding: case:harness_hunt_cli_test::cli.repeats_range
+  relationships:
+    verified_by:
+    - case:harness_hunt_cli_test::cli.repeats_range
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-013
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a pass reports a group-open failure, the harness shall retry the events of that pass
+    one at a time.
+  verification:
+    method: test
+    criteria: A refused group open retries its events one at a time, and every event still reaches the
+      record.
+    deciding: case:harness_hunt_collect_test::collect.group_retry
+  relationships:
+    verified_by:
+    - case:harness_hunt_collect_test::collect.group_retry
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-001
+    - SG-HUNT-CORE-UC-002
+    - SG-HUNT-CORE-UC-003
+    - SG-HUNT-CORE-UC-004
+- id: SG-HUNT-CORE-013.1
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a pass retries its events, the harness shall seat each retry with the two anchors of
+    that event device.
+  verification:
+    method: test
+    criteria: Each solo retry shows one event beside the two anchor leaves of its device.
+    deciding: case:harness_hunt_collect_test::collect.group_retry
+  relationships:
+    verified_by:
+    - case:harness_hunt_collect_test::collect.group_retry
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-013.2
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a retried event still fails, the harness shall place it in the skipped list with the
+    kind of its own refusal.
+  verification:
+    method: test
+    criteria: An event that refuses after its retry joins the skipped list with the kind value of that
+      refusal.
+    deciding: case:harness_hunt_collect_test::collect.solo_refusal_kind
+  relationships:
+    verified_by:
+    - case:harness_hunt_collect_test::collect.solo_refusal_kind
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-013.3
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: event_driven
+  statement: When an event still fails after its retry, the run shall finish with exit status 0.
+  verification:
+    method: test
+    criteria: A run whose event still refuses after its retry finishes with exit status 0.
+    deciding: case:harness_hunt_collect_test::collect.group_retry
+  relationships:
+    verified_by:
+    - case:harness_hunt_collect_test::collect.group_retry
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-014
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a window discloses an Availability other than COUNTABLE, the harness shall place that
+    event in the skipped list.
+  verification:
+    method: test
+    criteria: A window reporting availability other than COUNTABLE places that event in the skipped list.
+    deciding: case:harness_hunt_collect_test::collect.availability_skip
+  relationships:
+    verified_by:
+    - case:harness_hunt_collect_test::collect.availability_skip
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-001
+    - SG-HUNT-CORE-UC-002
+    - SG-HUNT-CORE-UC-003
+    - SG-HUNT-CORE-UC-004
+- id: SG-HUNT-CORE-014.1
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: event_driven
+  statement: When an event joins the skipped list, the harness shall still rank the countable events beside
+    it.
+  verification:
+    method: test
+    criteria: A countable event beside refused events still carries a rank value in the entries table.
+    deciding: case:harness_hunt_collect_test::collect.availability_skip
+  relationships:
+    verified_by:
+    - case:harness_hunt_collect_test::collect.availability_skip
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-014.2
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: event_driven
+  statement: When events join the skipped list, the run shall finish with exit status 0.
+  verification:
+    method: test
+    criteria: A run whose events join the skipped list finishes with exit status 0.
+    deciding: case:harness_hunt_collect_test::collect.availability_skip
+  relationships:
+    verified_by:
+    - case:harness_hunt_collect_test::collect.availability_skip
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-015
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall answer an equal rank table for equal collected data handed over in any
+    order.
+  verification:
+    method: test
+    criteria: Two rank calls over the same samples in either order return the same ordered table.
+    deciding: case:harness_hunt_rank_test::rank.equal_table
+  relationships:
+    verified_by:
+    - case:harness_hunt_rank_test::rank.equal_table
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-001
+    - SG-HUNT-CORE-UC-002
+    - SG-HUNT-CORE-UC-003
+    - SG-HUNT-CORE-UC-004
+- id: SG-HUNT-CORE-015.1
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall report for each event the median of the per-pass rates normalized by the
+    settled norm.
+  verification:
+    method: test
+    criteria: Each event rate equals the median of its per-pass normalized rates from the statistics summary.
+    deciding: case:harness_hunt_rank_test::rank.statistics_summary
+  relationships:
+    verified_by:
+    - case:harness_hunt_rank_test::rank.statistics_summary
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-015.2
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall report for each event the coefficient of variation of those rates in percent.
+  verification:
+    method: test
+    criteria: Each event cv equals one hundred times the coefficient of variation of those rates.
+    deciding: case:harness_hunt_rank_test::rank.statistics_summary
+  relationships:
+    verified_by:
+    - case:harness_hunt_rank_test::rank.statistics_summary
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-015.3
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall mark an event noisy when its unrounded CV stands above the -hunt-noise
+    threshold.
+  verification:
+    method: test
+    criteria: An event is marked noisy exactly when its unrounded cv stands above the noise percentage
+      value.
+    deciding: case:harness_hunt_rank_test::rank.noise_threshold
+  relationships:
+    verified_by:
+    - case:harness_hunt_rank_test::rank.noise_threshold
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-015.4
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall reuse the statistics summary for the rank median and CV instead of a second
+    implementation.
+  verification:
+    method: test
+    criteria: The rank median and cv read the same statistics summary rather than a second calculation.
+    deciding: case:harness_hunt_rank_test::rank.statistics_summary
+  relationships:
+    verified_by:
+    - case:harness_hunt_rank_test::rank.statistics_summary
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-016
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: event_driven
+  statement: When the hunt-norm option selects instr, the harness shall normalize a hunt rank by the instruction
+    count.
+  verification:
+    method: test
+    deciding: case:harness_hunt_rank_test::rank.norm_instr
+    criteria: The instr run prints a rate column named instr and divides each rate by the retired instruction
+      count for the window.
+  relationships:
+    verified_by:
+    - case:harness_hunt_rank_test::rank.norm_instr
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-001
+    - SG-HUNT-CORE-UC-002
+    - SG-HUNT-CORE-UC-003
+    - SG-HUNT-CORE-UC-004
+- id: SG-HUNT-CORE-016.1
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: event_driven
+  statement: When the hunt-norm option selects cycle, the harness shall normalize a hunt rank by the core
+    cycle count.
+  verification:
+    method: test
+    deciding: case:harness_hunt_rank_test::rank.norm_cycle
+    criteria: The cycle run prints a rate column named cycle and divides each rate by the core cycle count
+      for the window.
+  relationships:
+    verified_by:
+    - case:harness_hunt_rank_test::rank.norm_cycle
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-016.2
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: event_driven
+  statement: When the hunt-norm option selects iter, the harness shall normalize a hunt rank by the per-iteration
+    median.
+  verification:
+    method: test
+    deciding: case:harness_hunt_rank_test::rank.norm_iter
+    criteria: The iter run prints a rate column named iter and divides each rate by the per-iteration
+      median of the window.
+  relationships:
+    verified_by:
+    - case:harness_hunt_rank_test::rank.norm_iter
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-017
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall accept rate and cv for `--hunt-rank`, exiting 2 for sensitivity, delta,
+    or score.
+  verification:
+    method: test
+    criteria: The rank option refuses score with one line naming the reserved work, and refuses rate2.
+    deciding: case:harness_hunt_cli_test::cli.rank_grammar
+  relationships:
+    verified_by:
+    - case:harness_hunt_cli_test::cli.rank_grammar
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-001
+    - SG-HUNT-CORE-UC-002
+    - SG-HUNT-CORE-UC-003
+    - SG-HUNT-CORE-UC-004
+- id: SG-HUNT-CORE-018
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep noisy events in JSON, mark them on the console, and exclude them from
+    the top N.
+  verification:
+    method: test
+    criteria: A noisy event carries no rank and stays outside the top list while it remains in the record.
+    deciding: case:harness_hunt_rank_test::rank.noisy_top_excluded
+  relationships:
+    verified_by:
+    - case:harness_hunt_rank_test::rank.noisy_top_excluded
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-001
+    - SG-HUNT-CORE-UC-002
+    - SG-HUNT-CORE-UC-003
+    - SG-HUNT-CORE-UC-004
+- id: SG-HUNT-CORE-019
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print the top events table, the skipped list with each availability kind,
+    and the plan summary after the benchmark tables.
+  verification:
+    method: test
+    criteria: A hunt block prints the plan line, ranked rows, skipped rows and closing summary in that
+      fixed order.
+    deciding: case:harness_hunt_report_test::report.hunt_block_order
+  relationships:
+    verified_by:
+    - case:harness_hunt_report_test::report.hunt_block_order
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-001
+    - SG-HUNT-CORE-UC-002
+    - SG-HUNT-CORE-UC-003
+    - SG-HUNT-CORE-UC-004
+- id: SG-HUNT-CORE-020
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall show every event in the skipped list, print the plan, and exit 0 on a host
+    without PMU access.
+  verification:
+    method: test
+    criteria: A host refusing every event prints the zero-event plan, lists every refusal, and exits 0.
+    deciding: case:harness_hunt_collect_test::collect.all_refused
+  relationships:
+    verified_by:
+    - case:harness_hunt_collect_test::collect.all_refused
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-001
+    - SG-HUNT-CORE-UC-002
+    - SG-HUNT-CORE-UC-003
+    - SG-HUNT-CORE-UC-004
+- id: SG-HUNT-CORE-021
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall emit a top-level hunt object with seed, norm, rank, repeats, noisePercent,
+    and plan, plus per-benchmark hunt objects.
+  verification:
+    method: test
+    criteria: The document writes the run hunt node and the entry hunt node with their keys in schema
+      order.
+    deciding: case:harness_hunt_json_test::json.hunt_keys
+  relationships:
+    verified_by:
+    - case:harness_hunt_json_test::json.hunt_keys
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-001
+    - SG-HUNT-CORE-UC-002
+    - SG-HUNT-CORE-UC-003
+    - SG-HUNT-CORE-UC-004
+- id: SG-HUNT-CORE-022
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall read both hunt objects back with equal values through the vendored simdjson
+    builder and error-code reader.
+  verification:
+    method: test
+    criteria: A written hunt document loads back with equal run, entry, stage and rank values.
+    deciding: case:harness_hunt_json_test::json.round_trip
+  relationships:
+    verified_by:
+    - case:harness_hunt_json_test::json.round_trip
+    - case:harness_hunt_json_test::json.reader_refusals
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-001
+    - SG-HUNT-CORE-UC-002
+    - SG-HUNT-CORE-UC-003
+    - SG-HUNT-CORE-UC-004
+- id: SG-HUNT-CORE-023
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall write no hunt object for a run without `--hunt`, differing from master
+    only in schemaVersion and keeping console and exit status identical.
+  verification:
+    method: test
+    criteria: A run without the hunt option writes no hunt key and prints no hunt line, differing only
+      in version values.
+    deciding: case:harness_hunt_json_test::json.no_hunt_bytes
+  relationships:
+    verified_by:
+    - case:harness_hunt_json_test::json.no_hunt_bytes
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-001
+    - SG-HUNT-CORE-UC-002
+    - SG-HUNT-CORE-UC-003
+    - SG-HUNT-CORE-UC-004
+- id: SG-HUNT-CORE-024
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall add the hunt keys to the report schema at the next free schema version.
+  verification:
+    method: test
+    criteria: The written hunt node passes the pinned schema, and an out-of-order or extra key is refused.
+    deciding: case:harness_hunt_json_test::json.schema_keys
+  relationships:
+    verified_by:
+    - case:harness_hunt_json_test::json.schema_keys
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-001
+    - SG-HUNT-CORE-UC-002
+    - SG-HUNT-CORE-UC-003
+    - SG-HUNT-CORE-UC-004
+- id: SG-HUNT-CORE-029
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall provide the hunt long options with named constants valued 270 to 279, adding
+    no short options.
+  verification:
+    method: test
+    criteria: The option table carries every hunt name with the constant its contract states and no short
+      option letter.
+    deciding: case:harness_cli_table_test::table.hunt_names
+  relationships:
+    verified_by:
+    - case:harness_cli_table_test::table.hunt_names
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-001
+    - SG-HUNT-CORE-UC-002
+    - SG-HUNT-CORE-UC-003
+    - SG-HUNT-CORE-UC-004
+- id: SG-HUNT-CORE-030
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print exactly one line naming the value and exit with status 2 for every
+    invalid option or value.
+  verification:
+    method: test
+    criteria: Each malformed option value in the table exits 2 and prints one line naming that value.
+    deciding: case:harness_hunt_cli_test::cli.option_refusals
+  relationships:
+    verified_by:
+    - case:harness_hunt_cli_test::cli.option_refusals
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-001
+    - SG-HUNT-CORE-UC-002
+    - SG-HUNT-CORE-UC-003
+    - SG-HUNT-CORE-UC-004
+- id: SG-HUNT-CORE-039
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall take a tree root and an output root, defaulting to the source tree's validation
+    directory, for planted-tree tests.
+  verification:
+    method: test
+    criteria: The writer run with a tree root and an output root exits zero and prints one line naming
+      the CPU type and the written record path.
+    deciding: case:harness_host_record_test::record.roots
+  relationships:
+    verified_by:
+    - case:harness_host_record_test::record.roots
+    - case:harness_host_record_test::record.default_root
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-005
+    - SG-HUNT-CORE-UC-006
+    - SG-HUNT-CORE-UC-007
+    - SG-HUNT-CORE-UC-008
+    - SG-HUNT-CORE-UC-009
+- id: SG-HUNT-CORE-040
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall write no record outside the output root and copy no benchmark result, command
+    output, or cited figure there.
+  verification:
+    method: test
+    criteria: The run leaves the planted tree root with its two standing entries and writes the record
+      only under the output root it was handed.
+    deciding: case:harness_host_record_test::record.roots
+  relationships:
+    verified_by:
+    - case:harness_host_record_test::record.roots
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-005
+    - SG-HUNT-CORE-UC-006
+    - SG-HUNT-CORE-UC-007
+    - SG-HUNT-CORE-UC-008
+    - SG-HUNT-CORE-UC-009
+- id: SG-HUNT-CORE-041
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print one line on standard error and exit 2 for an unusable argument of
+    the new invocation paths, adding no option row.
+  verification:
+    method: test
+    criteria: An unusable writer argument exits two and prints one line naming the rejected word, and
+      the reader refuses a bad option the same way.
+    deciding: case:harness_host_record_test::record.usage
+  relationships:
+    verified_by:
+    - case:harness_host_record_test::record.usage
+    - case:harness_host_record_check_test::record.check_arguments
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-005
+    - SG-HUNT-CORE-UC-006
+    - SG-HUNT-CORE-UC-007
+    - SG-HUNT-CORE-UC-008
+    - SG-HUNT-CORE-UC-009
+- id: SG-HUNT-CORE-042
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print one line naming the CPU type and written record path and exit 0 on
+    success.
+  verification:
+    method: test
+    criteria: The successful write prints one line naming the CPU type and record path and exits with
+      status zero.
+    deciding: case:harness_host_record_test::record.roots
+  relationships:
+    verified_by:
+    - case:harness_host_record_test::record.roots
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-005
+    - SG-HUNT-CORE-UC-006
+    - SG-HUNT-CORE-UC-007
+    - SG-HUNT-CORE-UC-008
+    - SG-HUNT-CORE-UC-009
+- id: SG-HUNT-CORE-043
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a record stands for the host's CPU type, the harness shall refresh its identity and
+    machine facts in place, keeping underivable evidence.
+  verification:
+    method: test
+    criteria: A second write over a standing record replaces the identity and machine facts while the
+      standing evidence rows stay in order.
+    deciding: case:harness_host_record_test::record.refresh
+  relationships:
+    verified_by:
+    - case:harness_host_record_test::record.refresh
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-005
+    - SG-HUNT-CORE-UC-006
+    - SG-HUNT-CORE-UC-007
+    - SG-HUNT-CORE-UC-008
+    - SG-HUNT-CORE-UC-009
+- id: SG-HUNT-CORE-044
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall source the record's CPU identity from the catalog's vendor, family, model,
+    and stepping detection, adding no second CPUID reader.
+  verification:
+    method: test
+    criteria: The facts seam answers the planted vendor, family, model and stepping values and the record
+      key renders that identity.
+    deciding: case:harness_host_record_test::record.host_facts
+  relationships:
+    verified_by:
+    - case:harness_host_record_test::record.host_facts
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-005
+    - SG-HUNT-CORE-UC-006
+    - SG-HUNT-CORE-UC-007
+    - SG-HUNT-CORE-UC-008
+    - SG-HUNT-CORE-UC-009
+- id: SG-HUNT-CORE-045
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall name the catalog directory the identity selects, as pmuSelectDirectory
+    selects it from the pinned mapfile.
+  verification:
+    method: test
+    criteria: The identity selects the planted catalog directory and the record carries that directory
+      text.
+    deciding: case:harness_host_record_test::record.host_facts
+  relationships:
+    verified_by:
+    - case:harness_host_record_test::record.host_facts
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-005
+    - SG-HUNT-CORE-UC-006
+    - SG-HUNT-CORE-UC-007
+    - SG-HUNT-CORE-UC-008
+    - SG-HUNT-CORE-UC-009
+- id: SG-HUNT-CORE-046
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep exactly one record per CPU type, named by mapfileKey with a JSON suffix.
+  verification:
+    method: test
+    criteria: Two writes of one planted host leave exactly one record named by the rendered key with a
+      json suffix.
+    deciding: case:harness_host_record_test::record.one_per_type
+  relationships:
+    verified_by:
+    - case:harness_host_record_test::record.one_per_type
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-005
+    - SG-HUNT-CORE-UC-006
+    - SG-HUNT-CORE-UC-007
+    - SG-HUNT-CORE-UC-008
+    - SG-HUNT-CORE-UC-009
+- id: SG-HUNT-CORE-047
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print one line naming the unnameable identity, exit 2, and write no record.
+  verification:
+    method: test
+    criteria: A host identity with no vendor, family, model or catalog directory exits two, prints one
+      line naming it, and writes no record.
+    deciding: case:harness_host_record_test::record.identity_refusal
+  relationships:
+    verified_by:
+    - case:harness_host_record_test::record.identity_refusal
+    - case:harness_host_record_test::record.missing_catalog
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-005
+    - SG-HUNT-CORE-UC-006
+    - SG-HUNT-CORE-UC-007
+    - SG-HUNT-CORE-UC-008
+    - SG-HUNT-CORE-UC-009
+- id: SG-HUNT-CORE-048
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a needed read fails, the harness shall print one line naming it, exit 2, and leave no
+    partial record.
+  verification:
+    method: test
+    criteria: A failed layout read or record write exits two, prints one line naming the failure, and
+      leaves no partial record behind.
+    deciding: case:harness_host_record_test::record.write_refusal
+  relationships:
+    verified_by:
+    - case:harness_host_record_test::record.write_refusal
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-005
+    - SG-HUNT-CORE-UC-006
+    - SG-HUNT-CORE-UC-007
+    - SG-HUNT-CORE-UC-008
+    - SG-HUNT-CORE-UC-009
+- id: SG-HUNT-CORE-049
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall carry the package, L3 group, core, thread counts and affinity mask in the
+    record.
+  verification:
+    method: test
+    criteria: The machine block answers the planted package, L3 group, core and thread counts plus the
+      range-spelled affinity mask.
+    deciding: case:harness_host_record_test::record.machine_block
+  relationships:
+    verified_by:
+    - case:harness_host_record_test::record.machine_block
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-005
+    - SG-HUNT-CORE-UC-006
+    - SG-HUNT-CORE-UC-007
+    - SG-HUNT-CORE-UC-008
+    - SG-HUNT-CORE-UC-009
+- id: SG-HUNT-CORE-050
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: optional_feature
+  statement: Where the listing prints L3 and node rows, the harness shall carry them, storing unavailable
+    machine memory as null.
+  verification:
+    method: test
+    criteria: The machine block carries one node row per mask-touched node and answers no node block when
+      the memory read is unavailable.
+    deciding: case:harness_host_record_test::record.node_block
+  relationships:
+    verified_by:
+    - case:harness_host_record_test::record.node_block
+    - case:harness_host_record_test::record.null_spelling
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-005
+    - SG-HUNT-CORE-UC-006
+    - SG-HUNT-CORE-UC-007
+    - SG-HUNT-CORE-UC-008
+    - SG-HUNT-CORE-UC-009
+- id: SG-HUNT-CORE-051
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall source the machine facts from the same layout `--topology` prints, adding
+    no second topology reader.
+  verification:
+    method: test
+    criteria: The record machine facts come from the same installed layout the topology listing reads
+      and no second reader runs.
+    deciding: case:harness_host_record_test::record.host_facts
+  relationships:
+    verified_by:
+    - case:harness_host_record_test::record.host_facts
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-005
+    - SG-HUNT-CORE-UC-006
+    - SG-HUNT-CORE-UC-007
+    - SG-HUNT-CORE-UC-008
+    - SG-HUNT-CORE-UC-009
+- id: SG-HUNT-CORE-052
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall carry an evidence list whose entries name a repository path, the producing
+    command, its exit status, and one cited line.
+  verification:
+    method: test
+    criteria: One evidence row reads back with its path, command, exit status and cited line in the order
+      it was given.
+    deciding: case:harness_host_record_test::record.evidence
+  relationships:
+    verified_by:
+    - case:harness_host_record_test::record.evidence
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-005
+    - SG-HUNT-CORE-UC-006
+    - SG-HUNT-CORE-UC-007
+    - SG-HUNT-CORE-UC-008
+    - SG-HUNT-CORE-UC-009
+- id: SG-HUNT-CORE-053
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall record the hunter rows of a CPU type as evidence once its host writes the
+    record.
+  verification:
+    method: test
+    criteria: A written evidence list carrying a hunter run row reads back with that row path, command,
+      status and cited line.
+    deciding: case:harness_host_record_check_test::record.check_rows
+  relationships:
+    verified_by:
+    - case:harness_host_record_check_test::record.check_rows
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-005
+    - SG-HUNT-CORE-UC-006
+    - SG-HUNT-CORE-UC-007
+    - SG-HUNT-CORE-UC-008
+    - SG-HUNT-CORE-UC-009
+- id: SG-HUNT-CORE-054
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall record the placement and pre-check rows of merged features as evidence
+    in the record of the CPU type whose host ran them.
+  verification:
+    method: test
+    criteria: A written evidence list carrying a placement row and a pre-check row reads both back in
+      the order they were given.
+    deciding: case:harness_host_record_check_test::record.check_rows
+  relationships:
+    verified_by:
+    - case:harness_host_record_check_test::record.check_rows
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-005
+    - SG-HUNT-CORE-UC-006
+    - SG-HUNT-CORE-UC-007
+    - SG-HUNT-CORE-UC-008
+    - SG-HUNT-CORE-UC-009
+- id: SG-HUNT-CORE-055
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep bulky figures in cited files and each record within 16 KiB, refusing
+    an over-cap write with one line and exit 2.
+  verification:
+    method: test
+    criteria: A record over the size cap exits two, prints one line, and leaves the standing record bytes
+      and the empty root unchanged.
+    deciding: case:harness_host_record_test::record.size_cap
+  relationships:
+    verified_by:
+    - case:harness_host_record_test::record.size_cap
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-005
+    - SG-HUNT-CORE-UC-006
+    - SG-HUNT-CORE-UC-007
+    - SG-HUNT-CORE-UC-008
+    - SG-HUNT-CORE-UC-009
+- id: SG-HUNT-CORE-056
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall name the format version in the record and the document kind in the pinned
+    schema.
+  verification:
+    method: test
+    criteria: The reader answers the planted format version, identity and machine facts from the planted
+      document bytes.
+    deciding: case:harness_host_record_check_test::record.check_planted
+  relationships:
+    verified_by:
+    - case:harness_host_record_check_test::record.check_planted
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-005
+    - SG-HUNT-CORE-UC-006
+    - SG-HUNT-CORE-UC-007
+    - SG-HUNT-CORE-UC-008
+    - SG-HUNT-CORE-UC-009
+- id: SG-HUNT-CORE-057
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall define the record in a pinned schema with key set, x-order, and value kinds.
+  verification:
+    method: test
+    criteria: The pinned schema names the record key set, the normative key order and the value kind of
+      every key.
+    deciding: case:harness_host_record_schema_test::schema.pinned
+  relationships:
+    verified_by:
+    - case:harness_host_record_schema_test::schema.pinned
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-005
+    - SG-HUNT-CORE-UC-006
+    - SG-HUNT-CORE-UC-007
+    - SG-HUNT-CORE-UC-008
+    - SG-HUNT-CORE-UC-009
+- id: SG-HUNT-CORE-060
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall write record keys in the schema's order, so two runs differ only in fields
+    whose inputs differ.
+  verification:
+    method: test
+    criteria: The written document opens with its version and lists every key in the order the pinned
+      schema states.
+    deciding: case:harness_host_record_test::record.key_order
+  relationships:
+    verified_by:
+    - case:harness_host_record_test::record.key_order
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-005
+    - SG-HUNT-CORE-UC-006
+    - SG-HUNT-CORE-UC-007
+    - SG-HUNT-CORE-UC-008
+    - SG-HUNT-CORE-UC-009
+- id: SG-HUNT-CORE-061
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall check every committed record against the pinned schema and print one line
+    per record with its CPU type and verdict.
+  verification:
+    method: test
+    criteria: The check prints one reading per json entry and none for a stray file or a subdirectory
+      in the record root.
+    deciding: case:harness_host_record_check_test::record.check_listing
+  relationships:
+    verified_by:
+    - case:harness_host_record_check_test::record.check_listing
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-005
+    - SG-HUNT-CORE-UC-006
+    - SG-HUNT-CORE-UC-007
+    - SG-HUNT-CORE-UC-008
+    - SG-HUNT-CORE-UC-009
+- id: SG-HUNT-CORE-062
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall mark a record stale for an outdated version, missing evidence path, missing
+    cited line, or unmapped identity, naming CPU type and rule.
+  verification:
+    method: test
+    criteria: A record with a lagging version, an absent cited path, a missing cited line or no catalog
+      row reads stale with the cause named.
+    deciding: case:harness_host_record_check_test::record.check_stale
+  relationships:
+    verified_by:
+    - case:harness_host_record_check_test::record.check_stale
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-005
+    - SG-HUNT-CORE-UC-006
+    - SG-HUNT-CORE-UC-007
+    - SG-HUNT-CORE-UC-008
+    - SG-HUNT-CORE-UC-009
+- id: SG-HUNT-CORE-064
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall exit 0 when every record validates and unstale, or exit 2 after one line
+    per offending record.
+  verification:
+    method: test
+    criteria: A run whose records all validate exits zero, and a run carrying a broken or stale record
+      exits two.
+    deciding: case:harness_host_record_check_test::record.check_exit
+  relationships:
+    verified_by:
+    - case:harness_host_record_check_test::record.check_exit
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-005
+    - SG-HUNT-CORE-UC-006
+    - SG-HUNT-CORE-UC-007
+    - SG-HUNT-CORE-UC-008
+    - SG-HUNT-CORE-UC-009
+- id: SG-HUNT-CORE-065
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall take the tree root and record root as arguments, so tests use planted records
+    and a planted tree.
+  verification:
+    method: test
+    criteria: The check takes a tree root and a record root as arguments and prints one line per record
+      under the root it was handed.
+    deciding: case:harness_host_record_check_test::record.check_roots
+  relationships:
+    verified_by:
+    - case:harness_host_record_check_test::record.check_roots
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-005
+    - SG-HUNT-CORE-UC-006
+    - SG-HUNT-CORE-UC-007
+    - SG-HUNT-CORE-UC-008
+    - SG-HUNT-CORE-UC-009
+- id: SG-HUNT-CORE-066
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall read the JSON entries directly under the record root, ignore others, and
+    fail with one line and exit 2 when none exist.
+  verification:
+    method: test
+    criteria: The check ignores non-json entries, answers no readings for an absent or empty root, and
+      names an entry it cannot open.
+    deciding: case:harness_host_record_check_test::record.check_entries
+  relationships:
+    verified_by:
+    - case:harness_host_record_check_test::record.check_entries
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-005
+    - SG-HUNT-CORE-UC-006
+    - SG-HUNT-CORE-UC-007
+    - SG-HUNT-CORE-UC-008
+    - SG-HUNT-CORE-UC-009
+- id: SG-HUNT-CORE-067
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall use three verdicts, valid, broken, and stale, reporting a schema or size
+    break before staleness.
+  verification:
+    method: test
+    criteria: A valid record reads valid, a broken record reports its break alone, and a stale record
+      carries only staleness causes.
+    deciding: case:harness_host_record_check_test::record.check_verdicts
+  relationships:
+    verified_by:
+    - case:harness_host_record_check_test::record.check_verdicts
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-005
+    - SG-HUNT-CORE-UC-006
+    - SG-HUNT-CORE-UC-007
+    - SG-HUNT-CORE-UC-008
+    - SG-HUNT-CORE-UC-009
+- id: SG-HUNT-CORE-097
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall carry one top-level x-order key listing the document keys and fail a test
+    when a document repeats a key.
+  verification:
+    method: test
+    criteria: The schema case reads the top-level x-order list and expects the nine names schemaVersion,
+      speedgun, run, jitter, precheck, graph, counterLimits, benchmarks, and hunt in that order.
+    deciding: case:harness_json_schema_test::json.key_order
+  relationships:
+    verified_by:
+    - case:harness_json_schema_test::json.key_order
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-010
+    - SG-HUNT-CORE-UC-011
+    - SG-HUNT-CORE-UC-012
+    - SG-HUNT-CORE-UC-013
+    - SG-HUNT-CORE-UC-014
+- id: SG-HUNT-CORE-101
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall make onlineCpuSet's unreadable-line fallback answer the process affinity
+    mask, tested through the seam with a gapped set and both bounds.
+  verification:
+    method: test
+    criteria: The unreadable online line falls back to the process affinity mask, including a set that
+      carries a gap.
+    deciding: case:harness_topology_test::topology.online_fallback
+  relationships:
+    verified_by:
+    - case:harness_topology_test::topology.online_fallback
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-010
+    - SG-HUNT-CORE-UC-011
+    - SG-HUNT-CORE-UC-012
+    - SG-HUNT-CORE-UC-013
+    - SG-HUNT-CORE-UC-014
+- id: SG-HUNT-CORE-109
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall test the duplicate-cpu exit for the list shape and range shape, each quoting
+    the value and exiting 2.
+  verification:
+    method: test
+    criteria: A repeated CPU in list or range form exits two and prints one line naming the repeated value.
+    deciding: case:harness_jitter_cli_test::jitter.duplicate_cpu
+  relationships:
+    verified_by:
+    - case:harness_jitter_cli_test::jitter.duplicate_cpu
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-010
+    - SG-HUNT-CORE-UC-011
+    - SG-HUNT-CORE-UC-012
+    - SG-HUNT-CORE-UC-013
+    - SG-HUNT-CORE-UC-014
+- id: SG-HUNT-CORE-110
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall quote the name and rule-text cells once at the print site, leaving the
+    reason cell unquoted.
+  verification:
+    method: test
+    criteria: The comparison row prints the name and rule-text cells quoted once and prints the reason
+      cell unquoted.
+    deciding: case:harness_compare_cli_test::compare_cli.quoted_cells
+  relationships:
+    verified_by:
+    - case:harness_compare_cli_test::compare_cli.quoted_cells
+    - case:harness_compare_cli_test::compare_cli.noisy_reason
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-010
+    - SG-HUNT-CORE-UC-011
+    - SG-HUNT-CORE-UC-012
+    - SG-HUNT-CORE-UC-013
+    - SG-HUNT-CORE-UC-014
+- id: SG-HUNT-CORE-112
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall test the counter-address rule from each source, including a valid PMU path
+    this host lacks.
+  verification:
+    method: test
+    criteria: Counter addresses from the environment, option file and command line each resolve or refuse.
+    deciding: case:harness_hunt_cli_test::cli.counter_file_sources
+  relationships:
+    verified_by:
+    - case:harness_hunt_cli_test::cli.counter_file_sources
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-010
+    - SG-HUNT-CORE-UC-011
+    - SG-HUNT-CORE-UC-012
+    - SG-HUNT-CORE-UC-013
+    - SG-HUNT-CORE-UC-014
+- id: SG-HUNT-CORE-113
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall test the uncountable-leaf rule.
+  verification:
+    method: test
+    criteria: A refusal sentence that reports an uncountable leaf maps to the catalog state it names.
+    deciding: case:harness_hunt_collect_test::collect.kind_mapping
+  relationships:
+    verified_by:
+    - case:harness_hunt_collect_test::collect.kind_mapping
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-010
+    - SG-HUNT-CORE-UC-011
+    - SG-HUNT-CORE-UC-012
+    - SG-HUNT-CORE-UC-013
+    - SG-HUNT-CORE-UC-014
+- id: SG-HUNT-CORE-114
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall test the ambient-value block per variable, printing one quoted line naming
+    the source.
+  verification:
+    method: test
+    criteria: An ambient counter, metric or placement refuses with one line naming the option it conflicts.
+    deciding: case:harness_hunt_cli_test::cli.ambient_refusal
+  relationships:
+    verified_by:
+    - case:harness_hunt_cli_test::cli.ambient_refusal
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-010
+    - SG-HUNT-CORE-UC-011
+    - SG-HUNT-CORE-UC-012
+    - SG-HUNT-CORE-UC-013
+    - SG-HUNT-CORE-UC-014
+- id: SG-HUNT-CORE-115
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall test the hunt and probe combination and document it in a docs row.
+  verification:
+    method: test
+    criteria: A hunt beside a jitter probe completes, prints hunt rows and the probe block, and exits
+      0.
+    deciding: case:harness_hunt_cli_test::cli.hunt_probe
+  relationships:
+    verified_by:
+    - case:harness_hunt_cli_test::cli.hunt_probe
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-010
+    - SG-HUNT-CORE-UC-011
+    - SG-HUNT-CORE-UC-012
+    - SG-HUNT-CORE-UC-013
+    - SG-HUNT-CORE-UC-014
+- id: SG-HUNT-CORE-117
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall confirm with a test that the hunt's first pass carries no retry.
+  verification:
+    method: test
+    criteria: The first hunt pass records only its own attempts and prints no solo retry before the scripted
+      ceiling arms.
+    deciding: case:harness_hunt_collect_test::collect.first_pass_no_retry
+  relationships:
+    verified_by:
+    - case:harness_hunt_collect_test::collect.first_pass_no_retry
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-010
+    - SG-HUNT-CORE-UC-011
+    - SG-HUNT-CORE-UC-012
+    - SG-HUNT-CORE-UC-013
+    - SG-HUNT-CORE-UC-014
+- id: SG-HUNT-CORE-124
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall test `--hunt`=none and the source order rule.
+  verification:
+    method: test
+    criteria: The none selection prints bytes equal to a run with no hunt and writes no hunt key.
+    deciding: case:harness_hunt_cli_test::cli.hunt_none
+  relationships:
+    verified_by:
+    - case:harness_hunt_cli_test::cli.hunt_none
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-010
+    - SG-HUNT-CORE-UC-011
+    - SG-HUNT-CORE-UC-012
+    - SG-HUNT-CORE-UC-013
+    - SG-HUNT-CORE-UC-014
+- id: SG-HUNT-CORE-125
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall test that a refused combination is refused from every source, including
+    environment and option file.
+  verification:
+    method: test
+    criteria: The options file source refuses the same hunt combination as the environment and command
+      line.
+    deciding: case:harness_hunt_cli_test::cli.ambient_refusal
+  relationships:
+    verified_by:
+    - case:harness_hunt_cli_test::cli.ambient_refusal
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-010
+    - SG-HUNT-CORE-UC-011
+    - SG-HUNT-CORE-UC-012
+    - SG-HUNT-CORE-UC-013
+    - SG-HUNT-CORE-UC-014
+- id: SG-HUNT-CORE-126
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall test the hunt with `--interleave`, `--threads`, and `--jitter-probe`.
+  verification:
+    method: test
+    criteria: A hunt run with threads or with interleave still prints its rank lines and table rows.
+    deciding: case:harness_hunt_cli_test::cli.hunt_threads
+  relationships:
+    verified_by:
+    - case:harness_hunt_cli_test::cli.hunt_threads
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-010
+    - SG-HUNT-CORE-UC-011
+    - SG-HUNT-CORE-UC-012
+    - SG-HUNT-CORE-UC-013
+    - SG-HUNT-CORE-UC-014
+- id: SG-HUNT-CORE-127
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall test the raw-code rule with globs.
+  verification:
+    method: test
+    criteria: A raw code carrying a trailing glob still exits 2 and names the stripped code.
+    deciding: case:harness_hunt_cli_test::cli.raw_code
+  relationships:
+    verified_by:
+    - case:harness_hunt_cli_test::cli.raw_code
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-010
+    - SG-HUNT-CORE-UC-011
+    - SG-HUNT-CORE-UC-012
+    - SG-HUNT-CORE-UC-013
+    - SG-HUNT-CORE-UC-014
+- id: SG-HUNT-CORE-128
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall test the ABSENT relabel abort.
+  verification:
+    method: test
+    criteria: A skipped retry whose refusal states no catalog state records the kind ABSENT.
+    deciding: case:harness_hunt_collect_test::collect.solo_refusal_kind
+  relationships:
+    verified_by:
+    - case:harness_hunt_collect_test::collect.solo_refusal_kind
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-010
+    - SG-HUNT-CORE-UC-011
+    - SG-HUNT-CORE-UC-012
+    - SG-HUNT-CORE-UC-013
+    - SG-HUNT-CORE-UC-014
+- id: SG-HUNT-CORE-130
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall test the `--hunt-noise` grammar.
+  verification:
+    method: test
+    criteria: Each malformed noise percentage exits 2 and one line names the rejected value.
+    deciding: case:harness_hunt_cli_test::cli.noise_grammar
+  relationships:
+    verified_by:
+    - case:harness_hunt_cli_test::cli.noise_grammar
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-010
+    - SG-HUNT-CORE-UC-011
+    - SG-HUNT-CORE-UC-012
+    - SG-HUNT-CORE-UC-013
+    - SG-HUNT-CORE-UC-014
+- id: SG-HUNT-CORE-131
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall test a failing device lookup.
+  verification:
+    method: test
+    criteria: A machine device leaf absent from the catalog exits 2 with one line naming the address.
+    deciding: case:harness_hunt_cli_test::cli.machine_leaf_refusal
+  relationships:
+    verified_by:
+    - case:harness_hunt_cli_test::cli.machine_leaf_refusal
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-010
+    - SG-HUNT-CORE-UC-011
+    - SG-HUNT-CORE-UC-012
+    - SG-HUNT-CORE-UC-013
+    - SG-HUNT-CORE-UC-014
+- id: SG-HUNT-CORE-146
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall add node to the preset grammar, matched in full, through the standing `--placement`
+    row and placement handle.
+  verification:
+    method: test
+    criteria: The name node settles the placement preset and the handle while a near spelling exits two
+      with one line.
+    deciding: case:harness_cli_placement_test::cli.node_name
+  relationships:
+    verified_by:
+    - case:harness_cli_placement_test::cli.node_name
+    - case:harness_cli_placement_test::cli.node_handle
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-016
+    - SG-HUNT-CORE-UC-017
+    - SG-HUNT-CORE-UC-018
+    - SG-HUNT-CORE-UC-020
+- id: SG-HUNT-CORE-147
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep a no-node-preset run's JSON byte-identical apart from version figures.
+  verification:
+    method: test
+    criteria: Two runs of one scripted suite write byte-identical JSON files apart from the overhead floor,
+      and the document stamps schemaVersion 1.17.
+    deciding: case:harness_json_report_test::json.identical_bytes
+  relationships:
+    verified_by:
+    - case:harness_json_report_test::json.identical_bytes
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-016
+    - SG-HUNT-CORE-UC-017
+    - SG-HUNT-CORE-UC-018
+    - SG-HUNT-CORE-UC-020
+- id: SG-HUNT-CORE-149
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall carry the node in the standing placement field of the context, adding no
+    key.
+  verification:
+    method: test
+    criteria: The reader answers two contexts whose placement fields are equal, so the node rides the
+      standing placement field with no new key.
+    deciding: case:harness_json_report_test::json.context_placement
+  relationships:
+    verified_by:
+    - case:harness_json_report_test::json.context_placement
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-016
+    - SG-HUNT-CORE-UC-017
+    - SG-HUNT-CORE-UC-018
+    - SG-HUNT-CORE-UC-020
+- id: SG-HUNT-CORE-150
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall name the memory nodes of the process mask, with node number and cpus, read
+    once per run through the standing topology read.
+  verification:
+    method: test
+    criteria: The machine read states each memory node number and its CPU set in the order the planted
+      topology carries.
+    deciding: case:harness_numa_placement_test::place.walk
+  relationships:
+    verified_by:
+    - case:harness_numa_placement_test::place.walk
+    - case:harness_topology_test::topology.read_once
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-016
+    - SG-HUNT-CORE-UC-017
+    - SG-HUNT-CORE-UC-018
+    - SG-HUNT-CORE-UC-020
+- id: SG-HUNT-CORE-151
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print one line per memory node the process mask touches under the L3 lines,
+    naming the node and its in-mask cpus.
+  verification:
+    method: test
+    criteria: The topology listing prints one node line per mask-touched node under the L3 lines in node
+      order.
+    deciding: case:harness_cli_placement_test::cli.topo_nodes
+  relationships:
+    verified_by:
+    - case:harness_cli_placement_test::cli.topo_nodes
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-016
+    - SG-HUNT-CORE-UC-017
+    - SG-HUNT-CORE-UC-018
+    - SG-HUNT-CORE-UC-020
+- id: SG-HUNT-CORE-152
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The harness shall print node: not available when the topology read states no memory information,
+    keeping the rest and exiting 0.'
+  verification:
+    method: test
+    criteria: A topology read with no memory information prints one node not available line and keeps
+      the rest of the listing.
+    deciding: case:harness_cli_placement_test::cli.topo_no_memory
+  relationships:
+    verified_by:
+    - case:harness_cli_placement_test::cli.topo_no_memory
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-016
+    - SG-HUNT-CORE-UC-017
+    - SG-HUNT-CORE-UC-018
+    - SG-HUNT-CORE-UC-020
+- id: SG-HUNT-CORE-153
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall refuse one line with exit status 2 when the machine read cannot be read.
+  verification:
+    method: test
+    criteria: A machine read the harness cannot read exits two and prints one line naming the failure.
+    deciding: case:harness_cli_placement_test::cli.topo_unreadable
+  relationships:
+    verified_by:
+    - case:harness_cli_placement_test::cli.topo_unreadable
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-016
+    - SG-HUNT-CORE-UC-017
+    - SG-HUNT-CORE-UC-018
+    - SG-HUNT-CORE-UC-020
+- id: SG-HUNT-CORE-154
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall plan node-preset contexts one cpu at a time, cycling mask-touching nodes
+    in read order, with places at the distinct-cpu count.
+  verification:
+    method: test
+    criteria: Eight contexts over two nodes cycle one CPU at a time, and a smaller count fills the nodes
+      in read order.
+    deciding: case:harness_numa_placement_test::place.plan
+  relationships:
+    verified_by:
+    - case:harness_numa_placement_test::place.plan
+    - case:harness_numa_placement_test::place.one_node
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-016
+    - SG-HUNT-CORE-UC-017
+    - SG-HUNT-CORE-UC-018
+    - SG-HUNT-CORE-UC-020
+- id: SG-HUNT-CORE-155
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall bind each context at start to the node its planned cpu belongs to, beside
+    the cpu pin, keeping the standing memory policy.
+  verification:
+    method: test
+    criteria: The bind at a context start reads that context planned CPU and binds the context to the
+      planned node.
+    deciding: case:harness_numa_placement_test::place.bind_start
+  relationships:
+    verified_by:
+    - case:harness_numa_placement_test::place.bind_start
+    - case:harness_numa_placement_test::place.bind_bypass
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-016
+    - SG-HUNT-CORE-UC-017
+    - SG-HUNT-CORE-UC-018
+    - SG-HUNT-CORE-UC-020
+- id: SG-HUNT-CORE-156
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall name the node beside the group in the placement field as cpu@group@node,
+    keeping cpu@group bytes where unbound.
+  verification:
+    method: test
+    criteria: The console and JSON placement fields read cpu@group@node for a bound context and cpu@group
+      otherwise.
+    deciding: case:harness_numa_placement_test::place.field
+  relationships:
+    verified_by:
+    - case:harness_numa_placement_test::place.field
+    - case:harness_numa_placement_test::place.field_text
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-016
+    - SG-HUNT-CORE-UC-017
+    - SG-HUNT-CORE-UC-018
+    - SG-HUNT-CORE-UC-020
+- id: SG-HUNT-CORE-157
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep plan cpus pairwise distinct and inside the process mask and pass the
+    standing fit check.
+  verification:
+    method: test
+    criteria: The plan predicate accepts a plan whose CPUs are distinct and inside the mask and rejects
+      each invalid plan.
+    deciding: case:harness_numa_placement_test::place.predicate
+  relationships:
+    verified_by:
+    - case:harness_numa_placement_test::place.predicate
+    - case:harness_numa_placement_test::place.fit
+    - case:harness_placement_preset_test::place.distinct_cpus
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-016
+    - SG-HUNT-CORE-UC-017
+    - SG-HUNT-CORE-UC-018
+    - SG-HUNT-CORE-UC-020
+- id: SG-HUNT-CORE-158
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall refuse a denied binding with one line naming the context and node and exit
+    2 before any benchmark.
+  verification:
+    method: test
+    criteria: A denied bind in the validation pass exits two and prints one line naming the context and
+      the node.
+    deciding: case:harness_numa_placement_test::place.refusal
+  relationships:
+    verified_by:
+    - case:harness_numa_placement_test::place.refusal
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-016
+    - SG-HUNT-CORE-UC-017
+    - SG-HUNT-CORE-UC-018
+    - SG-HUNT-CORE-UC-020
+- id: SG-HUNT-CORE-159
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall refuse one line with exit status 2 when the node preset is requested over
+    a topology read stating no memory information.
+  verification:
+    method: test
+    criteria: The node preset over a topology with no memory information exits two and prints one line
+      before any context starts.
+    deciding: case:harness_numa_placement_test::place.no_memory_refusal
+  relationships:
+    verified_by:
+    - case:harness_numa_placement_test::place.no_memory_refusal
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-016
+    - SG-HUNT-CORE-UC-017
+    - SG-HUNT-CORE-UC-018
+    - SG-HUNT-CORE-UC-020
+- id: SG-HUNT-CORE-160
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall refuse one line with exit status 2 for an unknown preset name.
+  verification:
+    method: test
+    criteria: An unknown placement name exits two and prints one line naming the rejected text with no
+      benchmark run.
+    deciding: case:harness_cli_placement_test::cli.node_unknown
+  relationships:
+    verified_by:
+    - case:harness_cli_placement_test::cli.node_unknown
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-016
+    - SG-HUNT-CORE-UC-017
+    - SG-HUNT-CORE-UC-018
+    - SG-HUNT-CORE-UC-020
+- id: SG-HUNT-CORE-168
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall add one option-table row, `--os-noise`, taking a required value held as
+    constant 320, moving no standing name or value.
+  verification:
+    method: test
+    criteria: The table case reads kOsNoiseOptionValue and expects 320, and the value-block case keeps
+      the row inside the tracer block.
+    deciding: case:harness_cli_table_test::table.tracer_constant
+  relationships:
+    verified_by:
+    - case:harness_cli_table_test::table.tracer_constant
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-021
+    - SG-HUNT-CORE-UC-022
+    - SG-HUNT-CORE-UC-023
+    - SG-HUNT-CORE-UC-025
+- id: SG-HUNT-CORE-169
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall parse `--os-noise`=osnoise|timerlat with an optional cpus key, rejecting
+    duplicate keys and repeated cpus.
+  verification:
+    method: test
+    criteria: The os-noise value accepts one engine word and an optional cpus key and refuses a key outside
+      its names.
+    deciding: case:harness_noise_test::noise.grammar
+  relationships:
+    verified_by:
+    - case:harness_noise_test::noise.grammar
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-021
+    - SG-HUNT-CORE-UC-022
+    - SG-HUNT-CORE-UC-023
+    - SG-HUNT-CORE-UC-025
+- id: SG-HUNT-CORE-170
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall refuse a bad `--os-noise` value with one line and exit 2, naming the fault
+    or the file line, path, and token.
+  verification:
+    method: test
+    criteria: A bad os-noise value exits two, prints one line naming the token, and an option file fault
+      names the path and line.
+    deciding: case:harness_noise_test::noise.grammar
+  relationships:
+    verified_by:
+    - case:harness_noise_test::noise.grammar
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-021
+    - SG-HUNT-CORE-UC-022
+    - SG-HUNT-CORE-UC-023
+    - SG-HUNT-CORE-UC-025
+- id: SG-HUNT-CORE-172
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall add the tracer flag to JitterProbeOptions and bind it from command line,
+    option file, then suite call.
+  verification:
+    method: test
+    criteria: The tracer option binds from the command line, then the option file, then the suite call
+      and discloses the source.
+    deciding: case:harness_noise_test::noise.source_order
+  relationships:
+    verified_by:
+    - case:harness_noise_test::noise.source_order
+    - case:harness_noise_test::noise.defaults
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-021
+    - SG-HUNT-CORE-UC-022
+    - SG-HUNT-CORE-UC-023
+    - SG-HUNT-CORE-UC-025
+- id: SG-HUNT-CORE-173
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep the report schema version unchanged.
+  verification:
+    method: test
+    criteria: Given The writer document stamps schemaVersion 1.17 at the current minor. The ctest entry
+      completes.
+    deciding: case:harness_json_schema_test::json.schema_stamp
+  relationships:
+    verified_by:
+    - case:harness_json_schema_test::json.schema_stamp
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-021
+    - SG-HUNT-CORE-UC-022
+    - SG-HUNT-CORE-UC-023
+    - SG-HUNT-CORE-UC-025
+- id: SG-HUNT-CORE-175
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall make tracer cpus the cpus= list or, absent, one pre-check candidate per
+    touched L3 group, all within affinity and online.
+  verification:
+    method: test
+    criteria: The tracer CPU list comes from the cpus key or one candidate per L3 group and refuses CPUs
+      outside the mask.
+    deciding: case:harness_noise_test::noise.grammar
+  relationships:
+    verified_by:
+    - case:harness_noise_test::noise.grammar
+    - case:harness_noise_test::noise.cpu_rules
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-021
+    - SG-HUNT-CORE-UC-022
+    - SG-HUNT-CORE-UC-023
+    - SG-HUNT-CORE-UC-025
+- id: SG-HUNT-CORE-176
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall set the tracer engine before the pre-check window, run it across that window,
+    and read cumulative noise-by-source totals after measurement.
+  verification:
+    method: test
+    criteria: The tracer engine runs before the pre-check window and its figures are read after the window
+      ends.
+    deciding: case:harness_noise_test::noise.window
+  relationships:
+    verified_by:
+    - case:harness_noise_test::noise.window
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-021
+    - SG-HUNT-CORE-UC-022
+    - SG-HUNT-CORE-UC-023
+    - SG-HUNT-CORE-UC-025
+- id: SG-HUNT-CORE-177
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall report five noise sources, NMI, IRQ, softirq, thread, and hardware, printing
+    not available for a source the engine omits.
+  verification:
+    method: test
+    criteria: A timerlat record fills the irq and thread figures and prints not available for the other
+      three sources.
+    deciding: case:harness_noise_report_test::noise.report_figures
+  relationships:
+    verified_by:
+    - case:harness_noise_report_test::noise.report_figures
+    - case:harness_noise_test::noise.figures
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-021
+    - SG-HUNT-CORE-UC-022
+    - SG-HUNT-CORE-UC-023
+    - SG-HUNT-CORE-UC-025
+- id: SG-HUNT-CORE-178
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall refuse one line and exit 2 for `--os-noise` on a run without a pre-check
+    window or `--jitter-probe`.
+  verification:
+    method: test
+    criteria: An os-noise value on a run with no pre-check window exits two and prints one line naming
+      the window.
+    deciding: case:harness_noise_test::noise.window_refusal
+  relationships:
+    verified_by:
+    - case:harness_noise_test::noise.window_refusal
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-021
+    - SG-HUNT-CORE-UC-022
+    - SG-HUNT-CORE-UC-023
+    - SG-HUNT-CORE-UC-025
+- id: SG-HUNT-CORE-179
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall place the tracer figures in the standing pre-check block for console and
+    JSON, keeping existing pre-check lines byte-identical.
+  verification:
+    method: test
+    criteria: The tracer lines stand after the host settings and before the warning lines and every standing
+      block line stays identical.
+    deciding: case:harness_noise_report_test::noise.report_block
+  relationships:
+    verified_by:
+    - case:harness_noise_report_test::noise.report_block
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-021
+    - SG-HUNT-CORE-UC-022
+    - SG-HUNT-CORE-UC-023
+    - SG-HUNT-CORE-UC-025
+- id: SG-HUNT-CORE-180
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall disclose the tracer engine name and cpus beside one figure line per source
+    per tracer cpu in source order.
+  verification:
+    method: test
+    criteria: The console names the tracer engine and its CPUs and prints five figure lines per CPU in
+      source order.
+    deciding: case:harness_noise_report_test::noise.report_block
+  relationships:
+    verified_by:
+    - case:harness_noise_report_test::noise.report_block
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-021
+    - SG-HUNT-CORE-UC-022
+    - SG-HUNT-CORE-UC-023
+    - SG-HUNT-CORE-UC-025
+- id: SG-HUNT-CORE-181
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall carry the optional tracer record inside the pre-check record, naming the
+    engine, cpus, and five per-cpu figures, readable by loadReport.
+  verification:
+    method: test
+    criteria: The JSON precheck record carries the engine, CPUs and five figures, and the reader loads
+      the same values back.
+    deciding: case:harness_noise_report_test::noise.report_json
+  relationships:
+    verified_by:
+    - case:harness_noise_report_test::noise.report_json
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-021
+    - SG-HUNT-CORE-UC-022
+    - SG-HUNT-CORE-UC-023
+    - SG-HUNT-CORE-UC-025
+- id: SG-HUNT-CORE-182
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep a no-tracer or unavailable-tracer run's JSON and console byte-identical
+    apart from schema and version figures, with the required disclosure.
+  verification:
+    method: test
+    criteria: A tracer-free run and a not-available run write the standing document bytes and console
+      lines apart from the version figures.
+    deciding: case:harness_noise_report_test::noise.report_absent
+  relationships:
+    verified_by:
+    - case:harness_noise_report_test::noise.report_absent
+    - case:harness_noise_report_test::noise.report_tracerless
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-021
+    - SG-HUNT-CORE-UC-022
+    - SG-HUNT-CORE-UC-023
+    - SG-HUNT-CORE-UC-025
+- id: SG-HUNT-CORE-183
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print not available on tracer lines alone, keep the user-space pre-check
+    whole, and exit 0 when tracefs or rights are absent.
+  verification:
+    method: test
+    criteria: A host without tracefs or tracer rights exits zero, keeps the user-space pre-check whole,
+      and prints one disclosure line.
+    deciding: case:harness_noise_test::noise.not_available
+  relationships:
+    verified_by:
+    - case:harness_noise_test::noise.not_available
+    - case:harness_noise_test::noise.absent_session
+    - case:harness_noise_report_test::noise.report_not_available
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-021
+    - SG-HUNT-CORE-UC-022
+    - SG-HUNT-CORE-UC-023
+    - SG-HUNT-CORE-UC-025
+- id: SG-HUNT-CORE-194
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall read tracer-engine per-cpu trace buffers under the file-root seam after
+    the pre-check, parsing period or activation lines and summing the five figures.
+  verification:
+    method: test
+    criteria: The figure read takes each per-cpu trace buffer after the window ends and before the restore
+      writes run.
+    deciding: case:harness_noise_test::noise.window
+  relationships:
+    verified_by:
+    - case:harness_noise_test::noise.window
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-021
+    - SG-HUNT-CORE-UC-022
+    - SG-HUNT-CORE-UC-023
+    - SG-HUNT-CORE-UC-025
+- id: SG-HUNT-CORE-198
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall map a ranked event's catalog address, tree answer, and vendor grouping
+    to its area, reading no counter, event, clock, or kernel interface.
+  verification:
+    method: test
+    criteria: The mapper returns the deepest tree node whose formula names the event spelling.
+    deciding: case:harness_hunt_topdown_test::topdown.area_deepest
+  relationships:
+    verified_by:
+    - case:harness_hunt_topdown_test::topdown.area_deepest
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-026
+    - SG-HUNT-CORE-UC-027
+    - SG-HUNT-CORE-UC-028
+    - SG-HUNT-CORE-UC-029
+    - SG-HUNT-CORE-UC-032
+- id: SG-HUNT-CORE-199
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall compare an event name to a node's event list by carried spelling and answer
+    no node for a missing spelling.
+  verification:
+    method: test
+    criteria: An event spelling absent from every node formula returns no node and a distinct area.
+    deciding: case:harness_hunt_topdown_test::topdown.no_node_for_alias
+  relationships:
+    verified_by:
+    - case:harness_hunt_topdown_test::topdown.no_node_for_alias
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-026
+    - SG-HUNT-CORE-UC-027
+    - SG-HUNT-CORE-UC-028
+    - SG-HUNT-CORE-UC-029
+    - SG-HUNT-CORE-UC-032
+- id: SG-HUNT-CORE-200
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall answer the first node in table order when several tie over depth.
+  verification:
+    method: test
+    criteria: When two nodes name an event, the mapper returns the row first in table order.
+    deciding: case:harness_hunt_topdown_test::topdown.tie_first_row
+  relationships:
+    verified_by:
+    - case:harness_hunt_topdown_test::topdown.tie_first_row
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-026
+    - SG-HUNT-CORE-UC-027
+    - SG-HUNT-CORE-UC-028
+    - SG-HUNT-CORE-UC-029
+    - SG-HUNT-CORE-UC-032
+- id: SG-HUNT-CORE-201
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall answer the vendored list file stem containing the event, dropping only
+    the JSON suffix, with no event-name list.
+  verification:
+    method: test
+    criteria: An address no node names answers the vendored file stem, with its json suffix removed.
+    deciding: case:harness_hunt_topdown_test::topdown.vendor_stem
+  relationships:
+    verified_by:
+    - case:harness_hunt_topdown_test::topdown.vendor_stem
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-026
+    - SG-HUNT-CORE-UC-027
+    - SG-HUNT-CORE-UC-028
+    - SG-HUNT-CORE-UC-029
+    - SG-HUNT-CORE-UC-032
+- id: SG-HUNT-CORE-202
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall read the accessor listing after stripping the device prefix and answer
+    the first repeated name's group.
+  verification:
+    method: test
+    criteria: The index lookup strips the device prefix and returns the first row of a repeated name.
+    deciding: case:harness_hunt_topdown_test::topdown.index_prefix
+  relationships:
+    verified_by:
+    - case:harness_hunt_topdown_test::topdown.index_prefix
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-026
+    - SG-HUNT-CORE-UC-027
+    - SG-HUNT-CORE-UC-028
+    - SG-HUNT-CORE-UC-029
+    - SG-HUNT-CORE-UC-032
+- id: SG-HUNT-CORE-203
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: optional_feature
+  statement: Where the tree answer is unsupported, the harness shall answer unmapped for every address.
+  verification:
+    method: test
+    criteria: An identity no vendored table serves returns unmapped for every address it selects.
+    deciding: case:harness_hunt_topdown_test::topdown.unsupported_unmapped
+  relationships:
+    verified_by:
+    - case:harness_hunt_topdown_test::topdown.unsupported_unmapped
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-026
+    - SG-HUNT-CORE-UC-027
+    - SG-HUNT-CORE-UC-028
+    - SG-HUNT-CORE-UC-029
+    - SG-HUNT-CORE-UC-032
+- id: SG-HUNT-CORE-204
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall answer the same area for the same three inputs on every call.
+  verification:
+    method: test
+    criteria: Two calls with one address, tree and listing return the same area text.
+    deciding: case:harness_hunt_topdown_test::topdown.repeatable_area
+  relationships:
+    verified_by:
+    - case:harness_hunt_topdown_test::topdown.repeatable_area
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-026
+    - SG-HUNT-CORE-UC-027
+    - SG-HUNT-CORE-UC-028
+    - SG-HUNT-CORE-UC-029
+    - SG-HUNT-CORE-UC-032
+- id: SG-HUNT-CORE-205
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall answer the area as vendor-neutral name then vendor node names joined with
+    >, a level-1 node as one name.
+  verification:
+    method: test
+    criteria: The area text joins the level-one name and each vendor name below it with a separator value.
+    deciding: case:harness_hunt_topdown_test::topdown.area_deepest
+  relationships:
+    verified_by:
+    - case:harness_hunt_topdown_test::topdown.area_deepest
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-026
+    - SG-HUNT-CORE-UC-027
+    - SG-HUNT-CORE-UC-028
+    - SG-HUNT-CORE-UC-029
+    - SG-HUNT-CORE-UC-032
+- id: SG-HUNT-CORE-207
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall stamp an area on every EntryHunt record of a hunter run after ranks settle
+    and before any console or document consumer.
+  verification:
+    method: test
+    criteria: The area stamp writes a path to every entry, the unranked row included, and adds no record.
+    deciding: case:harness_hunt_topdown_test::topdown.stamp_every_entry
+  relationships:
+    verified_by:
+    - case:harness_hunt_topdown_test::topdown.stamp_every_entry
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-026
+    - SG-HUNT-CORE-UC-027
+    - SG-HUNT-CORE-UC-028
+    - SG-HUNT-CORE-UC-029
+    - SG-HUNT-CORE-UC-032
+- id: SG-HUNT-CORE-208
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall change no rank, sort key, cv threshold, budget, or emitted set or rules
+    bytes through the area.
+  verification:
+    method: test
+    criteria: Setting an area on every emitted entry leaves the counter set and rule lines byte identical.
+    deciding: case:harness_hunt_rank_test::rank.emit_area_invariant
+  relationships:
+    verified_by:
+    - case:harness_hunt_rank_test::rank.emit_area_invariant
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-026
+    - SG-HUNT-CORE-UC-027
+    - SG-HUNT-CORE-UC-028
+    - SG-HUNT-CORE-UC-029
+    - SG-HUNT-CORE-UC-032
+- id: SG-HUNT-CORE-209
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall make emitted lines a function of rank, address, and delta alone, proving
+    it by unit comparison and a zero-hunk file diff.
+  verification:
+    method: test
+    criteria: The emitted set and rule lines depend on rank, address and delta alone, not on any area.
+    deciding: case:harness_hunt_rank_test::rank.emit_area_invariant
+  relationships:
+    verified_by:
+    - case:harness_hunt_rank_test::rank.emit_area_invariant
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-026
+    - SG-HUNT-CORE-UC-027
+    - SG-HUNT-CORE-UC-028
+    - SG-HUNT-CORE-UC-029
+    - SG-HUNT-CORE-UC-032
+- id: SG-HUNT-CORE-211
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall feed both uses from one identity, selection, and table read per run, differing
+    only in TopdownSelection level.
+  verification:
+    method: test
+    criteria: The area ask and companion ask hold one identity, one table read, and different levels.
+    deciding: case:harness_hunt_topdown_test::topdown.asks_level_only
+  relationships:
+    verified_by:
+    - case:harness_hunt_topdown_test::topdown.asks_level_only
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-026
+    - SG-HUNT-CORE-UC-027
+    - SG-HUNT-CORE-UC-028
+    - SG-HUNT-CORE-UC-029
+    - SG-HUNT-CORE-UC-032
+- id: SG-HUNT-CORE-212
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a run names `--topdown` with a level, the harness shall govern the one block by that
+    level, with implicit level 1 only absent `--topdown`.
+  verification:
+    method: test
+    criteria: A named topdown level selects the block level value, while an unnamed run uses level one.
+    deciding: case:harness_hunt_cli_test::cli.topdown_level
+  relationships:
+    verified_by:
+    - case:harness_hunt_cli_test::cli.topdown_level
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-026
+    - SG-HUNT-CORE-UC-027
+    - SG-HUNT-CORE-UC-028
+    - SG-HUNT-CORE-UC-029
+    - SG-HUNT-CORE-UC-032
+- id: SG-HUNT-CORE-213
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep the coverage and companion pass lines behind the named option using
+    an internal bit beside topdownLevel.
+  verification:
+    method: test
+    criteria: A hunter run prints neither the core-wide coverage line nor a companion pass disclosure.
+    deciding: case:harness_hunt_cli_test::cli.no_coverage_line
+  relationships:
+    verified_by:
+    - case:harness_hunt_cli_test::cli.no_coverage_line
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-026
+    - SG-HUNT-CORE-UC-027
+    - SG-HUNT-CORE-UC-028
+    - SG-HUNT-CORE-UC-029
+    - SG-HUNT-CORE-UC-032
+- id: SG-HUNT-CORE-214
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall deliver the companion answer without setting BenchmarkResult::topdown,
+    keeping the topdown object absent from the document.
+  verification:
+    method: test
+    criteria: A hunter document carries no topdown key while its record carries the hunt nodes.
+    deciding: case:harness_hunt_cli_test::cli.no_topdown_document
+  relationships:
+    verified_by:
+    - case:harness_hunt_cli_test::cli.no_topdown_document
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-026
+    - SG-HUNT-CORE-UC-027
+    - SG-HUNT-CORE-UC-028
+    - SG-HUNT-CORE-UC-029
+    - SG-HUNT-CORE-UC-032
+- id: SG-HUNT-CORE-215
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print one area=<path> cell after the correlation, slope, and delta cells
+    and before the closing cell.
+  verification:
+    method: test
+    criteria: A ranked row prints its area cell after the delta cell and before the closing flag or mark.
+    deciding: case:harness_hunt_report_test::report.area_cell_position
+  relationships:
+    verified_by:
+    - case:harness_hunt_report_test::report.area_cell_position
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-026
+    - SG-HUNT-CORE-UC-027
+    - SG-HUNT-CORE-UC-028
+    - SG-HUNT-CORE-UC-029
+    - SG-HUNT-CORE-UC-032
+- id: SG-HUNT-CORE-216
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print the area cell for both row kinds when the member holds a value, and
+    nothing for an empty area.
+  verification:
+    method: test
+    criteria: A record whose topdownArea stands empty prints no area cell on its ranked or unranked row.
+    deciding: case:harness_hunt_report_test::report.area_cell_presence
+  relationships:
+    verified_by:
+    - case:harness_hunt_report_test::report.area_cell_presence
+    - case:harness_hunt_report_test::report.area_cell_position
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-026
+    - SG-HUNT-CORE-UC-027
+    - SG-HUNT-CORE-UC-028
+    - SG-HUNT-CORE-UC-029
+    - SG-HUNT-CORE-UC-032
+- id: SG-HUNT-CORE-217
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print skipped rows, plan line, cut line, sample line, multiplex line, and
+    summary line exactly as at the base.
+  verification:
+    method: test
+    criteria: The hunt block bytes and row pass figures stand identical whether or not the companion carrier
+      prints.
+    deciding: case:harness_hunt_report_test::report.entry_figures
+  relationships:
+    verified_by:
+    - case:harness_hunt_report_test::report.entry_figures
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-026
+    - SG-HUNT-CORE-UC-027
+    - SG-HUNT-CORE-UC-028
+    - SG-HUNT-CORE-UC-029
+    - SG-HUNT-CORE-UC-032
+- id: SG-HUNT-CORE-218
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: event_driven
+  statement: When the host provides N10, the harness shall print level-1 hunt values once per benchmark
+    after its hunt block closes.
+  verification:
+    method: test
+    criteria: A hunter run prints exactly one topdown block, opened after its hunt summary closes.
+    deciding: case:harness_hunt_report_test::report.one_topdown_block
+  relationships:
+    verified_by:
+    - case:harness_hunt_report_test::report.one_topdown_block
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-026
+    - SG-HUNT-CORE-UC-027
+    - SG-HUNT-CORE-UC-028
+    - SG-HUNT-CORE-UC-029
+    - SG-HUNT-CORE-UC-032
+- id: SG-HUNT-CORE-219
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: event_driven
+  statement: When the host refuses N10, the harness shall print the refusal line once per process, keeping
+    exit status unchanged.
+  verification:
+    method: test
+    criteria: A refused topdown companion prints one refusal line per process and keeps the run status.
+    deciding: case:harness_hunt_cli_test::cli.n10_refusal_once
+  relationships:
+    verified_by:
+    - case:harness_hunt_cli_test::cli.n10_refusal_once
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-026
+    - SG-HUNT-CORE-UC-027
+    - SG-HUNT-CORE-UC-028
+    - SG-HUNT-CORE-UC-029
+    - SG-HUNT-CORE-UC-032
+- id: SG-HUNT-CORE-220
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print console bytes matching the committed fixture for a run with no `--hunt`,
+    under the existing masking rule.
+  verification:
+    method: test
+    criteria: A run with no hunt prints the console bytes of the committed fixture after the masking rule
+      applies.
+    deciding: case:harness_hunt_json_test::json.no_hunt_bytes
+  relationships:
+    verified_by:
+    - case:harness_hunt_json_test::json.no_hunt_bytes
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-026
+    - SG-HUNT-CORE-UC-027
+    - SG-HUNT-CORE-UC-028
+    - SG-HUNT-CORE-UC-029
+    - SG-HUNT-CORE-UC-032
+- id: SG-HUNT-CORE-221
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall carry topdownArea as a string after delta in each ranked hunt entry, writing
+    it only when the member holds a value.
+  verification:
+    method: test
+    criteria: A stamped entry writes the topdownArea string after delta, and a row without an area writes
+      no such key.
+    deciding: case:harness_hunt_json_test::json.area_after_delta
+  relationships:
+    verified_by:
+    - case:harness_hunt_json_test::json.area_after_delta
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-026
+    - SG-HUNT-CORE-UC-027
+    - SG-HUNT-CORE-UC-028
+    - SG-HUNT-CORE-UC-029
+    - SG-HUNT-CORE-UC-032
+- id: SG-HUNT-CORE-222
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep kSchemaVersion at one point one seven.
+  verification:
+    method: test
+    criteria: Given The writer document stamps schemaVersion 1.17, the current schema minor. The ctest
+      entry completes.
+    deciding: case:harness_json_schema_test::json.schema_stamp
+  relationships:
+    verified_by:
+    - case:harness_json_schema_test::json.schema_stamp
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-026
+    - SG-HUNT-CORE-UC-027
+    - SG-HUNT-CORE-UC-028
+    - SG-HUNT-CORE-UC-029
+    - SG-HUNT-CORE-UC-032
+- id: SG-HUNT-CORE-223
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall read the key using the loader's presence rule, keeping present strings,
+    leaving absent unset, and refusing another kind.
+  verification:
+    method: test
+    criteria: A present area string in a loaded entry keeps its value through the round trip.
+    deciding: case:harness_hunt_json_test::json.round_trip
+  relationships:
+    verified_by:
+    - case:harness_hunt_json_test::json.round_trip
+    - case:harness_hunt_json_test::json.reader_refusals
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-026
+    - SG-HUNT-CORE-UC-027
+    - SG-HUNT-CORE-UC-028
+    - SG-HUNT-CORE-UC-029
+    - SG-HUNT-CORE-UC-032
+- id: SG-HUNT-CORE-224
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall make a no-hunt report differ from the base only in schemaVersion and the
+    speedgun version, changing both committed fixtures by zero lines.
+  verification:
+    method: test
+    criteria: A run with no hunt writes the document bytes of the committed capture after identity masking.
+    deciding: case:harness_hunt_json_test::json.no_hunt_bytes
+  relationships:
+    verified_by:
+    - case:harness_hunt_json_test::json.no_hunt_bytes
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-026
+    - SG-HUNT-CORE-UC-027
+    - SG-HUNT-CORE-UC-028
+    - SG-HUNT-CORE-UC-029
+    - SG-HUNT-CORE-UC-032
+- id: SG-HUNT-CORE-032
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall create the CLI table test and assert uniqueness of every option name and
+    value.
+  verification:
+    method: test
+    criteria: No two option table rows share a name or an internal value across the checked table.
+    deciding: case:harness_cli_table_test::table.uniqueness
+  relationships:
+    verified_by:
+    - case:harness_cli_table_test::table.uniqueness
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-001
+    - SG-HUNT-CORE-UC-002
+    - SG-HUNT-CORE-UC-003
+    - SG-HUNT-CORE-UC-004
+- id: SG-HUNT-CORE-058
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall guard the schema by round-trip and by planted key-set, order, and kind
+    breaks that each fail the guard.
+  verification:
+    method: test
+    criteria: A written record reads back with equal values, and each planted key-set, order or kind break
+      fails the guard.
+    deciding: case:harness_host_record_schema_test::schema.round_trip
+  relationships:
+    verified_by:
+    - case:harness_host_record_schema_test::schema.round_trip
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-005
+    - SG-HUNT-CORE-UC-006
+    - SG-HUNT-CORE-UC-007
+    - SG-HUNT-CORE-UC-008
+    - SG-HUNT-CORE-UC-009
+- id: SG-HUNT-CORE-072
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall run record writing and reading against planted records through injected
+    roots, needing no particular CPU.
+  verification:
+    method: test
+    criteria: The reader and writer run over a planted tree and temporary roots, so no case reads the
+      host CPU or its installed layout.
+    deciding: case:harness_host_record_check_test::record.check_planted
+  relationships:
+    verified_by:
+    - case:harness_host_record_check_test::record.check_planted
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-005
+    - SG-HUNT-CORE-UC-006
+    - SG-HUNT-CORE-UC-007
+    - SG-HUNT-CORE-UC-008
+    - SG-HUNT-CORE-UC-009
+- id: SG-HUNT-CORE-096
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall add no hunt row carrying fromEnvironment, with the option table as evidence.
+  verification:
+    method: test
+    criteria: Every hunt option row reports no environment name while the table still lists those rows.
+    deciding: case:harness_cli_table_test::table.no_environment
+  relationships:
+    verified_by:
+    - case:harness_cli_table_test::table.no_environment
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-010
+    - SG-HUNT-CORE-UC-011
+    - SG-HUNT-CORE-UC-012
+    - SG-HUNT-CORE-UC-013
+    - SG-HUNT-CORE-UC-014
+- id: SG-HUNT-CORE-108
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall follow D-01 precedence from command line, option file, then family call,
+    with one test per source.
+  verification:
+    method: test
+    criteria: The gather settles one option from the command line first, then the option file, then the
+      suite call.
+    deciding: case:harness_cli_sources_test::sources.precedence
+  relationships:
+    verified_by:
+    - case:harness_cli_sources_test::sources.precedence
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-010
+    - SG-HUNT-CORE-UC-011
+    - SG-HUNT-CORE-UC-012
+    - SG-HUNT-CORE-UC-013
+    - SG-HUNT-CORE-UC-014
+- id: SG-HUNT-CORE-161
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall place the binding behind one named detail seam that tests replace with
+    synthetic one-, two-, and four-node topologies.
+  verification:
+    method: test
+    criteria: The installed binder records the node the call names and a null installer restores the production
+      binder.
+    deciding: case:harness_numa_placement_test::place.binder
+  relationships:
+    verified_by:
+    - case:harness_numa_placement_test::place.binder
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-016
+    - SG-HUNT-CORE-UC-017
+    - SG-HUNT-CORE-UC-018
+    - SG-HUNT-CORE-UC-020
+- id: SG-HUNT-CORE-184
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall resolve every tracefs read and write under the injected root, with fake
+    tracefs files installed through the seam.
+  verification:
+    method: test
+    criteria: Every tracefs read and write resolves under the injected root, and the tests install fake
+      files through that seam.
+    deciding: case:harness_noise_test::noise.tracefs_setup
+  relationships:
+    verified_by:
+    - case:harness_noise_test::noise.tracefs_setup
+    - case:harness_noise_test::noise.absent_session
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-021
+    - SG-HUNT-CORE-UC-022
+    - SG-HUNT-CORE-UC-023
+    - SG-HUNT-CORE-UC-025
+- id: SG-HUNT-CORE-174
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall run the tracer through the standing tracefs path resolved under the proc_root
+    seam, adding no dependency, seam, or mount search.
+  verification:
+    method: test
+    criteria: The tracer setup reads and writes only under the installed tracefs root and adds no second
+      file-root seam.
+    deciding: case:harness_noise_test::noise.tracefs_setup
+  relationships:
+    verified_by:
+    - case:harness_noise_test::noise.tracefs_setup
+    - case:harness_noise_test::noise.absent_session
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-021
+    - SG-HUNT-CORE-UC-022
+    - SG-HUNT-CORE-UC-023
+    - SG-HUNT-CORE-UC-025
+- id: SG-HUNT-CORE-083
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall add no option row, move no option value, and keep each value in its lane
+    block.
+  verification:
+    method: test
+    criteria: The option table case checks that every row value stays inside its assigned block and that
+      no value repeats across the table.
+    deciding: case:harness_cli_table_test::table.value_blocks
+  relationships:
+    verified_by:
+    - case:harness_cli_table_test::table.value_blocks
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-010
+    - SG-HUNT-CORE-UC-011
+    - SG-HUNT-CORE-UC-012
+    - SG-HUNT-CORE-UC-013
+    - SG-HUNT-CORE-UC-014
+- id: SG-HUNT-CORE-059
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall use simdjson as the only JSON reader.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.json.single_reader
+    criteria: Given the tracked C and C++ sources. confirms the reader scan and reports simdjson as the
+      only reader value.
+  relationships:
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:rdct_product_cases::product.json.single_reader
+- id: SG-HUNT-CORE-099
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall run the scan step and settle step of the jitter probe through one code
+    path and keep each behavior tested.
+  verification:
+    method: test
+    deciding: case:harness_hunt_cli_test::cli.hunt_probe
+    criteria: Given a hunt run beside the jitter probe. confirms the hunt records and the jitter block
+      in the same run output.
+  relationships:
+    verified_by:
+    - case:harness_hunt_cli_test::cli.hunt_probe
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-167
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall carry a node-planned example with its expected file and a shape gate
+    run against the binary.
+  verification:
+    method: test
+    deciding: case:foundation_docs::mainpage.execution_graphs_example
+    criteria: Given the execution graph example and its expected file. confirms the source, the expected
+      file, the example registration, and the report_shape test.
+  relationships:
+    verified_by:
+    - case:foundation_docs::mainpage.execution_graphs_example
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-190
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall carry a tracer-figure example beside the pre-check block with its expected
+    file and a shape gate run.
+  verification:
+    method: test
+    deciding: case:foundation_docs::mainpage.hwlat_probe_example
+    criteria: Given the hwlat probe example and its expected file. confirms the source, the expected file,
+      the tracer line after the precheck lines, and the report_shape test.
+  relationships:
+    verified_by:
+    - case:foundation_docs::mainpage.hwlat_probe_example
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-038
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall offer a validate target that writes one host record, checks it, fails on
+    a bad step, and stands outside the default build.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.build.validate_target
+    criteria: Given the validate target and a scratch tree. confirms the target completes, the valid line,
+      one validation json file, the default-build exclusion, and a failing scratch target.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.build.validate_target
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-031
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep the hunt option parsing in the hunt command file and the table rows
+    alone in the scan table.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.hunt.option_source
+    criteria: Given the hunt command file and the scan table file. confirms the parse count value, reports
+      no parse body in the scan table file, and detects a planted body.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.hunt.option_source
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-195.1
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall run no test that sleeps, reads a clock, or names a fixed cpu.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.tests.no_sleep_clock_hunt
+    criteria: Given hunt and graph test sources. Running product.tests.no_sleep_clock_hunt confirms the
+      files for sleep and clock terms.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.tests.no_sleep_clock_hunt
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-195
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall run no test that reads a clock or opens a kernel event.
+  verification:
+    method: test
+    deciding: case:harness_noise_test::noise.parsed_forms
+    criteria: Given the noise and execution test sources. confirms the parsed forms value that the record
+      cites.
+  relationships:
+    verified_by:
+    - case:harness_noise_test::noise.parsed_forms
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-232
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall run no unit that reads a clock, sleeps, or opens the kernel event interface.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.tests.no_sleep_clock_counters
+    criteria: Given the counters test files except clock and overhead tests. Running product.tests.no_sleep_clock_counters
+      confirms the files for clock and sleep terms.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.tests.no_sleep_clock_counters
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-069
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall read hunt test machine facts through the topology seam, not CPUID or the
+    host layout.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.hunt.machine_seams
+    criteria: Given the fixture run, pinned field list, or seam-scanned sources. Running product.hunt.machine_seams
+      confirms the named output and plants a bad fixture.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.hunt.machine_seams
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-163
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall run no test that sleeps or reads a clock.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.tests.no_sleep_clock_hunt
+    criteria: Given the split clause 'The harness shall run no test that sleeps or reads a clock.'. confirms
+      completes and the clause's observable output.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.tests.no_sleep_clock_hunt
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-186
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall run no hunt test that sleeps or reads a clock.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.tests.no_sleep_clock_hunt
+    criteria: Given the split clause 'The harness shall run no hunt test that sleeps or reads a clock.'.
+      confirms completes and the clause's observable output.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.tests.no_sleep_clock_hunt
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-194.1
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall read period and activation lines from the trace buffer and leave header
+    lines out.
+  verification:
+    method: test
+    deciding: case:harness_noise_test::noise.parsed_forms
+    criteria: Given mixed buffers with a legend, planted hash lines, period shapes, and activation shapes.
+      confirms completes, the period and activation rows, and that header lines yield no parsed line.
+  relationships:
+    verified_by:
+    - case:harness_noise_test::noise.parsed_forms
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-194.2
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall sum the five interference counters into hardware, nmi, irq, softirq, and
+    thread figures.
+  verification:
+    method: test
+    deciding: case:harness_noise_test::noise.figures
+    criteria: Given per-cpu buffers carrying period lines. confirms completes and the five summed figures
+      of each cpu.
+  relationships:
+    verified_by:
+    - case:harness_noise_test::noise.figures
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-195.2
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall re-anchor the window rows and append period lines between reads, keeping
+    earlier lines standing.
+  verification:
+    method: test
+    deciding: case:harness_noise_test::noise.window
+    criteria: Given the serial-window and both-mode rows over the injected layout. confirms completes
+      and that later period lines append without resetting earlier ones.
+  relationships:
+    verified_by:
+    - case:harness_noise_test::noise.window
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-195.3
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall render a timerlat record with two filled figures and three absent.
+  verification:
+    method: test
+    deciding: case:harness_noise_report_test::noise.report_figures
+    criteria: Given a timerlat record. confirms completes and the rendered two filled figures and three
+      absent figures.
+  relationships:
+    verified_by:
+    - case:harness_noise_report_test::noise.report_figures
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-211.1
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall hold the companion level and the mapper level apart in one run.
+  verification:
+    method: test
+    deciding: case:harness_hunt_cli_test::cli.topdown_level
+    criteria: Given one hunt run with --topdown=2 and one without. confirms completes, one block at the
+      clamped named level, and one block at implicit level 1, with the header carrying completes=.
+  relationships:
+    verified_by:
+    - case:harness_hunt_cli_test::cli.topdown_level
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-211.2
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print the pass count of the collection that ran in the block header.
+  verification:
+    method: test
+    deciding: case:harness_hunt_report_test::report.one_topdown_block
+    criteria: 'Given a companion record with passCount 3. confirms completes and the header ''topdown:
+      level=1 completes=3 table=arch/x86/companiondir''.'
+  relationships:
+    verified_by:
+    - case:harness_hunt_report_test::report.one_topdown_block
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-213.1
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall gate the coverage line and the companion disclosure on the topdown option.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.tests.topdown_lines
+    criteria: Given harness_hunt_cli_test. confirms completes, cli.no_coverage_line PASS for a hunter
+      run, and cli.topdown_level PASS for the named level.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.tests.topdown_lines
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-CORE-198.1
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall read the tree answer for a synthetic identity at the deepest ask and feed
+    both uses.
+  verification:
+    method: test
+    deciding: case:harness_hunt_topdown_test::topdown.asks_level_only
+    criteria: Given a synthetic CpuIdentity through the N10 seam and the deepest ask level 6. confirms
+      completes, one identity, selection and table read per run, and both uses differing only in level.
+  relationships:
+    verified_by:
+    - case:harness_hunt_topdown_test::topdown.asks_level_only
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []

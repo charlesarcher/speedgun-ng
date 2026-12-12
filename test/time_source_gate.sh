@@ -111,6 +111,67 @@ WORKDIR=$(mktemp -d)
 cleanup() { rm -rf "$WORKDIR"; }
 trap cleanup EXIT
 
+# The report scope: the same ban over the report sources alone. The
+# report writer is the one harness source that keeps a clock out of its
+# text, and this scope proves that claim on the real tree and on a
+# planted scratch report source.
+scan_report_scope() {
+  local root=$1
+  local status=0
+  local files=()
+  local term
+
+  while IFS= read -r file; do
+    files+=("$file")
+  done < <(
+    cd "$root" || return 2
+    find source/harness -maxdepth 1 -type f -name '*report*.cpp' 2>/dev/null | sort
+  )
+
+  if [ ${#files[@]} -eq 0 ]; then
+    echo "time_source_gate: the report scan found no files under $root" >&2
+    return 2
+  fi
+
+  for term in "${TERMS[@]}"; do
+    local hits
+    hits=$(cd "$root" && grep -FHn -- "$term" "${files[@]}" 2>/dev/null || true)
+    if [ -n "$hits" ]; then
+      echo "time_source_gate: banned time source '$term':"
+      printf '%s\n' "$hits"
+      status=1
+    fi
+  done
+  return $status
+}
+
+report_probe() {
+  local root="$WORKDIR/report-probe"
+  local out status
+
+  mkdir -p "$root/source/harness" || return 1
+  printf 'int report_probe() { return 0; }\n' >"$root/source/harness/json_report.cpp"
+  out=$(scan_report_scope "$root" 2>&1)
+  status=$?
+  if [ $status -ne 0 ]; then
+    echo "FAIL: the unplanted report scratch root reported $status" >&2
+    printf '%s\n' "$out" >&2
+    return 1
+  fi
+
+  printf 'void report_probe2() { (void)clock_gettime(0, 0); }\n' \
+    >>"$root/source/harness/json_report.cpp"
+  out=$(scan_report_scope "$root" 2>&1)
+  status=$?
+  if [ $status -ne 1 ] || ! printf '%s\n' "$out" | grep -q 'json_report.cpp:'; then
+    echo "FAIL: the planted report clock went unreported (status $status)" >&2
+    printf '%s\n' "$out" >&2
+    return 1
+  fi
+  echo "  planted the banned report clock, the report scope reported it"
+  return 0
+}
+
 # Liveness probe: the same scan over a scratch root, unplanted and then
 # planted. A clean repository run proves nothing if the scan cannot see
 # a planted call at all.
@@ -166,11 +227,28 @@ if [ "${SG_TIME_GATE_PROBE:-}" != 1 ]; then
   if ! probe; then
     exit 1
   fi
+  if ! report_probe; then
+    exit 1
+  fi
   echo
 fi
 
+printf 'RDCT-CASE time_source_gate::hunt.no_plan_time_source BEGIN\n'
+printf 'RDCT-CASE time_source_gate::registration.time_source BEGIN\n'
+printf 'RDCT-CASE time_source_gate::report_clean BEGIN\n'
 if scan_root "$ROOT"; then
   echo "time_source_gate: clean"
-  exit 0
+  printf 'RDCT-CASE time_source_gate::hunt.no_plan_time_source PASS\n'
+  printf 'RDCT-CASE time_source_gate::registration.time_source PASS\n'
+else
+  printf 'RDCT-CASE time_source_gate::hunt.no_plan_time_source FAIL\n'
+  printf 'RDCT-CASE time_source_gate::registration.time_source FAIL\n'
+  exit 1
 fi
-exit 1
+if scan_report_scope "$ROOT"; then
+  printf 'RDCT-CASE time_source_gate::report_clean PASS\n'
+else
+  printf 'RDCT-CASE time_source_gate::report_clean FAIL\n'
+  exit 1
+fi
+exit 0

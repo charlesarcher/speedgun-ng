@@ -25,6 +25,7 @@ LISTED="'bmA' 'bmB'"
 rowA='bmA                 1.20 ns         1.19 ns'
 rowB='bmB                 2.40 ns         2.38 ns'
 skipB='bmB                 SKIPPED: no cells configured'
+failedB='bmB                 FAILED'
 
 # build_tree <case> <marker-line> <row-for-bmA> <row-for-bmB-or-empty>
 # <stderr-line-or-empty>
@@ -89,7 +90,14 @@ expect 0 "$tree" 'PASS: docs_demo' 'declared skip' || failed=1
 tree=$(build_tree stale 'example-run: expect-skip bmB: no cells configured' "$rowA" "$rowB")
 expect 1 "$tree" 'did not print' 'expectation the run never prints' || failed=1
 
+tree=$(build_tree failed '' "$rowA" "$failedB")
+expect 1 "$tree" 'printed a FAILED row' 'FAILED row' || failed=1
+
 tree=$(build_tree stderr-noise '' "$rowA" "$rowB" 'a warning the run writes')
 expect 0 "$tree" 'PASS: docs_demo' 'a stderr line beside the rows' || failed=1
+
+if [ "$failed" -eq 0 ]; then
+  printf 'RDCT-CASE example_run_fixtures::example_run.fixtures PASS\n'
+fi
 
 exit "$failed"

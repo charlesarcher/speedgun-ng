@@ -23,6 +23,8 @@
 
 #include <unistd.h>
 
+#include "detail/rdct_case.hpp"
+
 auto main(int argc, char** argv) -> int
 {
   if (argc < 2) {
@@ -65,6 +67,28 @@ auto main(int argc, char** argv) -> int
   std::remove(out.c_str());
 
   bool hasMarker = content.find("gated-site-passed") != std::string::npos;
+  int rdctFailures = 0;
+  {
+    sg::test::RdctCase c(
+        "dbc_trap_checked", "contracts.default_terminates", rdctFailures);
+    if (status == 0) {
+      ++rdctFailures;
+    }
+  }
+  {
+    sg::test::RdctCase c(
+        "dbc_trap_checked", "contracts.enforce_terminates", rdctFailures);
+    if (status == 0 || hasMarker) {
+      ++rdctFailures;
+    }
+  }
+  {
+    sg::test::RdctCase c(
+        "dbc_trap_checked", "contracts.no_continue", rdctFailures);
+    if (hasMarker) {
+      ++rdctFailures;
+    }
+  }
   if (hasMarker) {
     std::fprintf(stderr,
                  "DBC TRAP-CHECKED FAIL: gated site did NOT abort in a checked "
@@ -76,5 +100,5 @@ auto main(int argc, char** argv) -> int
   std::printf(
       "dbc_trap_checked_test PASS: gated site aborted (no marker) in the "
       "checked build\n");
-  return 0;
+  return rdctFailures == 0 ? 0 : 1;
 }

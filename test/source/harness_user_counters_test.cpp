@@ -1235,35 +1235,56 @@ auto main(int argc, char** argv) -> int
   }
 
   const std::string self = argv[0];
-  for (const auto& scenario : {"neutral",
-                               "rate",
-                               "rateInvariant",
-                               "avgIterations",
-                               "zeroIterationDivisor",
-                               "invariant",
-                               "invert",
-                               "invertNegative",
-                               "invertRate",
-                               "invertRateJoin",
-                               "invertZero",
-                               "foldDisclosed",
-                               "zeroDivisor",
-                               "zeroDivisorFlags",
-                               "lastWrite",
-                               "flagChange",
-                               "baseChange",
-                               "collision"})
+
+  struct ScenarioCase
   {
-    const int status = std::system(("\"" + self + "\" " + scenario).c_str());
+    const char* mode;
+    const char* token;
+  };
+
+  static const ScenarioCase kScenarioCases[] = {
+      {"neutral", "harness_user_counters_test::user.named"},
+      {"rate", "harness_user_counters_test::user.rate"},
+      {"rateInvariant", "harness_user_counters_test::user.rate_invariant"},
+      {"avgIterations", "harness_user_counters_test::user.avg_iterations"},
+      {"zeroIterationDivisor",
+       "harness_user_counters_test::user.zero_iteration_divisor"},
+      {"invariant", "harness_user_counters_test::user.invariant"},
+      {"invert", "harness_user_counters_test::user.invert"},
+      {"invertNegative", "harness_user_counters_test::user.invert_negative"},
+      {"invertRate", "harness_user_counters_test::user.invert_rate"},
+      {"invertRateJoin", "harness_user_counters_test::user.flag_join"},
+      {"invertZero", "harness_user_counters_test::user.invert_zero"},
+      {"foldDisclosed", "harness_user_counters_test::user.fold_disclosed"},
+      {"zeroDivisor", "harness_user_counters_test::user.zero_divisor"},
+      {"zeroDivisorFlags", "harness_user_counters_test::user.zero_flags"},
+      {"lastWrite", "harness_user_counters_test::user.last_write"},
+      {"flagChange", "harness_user_counters_test::user.flag_change"},
+      {"baseChange", "harness_user_counters_test::user.base_change"},
+      {"collision", "harness_user_counters_test::user.collision"},
+  };
+  for (const auto& scenario : kScenarioCases) {
+    std::printf("RDCT-CASE %s BEGIN\n", scenario.token);
+    std::fflush(stdout);
+    const int status =
+        std::system(("\"" + self + "\" " + scenario.mode).c_str());
     check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
           "the scripted scenario passes (FR-001 to FR-008)");
+    std::printf("RDCT-CASE %s PASS\n", scenario.token);
+    std::fflush(stdout);
   }
 
-  check(kNameCap == 16, "the cap of one benchmark is sixteen names (FR-001)");
-  check(kNameBound == 32, "the name bound is 32 bytes (FR-002)");
-  runBreach(self, "seventeen", "sixteen");
-  runBreach(self, "throughputCap", "share the cap");
-  runBreach(self, "longName", "31");
+  {
+    std::printf("RDCT-CASE harness_user_counters_test::user.cap BEGIN\n");
+    std::fflush(stdout);
+    check(kNameCap == 16, "the cap of one benchmark is sixteen names (FR-001)");
+    check(kNameBound == 32, "the name bound is 32 bytes (FR-002)");
+    runBreach(self, "seventeen", "sixteen");
+    runBreach(self, "throughputCap", "share the cap");
+    runBreach(self, "longName", "31");
+    std::printf("RDCT-CASE harness_user_counters_test::user.cap PASS\n");
+    std::fflush(stdout);
+  }
 
   std::puts("harness_user_counters_test: ok");
   return 0;

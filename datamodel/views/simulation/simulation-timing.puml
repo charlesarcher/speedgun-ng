@@ -1,0 +1,18 @@
+@startuml
+!include ../../puml_lib/styles/style.puml
+' Ref: source/simulation/marker.cpp
+title simulation timing
+participant "caller" as CALL ' Code: test/source/simulation_test.cpp
+participant "simulationStart" as START ' Code: include/speedgun-ng/simulation.hpp
+participant "asm movl" as MOVE ' Code: source/simulation/marker.cpp
+participant "asm .byte" as BYTE ' Code: source/simulation/marker.cpp
+participant "tracer pattern" as GATE ' Code: test/simulation_mark_shape.sh
+participant "simulation_test" as TEST ' Code: test/source/simulation_test.cpp
+CALL -> START : mark the region boundary
+START -> MOVE : two instructions begin
+MOVE -> BYTE : the marker window closes
+BYTE -> GATE : the tracer matches the bytes
+GATE -> TEST : the register check follows
+TEST -> CALL : return with registers intact
+note over START : one request-response at the measured window edge
+@enduml

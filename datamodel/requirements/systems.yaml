@@ -1,0 +1,32 @@
+systems:
+- repository
+- library
+- build
+- harness
+- probe
+- feature
+- main page
+- lane
+- run
+- facility
+- gate
+- change
+- comparison
+- reader
+reasons:
+  repository: The tracked source tree acts in the rule.
+  library: The library is the installed product.
+  build: The build is the configured compile step.
+  harness: The harness is the benchmark runtime.
+  probe: The probe is the measurement entry point.
+  feature: The feature is the current change set.
+  main page: The main page is the docs entry.
+  lane: The lane is one isolated work stream.
+  run: The run is one benchmark execution.
+  facility: The facility is the platform service.
+  gate: The gate is the machine check.
+  change: The change is the current commit set.
+  comparison: The comparison is the regression check.
+  reader: The reader is the docs consumer.
+note: This registry covers the actor nouns that dominate matched statements. EARS-SYSTEM
+  stays reporting until coverage reaches 95 percent.

@@ -59,6 +59,14 @@ if ! command -v cmake >/dev/null 2>&1; then
   exit 1
 fi
 
+# The scratch tree configures this source tree, so its RDCT_PYTHON must be
+# the uv environment. CTest supplies the outer build's value; a direct run
+# stops when RDCT_PYTHON is unset. A PATH interpreter is not used.
+if [ -z "${RDCT_PYTHON:-}" ]; then
+  echo "FAIL: RDCT_PYTHON is unset; set it or run through CTest" >&2
+  exit 1
+fi
+
 CXX=${CXX:-g++}
 if ! command -v "$CXX" >/dev/null 2>&1; then
   echo "FAIL: C++ compiler not found: $CXX" >&2
@@ -233,7 +241,8 @@ run_cell() {
     -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
     -DBUILD_MCSS_DOCS=OFF \
     -DBUILD_EXAMPLES=OFF \
-    -DCMAKE_CXX_COMPILER="$CXX"
+    -DCMAKE_CXX_COMPILER="$CXX" \
+    -DRDCT_PYTHON="$RDCT_PYTHON"
 
   local cache="$dir/CMakeCache.txt"
   local got_contracts

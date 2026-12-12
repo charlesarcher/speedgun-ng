@@ -54,12 +54,18 @@
 #include "detail/hunt_fixture.hpp"
 #include "detail/hunt_plan.hpp"
 #include "detail/internal.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/barrier.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters.hpp"
 #include "speedgun-ng/counters_fake.hpp"
 #include "speedgun-ng/counters_system.hpp"
 #include "speedgun-ng/hunt.hpp"
+
+namespace
+{
+int rdctFailures = 0;
+}  // namespace
 
 namespace
 {
@@ -548,69 +554,78 @@ auto scenarioNoisyEventStandsOutOfTheTop() -> void
 
 auto scenarioRefusedAvailabilityJoinsSkipped() -> void
 {
-  const std::vector<std::pair<std::string, SkippedKind>> refused {
-      {"hunt_refused_perm", SkippedKind::PERMISSION_BLOCKED},
-      {"hunt_refused_enc", SkippedKind::NOT_ENCODABLE},
-      {"hunt_refused_abs", SkippedKind::ABSENT},
-      {"hunt_refused_scope", SkippedKind::SCOPE_REFUSED},
-  };
-  const std::vector<sg::counters::Availability> kinds {
-      sg::counters::Availability::PERMISSION_BLOCKED,
-      sg::counters::Availability::NOT_ENCODABLE,
-      sg::counters::Availability::ABSENT,
-      sg::counters::Availability::SCOPE_REFUSED,
-  };
-  registerHuntHost(kCollectLimit,
-                   [&](sg::counters::FakeProvider& provider)
-                   {
-                     for (std::size_t index = 0; index < refused.size();
-                          ++index) {
-                       refuseLeaf(provider, refused[index].first, kinds[index]);
-                     }
-                   });
+  {
+    sg::test::RdctCase cCollectAvailabilitySkip(
+        "harness_hunt_collect_test", "collect.availability_skip", rdctFailures);
 
-  HuntOptions options = optionsFor(selectionOfNames({refused[0].first,
-                                                     refused[1].first,
-                                                     refused[2].first,
-                                                     refused[3].first,
-                                                     sg::test::huntEvent(0)}));
-  auto handle = sg::registerBenchmark(&bmHuntBody, "bmHuntRefused");
-  sg::detail::expandRegistry();
-  const HuntAccount run = runHuntMeasured(handle, options);
-  check(run.hunt.has_value(),
+    const std::vector<std::pair<std::string, SkippedKind>> refused {
+        {"hunt_refused_perm", SkippedKind::PERMISSION_BLOCKED},
+        {"hunt_refused_enc", SkippedKind::NOT_ENCODABLE},
+        {"hunt_refused_abs", SkippedKind::ABSENT},
+        {"hunt_refused_scope", SkippedKind::SCOPE_REFUSED},
+    };
+    const std::vector<sg::counters::Availability> kinds {
+        sg::counters::Availability::PERMISSION_BLOCKED,
+        sg::counters::Availability::NOT_ENCODABLE,
+        sg::counters::Availability::ABSENT,
+        sg::counters::Availability::SCOPE_REFUSED,
+    };
+    registerHuntHost(
+        kCollectLimit,
+        [&](sg::counters::FakeProvider& provider)
+        {
+          for (std::size_t index = 0; index < refused.size(); ++index) {
+            refuseLeaf(provider, refused[index].first, kinds[index]);
+          }
+        });
+
+    HuntOptions options =
+        optionsFor(selectionOfNames({refused[0].first,
+                                     refused[1].first,
+                                     refused[2].first,
+                                     refused[3].first,
+                                     sg::test::huntEvent(0)}));
+    auto handle = sg::registerBenchmark(&bmHuntBody, "bmHuntRefused");
+    sg::detail::expandRegistry();
+    const HuntAccount run = runHuntMeasured(handle, options);
+    check(
+        run.hunt.has_value(),
         "a refused event is a skipped entry and the run exits 0 (AC-4, D-10)");
-  const EntryHunt& hunt = *run.hunt;
+    const EntryHunt& hunt = *run.hunt;
 
-  check(hunt.skipped.size() == refused.size(),
+    check(hunt.skipped.size() == refused.size(),
         "one scripted event per refused Availability stands in the skipped "
         "list (AC-4, I-4)");
-  for (const auto& [leaf, kind] : refused) {
-    const std::string address = sg::test::huntAddress(sg::test::kHuntCpu, leaf);
-    const auto* skipped = skippedOf(hunt, address);
-    check(skipped != nullptr && skipped->kind == kind,
+    for (const auto& [leaf, kind] : refused) {
+      const std::string address =
+          sg::test::huntAddress(sg::test::kHuntCpu, leaf);
+      const auto* skipped = skippedOf(hunt, address);
+      check(skipped != nullptr && skipped->kind == kind,
           "the skipped entry carries the Availability of its own refusal "
           "(D-10, FR-050)");
-    check(entryOf(hunt, address) == nullptr,
-          "a refused address stands in no ranked row (I-4)");
-  }
-  const auto* counted = entryOf(
-      hunt, sg::test::huntAddress(sg::test::kHuntCpu, sg::test::huntEvent(0)));
-  check(counted != nullptr && counted->rank.has_value(),
-        "the countable event beside four refusals still ranks (AC-4)");
-  check(hunt.entries.size() == 1,
-        "no refused address reaches the entries list (I-4)");
+      check(entryOf(hunt, address) == nullptr,
+            "a refused address stands in no ranked row (I-4)");
+    }
+    const auto* counted = entryOf(
+        hunt,
+        sg::test::huntAddress(sg::test::kHuntCpu, sg::test::huntEvent(0)));
+    check(counted != nullptr && counted->rank.has_value(),
+          "the countable event beside four refusals still ranks (AC-4)");
+    check(hunt.entries.size() == 1,
+          "no refused address reaches the entries list (I-4)");
 
-  const auto lines =
-      printedLines(*needInstance("bmHuntRefused"), hunt, *run.run);
-  for (const auto& [leaf, kind] : refused) {
-    const std::string line = "hunt: skipped "
-        + sg::test::huntAddress(sg::test::kHuntCpu, leaf) + " "
-        + kindName(kind);
-    check(linesHolding(lines, line).size() == 1,
-          "the console prints one skipped line per refused event with the kind "
-          "spelling report.cpp carries (D-10, D-20)");
+    const auto lines =
+        printedLines(*needInstance("bmHuntRefused"), hunt, *run.run);
+    for (const auto& [leaf, kind] : refused) {
+      const std::string line = "hunt: skipped "
+          + sg::test::huntAddress(sg::test::kHuntCpu, leaf) + " "
+          + kindName(kind);
+      check(linesHolding(lines, line).size() == 1,
+            "the console prints one skipped line per refused event with the "
+            "kind " "spelling report.cpp carries (D-10, D-20)");
+    }
+    std::printf("skipped-per-availability: ok\n");
   }
-  std::printf("skipped-per-availability: ok\n");
 }
 
 // ---------------------------------------------------------------------------
@@ -667,70 +682,77 @@ auto scenarioGappedWindowStandsInBothLists() -> void
 
 auto scenarioAllRefusedHost() -> void
 {
-  // Every catalog leaf refuses, the anchors included: this is the host whose
-  // discovery answers nothing, the shape that is not a refusal (D-12).
-  registerHuntHost(
-      kCollectLimit,
-      [](sg::counters::FakeProvider& provider)
-      {
-        for (std::size_t index = 0; index < sg::test::kHuntEvents; ++index) {
-          refuseLeaf(provider,
-                     sg::test::huntEvent(index),
-                     sg::counters::Availability::PERMISSION_BLOCKED);
-        }
-        refuseLeaf(provider,
-                   sg::test::kHuntCycle,
-                   sg::counters::Availability::PERMISSION_BLOCKED);
-        refuseLeaf(provider,
-                   sg::test::kHuntInstr,
-                   sg::counters::Availability::PERMISSION_BLOCKED);
-      });
+  {
+    sg::test::RdctCase cCollectAllRefused(
+        "harness_hunt_collect_test", "collect.all_refused", rdctFailures);
 
-  const auto options = optionsFor("all");
-  auto handle = sg::registerBenchmark(&bmHuntBody, "bmHuntAllRefused");
-  sg::detail::expandRegistry();
-  const HuntAccount run = runHuntMeasured(handle, options);
-  check(run.hunt.has_value(),
+    // Every catalog leaf refuses, the anchors included: this is the host whose
+    // discovery answers nothing, the shape that is not a refusal (D-12).
+    registerHuntHost(
+        kCollectLimit,
+        [](sg::counters::FakeProvider& provider)
+        {
+          for (std::size_t index = 0; index < sg::test::kHuntEvents; ++index) {
+            refuseLeaf(provider,
+                       sg::test::huntEvent(index),
+                       sg::counters::Availability::PERMISSION_BLOCKED);
+          }
+          refuseLeaf(provider,
+                     sg::test::kHuntCycle,
+                     sg::counters::Availability::PERMISSION_BLOCKED);
+          refuseLeaf(provider,
+                     sg::test::kHuntInstr,
+                     sg::counters::Availability::PERMISSION_BLOCKED);
+        });
+
+    const auto options = optionsFor("all");
+    auto handle = sg::registerBenchmark(&bmHuntBody, "bmHuntAllRefused");
+    sg::detail::expandRegistry();
+    const HuntAccount run = runHuntMeasured(handle, options);
+    check(run.hunt.has_value(),
         "the host that refuses everything is not an error: the run exits 0 "
         "(D-12, FR-041)");
-  const EntryHunt& hunt = *run.hunt;
+    const EntryHunt& hunt = *run.hunt;
 
-  check(hunt.entries.empty(),
-        "the all-refused host has no ranked row (D-12, FR-041)");
-  check(hunt.skipped.size() == sg::test::kHuntEvents,
+    check(hunt.entries.empty(),
+          "the all-refused host has no ranked row (D-12, FR-041)");
+    check(hunt.skipped.size() == sg::test::kHuntEvents,
         "the skipped list carries one entry per refused catalog event "
         "(D-12, FR-041)");
-  check(hunt.passCount == 0, "no pass stands for a plan with no event (D-12)");
-  const bool allPermissionBlocked =
-      std::all_of(hunt.skipped.begin(),
-                  hunt.skipped.end(),
-                  [](const SkippedEvent& skipped)
-                  { return skipped.kind == SkippedKind::PERMISSION_BLOCKED; });
-  check(allPermissionBlocked,
+    check(hunt.passCount == 0,
+          "no pass stands for a plan with no event (D-12)");
+    const bool allPermissionBlocked = std::all_of(
+        hunt.skipped.begin(),
+        hunt.skipped.end(),
+        [](const SkippedEvent& skipped)
+        { return skipped.kind == SkippedKind::PERMISSION_BLOCKED; });
+    check(allPermissionBlocked,
         "every skipped entry carries the Availability its own refusal gave "
         "(D-10)");
 
-  const auto lines =
-      printedLines(*needInstance("bmHuntAllRefused"), hunt, *run.run);
-  const auto planLines = linesHolding(lines, "hunt: plan events=0");
-  check(planLines.size() == 1,
+    const auto lines =
+        printedLines(*needInstance("bmHuntAllRefused"), hunt, *run.run);
+    const auto planLines = linesHolding(lines, "hunt: plan events=0");
+    check(planLines.size() == 1,
         "the plan line prints with events=0 on the host that refuses "
         "everything (D-12, FR-041)");
-  check(planLines.front().find("normalized=") == std::string::npos,
+    check(planLines.front().find("normalized=") == std::string::npos,
         "a plan that holds no column names no norm: the iteration word "
         "answers a device that holds no anchor pair and nothing else "
         "(E-03, E-07)");
-  check(linesHolding(lines, "hunt: rank ").empty(),
-        "the all-refused host prints no ranked row (D-12, FR-041)");
-  check(linesHolding(lines, "hunt: skipped ").size() == sg::test::kHuntEvents,
-        "the skipped list prints one line per refused event (D-12, FR-041)");
-  check(linesHolding(lines,
+    check(linesHolding(lines, "hunt: rank ").empty(),
+          "the all-refused host prints no ranked row (D-12, FR-041)");
+    check(linesHolding(lines, "hunt: skipped ").size() == sg::test::kHuntEvents,
+          "the skipped list prints one line per refused event (D-12, FR-041)");
+    check(
+        linesHolding(lines,
                      "hunt: plan summary events=0/"
                          + std::to_string(sg::test::kHuntEvents))
                 .size()
             == 1,
         "the summary reads events=0/N on the all-refused host (D-12, FR-041)");
-  std::printf("all-refused-host: ok\n");
+    std::printf("all-refused-host: ok\n");
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -859,44 +881,54 @@ auto scriptGroupCeiling(const std::size_t leaves) -> void
 
 auto scenarioWidePassRetriesOneAtATime() -> void
 {
-  registerHuntHost(kCollectLimit);
-  // Eight events fill two passes at the scripted limit of six, and the body
-  // drops the ceiling to the three leaves a solo retry carries once the first
-  // pass has measured its attempts: the second group is the refused one, the
-  // first keeps its failure route, and the one-at-a-time retry inside the same
-  // pass loop measures the events (D-18, FR-021, T071).
-  const auto options = optionsFor(selectionCount(kRetryPassEvents));
-  armRetryCeilingAfterPass(options.repeats, kSoloRetryLeaves);
-  auto handle = sg::registerBenchmark(&bmHuntBody, "bmHuntRetry");
-  sg::detail::expandRegistry();
-  const HuntAccount run = runHuntMeasured(handle, options);
-  check(run.hunt.has_value(),
+  {
+    sg::test::RdctCase cCollectGroupRetry(
+        "harness_hunt_collect_test", "collect.group_retry", rdctFailures);
+
+    registerHuntHost(kCollectLimit);
+    // Eight events fill two passes at the scripted limit of six, and the body
+    // drops the ceiling to the three leaves a solo retry carries once the first
+    // pass has measured its attempts: the second group is the refused one, the
+    // first keeps its failure route, and the one-at-a-time retry inside the
+    // same pass loop measures the events (D-18, FR-021, T071).
+    const auto options = optionsFor(selectionCount(kRetryPassEvents));
+    armRetryCeilingAfterPass(options.repeats, kSoloRetryLeaves);
+    auto handle = sg::registerBenchmark(&bmHuntBody, "bmHuntRetry");
+    sg::detail::expandRegistry();
+    const HuntAccount run = runHuntMeasured(handle, options);
+    check(run.hunt.has_value(),
         "a retried pass is a retry and not an error, so the run exits 0 "
         "(D-18, FR-021)");
-  const EntryHunt& hunt = *run.hunt;
+    const EntryHunt& hunt = *run.hunt;
 
-  check(hunt.retriedPasses == 1,
-        "retriedPasses counts the pass whose group open refused (D-18)");
-  check(hunt.skipped.empty(),
-        "an event the solo retry measured joins no skipped list (D-18)");
-  check(hunt.entries.size() == kRetryPassEvents,
+    check(hunt.retriedPasses == 1,
+          "retriedPasses counts the pass whose group open refused (D-18)");
+    check(hunt.skipped.empty(),
+          "an event the solo retry measured joins no skipped list (D-18)");
+    check(hunt.entries.size() == kRetryPassEvents,
         "every event of the plan, those of the refused pass included, still "
         "reaches the record (D-18, FR-021)");
-  check(hunt.passCount == 2 + kWidePassEvents,
+    check(hunt.passCount == 2 + kWidePassEvents,
         "the record counts the two planned passes and the four the retry "
         "appended (PD-12, D-18)");
-  const std::string message = host->lastRefusalMessage();
-  check(message.find(std::string(sg::test::kHuntCpu)) != std::string::npos
+    const std::string message = host->lastRefusalMessage();
+    check(message.find(std::string(sg::test::kHuntCpu)) != std::string::npos
             && message.find("scripted count of "
                             + std::to_string(kSoloRetryLeaves))
                    != std::string::npos,
         "the refusal the retry answered is the scripted group refusal of the "
         "armed ceiling, naming the device it refused (PD-09, T071)");
-  check(bodyAttempts == options.repeats * (1 + kWidePassEvents),
-        "the first pass ran its own attempts and only the four solo retry "
-        "passes ran after the ceiling was armed, which is the arming moment "
-        "this arm reads its refusal from (T071)");
-  std::printf("group-leaf-retry: ok\n");
+    {
+      sg::test::RdctCase cFirstPass("harness_hunt_collect_test",
+                                    "collect.first_pass_no_retry",
+                                    rdctFailures);
+      check(bodyAttempts == options.repeats * (1 + kWidePassEvents),
+          "the first pass ran its own attempts and only the four solo retry "
+          "passes ran after the ceiling was armed, which is the arming moment "
+          "this arm reads its refusal from (T071)");
+    }
+    std::printf("group-leaf-retry: ok\n");
+  }
 }
 
 // 033 FR-003, R-04, N-04: the cap bounds the window the run opens. The plan
@@ -968,32 +1000,38 @@ auto scenarioCappedMultiplexSeatsOneGroupPerWindow() -> void
 // so the second group is the refused one (D-18, FR-021, T071).
 auto scenarioCappedMultiplexGroupRetriesOneAtATime() -> void
 {
-  registerHuntHost(std::nullopt);
-  auto capped = optionsFor(selectionCount(kCapEvents));
-  capped.multiplexCap = kCapWidth;
-  armRetryCeilingAfterPass(capped.repeats, kSoloRetryLeaves);
-  auto handle = sg::registerBenchmark(&bmHuntBody, "bmHuntCappedRetry");
-  sg::detail::expandRegistry();
-  const HuntAccount run = runHuntMeasured(handle, capped);
-  check(run.hunt.has_value(),
+  {
+    sg::test::RdctCase cCollectBodyOncePerPass("harness_hunt_collect_test",
+                                               "collect.body_once_per_pass",
+                                               rdctFailures);
+
+    registerHuntHost(std::nullopt);
+    auto capped = optionsFor(selectionCount(kCapEvents));
+    capped.multiplexCap = kCapWidth;
+    armRetryCeilingAfterPass(capped.repeats, kSoloRetryLeaves);
+    auto handle = sg::registerBenchmark(&bmHuntBody, "bmHuntCappedRetry");
+    sg::detail::expandRegistry();
+    const HuntAccount run = runHuntMeasured(handle, capped);
+    check(run.hunt.has_value(),
         "the retry route keeps a refused group inside the run, so the run "
         "exits 0 (D-18, FR-021)");
-  const EntryHunt& hunt = *run.hunt;
+    const EntryHunt& hunt = *run.hunt;
 
-  check(hunt.retriedPasses == 1,
-        "retriedPasses counts the group whose open refused (D-18)");
-  check(hunt.skipped.empty(),
-        "the solo retry measured every event of the refused group (D-18)");
-  check(hunt.entries.size() == kCapEvents,
-        "every event of the capped plan still reaches the record (FR-021)");
-  check(hunt.passCount == kCapGroups + kCapWidth,
+    check(hunt.retriedPasses == 1,
+          "retriedPasses counts the group whose open refused (D-18)");
+    check(hunt.skipped.empty(),
+          "the solo retry measured every event of the refused group (D-18)");
+    check(hunt.entries.size() == kCapEvents,
+          "every event of the capped plan still reaches the record (FR-021)");
+    check(hunt.passCount == kCapGroups + kCapWidth,
         "the record counts the two planned groups and the two the retry "
         "appended (PD-12, D-18)");
-  check(bodyAttempts == capped.repeats * (1 + kCapWidth),
+    check(bodyAttempts == capped.repeats * (1 + kCapWidth),
         "the first group ran its own attempts, the refused group ran none, and "
         "only the two solo retry passes ran after the ceiling was armed, which "
         "is the arming moment this arm reads its refusal from (T071)");
-  std::printf("capped-multiplex-group-retry: ok\n");
+    std::printf("capped-multiplex-group-retry: ok\n");
+  }
 }
 
 // Attach one metric in code over a catalog leaf the selection never names, the
@@ -1101,45 +1139,49 @@ auto scenarioSoloRefusalMapsItsKind() -> void
         "every event of the refused pass stands once in the skipped list after "
         "its own retry refused, the gap it collected with replaced by the "
         "refusal (D-18, FR-021, I-4)");
-  const bool mapped = std::all_of(hunt.skipped.begin(),
-                                  hunt.skipped.end(),
-                                  [](const SkippedEvent& skipped) {
-                                    return skipped.kind == SkippedKind::ABSENT;
-                                  });
-  check(mapped,
+  {
+    sg::test::RdctCase cCollectSoloRefusalKind(
+        "harness_hunt_collect_test", "collect.solo_refusal_kind", rdctFailures);
+    const bool mapped =
+        std::all_of(hunt.skipped.begin(),
+                    hunt.skipped.end(),
+                    [](const SkippedEvent& skipped)
+                    { return skipped.kind == SkippedKind::ABSENT; });
+    check(mapped,
         "the kind of a skipped retry entry is the kind its own refusal names "
         "to: the scripted group refusal states no catalog state, so the "
         "mapping answers ABSENT, the answer the pass loop's guessed "
         "NOT_ENCODABLE could never give (D-18, FR-021, spec PC-1, T073, T118)");
-  // T118, T128: the state published for the refused column is the state whose
-  // kind the skipped line spells, so one address states one thing on both
-  // surfaces. A refused hunt column stands out of the printed rows: `--hunt`
-  // prints the rows of the run before the hunt and refuses `--counter`
-  // together with `--hunt`, so the published state is read off the record the
-  // pass loop left, beside the line the same address prints below.
-  const auto& refusedEvents =
-      needInstance("bmHuntSoloRefusal")->huntRefusedEvents();
-  check(refusedEvents.size() == hunt.skipped.size(),
+    // T118, T128: the state published for the refused column is the state whose
+    // kind the skipped line spells, so one address states one thing on both
+    // surfaces. A refused hunt column stands out of the printed rows: `--hunt`
+    // prints the rows of the run before the hunt and refuses `--counter`
+    // together with `--hunt`, so the published state is read off the record the
+    // pass loop left, beside the line the same address prints below.
+    const auto& refusedEvents =
+        needInstance("bmHuntSoloRefusal")->huntRefusedEvents();
+    check(refusedEvents.size() == hunt.skipped.size(),
         "the pass loop recorded one refused event per skipped entry (T073, "
         "T118)");
-  const bool oneState = std::all_of(
-      refusedEvents.begin(),
-      refusedEvents.end(),
-      [&hunt](const sg::detail::RefusedRetry& refused)
-      {
-        const auto entry =
-            std::find_if(hunt.skipped.begin(),
-                         hunt.skipped.end(),
-                         [&refused](const SkippedEvent& skipped)
-                         { return skipped.address == refused.address; });
-        return entry != hunt.skipped.end()
-            && sg::detail::skippedKindOf(refused.availability) == entry->kind
-            && refused.availability == sg::counters::Availability::ABSENT;
-      });
-  check(oneState,
+    const bool oneState = std::all_of(
+        refusedEvents.begin(),
+        refusedEvents.end(),
+        [&hunt](const sg::detail::RefusedRetry& refused)
+        {
+          const auto entry =
+              std::find_if(hunt.skipped.begin(),
+                           hunt.skipped.end(),
+                           [&refused](const SkippedEvent& skipped)
+                           { return skipped.address == refused.address; });
+          return entry != hunt.skipped.end()
+              && sg::detail::skippedKindOf(refused.availability) == entry->kind
+              && refused.availability == sg::counters::Availability::ABSENT;
+        });
+    check(oneState,
         "the availability the column publishes and the kind the skipped line "
         "spells are the two spellings of one state, and a refusal that states "
         "no state leaves both at absent (FR-021, T118, T128)");
+  }
   check(bodyAttempts == options.repeats,
         "the refused pass and its solo retries cost no attempt at all, which "
         "is the arming moment this arm reads its refusal from (T073)");
@@ -2076,70 +2118,76 @@ struct Scenario
 // `argv[1]` selects from (T017, US1).
 auto scenarioKindMappingAnswersEveryName() -> void
 {
-  using sg::counters::Availability;
-  using sg::hunt::SkippedKind;
-  // The five refused states answer their same-named kinds through the one
-  // mapping of D-10, and the refusal of a seat names the state it maps.
-  check(sg::detail::skippedKindOf(Availability::PERMISSION_BLOCKED)
-            == SkippedKind::PERMISSION_BLOCKED,
-        "permission blocked answers its own kind");
-  check(sg::detail::skippedKindOf(Availability::NOT_ENCODABLE)
-            == SkippedKind::NOT_ENCODABLE,
-        "not encodable answers its own kind");
-  check(sg::detail::skippedKindOf(Availability::ABSENT) == SkippedKind::ABSENT,
+  {
+    sg::test::RdctCase cCollectKindMapping(
+        "harness_hunt_collect_test", "collect.kind_mapping", rdctFailures);
+
+    using sg::counters::Availability;
+    using sg::hunt::SkippedKind;
+    // The five refused states answer their same-named kinds through the one
+    // mapping of D-10, and the refusal of a seat names the state it maps.
+    check(sg::detail::skippedKindOf(Availability::PERMISSION_BLOCKED)
+              == SkippedKind::PERMISSION_BLOCKED,
+          "permission blocked answers its own kind");
+    check(sg::detail::skippedKindOf(Availability::NOT_ENCODABLE)
+              == SkippedKind::NOT_ENCODABLE,
+          "not encodable answers its own kind");
+    check(
+        sg::detail::skippedKindOf(Availability::ABSENT) == SkippedKind::ABSENT,
         "absent answers its own kind");
-  check(sg::detail::skippedKindOf(Availability::SCOPE_REFUSED)
-            == SkippedKind::SCOPE_REFUSED,
-        "scope refused answers its own kind");
-  check(sg::detail::skippedKindOf(Availability::GAP) == SkippedKind::GAP,
-        "gap answers its own kind");
-  // The refusal of a seat states the catalog state that refused it in the
-  // sentence `compileCore` composes at `source/counters/plan.cpp:485-490`.
-  // Each text below is that sentence with one state word in its place, so the
-  // reader is pinned on the words the counters layer really emits (T118).
-  const auto refusalOf = [](const std::string_view text)
-  {
-    return sg::counters::Error {
-        .message = std::string(text),
-        .suggestions = {},
+    check(sg::detail::skippedKindOf(Availability::SCOPE_REFUSED)
+              == SkippedKind::SCOPE_REFUSED,
+          "scope refused answers its own kind");
+    check(sg::detail::skippedKindOf(Availability::GAP) == SkippedKind::GAP,
+          "gap answers its own kind");
+    // The refusal of a seat states the catalog state that refused it in the
+    // sentence `compileCore` composes at `source/counters/plan.cpp:485-490`.
+    // Each text below is that sentence with one state word in its place, so the
+    // reader is pinned on the words the counters layer really emits (T118).
+    const auto refusalOf = [](const std::string_view text)
+    {
+      return sg::counters::Error {
+          .message = std::string(text),
+          .suggestions = {},
+      };
     };
-  };
-  const auto stateOf = [&](const std::string_view word)
-  {
-    const std::string sentence =
+    const auto stateOf = [&](const std::string_view word)
+    {
+      const std::string sentence =
         "counter 'cpu/hunt001' is not countable on this host: the catalog "
         "reports "
         + std::string(word)
         + "; pick a countable counter or branch on the catalog state before "
           "composing (FR-024)";
-    return sg::detail::availabilityOfRefusal(refusalOf(sentence));
-  };
-  check(stateOf("permission_blocked") == Availability::PERMISSION_BLOCKED,
-        "a refusal reporting permission_blocked maps to that state (D-18)");
-  check(stateOf("not_encodable") == Availability::NOT_ENCODABLE,
+      return sg::detail::availabilityOfRefusal(refusalOf(sentence));
+    };
+    check(stateOf("permission_blocked") == Availability::PERMISSION_BLOCKED,
+          "a refusal reporting permission_blocked maps to that state (D-18)");
+    check(stateOf("not_encodable") == Availability::NOT_ENCODABLE,
         "a refusal reporting not_encodable maps to that state (D-18, "
         "spec PC-1)");
-  check(stateOf("absent") == Availability::ABSENT,
-        "a refusal reporting absent maps to that state (D-18)");
-  check(stateOf("scope_refused") == Availability::SCOPE_REFUSED,
-        "a refusal reporting scope_refused maps to that state (D-18)");
-  check(stateOf("gap") == Availability::GAP,
-        "a refusal reporting gap maps to that state (D-18)");
-  check(!stateOf("countable").has_value(),
+    check(stateOf("absent") == Availability::ABSENT,
+          "a refusal reporting absent maps to that state (D-18)");
+    check(stateOf("scope_refused") == Availability::SCOPE_REFUSED,
+          "a refusal reporting scope_refused maps to that state (D-18)");
+    check(stateOf("gap") == Availability::GAP,
+          "a refusal reporting gap maps to that state (D-18)");
+    check(!stateOf("countable").has_value(),
         "the countable state stands outside the kinds a skip carries, so a "
         "refusal reporting it answers no state (D-10)");
-  // The reader fails closed: an errno name is a word of the host's own error
-  // text and states no catalog state, so a text that carries one and no
-  // sentence answers nothing (T118).
-  const auto errnoWords = sg::detail::availabilityOfRefusal(
-      refusalOf("window open failed: EINVAL"));
-  check(!errnoWords.has_value(),
-        "an errno name alone names no state (D-18, spec PC-1)");
-  const auto groupRefusal = sg::detail::availabilityOfRefusal(
-      refusalOf("refused package-1/core-9 carrying 8 leaves"));
-  check(!groupRefusal.has_value(),
-        "a refusal without the state sentence names no state (D-18)");
-  std::printf("kind-mapping-cases: ok\n");
+    // The reader fails closed: an errno name is a word of the host's own error
+    // text and states no catalog state, so a text that carries one and no
+    // sentence answers nothing (T118).
+    const auto errnoWords = sg::detail::availabilityOfRefusal(
+        refusalOf("window open failed: EINVAL"));
+    check(!errnoWords.has_value(),
+          "an errno name alone names no state (D-18, spec PC-1)");
+    const auto groupRefusal = sg::detail::availabilityOfRefusal(
+        refusalOf("refused package-1/core-9 carrying 8 leaves"));
+    check(!groupRefusal.has_value(),
+          "a refusal without the state sentence names no state (D-18)");
+    std::printf("kind-mapping-cases: ok\n");
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -2243,6 +2291,7 @@ auto scenarioLibraryRouteAnswersTheEntryRecord() -> void
 
 auto main(const int argc, char** argv) -> int
 {
+  sg::test::RdctFallback rdctFallback;
   const std::string self =
       argc > 0 && argv[0] != nullptr ? argv[0] : "harness_hunt_collect_test";
   const auto& list = scenarios();

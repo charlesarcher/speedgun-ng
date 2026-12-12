@@ -1,0 +1,189 @@
+metadata:
+  ownership: forge-core
+  domain: simdjson
+  version: 1.0.0
+  last_updated: '2026-12-06'
+usecases:
+- id: SG-VND-SIMDJSON-UC-001
+  name: The project builds with a pinned, vendored simdjson
+  scope: vendored.simdjson
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 004-vendor-simdjson feature is available.
+  - The developer has the repository source.
+  trigger: A developer clones speedgun-ng with submodules and builds it.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A developer clones speedgun-ng with submodules and builds it.
+  - step: 2
+    actor: developer
+    action: simdjson compiles from the vendored submodule into a static archive and
+      links into the speedgun-ng library as a private dependency.
+  - step: 3
+    actor: developer
+    action: No path through the build selects a different simdjson, and replacing
+      the pinned sources with any other revision breaks the build at compile time
+      with a readable version assertion.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: The vendored, pinned dependency is the foundation every
+      other characteristic sits on.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** the built speedgun-ng static archive, **When** audited with `nm`,
+      **Then** simdjson objects are present, pulled in by the internal wrapper unit''s
+      reference to a simdjson symbol.'
+    failure:
+    - The project builds with a pinned, vendored simdjson operation fails with an
+      error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-VND-HDRHISTOGRAM-009
+    - SG-VND-HWLOC-002
+    - SG-VND-SIMDJSON-003
+    - SG-VND-SIMDJSON-004
+    - SG-VND-SIMDJSON-005
+    - SG-VND-SIMDJSON-006
+    - SG-VND-SIMDJSON-007
+    - SG-VND-SIMDJSON-009
+    - SG-VND-SIMDJSON-010
+    - SG-VND-SIMDJSON-011
+    - SG-VND-SIMDJSON-012
+    - SG-VND-SIMDJSON-013
+    - SG-VND-SIMDJSON-014
+    - SG-VND-SIMDJSON-015
+    - SG-VND-SIMDJSON-016
+    - SG-VND-SIMDJSON-017
+    - SG-VND-SIMDJSON-001
+- id: SG-VND-SIMDJSON-UC-002
+  name: Consumers cannot observe simdjson
+  scope: vendored.simdjson
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 004-vendor-simdjson feature is available.
+  - The developer has the repository source.
+  trigger: A downstream project installs speedgun-ng, configures a trivial consumer
+    against it with `find_package(speedgun-ng)` on a machine with simdjson present,
+    then builds and runs the consumer.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A downstream project installs speedgun-ng, configures a trivial consumer
+      against it with `find_package(speedgun-ng)` on a machine with simdjson present,
+      then builds and runs the consumer.
+  - step: 2
+    actor: developer
+    action: 'Nothing a consumer can observe mentions simdjson: installed headers,
+      package files, link interfaces, and exported symbols are all free of it, and
+      the consumer build resolves zero simdjson.'
+  - step: 3
+    actor: developer
+    action: '**Rationale**: Invisibility is the contract of the feature, the same
+      contract the hwloc import carries.'
+  - step: 4
+    actor: developer
+    action: Once simdjson leaks into an installed artifact, removing it later becomes
+      a breaking change, and a hidden dependency in a published library is a maintenance
+      trap for every downstream user.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a machine with simdjson present, the vendored submodule in-tree and
+      a system copy optional, **When** a trivial consumer is configured, built, and
+      run against the installed tree, **Then** all three steps exit 0, and the consumer''s
+      configure log and link command resolve zero simdjson.'
+    failure:
+    - The Consumers cannot observe simdjson operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-VND-HDRHISTOGRAM-009
+    - SG-VND-HWLOC-002
+    - SG-VND-SIMDJSON-003
+    - SG-VND-SIMDJSON-004
+    - SG-VND-SIMDJSON-005
+    - SG-VND-SIMDJSON-006
+    - SG-VND-SIMDJSON-007
+    - SG-VND-SIMDJSON-009
+    - SG-VND-SIMDJSON-010
+    - SG-VND-SIMDJSON-011
+    - SG-VND-SIMDJSON-012
+    - SG-VND-SIMDJSON-013
+    - SG-VND-SIMDJSON-014
+    - SG-VND-SIMDJSON-015
+    - SG-VND-SIMDJSON-016
+    - SG-VND-SIMDJSON-017
+    - SG-VND-SIMDJSON-001
+- id: SG-VND-SIMDJSON-UC-003
+  name: Re-pinning simdjson is documented and auditable
+  scope: vendored.simdjson
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 004-vendor-simdjson feature is available.
+  - The developer has the repository source.
+  trigger: A maintainer updates the pinned simdjson by checking out a new tag, committing
+    the submodule pointer, and bumping the version assertion.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A maintainer updates the pinned simdjson by checking out a new tag, committing
+      the submodule pointer, and bumping the version assertion.
+  - step: 2
+    actor: developer
+    action: One short documentation section states exactly these steps, and the pinned
+      commit recorded in the spec makes each pin auditable.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: Re-pinning is a rare maintenance operation.'
+  - step: 4
+    actor: developer
+    action: Its value is keeping a future update cheap and its history traceable.
+  extensions: []
+  postconditions:
+    success:
+    - '- Licensing: the vendored tree carries its own MIT and Apache-2.0 license files;
+      they stay in-tree and ship with source distributions.'
+    failure:
+    - The Re-pinning simdjson is documented and auditable operation fails with an
+      error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-VND-HDRHISTOGRAM-009
+    - SG-VND-HWLOC-002
+    - SG-VND-SIMDJSON-003
+    - SG-VND-SIMDJSON-004
+    - SG-VND-SIMDJSON-005
+    - SG-VND-SIMDJSON-006
+    - SG-VND-SIMDJSON-007
+    - SG-VND-SIMDJSON-009
+    - SG-VND-SIMDJSON-010
+    - SG-VND-SIMDJSON-011
+    - SG-VND-SIMDJSON-012
+    - SG-VND-SIMDJSON-013
+    - SG-VND-SIMDJSON-014
+    - SG-VND-SIMDJSON-015
+    - SG-VND-SIMDJSON-016
+    - SG-VND-SIMDJSON-017
+    - SG-VND-SIMDJSON-001

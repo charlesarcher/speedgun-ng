@@ -1,0 +1,537 @@
+metadata:
+  product: SG
+  category: comparison
+  version: 1.0.0
+  last_updated: '2026-12-06'
+requirements:
+- id: SG-HARN-COMPARISON-001
+  tier: microarchitecture
+  area: harness
+  component: comparison
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall merge no vendored table row into the enumerated set when a scripted CPU
+    identity matches no row.
+  verification:
+    method: test
+    deciding: case:counters_pmu_provider_test::pmu.no_row_identity
+    criteria: An identity that matches no pinned mapfile row merges no vendored entry, so every core leaf
+      keeps the kernel event description.
+  relationships:
+    verified_by:
+    - case:counters_pmu_provider_test::pmu.no_row_identity
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-COMPARISON-UC-001
+    - SG-HARN-COMPARISON-UC-002
+    - SG-HARN-COMPARISON-UC-003
+    - SG-HARN-COMPARISON-UC-005
+- id: SG-HARN-COMPARISON-001.3
+  tier: microarchitecture
+  area: harness
+  component: comparison
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall decode a test-installed later CPU identity on the same call.
+  verification:
+    method: test
+    deciding: case:counters_pmu_provider_test::pmu.identity_merge
+    criteria: A later installed identity is decoded by the enumeration call that reads it, so the matching
+      vendored row appears in that same enumeration.
+  relationships:
+    verified_by:
+    - case:counters_pmu_provider_test::pmu.identity_merge
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-COMPARISON-001.2
+  tier: microarchitecture
+  area: harness
+  component: comparison
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall read CPUID words from one internal seam field during identity decode.
+  verification:
+    method: test
+    deciding: case:counters_linux_pmu_seam_test::pmu.identity_words
+    criteria: The CPU identity decode reads vendor, family and model from the one installed cpuid words
+      seam field on the same call.
+  relationships:
+    verified_by:
+    - case:counters_linux_pmu_seam_test::pmu.identity_words
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-COMPARISON-001.1
+  tier: microarchitecture
+  area: harness
+  component: comparison
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall read a test-installed CPU identity from the seam answer.
+  verification:
+    method: test
+    deciding: case:counters_pmu_provider_test::pmu.identity_merge
+    criteria: A test installs its CPU identity through the kernel seam, and the first enumeration reads
+      that answer and merges the matching vendored row.
+  relationships:
+    verified_by:
+    - case:counters_pmu_provider_test::pmu.identity_merge
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-COMPARISON-002
+  tier: microarchitecture
+  area: harness
+  component: comparison
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall refuse an attribute naming no pmu type when perf_event_paranoid is -1.
+  verification:
+    method: test
+    deciding: case:counters_kernel_calls_test::kernel.real_open_refused
+    criteria: Given The real kernel open refuses an attribute naming no pmu type and sets an errno on
+      the refusal even where no grant is needed. The ctest entry completes. The check reports the observed
+      output value for library shall refuse attribute.
+  relationships:
+    verified_by:
+    - case:counters_kernel_calls_test::kernel.real_open_refused
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-COMPARISON-UC-001
+    - SG-HARN-COMPARISON-UC-002
+    - SG-HARN-COMPARISON-UC-003
+    - SG-HARN-COMPARISON-UC-005
+- id: SG-HARN-COMPARISON-002.2
+  tier: microarchitecture
+  area: harness
+  component: comparison
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall answer a refusal with an errno set when the seam opens a malformed attribute.
+  verification:
+    method: test
+    deciding: case:counters_pmu_provider_test::pmu.errno_state
+    criteria: A malformed attribute opened through the seam answers a refusal whose errno maps to the
+      reported availability state.
+  relationships:
+    verified_by:
+    - case:counters_pmu_provider_test::pmu.errno_state
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-COMPARISON-002.1
+  tier: microarchitecture
+  area: harness
+  component: comparison
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall report the refusal status its errno names when the seam answers a refused
+    open.
+  verification:
+    method: test
+    deciding: case:counters_pmu_provider_test::pmu.errno_state
+    criteria: A refused open reports the availability state its errno names, such as NOT_ENCODABLE for
+      EINVAL and PERMISSION_BLOCKED for EACCES.
+  relationships:
+    verified_by:
+    - case:counters_pmu_provider_test::pmu.errno_state
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-COMPARISON-006
+  tier: microarchitecture
+  area: harness
+  component: comparison
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall keep a watched entry's samples inside its window when the scripted clock
+    paces that entry.
+  verification:
+    method: test
+    deciding: case:harness_jitter_window_test::jitter.raw_gaps
+    criteria: The scripted clock paces the watched entry, and the written raw gap list keeps each stamp
+      and gap inside its own window.
+  relationships:
+    verified_by:
+    - case:harness_jitter_window_test::jitter.raw_gaps
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-COMPARISON-UC-001
+    - SG-HARN-COMPARISON-UC-002
+    - SG-HARN-COMPARISON-UC-003
+    - SG-HARN-COMPARISON-UC-005
+- id: SG-HARN-COMPARISON-006.3
+  tier: microarchitecture
+  area: harness
+  component: comparison
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall report the loop period and threshold of a paced cadence when that cadence
+    rises.
+  verification:
+    method: test
+    deciding: case:harness_jitter_window_test::jitter.disclosure
+    criteria: The console disclosure states the loop period and the threshold the paced cadence measured.
+  relationships:
+    verified_by:
+    - case:harness_jitter_window_test::jitter.disclosure
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-COMPARISON-006.1
+  tier: microarchitecture
+  area: harness
+  component: comparison
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall write a jitter record with its stats and series when the probe keeps samples.
+  verification:
+    method: test
+    deciding: case:harness_jitter_window_test::jitter.raw_gaps
+    criteria: The jitter document carries its gap records with the stamp and gap nanoseconds fields that
+      its writer produced.
+  relationships:
+    verified_by:
+    - case:harness_jitter_window_test::jitter.raw_gaps
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-COMPARISON-008
+  tier: microarchitecture
+  area: harness
+  component: comparison
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall read that cpu's latch snapshot figures when it folds a mode-both pre-check
+    record.
+  verification:
+    method: test
+    deciding: case:harness_hwlat_probe_test::hwlat.latch
+    criteria: The latch snapshot copies the pre-check gap prefix and carries the SMI and NMI opening reads
+      of the window it copied.
+  relationships:
+    verified_by:
+    - case:harness_hwlat_probe_test::hwlat.latch
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-COMPARISON-UC-001
+    - SG-HARN-COMPARISON-UC-002
+    - SG-HARN-COMPARISON-UC-003
+    - SG-HARN-COMPARISON-UC-005
+- id: SG-HARN-COMPARISON-008.1
+  tier: microarchitecture
+  area: harness
+  component: comparison
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The probe shall publish that cpu's snapshot when a probe cpu reaches its latch, before a
+    fold reads it.
+  verification:
+    method: test
+    deciding: case:harness_hwlat_probe_test::hwlat.latch
+    criteria: The latch snapshot publishes its gap and change prefixes before the run-level fold reads
+      them, so the pre-check figures stand apart.
+  relationships:
+    verified_by:
+    - case:harness_hwlat_probe_test::hwlat.latch
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-COMPARISON-014
+  tier: microarchitecture
+  area: harness
+  component: comparison
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall exit 2 with one quoted line when an option value is bad, adding no option
+    or value.
+  verification:
+    method: test
+    deciding: case:harness_cli_test::option.invalid_value
+    criteria: A bad option value prints one quoted line on standard error and exits with status two.
+  relationships:
+    verified_by:
+    - case:harness_cli_test::option.invalid_value
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-COMPARISON-UC-001
+    - SG-HARN-COMPARISON-UC-002
+    - SG-HARN-COMPARISON-UC-003
+    - SG-HARN-COMPARISON-UC-005
+- id: SG-HARN-COMPARISON-025
+  tier: microarchitecture
+  area: harness
+  component: comparison
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall answer the same way in every run of the thread-sanitizer tree.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.comparison.tsan_repeat
+    criteria: Given harness_context_barrier_test built with -fsanitize=thread. confirms ten exit statuses
+      at zero and ten identical scenario verdict sets, and a planted verdict line read from the SG_TSAN_VERDICT
+      env value that makes two runs differ.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.comparison.tsan_repeat
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-COMPARISON-004
+  tier: microarchitecture
+  area: harness
+  component: comparison
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall refuse the second row of a repeated metric name with a collision.
+  verification:
+    method: test
+    deciding: case:counters_metric_lookup_test::metrics.duplicate_collision
+    criteria: Given the split clause 'The library shall refuse the second row of a repeated metric name
+      with a collision.'. confirms completes and the clause's observable output.
+  relationships:
+    verified_by:
+    - case:counters_metric_lookup_test::metrics.duplicate_collision
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-COMPARISON-029
+  tier: microarchitecture
+  area: harness
+  component: comparison
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall add no sleep or time-source read to a case.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.tests.no_sleep_clock
+    criteria: Given all non-clock test sources. Running product.tests.no_sleep_clock confirms the files
+      for sleep and clock terms.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.tests.no_sleep_clock
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-COMPARISON-028
+  tier: microarchitecture
+  area: harness
+  component: comparison
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep the test seam internal, with no public header, signature, layout,
+    or exported symbol change.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.seam.internal
+    criteria: Given the split clause 'The harness shall keep the test seam internal, with no public header,
+      signature, layout, or exported symbol change.'. confirms completes and the clause's observable output.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.seam.internal
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-COMPARISON-028.5
+  tier: microarchitecture
+  area: harness
+  component: comparison
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall observe the wait arm a participant enters from inside that arm after the
+    barrier.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.tests.barrier_scenarios
+    criteria: Given harness_context_barrier_test spinWait. confirms the spin wait arm observed inside
+      the arm after the barrier exits with status zero.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.tests.barrier_scenarios
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-COMPARISON-029.4
+  tier: microarchitecture
+  area: harness
+  component: comparison
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall carry the wait-entry proof in the spinWait, yieldWait, insideOutside, and
+    round scenarios.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.tests.barrier_scenarios
+    criteria: Given harness_context_barrier_test yieldWait, insideOutside, and round. confirms each named
+      scenario prints its name and ok and reports no failure.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.tests.barrier_scenarios
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-COMPARISON-004.2
+  tier: microarchitecture
+  area: harness
+  component: comparison
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall refuse the second row of a repeated metric name with a collision.
+  verification:
+    method: test
+    deciding: case:counters_metric_lookup_test::metrics.duplicate_collision
+    criteria: Given the metric lookup table. confirms the PASS line and the collision refusal value for
+      the second row.
+  relationships:
+    verified_by:
+    - case:counters_metric_lookup_test::metrics.duplicate_collision
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-COMPARISON-028.1
+  tier: microarchitecture
+  area: harness
+  component: comparison
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep the test seam internal, with no public header, signature, layout,
+    or exported symbol change.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.seam.internal
+    criteria: Given the public header diff against origin/master and the harness archive symbols. Running
+      product.seam.internal confirms no header changed and no public seam symbol is exported, and plants
+      a header and symbol that the detector reports.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.seam.internal
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-COMPARISON-003
+  tier: microarchitecture
+  area: harness
+  component: comparison
+  type: constraint
+  ears_pattern: event_driven
+  statement: When an lcov trace leaves two named switch lines uncovered, the gate shall fail.
+  verification:
+    method: script_gate
+    deciding: case:rdct_store_gate::coverage_switch_lines
+    criteria: Given an lcov trace with two named switch lines at zero. The coverage gate reads the trace
+      and must refuse it.
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::coverage_switch_lines
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-COMPARISON-003.1
+  tier: microarchitecture
+  area: harness
+  component: comparison
+  type: constraint
+  ears_pattern: event_driven
+  statement: When an lcov trace leaves a scripted gap line uncovered, the gate shall fail.
+  verification:
+    method: script_gate
+    deciding: case:rdct_store_gate::coverage_gap_line
+    criteria: Given an lcov trace with one scripted gap line at zero. The gate reads the trace and must
+      refuse it.
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::coverage_gap_line
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-COMPARISON-011
+  tier: microarchitecture
+  area: harness
+  component: comparison
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a trace carries a hit on every changed line, the gate shall pass.
+  verification:
+    method: script_gate
+    deciding: case:rdct_store_gate::coverage_switch_lines
+    criteria: Given a trace with a hit on every changed line. The gate reads the trace and must pass.
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::coverage_switch_lines
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-COMPARISON-011.1
+  tier: microarchitecture
+  area: harness
+  component: comparison
+  type: constraint
+  ears_pattern: event_driven
+  statement: When the branch shortfall is at most 21 rows, the gate shall pass.
+  verification:
+    method: script_gate
+    deciding: case:rdct_store_gate::coverage_branch_allowance
+    criteria: Given a trace with 21 missing branches. The gate reads the trace and must pass, while a
+      trace with 22 missing branches must fail.
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::coverage_branch_allowance
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []

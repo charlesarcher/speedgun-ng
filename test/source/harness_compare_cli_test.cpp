@@ -68,6 +68,7 @@
 
 #include "detail/json_fixture.hpp"
 #include "detail/json_report.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 
 using sg::test::check;
@@ -539,6 +540,8 @@ auto thePassPairAnswersZeroWithOneOkRow(const std::string& data) -> void
 
   // FR-056: the header names the two files and, for each report, the
   // speedgun version and the schema version the load call read.
+  sg::test::RdctCase cCompareCliHeaders(
+      "harness_compare_cli_test", "compare_cli.headers", sg::test::failures);
   check(lines[0].rfind("compare: baseline ", 0) == 0
             && containsAll(lines[0],
                            {baseline.c_str(), "speedgun 0.14.0", "schema 1.0"}),
@@ -650,6 +653,9 @@ auto theFailPairAnswersOneWithARegressedRow(const std::string& data) -> void
 auto aFilterMatchingNothingAnswersZeroWithOneLine(const std::string& data)
     -> void
 {
+  sg::test::RdctCase cCompareCliFilterLimits("harness_compare_cli_test",
+                                             "compare_cli.filter_limits",
+                                             sg::test::failures);
   const std::string baseline = data + "/gate_ok_base.json";
   const std::string contender = data + "/gate_ok_contender.json";
   const ModeRun run =
@@ -751,10 +757,15 @@ auto aScopedRuleMatchingNothingAnswersTheNoMatchFault(const std::string& data)
             && lines[0].find("match") != std::string::npos,
         "that line names the rule text and the filter that matched nothing "
         "(FR-039)");
-  check(run.out.find("benchmark") == std::string::npos
+  {
+    sg::test::RdctCase cCompareCliNoBenchmark("harness_compare_cli_test",
+                                              "compare_cli.no_benchmark",
+                                              sg::test::failures);
+    check(run.out.find("benchmark") == std::string::npos
             && run.out.find("iterations=") == std::string::npos,
         "the no-match rule prints no table and runs no benchmark (SC-004, "
         "SC-005)");
+  }
 }
 
 // FR-048, FR-051: `--compare` with no comma, with an empty baseline side
@@ -774,8 +785,13 @@ auto aCompareWithNoPairAnswersTheUsageFault(const std::string& data) -> void
     if (lines.size() != 1) {
       dump("the usage fault", run);
     }
-    check(lines.size() == 1,
-          "the usage fault prints one line and no table (FR-051, SC-004)");
+    {
+      sg::test::RdctCase cCompareCliUsageFault("harness_compare_cli_test",
+                                               "compare_cli.usage_fault",
+                                               sg::test::failures);
+      check(lines.size() == 1,
+            "the usage fault prints one line and no table (FR-051, SC-004)");
+    }
     if (lines.size() != 1) {
       continue;
     }
@@ -819,6 +835,8 @@ auto oneFaultLine(const ModeRun& run,
 // answer, because the version gate stands ahead of the entry read.
 auto aPassFieldDisagreementAnswersOneQuotedLine(const std::string& data) -> void
 {
+  sg::test::RdctCase cCompareCliPairFault(
+      "harness_compare_cli_test", "compare_cli.pair_fault", sg::test::failures);
   sg::BenchmarkResult entry;
   entry.name = "bmGate";
   entry.suite = "bmGate";
@@ -1033,8 +1051,13 @@ auto theWrittenDocumentPassesTheComparisonSchema(const std::string& data)
     std::fprintf(
         stderr, "the document at '%s' holds no bytes\n", kSchemaDocument);
   }
-  check(!document.empty(),
-        "the mode wrote a document at the --json= path (FR-057)");
+  {
+    sg::test::RdctCase cCompareCliJsonDocument("harness_compare_cli_test",
+                                               "compare_cli.json_document",
+                                               sg::test::failures);
+    check(!document.empty(),
+          "the mode wrote a document at the --json= path (FR-057)");
+  }
 
   const auto answer = sg::detail::checkReport(schemaOf(data), document);
   if (!answer.has_value()) {
@@ -1043,10 +1066,15 @@ auto theWrittenDocumentPassesTheComparisonSchema(const std::string& data)
                  answer.error().c_str(),
                  document.c_str());
   }
-  check(answer.has_value(),
+  {
+    sg::test::RdctCase cCompareCliSchemaChecked("harness_compare_cli_test",
+                                                "compare_cli.schema_checked",
+                                                sg::test::failures);
+    check(answer.has_value(),
         "the written bytes hold no disagreement with the key set, the key "
         "order and the value kinds of docs/schema/compare-v1.json (FR-057, "
         "FR-058, D-14, E-10)");
+  }
 }
 
 // T044, FR-058, SC-009: the document holds the comparison the call answered
@@ -1072,8 +1100,13 @@ auto twoRunsWriteByteIdenticalDocuments(const std::string& data) -> void
                  firstBytes.size(),
                  secondBytes.size());
   }
-  check(!firstBytes.empty() && firstBytes == secondBytes,
-        "the two runs wrote the same bytes at two paths (FR-058, SC-009)");
+  {
+    sg::test::RdctCase cCompareCliIdenticalBytes("harness_compare_cli_test",
+                                                 "compare_cli.identical_bytes",
+                                                 sg::test::failures);
+    check(!firstBytes.empty() && firstBytes == secondBytes,
+          "the two runs wrote the same bytes at two paths (FR-058, SC-009)");
+  }
 }
 
 // T044, FR-057, E-10, spec D-22: every entry of the document carries its
@@ -1145,9 +1178,14 @@ auto theDocumentCarriesNoDateHostOrPid(const std::string& data) -> void
       std::fprintf(
           stderr, "the document carries %s:\n%s\n", key, document.c_str());
     }
-    check(document.find(key) == std::string::npos,
+    {
+      sg::test::RdctCase cCompareCliNoVolatileKey("harness_compare_cli_test",
+                                                  "compare_cli.no_volatile_key",
+                                                  sg::test::failures);
+      check(document.find(key) == std::string::npos,
           "the document carries no date, host or pid key beside the six the "
           "schema lists (FR-058, SC-009)");
+    }
   }
 }
 
@@ -1189,8 +1227,13 @@ auto theNoisyPairAnswersZeroWithItsReason(const std::string& data) -> void
 
   const std::size_t stateAt = lines[3].find("NOISY");
   const std::size_t reasonAt = lines[3].find("reason=");
-  check(stateAt != std::string::npos,
-        "the carried warning marks the row NOISY (SC-006, FR-041)");
+  {
+    sg::test::RdctCase cCompareCliNoisyReason("harness_compare_cli_test",
+                                              "compare_cli.noisy_reason",
+                                              sg::test::failures);
+    check(stateAt != std::string::npos,
+          "the carried warning marks the row NOISY (SC-006, FR-041)");
+  }
   check(reasonAt != std::string::npos,
         "the table prints the reason beside the state word (FR-044)");
   if (stateAt == std::string::npos || reasonAt == std::string::npos) {
@@ -1325,9 +1368,14 @@ auto aNewlineInAComparisonPathPrintsOneLine(const std::string& data) -> void
   const ModeRun run = runMode({"--compare=" + data + "/gate_ok_base.json,"
                                    + data + "/gate_ok_contender.json",
                                "--json=/no/such\ndir/r.json"});
-  check(run.status == 2,
+  {
+    sg::test::RdctCase cCompareCliRefusedPath("harness_compare_cli_test",
+                                              "compare_cli.refused_path",
+                                              sg::test::failures);
+    check(run.status == 2,
         "the comparison file the file system refuses answers status 2 "
         "(FR-074)");
+  }
   const std::vector<std::string> lines = linesOf(run.err);
   check(lines.size() == 1,
         "the refused comparison file answers exactly one line (FR-061)");
@@ -1390,6 +1438,9 @@ auto aFullDeviceRefusesTheWrittenDocument(const std::string& data) -> void
 // them (the NOISY scenario reads it).
 auto aNameThatCarriesRowBytesPrintsEscaped(const std::string& data) -> void
 {
+  sg::test::RdctCase cQuoted("harness_compare_cli_test",
+                             "compare_cli.quoted_cells",
+                             sg::test::failures);
   const std::string baseline = data + "/gate_quoted_base.json";
   const std::string contender = data + "/gate_quoted_contender.json";
   const ModeRun run = runMode({"--compare=" + baseline + "," + contender});
@@ -1487,11 +1538,16 @@ auto aRuleNamingAnAbsentNodeAnswersOneLine() -> void
       {kTopdownRule,
        std::string("--compare=") + kTreeDocument + "," + kPartialDocument});
 
-  oneFaultLine(run,
-               "the rule naming a node the contender lacks",
-               {"'topdown:backend_bound:higher:abs=5'",
-                "finds no topdown:backend_bound",
-                "for bmTopdownGate in the contender report"});
+  {
+    sg::test::RdctCase cCompareCliAbsentNode("harness_compare_cli_test",
+                                             "compare_cli.absent_node",
+                                             sg::test::failures);
+    oneFaultLine(run,
+                 "the rule naming a node the contender lacks",
+                 {"'topdown:backend_bound:higher:abs=5'",
+                  "finds no topdown:backend_bound",
+                  "for bmTopdownGate in the contender report"});
+  }
 }
 
 // T058, specs/042-topdown FR-039, D-14: a rule over a document that carries no
@@ -1743,10 +1799,30 @@ auto main(const int argc, char** argv) -> int
   aMissingContenderAnswersTheLoadFault(data);
   anInvalidBatchFilterAnswersTheFilterFault(data);
   aFullDeviceRefusesTheWrittenDocument(data);
-  threeFileRulesAnswerTheirRowsInLineOrder(data);
-  aCommentAndABlankLineSetNoRuleAndHoldTheLineNumber(data);
-  aRulesLineNamingAnotherFileAnswersTheParserFault(data);
-  anUnreadableRulesFileNamesThePathAndItsReason(data);
+  {
+    sg::test::RdctCase rdctCase1("harness_compare_cli_test",
+                                 "compare_cli.rules_order",
+                                 sg::test::failures);
+    threeFileRulesAnswerTheirRowsInLineOrder(data);
+  }
+  {
+    sg::test::RdctCase rdctCase2("harness_compare_cli_test",
+                                 "compare_cli.rules_comment",
+                                 sg::test::failures);
+    aCommentAndABlankLineSetNoRuleAndHoldTheLineNumber(data);
+  }
+  {
+    sg::test::RdctCase rdctCase3("harness_compare_cli_test",
+                                 "compare_cli.rules_fault",
+                                 sg::test::failures);
+    aRulesLineNamingAnotherFileAnswersTheParserFault(data);
+  }
+  {
+    sg::test::RdctCase rdctCase4("harness_compare_cli_test",
+                                 "compare_cli.rules_unreadable",
+                                 sg::test::failures);
+    anUnreadableRulesFileNamesThePathAndItsReason(data);
+  }
   theCommandLineSourceSettlesTheRuleList(data);
   aRuleFilterWithANewlinePrintsOneLine(data);
   aRuleFilterWithAnEscapePrintsOneLine(data);

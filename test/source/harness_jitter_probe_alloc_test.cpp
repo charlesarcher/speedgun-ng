@@ -34,6 +34,7 @@
 #include "../../source/detail/proc_root.hpp"
 #include "detail/jitter_probe.hpp"
 #include "detail/latency_counters.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters_fake.hpp"
 #include "speedgun-ng/counters_system.hpp"
@@ -137,6 +138,8 @@ auto operator delete(void* block,
 
 namespace
 {
+
+int rdctFailures = 0;
 
 auto fail(const char* what) -> void
 {
@@ -384,6 +387,9 @@ auto main() -> int
   // moves the count, so a clean run cannot come from a counter that
   // inspects nothing.
   {
+    sg::test::RdctCase rdctCase1("harness_jitter_probe_alloc_test",
+                                 "jitter.loop_no_alloc",
+                                 rdctFailures);
     sg::JitterProbeOptions loopOptions;
     loopOptions.cpus = pickCpus(1);
     auto& provider = scriptedProvider();

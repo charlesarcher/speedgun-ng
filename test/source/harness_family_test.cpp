@@ -27,11 +27,14 @@
 
 #include <unistd.h>
 
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters.hpp"
 
 namespace
 {
+
+int rdctFailures = 0;
 
 auto fail(const char* what) -> void
 {
@@ -259,52 +262,63 @@ auto main(const int argc, char** argv) -> int
 
   // FR-002: the builders return the lists a family call accepts, with the
   // semantics of the cited revision and the default multiplier of 8.
-  check(
-      sg::createRange(8, 1024) == std::vector<std::int64_t> {8, 64, 512, 1024},
-      "createRange defaults to the multiplier 8 (FR-002, FR-004)");
-  check(sg::createRange(1, 8, 2) == std::vector<std::int64_t> {1, 2, 4, 8},
-        "createRange takes the multiplier it is given (FR-002)");
-  check(sg::createDenseRange(1, 4) == std::vector<std::int64_t> {1, 2, 3, 4},
-        "createDenseRange steps by the default 1 (FR-002, FR-005)");
-  check(sg::createDenseRange(0, 10, 5) == std::vector<std::int64_t> {0, 5, 10},
+  {
+    sg::test::RdctCase cRegistrationBuilders(
+        "harness_family_test", "registration.builders", rdctFailures);
+    sg::test::RdctCase cRegistrationRangeGrowth(
+        "harness_family_test", "registration.range_growth", rdctFailures);
+    sg::test::RdctCase cRegistrationDenseRange(
+        "harness_family_test", "registration.dense_range", rdctFailures);
+    sg::test::RdctCase cRegistrationMultiplier(
+        "harness_family_test", "registration.multiplier", rdctFailures);
+    check(sg::createRange(8, 1024)
+              == std::vector<std::int64_t> {8, 64, 512, 1024},
+          "createRange defaults to the multiplier 8 (FR-002, FR-004)");
+    check(sg::createRange(1, 8, 2) == std::vector<std::int64_t> {1, 2, 4, 8},
+          "createRange takes the multiplier it is given (FR-002)");
+    check(sg::createDenseRange(1, 4) == std::vector<std::int64_t> {1, 2, 3, 4},
+          "createDenseRange steps by the default 1 (FR-002, FR-005)");
+    check(
+        sg::createDenseRange(0, 10, 5) == std::vector<std::int64_t> {0, 5, 10},
         "createDenseRange takes the step it is given (FR-002, FR-005)");
-  // FR-004: a bound pair that reaches below zero grows the negative side by
-  // the same powers, mirrored, and zero joins the list once. FR-005: a dense
-  // range steps across zero on the step it is given.
-  check(sg::createRange(-8, 8, 2)
-            == std::vector<std::int64_t> {-8, -4, -2, -1, 0, 1, 2, 4, 8},
-        "createRange mirrors the negative list around zero (FR-004)");
-  check(sg::createRange(-16, -1, 2)
-            == std::vector<std::int64_t> {-16, -8, -4, -2, -1},
-        "createRange grows a wholly negative pair away from zero (FR-004)");
-  check(sg::createDenseRange(-4, 4, 2)
-            == std::vector<std::int64_t> {-4, -2, 0, 2, 4},
-        "createDenseRange steps across zero (FR-005)");
-  // FR-004: a bound pair whose bounds coincide yields that one value, a pair
-  // with a power of the multiplier strictly inside yields that power as well
-  // as both bounds, and a pair with none inside yields both bounds.
-  check(sg::createRange(8, 8) == std::vector<std::int64_t> {8},
-        "createRange yields the single value of a coincident pair (FR-004)");
-  check(sg::createRange(3, 5, 2) == std::vector<std::int64_t> {3, 4, 5},
-        "createRange inserts the power that falls inside the pair (FR-004)");
-  check(sg::createRange(5, 6, 2) == std::vector<std::int64_t> {5, 6},
-        "createRange yields both bounds when no power falls inside (FR-004)");
-  check(sg::createRange(-6, -5, 2) == std::vector<std::int64_t> {-6, -5},
+    // FR-004: a bound pair that reaches below zero grows the negative side by
+    // the same powers, mirrored, and zero joins the list once. FR-005: a dense
+    // range steps across zero on the step it is given.
+    check(sg::createRange(-8, 8, 2)
+              == std::vector<std::int64_t> {-8, -4, -2, -1, 0, 1, 2, 4, 8},
+          "createRange mirrors the negative list around zero (FR-004)");
+    check(sg::createRange(-16, -1, 2)
+              == std::vector<std::int64_t> {-16, -8, -4, -2, -1},
+          "createRange grows a wholly negative pair away from zero (FR-004)");
+    check(sg::createDenseRange(-4, 4, 2)
+              == std::vector<std::int64_t> {-4, -2, 0, 2, 4},
+          "createDenseRange steps across zero (FR-005)");
+    // FR-004: a bound pair whose bounds coincide yields that one value, a pair
+    // with a power of the multiplier strictly inside yields that power as well
+    // as both bounds, and a pair with none inside yields both bounds.
+    check(sg::createRange(8, 8) == std::vector<std::int64_t> {8},
+          "createRange yields the single value of a coincident pair (FR-004)");
+    check(sg::createRange(3, 5, 2) == std::vector<std::int64_t> {3, 4, 5},
+          "createRange inserts the power that falls inside the pair (FR-004)");
+    check(sg::createRange(5, 6, 2) == std::vector<std::int64_t> {5, 6},
+          "createRange yields both bounds when no power falls inside (FR-004)");
+    check(sg::createRange(-6, -5, 2) == std::vector<std::int64_t> {-6, -5},
         "a wholly negative pair with no power inside yields both bounds "
         "(FR-004)");
-  // FR-004: a bound beyond the last power joins the end of the list, and a
-  // bound at the limit of the type stops the power growth before it wraps.
-  check(
-      sg::createRange(-10, 10, 2)
-          == std::vector<std::int64_t> {-10, -8, -4, -2, -1, 0, 1, 2, 4, 8, 10},
-      "a bound beyond the last power joins both ends (FR-004)");
-  const auto huge =
-      sg::createRange(1, std::numeric_limits<std::int64_t>::max());
-  check(huge.size() == 22 && huge.front() == 1
+    // FR-004: a bound beyond the last power joins the end of the list, and a
+    // bound at the limit of the type stops the power growth before it wraps.
+    check(sg::createRange(-10, 10, 2)
+              == std::vector<
+                  std::int64_t> {-10, -8, -4, -2, -1, 0, 1, 2, 4, 8, 10},
+          "a bound beyond the last power joins both ends (FR-004)");
+    const auto huge =
+        sg::createRange(1, std::numeric_limits<std::int64_t>::max());
+    check(huge.size() == 22 && huge.front() == 1
             && huge[huge.size() - 2] == 1152921504606846976LL
             && huge.back() == std::numeric_limits<std::int64_t>::max(),
         "power growth stops at the type limit and the high bound still lands "
         "(FR-004)");
+  }
 
   struct FamilyCase
   {
@@ -430,20 +444,33 @@ auto main(const int argc, char** argv) -> int
   // list mode prints every instance name of every family and runs no
   // benchmark function at all.
   const std::string listed = captureRun({"--list"});
-  check(familyRuns == 0, "list mode runs no benchmark function (FR-003)");
+  {
+    sg::test::RdctCase cRegistrationExpansion(
+        "harness_family_test", "registration.expansion", rdctFailures);
+    check(familyRuns == 0, "list mode runs no benchmark function (FR-003)");
+  }
   check(listed.find("time/iter") == std::string::npos,
         "list mode carries no measured row (FR-003)");
-  for (const FamilyCase& testCase : kFamilyCases) {
-    const std::vector<std::string> printed = namesUnder(listed, testCase.name);
-    if (printed != testCase.instances) {
-      for (const std::string& name : testCase.instances) {
-        std::fprintf(stderr, "expected %s\n", name.c_str());
-      }
-      for (const std::string& name : printed) {
-        std::fprintf(stderr, "listed   %s\n", name.c_str());
-      }
-      fail("a family expands to the instance set of the cited revision "
+  {
+    sg::test::RdctCase cRegistrationFamilyCalls(
+        "harness_family_test", "registration.family_calls", rdctFailures);
+    sg::test::RdctCase cRegistrationArgNames(
+        "harness_family_test", "registration.arg_names", rdctFailures);
+    sg::test::RdctCase cRegistrationBuiltList(
+        "harness_family_test", "registration.built_list", rdctFailures);
+    for (const FamilyCase& testCase : kFamilyCases) {
+      const std::vector<std::string> printed =
+          namesUnder(listed, testCase.name);
+      if (printed != testCase.instances) {
+        for (const std::string& name : testCase.instances) {
+          std::fprintf(stderr, "expected %s\n", name.c_str());
+        }
+        for (const std::string& name : printed) {
+          std::fprintf(stderr, "listed   %s\n", name.c_str());
+        }
+        fail("a family expands to the instance set of the cited revision "
            "(FR-001 to FR-005)");
+      }
     }
   }
 
@@ -472,35 +499,45 @@ auto main(const int argc, char** argv) -> int
 
   // FR-007: 101 instances is one past the bound. One warning names the
   // bound, every instance still runs, and the status is the normal one.
-  const int oversize =
-      std::system(("\"" + self + "\" oversize" + " >harness_family_run.txt"
-                   + " 2>harness_family_warn.txt")
-                      .c_str());
-  check(oversize == 0, "a family above the bound keeps the run's exit status");
-  const std::string warning = readFile("harness_family_warn.txt");
-  check(nonEmptyLineCount(warning) == 1,
-        "a family above the bound draws one warning (FR-007)");
-  check(warning.find("100") != std::string::npos,
-        "the warning names the bound of 100 instances (FR-007)");
-  check(
-      linesOf(readFile("harness_family_run.txt"), "bmOversize/").size() == 101,
-      "a family above the bound keeps every instance (FR-007)");
+  {
+    sg::test::RdctCase cRegistrationOversize(
+        "harness_family_test", "registration.oversize", rdctFailures);
+    const int oversize =
+        std::system(("\"" + self + "\" oversize" + " >harness_family_run.txt"
+                     + " 2>harness_family_warn.txt")
+                        .c_str());
+    check(oversize == 0,
+          "a family above the bound keeps the run's exit status");
+    const std::string warning = readFile("harness_family_warn.txt");
+    check(nonEmptyLineCount(warning) == 1,
+          "a family above the bound draws one warning (FR-007)");
+    check(warning.find("100") != std::string::npos,
+          "the warning names the bound of 100 instances (FR-007)");
+    check(linesOf(readFile("harness_family_run.txt"), "bmOversize/").size()
+              == 101,
+          "a family above the bound keeps every instance (FR-007)");
+  }
 
-  // FR-006: each violation ends its own subprocess.
-  check(violationStatus(self, "bad-multiplier") != 0,
-        "a range multiplier below 2 is a precondition violation (FR-006)");
-  check(violationStatus(self, "bad-range") != 0,
+  {
+    sg::test::RdctCase cRegistrationPreconditions(
+        "harness_family_test", "registration.preconditions", rdctFailures);
+    // FR-006: each violation ends its own subprocess.
+    check(violationStatus(self, "bad-multiplier") != 0,
+          "a range multiplier below 2 is a precondition violation (FR-006)");
+    check(
+        violationStatus(self, "bad-range") != 0,
         "a low bound above a high bound is a precondition violation (FR-006)");
-  check(violationStatus(self, "bad-step") != 0,
-        "a denseRange step below 1 is a precondition violation (FR-006)");
-  check(violationStatus(self, "bad-argnames") != 0,
+    check(violationStatus(self, "bad-step") != 0,
+          "a denseRange step below 1 is a precondition violation (FR-006)");
+    check(violationStatus(self, "bad-argnames") != 0,
         "a label count unequal to the family arity is a precondition "
         "violation (FR-006)");
-  check(violationStatus(self, "bad-apply") != 0,
+    check(violationStatus(self, "bad-apply") != 0,
         "an apply that states another arity is a precondition violation "
         "(FR-006)");
-  check(violationStatus(self, "bad-builder") != 0,
-        "the builders carry the same preconditions (FR-002, FR-006)");
+    check(violationStatus(self, "bad-builder") != 0,
+          "the builders carry the same preconditions (FR-002, FR-006)");
+  }
 
   std::puts("harness_family_test: ok");
   return 0;

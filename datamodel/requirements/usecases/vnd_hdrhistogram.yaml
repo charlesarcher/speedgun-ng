@@ -1,0 +1,213 @@
+metadata:
+  ownership: forge-core
+  domain: hdrhistogram
+  version: 1.0.0
+  last_updated: '2026-12-06'
+usecases:
+- id: SG-VND-HDRHISTOGRAM-UC-001
+  name: The project builds with a pinned, vendored HdrHistogram_c
+  scope: vendored.hdrhistogram
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 005-vendor-hdrhistogram feature is available.
+  - The developer has the repository source.
+  trigger: A developer clones speedgun-ng with submodules and builds it.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A developer clones speedgun-ng with submodules and builds it.
+  - step: 2
+    actor: developer
+    action: HdrHistogram_c compiles from the vendored submodule into a static archive
+      and links into the speedgun-ng library as a private dependency.
+  - step: 3
+    actor: developer
+    action: No path through the build selects a different HdrHistogram_c, and replacing
+      the pinned sources with any other revision breaks the build at compile time
+      with a readable version assertion.
+  - step: 4
+    actor: developer
+    action: '**Rationale**: The vendored, pinned dependency is the foundation every
+      other characteristic sits on.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a machine with a system zlib installed, **When** the build runs,
+      **Then** HdrHistogram_c''s zlib search resolves to the vendored pinned zlib,
+      and no host zlib header, library, or package entry is consulted.'
+    failure:
+    - The project builds with a pinned, vendored HdrHistogram_c operation fails with
+      an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-VND-HDRHISTOGRAM-003
+    - SG-VND-HDRHISTOGRAM-004
+    - SG-VND-HDRHISTOGRAM-005
+    - SG-VND-HDRHISTOGRAM-006
+    - SG-VND-HDRHISTOGRAM-007
+    - SG-VND-HDRHISTOGRAM-008
+    - SG-VND-HDRHISTOGRAM-009
+    - SG-VND-HDRHISTOGRAM-010
+    - SG-VND-HDRHISTOGRAM-011
+    - SG-VND-HDRHISTOGRAM-012
+    - SG-VND-HDRHISTOGRAM-013
+    - SG-VND-HDRHISTOGRAM-014
+    - SG-VND-HDRHISTOGRAM-015
+    - SG-VND-HDRHISTOGRAM-016
+    - SG-VND-HDRHISTOGRAM-017
+    - SG-VND-HDRHISTOGRAM-018
+    - SG-VND-HDRHISTOGRAM-019
+    - SG-VND-HDRHISTOGRAM-020
+    - SG-VND-HDRHISTOGRAM-021
+    - SG-VND-HDRHISTOGRAM-022
+    - SG-VND-HDRHISTOGRAM-023
+    - SG-VND-HDRHISTOGRAM-024
+    - SG-VND-HDRHISTOGRAM-001
+    - SG-VND-HDRHISTOGRAM-002
+- id: SG-VND-HDRHISTOGRAM-UC-002
+  name: Consumers cannot observe HdrHistogram_c
+  scope: vendored.hdrhistogram
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 005-vendor-hdrhistogram feature is available.
+  - The developer has the repository source.
+  trigger: A downstream project installs speedgun-ng, configures a trivial consumer
+    against it with `find_package(speedgun-ng)` on a machine with HdrHistogram_c present,
+    then builds and runs the consumer.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A downstream project installs speedgun-ng, configures a trivial consumer
+      against it with `find_package(speedgun-ng)` on a machine with HdrHistogram_c
+      present, then builds and runs the consumer.
+  - step: 2
+    actor: developer
+    action: 'Nothing a consumer can observe mentions HdrHistogram_c: installed headers,
+      package files, link interfaces, and exported symbols are all free of it, and
+      the consumer build resolves zero HdrHistogram_c.'
+  - step: 3
+    actor: developer
+    action: '**Rationale**: Invisibility is the contract of the feature, the same
+      contract the hwloc and simdjson imports carry.'
+  - step: 4
+    actor: developer
+    action: Once HdrHistogram_c leaks into an installed artifact, removing it later
+      becomes a breaking change, and a hidden dependency in a published library is
+      a maintenance trap for every downstream user.
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** a machine with HdrHistogram_c present, the vendored submodule in-tree
+      and a system copy optional, **When** a trivial consumer is configured, built,
+      and run against the installed tree, **Then** all three steps exit 0, and the
+      consumer''s configure log and link command resolve zero HdrHistogram_c.'
+    failure:
+    - The Consumers cannot observe HdrHistogram_c operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-VND-HDRHISTOGRAM-003
+    - SG-VND-HDRHISTOGRAM-004
+    - SG-VND-HDRHISTOGRAM-005
+    - SG-VND-HDRHISTOGRAM-006
+    - SG-VND-HDRHISTOGRAM-007
+    - SG-VND-HDRHISTOGRAM-008
+    - SG-VND-HDRHISTOGRAM-009
+    - SG-VND-HDRHISTOGRAM-010
+    - SG-VND-HDRHISTOGRAM-011
+    - SG-VND-HDRHISTOGRAM-012
+    - SG-VND-HDRHISTOGRAM-013
+    - SG-VND-HDRHISTOGRAM-014
+    - SG-VND-HDRHISTOGRAM-015
+    - SG-VND-HDRHISTOGRAM-016
+    - SG-VND-HDRHISTOGRAM-017
+    - SG-VND-HDRHISTOGRAM-018
+    - SG-VND-HDRHISTOGRAM-019
+    - SG-VND-HDRHISTOGRAM-020
+    - SG-VND-HDRHISTOGRAM-021
+    - SG-VND-HDRHISTOGRAM-022
+    - SG-VND-HDRHISTOGRAM-023
+    - SG-VND-HDRHISTOGRAM-024
+    - SG-VND-HDRHISTOGRAM-001
+    - SG-VND-HDRHISTOGRAM-002
+- id: SG-VND-HDRHISTOGRAM-UC-003
+  name: Re-pinning HdrHistogram_c is documented and auditable
+  scope: vendored.hdrhistogram
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 005-vendor-hdrhistogram feature is available.
+  - The developer has the repository source.
+  trigger: A maintainer updates a pinned vendored dependency (HdrHistogram_c or zlib)
+    by checking out a new tag, committing the submodule pointer, and bumping that
+    dependency's version assertion.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A maintainer updates a pinned vendored dependency (HdrHistogram_c or zlib)
+      by checking out a new tag, committing the submodule pointer, and bumping that
+      dependency's version assertion.
+  - step: 2
+    actor: developer
+    action: One short documentation section per dependency states exactly these steps,
+      and the pinned commit recorded in the spec makes each pin auditable.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: Re-pinning is a rare maintenance operation.'
+  - step: 4
+    actor: developer
+    action: Its value is keeping a future update cheap and its history traceable.
+  extensions: []
+  postconditions:
+    success:
+    - '- Licensing: the vendored trees carry their own license files and they stay
+      in-tree and ship with source distributions: HdrHistogram_c''s MIT `LICENSE.txt`
+      and `COPYING.txt`, and zlib''s `LICENSE` (the zlib license, BSD-compatible).'
+    failure:
+    - The Re-pinning HdrHistogram_c is documented and auditable operation fails with
+      an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-VND-HDRHISTOGRAM-003
+    - SG-VND-HDRHISTOGRAM-004
+    - SG-VND-HDRHISTOGRAM-005
+    - SG-VND-HDRHISTOGRAM-006
+    - SG-VND-HDRHISTOGRAM-007
+    - SG-VND-HDRHISTOGRAM-008
+    - SG-VND-HDRHISTOGRAM-009
+    - SG-VND-HDRHISTOGRAM-010
+    - SG-VND-HDRHISTOGRAM-011
+    - SG-VND-HDRHISTOGRAM-012
+    - SG-VND-HDRHISTOGRAM-013
+    - SG-VND-HDRHISTOGRAM-014
+    - SG-VND-HDRHISTOGRAM-015
+    - SG-VND-HDRHISTOGRAM-016
+    - SG-VND-HDRHISTOGRAM-017
+    - SG-VND-HDRHISTOGRAM-018
+    - SG-VND-HDRHISTOGRAM-019
+    - SG-VND-HDRHISTOGRAM-020
+    - SG-VND-HDRHISTOGRAM-021
+    - SG-VND-HDRHISTOGRAM-022
+    - SG-VND-HDRHISTOGRAM-023
+    - SG-VND-HDRHISTOGRAM-024
+    - SG-VND-HDRHISTOGRAM-001
+    - SG-VND-HDRHISTOGRAM-002

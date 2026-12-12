@@ -1,0 +1,32 @@
+views:
+- id: view:datamodel/views/harness/harness-flow.puml
+  kind: flow
+  source: datamodel/views/harness/harness-flow.puml
+  provenance: source
+  requirements:
+  - SG-HARN-TEST-001
+  - SG-HARN-TEST-002
+  - SG-HARN-TEST-003
+  - SG-HARN-TEST-004
+  - SG-HARN-TEST-005
+  - SG-HARN-TEST-006
+  - SG-HARN-TEST-007
+  - SG-HARN-TEST-008
+  - SG-HARN-TEST-009
+  - SG-HARN-TEST-010
+  - SG-HARN-TEST-011
+  - SG-HARN-TEST-012
+  - SG-HARN-TEST-013
+  - SG-HARN-TEST-014
+  - SG-HARN-TEST-015
+  - SG-HARN-TEST-016
+  - SG-HARN-TEST-017
+  - SG-HARN-TEST-018
+  - SG-HARN-TEST-019
+  - SG-HARN-TEST-020
+  - SG-HARN-TEST-021
+  - SG-HARN-TEST-022
+  - SG-HARN-TEST-023
+  - SG-HARN-TEST-024
+  - SG-HARN-TEST-025
+  - SG-HARN-TEST-026

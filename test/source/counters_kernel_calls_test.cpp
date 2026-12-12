@@ -28,6 +28,7 @@
 
 #include "../source/counters/linux_pmu/kernel_calls.hpp"
 #include "../source/counters/linux_pmu/pmu_ident.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/dbc.hpp"  // SG_CONTRACTS_SEMANTIC
 
 namespace
@@ -144,6 +145,8 @@ auto main() -> int
   attr.size = PERF_ATTR_SIZE_VER0;
   attr.type = 0x7fffffffU;
   errno = 0;
+  sg::test::RdctCase cKernelRealOpen(
+      "counters_kernel_calls_test", "kernel.real_open_refused", failures);
   check(kernelCalls().openEvent(&attr, 0, 0, -1, 0UL) < 0,
         "the real open refuses an attribute naming no pmu");
   check(errno != 0, "the real open sets an errno on its refusal");

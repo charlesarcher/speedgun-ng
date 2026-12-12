@@ -54,6 +54,7 @@
 #include <unistd.h>
 
 #include "detail/gcov_flush.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/barrier.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters.hpp"
@@ -310,6 +311,12 @@ auto scenarioPrinted() -> int
   }
 
   const std::string aggregate = aggregateLineOf(lines);
+  for (const auto* field : {"median=", "sd=", "cv="}) {
+    check(aggregate.find(field) != std::string::npos,
+          "the aggregate carries each H1 field (FR-013)");
+  }
+  check(aggregate.find(" n=") != std::string::npos,
+        "the aggregate carries the H1 count field (FR-013)");
   check(indexOf(aggregate, "mean=") < indexOf(aggregate, "range=")
             && indexOf(aggregate, "sd=") < indexOf(aggregate, "range="),
         "the statistic prints among the built-in fields (FR-013)");
@@ -422,9 +429,19 @@ auto main(int argc, char** argv) -> int
     fail("unknown mode");
   }
 
+  int rdctFailures = 0;
   const std::string self = argv[0];
-  for (const auto& scenario : {"printed", "refused"}) {
-    const int status = std::system(("\"" + self + "\" " + scenario).c_str());
+  {
+    sg::test::RdctCase cCustomFields(
+        "harness_custom_stats_test", "custom_stats.fields", rdctFailures);
+    const int status = std::system(("\"" + self + "\" printed").c_str());
+    check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
+          "the scripted scenario passes (FR-013 to FR-015)");
+  }
+  {
+    sg::test::RdctCase cCustomRefused(
+        "harness_custom_stats_test", "custom_stats.refused", rdctFailures);
+    const int status = std::system(("\"" + self + "\" refused").c_str());
     check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
           "the scripted scenario passes (FR-013 to FR-015)");
   }

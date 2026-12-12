@@ -35,6 +35,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <filesystem>
 #include <fstream>
 #include <memory>
 #include <sstream>
@@ -43,12 +44,15 @@
 
 #include <unistd.h>
 
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/barrier.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters.hpp"
 
 namespace
 {
+
+int rdctFailures = 0;
 
 auto fail(const char* what) -> void
 {
@@ -409,15 +413,21 @@ auto probePlanActions() -> std::uint64_t
 // starting count.
 auto instanceNameScenario() -> void
 {
-  const std::string listed = captureRun({"--list"});
-  check(lineOf(listed, "QueueFixture/push") == "QueueFixture/push",
+  {
+    sg::test::RdctCase cRegistrationFixtureBase(
+        "harness_fixture_test", "registration.fixture_base", rdctFailures);
+    sg::test::RdctCase cRegistrationFixtureMacros(
+        "harness_fixture_test", "registration.fixture_macros", rdctFailures);
+    const std::string listed = captureRun({"--list"});
+    check(lineOf(listed, "QueueFixture/push") == "QueueFixture/push",
         "SG_BENCHMARK_F registers the instance named QueueFixture/push "
         "(FR-016)");
-  check(linesOf(listed, "QueueFixture/push").size() == 1,
-        "one SG_BENCHMARK_F registration prints that name once (FR-016)");
-  check(queuePushRuns == 0 && otherRuns == 0 && typedRuns == 0
-            && disabledRuns == 0,
-        "list mode runs no fixture method (FR-011)");
+    check(linesOf(listed, "QueueFixture/push").size() == 1,
+          "one SG_BENCHMARK_F registration prints that name once (FR-016)");
+    check(queuePushRuns == 0 && otherRuns == 0 && typedRuns == 0
+              && disabledRuns == 0,
+          "list mode runs no fixture method (FR-011)");
+  }
 }
 
 // FR-017: the pair runs once around each run. The run count is read from the
@@ -427,50 +437,78 @@ auto instanceNameScenario() -> void
 // only the measured row of a warm-up phase.
 auto pairPerRunScenario() -> void
 {
-  scriptedProvider();
+  {
+    sg::test::RdctCase cRegistrationFixtureUntimed(
+        "harness_fixture_test", "registration.fixture_untimed", rdctFailures);
+    scriptedProvider();
 
-  const int singleSetUpBefore = queueSetUps;
-  const int singleTearDownBefore = queueTearDowns;
-  const std::string single =
-      captureRun({"--filter", "^QueueFixture/push$", "--iterations=1"});
-  const int singleRuns =
-      static_cast<int>(runRowsOf(single, "QueueFixture/push").size());
-  check(singleRuns == 1,
+    const int singleSetUpBefore = queueSetUps;
+    const int singleTearDownBefore = queueTearDowns;
+    const std::string single =
+        captureRun({"--filter", "^QueueFixture/push$", "--iterations=1"});
+    const int singleRuns =
+        static_cast<int>(runRowsOf(single, "QueueFixture/push").size());
+    check(
+        singleRuns == 1,
         "a fixed iteration count prints one measured row " "(FR-012, FR-013)");
-  check(queueSetUps - singleSetUpBefore == singleRuns,
-        "setUp runs once per run (FR-017)");
-  check(queueTearDowns - singleTearDownBefore == singleRuns,
-        "tearDown runs once per run (FR-017)");
+    check(queueSetUps - singleSetUpBefore == singleRuns,
+          "setUp runs once per run (FR-017)");
+    check(queueTearDowns - singleTearDownBefore == singleRuns,
+          "tearDown runs once per run (FR-017)");
 
-  const int repeatedSetUpBefore = queueSetUps;
-  const int repeatedTearDownBefore = queueTearDowns;
-  const std::string repeated = captureRun(
-      {"--filter", "^QueueFixture/push$", "--iterations=1", "--repetitions=3"});
-  const int repeatedRuns =
-      static_cast<int>(runRowsOf(repeated, "QueueFixture/push").size());
-  check(repeatedRuns == 3,
-        "three repetitions print three measured rows (FR-012)");
-  check(queueSetUps - repeatedSetUpBefore == repeatedRuns,
-        "each repetition owns its own setUp (FR-017)");
-  check(queueTearDowns - repeatedTearDownBefore == repeatedRuns,
-        "each repetition owns its own tearDown (FR-017)");
+    const int repeatedSetUpBefore = queueSetUps;
+    const int repeatedTearDownBefore = queueTearDowns;
+    const std::string repeated = captureRun({"--filter",
+                                             "^QueueFixture/push$",
+                                             "--iterations=1",
+                                             "--repetitions=3"});
+    const int repeatedRuns =
+        static_cast<int>(runRowsOf(repeated, "QueueFixture/push").size());
+    check(repeatedRuns == 3,
+          "three repetitions print three measured rows (FR-012)");
+    check(queueSetUps - repeatedSetUpBefore == repeatedRuns,
+          "each repetition owns its own setUp (FR-017)");
+    check(queueTearDowns - repeatedTearDownBefore == repeatedRuns,
+          "each repetition owns its own tearDown (FR-017)");
 
-  const std::uint64_t planActions = probePlanActions();
-  const int warmSetUpBefore = queueSetUps;
-  const int warmTearDownBefore = queueTearDowns;
-  const std::uint64_t actionsBefore = fake->readActions();
-  captureRun({"--filter",
-              "^QueueFixture/push$",
-              "--iterations=1",
-              "--warmup-time=0.000001"});
-  const int warmRuns =
-      static_cast<int>((fake->readActions() - actionsBefore - planActions) / 2);
-  check(warmRuns >= 2,
-        "the warm-up phase ran before the measured run (FR-011)");
-  check(queueSetUps - warmSetUpBefore == warmRuns,
-        "the warm-up run gets the pair too (FR-017, Q-9)");
-  check(queueTearDowns - warmTearDownBefore == warmRuns,
-        "and its own tearDown (FR-017, Q-9)");
+    const std::uint64_t planActions = probePlanActions();
+    const int warmSetUpBefore = queueSetUps;
+    const int warmTearDownBefore = queueTearDowns;
+    const std::uint64_t actionsBefore = fake->readActions();
+    captureRun({"--filter",
+                "^QueueFixture/push$",
+                "--iterations=1",
+                "--warmup-time=0.000001"});
+    const int warmRuns = static_cast<int>(
+        (fake->readActions() - actionsBefore - planActions) / 2);
+    check(warmRuns >= 2,
+          "the warm-up phase ran before the measured run (FR-011)");
+    check(queueSetUps - warmSetUpBefore == warmRuns,
+          "the warm-up run gets the pair too (FR-017, Q-9)");
+    check(queueTearDowns - warmTearDownBefore == warmRuns,
+          "and its own tearDown (FR-017, Q-9)");
+
+    auto root = std::filesystem::path(__FILE__).parent_path();
+    if (root.is_relative()) {
+      root = std::filesystem::current_path() / root;
+    }
+    while (
+        !root.empty()
+        && !std::filesystem::exists(root / "source" / "harness" / "runner.cpp"))
+    {
+      root = root.parent_path();
+    }
+    std::ifstream runnerFile(root / "source" / "harness" / "runner.cpp");
+    std::stringstream runnerText;
+    runnerText << runnerFile.rdbuf();
+    const std::string runner = runnerText.str();
+    const auto first = runner.find("fixture->setUp(callbackState);");
+    const auto second = first == std::string::npos
+        ? std::string::npos
+        : runner.find("fixture->setUp(callbackState);", first + 1);
+    check(first != std::string::npos && second != std::string::npos,
+          "both fixture halves call setUp (FR-017)");
+  }
 }
 
 // FR-017: the pair runs in the untimed region. Its burn is far longer than one

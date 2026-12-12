@@ -1,0 +1,197 @@
+metadata:
+  ownership: forge-core
+  domain: comparison
+  version: 1.0.0
+  last_updated: '2026-12-06'
+usecases:
+- id: SG-HARN-COMPARISON-UC-001
+  name: A green master on every host
+  scope: harness.comparison
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 045-merge-fixes feature is available.
+  - The developer has the repository source.
+  trigger: The owner wants every `ctest` entry to pass on the reference host, on the reference host and
+    in each CI job.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: The owner wants every `ctest` entry to pass on the reference host, on the reference host and
+      in each CI job.
+  - step: 2
+    actor: developer
+    action: A red result then means a real defect and never a host difference.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: a red master blocks every later change and hides real
+      defects behind host noise.'
+  - step: 4
+    actor: developer
+    action: '**Independent test**: run the full suite and the suite under `taskset
+      -c 0,1` on both hosts; every entry passes.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** the same head, **When** the CI test, sanitize, tsan and coverage
+      jobs run, **Then** every job passes (CI is information only; G-20).'
+    failure:
+    - The A green master on every host operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-COMPARISON-001
+    - SG-HARN-COMPARISON-002
+    - SG-HARN-COMPARISON-006
+    - SG-HARN-COMPARISON-008
+    - SG-HARN-COMPARISON-014
+- id: SG-HARN-COMPARISON-UC-002
+  name: Unit tests that do not read the host
+  scope: harness.comparison
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 045-merge-fixes feature is available.
+  - The developer has the repository source.
+  trigger: A developer wants counters tests that script the CPU identity and the kernel
+    answers.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A developer wants counters tests that script the CPU identity and the
+      kernel answers.
+  - step: 2
+    actor: developer
+    action: The same test then gives the same result on AMD, on Intel, in a VM and
+      with any `perf_event_paranoid` value.
+  - step: 3
+    actor: developer
+    action: '**Rationale**: host-dependent tests fail on machines the author never
+      saw, which is the root cause of the red jobs this spec repairs.'
+  - step: 4
+    actor: developer
+    action: '**Independent test**: run `counters_pmu_provider_test` and `counters_kernel_calls_test`
+      on a host whose CPU matches no vendored table and on a host with `perf_event_paranoid`
+      set to `-1`; both pass.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** `perf_event_paranoid = -1`, **When** the kernel calls test runs,
+      **Then** it passes, because the test scripts the kernel answers through the
+      seam.'
+    failure:
+    - The Unit tests that do not read the host operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-COMPARISON-001
+    - SG-HARN-COMPARISON-002
+    - SG-HARN-COMPARISON-006
+    - SG-HARN-COMPARISON-008
+    - SG-HARN-COMPARISON-014
+- id: SG-HARN-COMPARISON-UC-003
+  name: A jitter probe that holds its samples and has no race
+  scope: harness.comparison
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 045-merge-fixes feature is available.
+  - The developer has the repository source.
+  trigger: A user of `--jitter-probe=...,method=fwq|ftq` wants the window to hold
+    the samples of the watched entry, with no undefined behaviour and no data race,
+    so the report carries a real jitter record.
+  main_flow:
+  - step: 1
+    actor: user
+    action: A user of `--jitter-probe=...,method=fwq|ftq` wants the window to hold
+      the samples of the watched entry, with no undefined behaviour and no data race,
+      so the report carries a real jitter record.
+  - step: 2
+    actor: developer
+    action: '**Rationale**: a report with `"jitter": null` is a broken feature, and
+      a race is undefined behaviour.'
+  - step: 3
+    actor: developer
+    action: '**Independent test**: `harness_jitter_window_test` passes in every job;
+      the sanitize and tsan presets report no finding in the jitter tests.'
+  - step: 4
+    actor: developer
+    action: '**Acceptance Scenarios**: 1.'
+  extensions: []
+  postconditions:
+    success:
+    - '**Given** the tsan preset, **When** `harness_jitter_cli_test` runs, **Then**
+      no race is reported.'
+    failure:
+    - The A jitter probe that holds its samples and has no race operation fails with
+      an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-COMPARISON-001
+    - SG-HARN-COMPARISON-002
+    - SG-HARN-COMPARISON-006
+    - SG-HARN-COMPARISON-008
+    - SG-HARN-COMPARISON-014
+- id: SG-HARN-COMPARISON-UC-005
+  name: Correct records
+  scope: harness.comparison
+  actors:
+    primary: developer
+    supporting: []
+  preconditions:
+  - The 045-merge-fixes feature is available.
+  - The developer has the repository source.
+  trigger: A reader wants the record task list and the `CMakeLists.txt` comments to
+    tell the truth about what landed and when.
+  main_flow:
+  - step: 1
+    actor: developer
+    action: A reader wants the record task list and the `CMakeLists.txt` comments
+      to tell the truth about what landed and when.
+  - step: 2
+    actor: developer
+    action: '**Rationale**: a wrong record misleads the next maintainer, and the repair
+      costs one comment edit.'
+  - step: 3
+    actor: developer
+    action: '**Independent test**: the record Phase 10 rows carry their gate results,
+      and the SOVERSION comment names PR #70 as the change that moved the archive
+      SOVERSION to 5.'
+  - step: 4
+    actor: developer
+    action: '**Acceptance Scenarios**: 1.'
+  extensions: []
+  postconditions:
+    success:
+    - '- The probe dropping a sample that a real run would keep: the probe changes,
+      with the reason in the commit body.'
+    failure:
+    - The Correct records operation fails with an error status.
+  relationships:
+    derives_from: []
+    derived_by: []
+    includes: []
+    extends: []
+    extended_by: []
+    satisfies_requirements:
+    - SG-HARN-COMPARISON-001
+    - SG-HARN-COMPARISON-002
+    - SG-HARN-COMPARISON-006
+    - SG-HARN-COMPARISON-008
+    - SG-HARN-COMPARISON-014
