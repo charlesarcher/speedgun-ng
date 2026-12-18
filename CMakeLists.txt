@@ -1142,5 +1142,7 @@ elseif(NOT PROJECT_IS_TOP_LEVEL)
   )
 endif()
 
+include(cmake/python.cmake)
 include(cmake/dbc_gate.cmake)
+include(cmake/rdct.cmake)
 include(cmake/dev_mode.cmake)

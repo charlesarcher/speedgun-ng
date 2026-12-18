@@ -231,6 +231,10 @@ void fastContextClose(FastContext&) {}
 
 #else
 
+#  ifndef SG_RDPMC_READ
+#    define SG_RDPMC_READ(index) _rdpmc(index)
+#  endif
+
 namespace
 {
 
@@ -350,7 +354,8 @@ auto fastContextRead(const FastContext& context,
     // and the pair of markers names it: the line marker the statement
     // carried before sat on the second line of a statement gcov
     // attributes to its first, so the gate saw the first line dark.
-    raw = static_cast<std::uint64_t>(_rdpmc(static_cast<int>(index) - 1));
+    raw =
+        static_cast<std::uint64_t>(SG_RDPMC_READ(static_cast<int>(index) - 1));
     // LCOV_EXCL_STOP
   }
   // LCOV_EXCL_BR_STOP
@@ -358,6 +363,8 @@ auto fastContextRead(const FastContext& context,
   return fastDecode(
       sequence, page->lock, index, capability, raw, offset, width, value);
 }
+
+#  undef SG_RDPMC_READ
 
 // The pair read runs wherever a context stands, over the same fixture
 // page the counter read uses; the stability gate the body applies is

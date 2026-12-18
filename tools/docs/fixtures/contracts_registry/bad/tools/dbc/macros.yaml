@@ -1,0 +1,8 @@
+---
+- macro: SG_REQUIRE
+  kind: precondition
+  always_on: false
+- macro: SG_ENSURE
+  enforcement_function: sg::dbc::checkPostcondition
+  kind: postcondition
+  always_on: false

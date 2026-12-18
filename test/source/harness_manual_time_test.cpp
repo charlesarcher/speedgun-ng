@@ -53,6 +53,7 @@
 #include <unistd.h>
 
 #include "detail/calibration.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters.hpp"
 
@@ -459,12 +460,61 @@ auto main(const int argc, char** argv) -> int
 
   // Each scripted scenario owns one provider script, so each runs in a
   // re-exec of this binary; a failed check exits there and shows here.
+  int rdctFailures = 0;
   const std::string self = argc > 0 ? argv[0] : "harness_manual_time_test";
-  for (const auto& scenario :
-       {"report", "growth", "fivefold", "empty", "aggregate", "rule"})
   {
+    sg::test::RdctCase cManualRealSum(
+        "harness_manual_time_test", "manual.real_sum", rdctFailures);
+    {
+      sg::test::RdctCase cManualSumNotClock(
+          "harness_manual_time_test", "manual.sum_not_clock", rdctFailures);
+      {
+        sg::test::RdctCase cManualPerIteration(
+            "harness_manual_time_test", "manual.per_iteration", rdctFailures);
+        const int status =
+            std::system(("\"" + self + "\" report 2>/dev/null").c_str());
+        check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
+              "the scripted scenario passes");
+      }
+    }
+  }
+  {
+    sg::test::RdctCase cManualGrowth(
+        "harness_manual_time_test", "manual.growth", rdctFailures);
     const int status =
-        std::system(("\"" + self + "\" " + scenario + " 2>/dev/null").c_str());
+        std::system(("\"" + self + "\" growth 2>/dev/null").c_str());
+    check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
+          "the scripted scenario passes");
+  }
+  {
+    sg::test::RdctCase cManualFivefold(
+        "harness_manual_time_test", "manual.fivefold_exempt", rdctFailures);
+    const int status =
+        std::system(("\"" + self + "\" fivefold 2>/dev/null").c_str());
+    check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
+          "the scripted scenario passes");
+  }
+  {
+    sg::test::RdctCase cManualEmpty(
+        "harness_manual_time_test", "manual.empty_sum", rdctFailures);
+    const int status =
+        std::system(("\"" + self + "\" empty 2>/dev/null").c_str());
+    check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
+          "the scripted scenario passes");
+  }
+  {
+    sg::test::RdctCase cManualAggregate(
+        "harness_manual_time_test", "manual.aggregate", rdctFailures);
+    const int status =
+        std::system(("\"" + self + "\" aggregate 2>/dev/null").c_str());
+    check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
+          "the scripted scenario passes");
+  }
+  {
+    sg::test::RdctCase cManualRule(
+        "harness_manual_time_test", "manual.rule", rdctFailures);
+    const int status =
+        std::system(("\"" + self + "\" rule 2>/dev/null").c_str());
     check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
           "the scripted scenario passes");
   }
@@ -473,27 +523,31 @@ auto main(const int argc, char** argv) -> int
   // guard modes fork and exec directly, the pattern of
   // harness_callback_test.cpp:599, and the parent reads the signal from
   // waitpid (FR-008).
-  for (const auto& guardMode : {"real-then-manual", "manual-then-real"}) {
-    const pid_t pid = fork();
-    if (pid < 0) {
-      fail("cannot fork the guarded selection");
-    }
-    if (pid == 0) {
-      if (std::freopen("/dev/null", "w", stderr) == nullptr) {
+  {
+    sg::test::RdctCase cManualConflict(
+        "harness_manual_time_test", "manual.conflict_aborts", rdctFailures);
+    for (const auto& guardMode : {"real-then-manual", "manual-then-real"}) {
+      const pid_t pid = fork();
+      if (pid < 0) {
+        fail("cannot fork the guarded selection");
+      }
+      if (pid == 0) {
+        if (std::freopen("/dev/null", "w", stderr) == nullptr) {
+          _exit(2);
+        }
+        char* const execArgv[] = {const_cast<char*>(self.c_str()),
+                                  const_cast<char*>(guardMode),
+                                  nullptr};
+        (void)execv(self.c_str(), execArgv);
         _exit(2);
       }
-      char* const execArgv[] = {const_cast<char*>(self.c_str()),
-                                const_cast<char*>(guardMode),
-                                nullptr};
-      (void)execv(self.c_str(), execArgv);
-      _exit(2);
+      int status = 0;
+      if (waitpid(pid, &status, 0) < 0) {
+        fail("cannot wait for the guarded selection");
+      }
+      check(WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT,
+            "the second of the two selections ends the re-exec (FR-008)");
     }
-    int status = 0;
-    if (waitpid(pid, &status, 0) < 0) {
-      fail("cannot wait for the guarded selection");
-    }
-    check(WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT,
-          "the second of the two selections ends the re-exec (FR-008)");
   }
   std::puts("harness_manual_time_test: ok");
   return 0;

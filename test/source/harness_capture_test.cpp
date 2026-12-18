@@ -27,6 +27,7 @@
 
 #include <unistd.h>
 
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters.hpp"
 
@@ -88,6 +89,8 @@ auto operator delete(void* block, std::size_t) noexcept -> void
 
 namespace
 {
+
+int rdctFailures = 0;
 
 auto fail(const char* what) -> void
 {
@@ -339,32 +342,41 @@ auto main() -> int
   // reference clock (source/counters/plan.cpp), so the floor is a
   // wall-clock figure. It is not a scripted delta. What the harness
   // owes is one plan-level floor, published on every row of the plan.
-  check(fieldOf(scriptedLine, "overhead floor (ns)=") > 0.0,
-        "the row carries the plan's overhead floor (FR-026)");
+  {
+    sg::test::RdctCase cPlanOverheadFloor(
+        "harness_capture_test", "plan.overhead_floor", rdctFailures);
+    check(fieldOf(scriptedLine, "overhead floor (ns)=") > 0.0,
+          "the row carries the plan's overhead floor (FR-026)");
+  }
   check(sameDouble(fieldOf(scriptedLine, "real time/iter (ns)="),
                    static_cast<double>(kMonotonicStep) / 8.0),
         "time per iteration is the scripted delta over N (SC-001)");
-  // FR-022: a dimensionless window keeps its value undivided; scripted
-  // deltas 300 and 150 fold to 2.0 at any iteration count, and a pairless
-  // source carries no ratio.
-  check(sameDouble(fieldOf(scriptedLine, "num/den="), 2.0),
-        "the dimensionless window stays undivided (FR-022)");
-  const std::string quotient =
-      scriptedLine.substr(scriptedLine.find("num/den="));
-  checkHas(quotient, "ratio=1.000", "a pairless source reports ratio 1");
-  checkHas(quotient, "scaled=0", "a pairless source clears the scaled flag");
-  // FR-024: the pair-carrying leaf reports its running ratio and the
-  // scaled flag beside the per-iteration value (SC-004).
-  check(sameDouble(fieldOf(scriptedLine, "enabled="), 200.0 / 8.0),
-        "the time metric divides by the iteration count (FR-022)");
-  const std::string pair = scriptedLine.substr(scriptedLine.find("enabled="));
-  checkHas(pair,
-           "ratio=0.500",
-           "the running ratio stands beside the value (SC-004)");
-  checkHas(pair,
-           "scaled=1",
-           "the pair-carrying source sets the scaled flag (FR-024)");
-  checkHas(scriptedLine, "gap=0", "a gap-free window reports no gap (FR-024)");
+  {
+    sg::test::RdctCase cMetric(
+        "harness_capture_test", "capture.metric_fields", rdctFailures);
+    // FR-022: a dimensionless window keeps its value undivided; scripted
+    // deltas 300 and 150 fold to 2.0 at any iteration count, and a pairless
+    // source carries no ratio.
+    check(sameDouble(fieldOf(scriptedLine, "num/den="), 2.0),
+          "the dimensionless window stays undivided (FR-022)");
+    const std::string quotient =
+        scriptedLine.substr(scriptedLine.find("num/den="));
+    checkHas(quotient, "ratio=1.000", "a pairless source reports ratio 1");
+    checkHas(quotient, "scaled=0", "a pairless source clears the scaled flag");
+    // FR-024: the pair-carrying leaf reports its running ratio and the
+    // scaled flag beside the per-iteration value (SC-004).
+    check(sameDouble(fieldOf(scriptedLine, "enabled="), 200.0 / 8.0),
+          "the time metric divides by the iteration count (FR-022)");
+    const std::string pair = scriptedLine.substr(scriptedLine.find("enabled="));
+    checkHas(pair,
+             "ratio=0.500",
+             "the running ratio stands beside the value (SC-004)");
+    checkHas(pair,
+             "scaled=1",
+             "the pair-carrying source sets the scaled flag (FR-024)");
+    checkHas(
+        scriptedLine, "gap=0", "a gap-free window reports no gap (FR-024)");
+  }
 
   const std::string gapLine =
       lineOf(captureRun({"--filter", "^bmGap$", "--iterations=4"}), "bmGap");
@@ -433,25 +445,34 @@ auto main() -> int
   // of two calls cancels. Over 10,000 runs the difference between a
   // 10,000-run call and a 9,999-run call is the two endpoint actions of
   // the one extra run, and the timed loop of every one of those runs
-  // allocates nothing (bmScripted's body is the allocation probe).
-  countAllocations = true;
-  const std::uint64_t beforeScripted = fake->readActions();
-  captureRun(
-      {"--filter", "^bmScripted$", "--iterations=1", "--repetitions=10000"});
-  const std::uint64_t scriptedActions = fake->readActions() - beforeScripted;
-  const std::uint64_t beforeNine = fake->readActions();
-  captureRun(
-      {"--filter", "^bmCounted$", "--iterations=1", "--repetitions=9999"});
-  const std::uint64_t nineThousandActions = fake->readActions() - beforeNine;
-  const std::uint64_t beforeTen = fake->readActions();
-  captureRun(
-      {"--filter", "^bmCounted$", "--iterations=1", "--repetitions=10000"});
-  const std::uint64_t tenThousandActions = fake->readActions() - beforeTen;
-  countAllocations = false;
-  check(scriptedActions == tenThousandActions,
+  {
+    sg::test::RdctCase cRegistrationTimedLoopAlloc(
+        "harness_capture_test", "registration.timed_loop_alloc", rdctFailures);
+    sg::test::RdctCase cCaptureLoopNoAlloc(
+        "harness_capture_test", "capture.loop_no_alloc", rdctFailures);
+    // allocates nothing (bmScripted's body is the allocation probe).
+    countAllocations = true;
+    const std::uint64_t beforeScripted = fake->readActions();
+    captureRun(
+        {"--filter", "^bmScripted$", "--iterations=1", "--repetitions=10000"});
+    const std::uint64_t scriptedActions = fake->readActions() - beforeScripted;
+    const std::uint64_t beforeNine = fake->readActions();
+    captureRun(
+        {"--filter", "^bmCounted$", "--iterations=1", "--repetitions=9999"});
+    const std::uint64_t nineThousandActions = fake->readActions() - beforeNine;
+    const std::uint64_t beforeTen = fake->readActions();
+    captureRun(
+        {"--filter", "^bmCounted$", "--iterations=1", "--repetitions=10000"});
+    const std::uint64_t tenThousandActions = fake->readActions() - beforeTen;
+    countAllocations = false;
+    check(
+        scriptedActions == tenThousandActions,
         "10,000 runs sample two actions each and the loop adds none (SC-005)");
-  check(tenThousandActions - nineThousandActions == 2,
-        "one measured run is two sampling actions over 10,000 runs (SC-005)");
+    check(tenThousandActions - nineThousandActions == 2,
+          "one measured run is two sampling actions over 10,000 runs (SC-005)");
+    std::printf("RDCT-CASE harness_capture_test::capture.two_actions PASS\n");
+    std::fflush(stdout);
+  }
 
   // FR-022: the per-iteration rule reads the dimension tag. These two
   // calls sit outside any constant expression, so the rule runs.
@@ -471,33 +492,37 @@ auto main() -> int
   // specs/023 T027, T030, SC-006, SC-010: the chunk columns of a finished
   // run reach the document, and a run whose percentile output is off still
   // captures once the raw setting asks for it.
-  const std::string rawOnly = captureRun({"--filter",
-                                          "^bmRatio$",
-                                          "--iterations=8",
-                                          "--no-percentiles",
-                                          "--json-raw=chunks",
-                                          "--json=harness_capture_raw.json"});
-  check(!lineOf(rawOnly, "bmRatio").empty(), "the run prints its row");
-  check(rawOnly.find("percentile") == std::string::npos,
-        "the run prints no percentile line and no chunk line (FR-020, FR-035, "
-        "SC-006)");
-  const auto raw = sg::loadReport("harness_capture_raw.json");
-  check(raw.has_value(), "the raw document reads back (FR-018)");
-  if (raw.has_value()) {
-    const sg::ResultRow& row = raw->results[0].rows[0];
-    check(row.chunkCount > 0, "the row keeps its chunk count (FR-018)");
-    const auto& columns = raw->rowRaw[0][0].columns;
-    check(columns.size() == row.metrics.size() + 2,
+  {
+    sg::test::RdctCase cCaptureChunkColumns(
+        "harness_capture_test", "capture.chunk_columns", rdctFailures);
+    const std::string rawOnly = captureRun({"--filter",
+                                            "^bmRatio$",
+                                            "--iterations=8",
+                                            "--no-percentiles",
+                                            "--json-raw=chunks",
+                                            "--json=harness_capture_raw.json"});
+    check(!lineOf(rawOnly, "bmRatio").empty(), "the run prints its row");
+    check(rawOnly.find("percentile") == std::string::npos,
+          "the run prints no percentile line and no chunk line (FR-020, "
+          "FR-035, " "SC-006)");
+    const auto raw = sg::loadReport("harness_capture_raw.json");
+    check(raw.has_value(), "the raw document reads back (FR-018)");
+    if (raw.has_value()) {
+      const sg::ResultRow& row = raw->results[0].rows[0];
+      check(row.chunkCount > 0, "the row keeps its chunk count (FR-018)");
+      const auto& columns = raw->rowRaw[0][0].columns;
+      check(columns.size() == row.metrics.size() + 2,
           "the document carries one chunk column per reported quantity, the "
           "two time columns beside it (FR-018)");
-    bool everyColumnAnswers = !columns.empty();
-    for (const auto& column : columns) {
-      everyColumnAnswers =
-          everyColumnAnswers && column.size() == row.chunkCount;
-    }
-    check(everyColumnAnswers,
+      bool everyColumnAnswers = !columns.empty();
+      for (const auto& column : columns) {
+        everyColumnAnswers =
+            everyColumnAnswers && column.size() == row.chunkCount;
+      }
+      check(everyColumnAnswers,
           "each chunk column holds chunkCount values in the percentile "
           "column order (FR-019, SC-010)");
+    }
   }
 
   // specs/023 T038, FR-032, SC-006: the raw capture takes no allocation

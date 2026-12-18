@@ -1,0 +1,451 @@
+metadata:
+  product: SG
+  category: naming
+  version: 1.0.0
+  last_updated: '2026-12-06'
+requirements:
+- id: SG-FND-NAMING-005
+  tier: microarchitecture
+  area: foundation
+  component: naming
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall pass every hard gate at the rename head, covering tests, contracts, format,
+    spelling, prose, sanitizers, coverage, and the consumer job.
+  verification:
+    method: script_gate
+    criteria: The CI workflow file carries the test, test-rocky, dbc-gate, lint, prose-lint,
+      sanitize, tsan, coverage, and downstream-consumer jobs with no continue-on-error, and
+      Principle VIII lists the same gate names. The lint job also carries the Lint and Spell check
+      steps.
+    deciding: case:foundation_docs::naming.hard_gate_list
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-NAMING-UC-001
+    - SG-FND-NAMING-UC-002
+    - SG-FND-NAMING-UC-003
+    - SG-FND-NAMING-UC-004
+    verified_by:
+    - case:foundation_docs::naming.hard_gate_list
+- id: SG-FND-NAMING-006
+  tier: microarchitecture
+  area: foundation
+  component: naming
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall fail when a new enumerator or constant token collides with a macro visible
+    in any translation unit.
+  verification:
+    method: script_gate
+    criteria: A scan of public headers finds no shared token between a define and an enum value.
+    deciding: case:foundation_docs::naming.macro_collision
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-NAMING-UC-001
+    - SG-FND-NAMING-UC-002
+    - SG-FND-NAMING-UC-003
+    - SG-FND-NAMING-UC-004
+    verified_by:
+    - case:foundation_docs::naming.macro_collision
+- id: SG-FND-NAMING-009
+  tier: microarchitecture
+  area: foundation
+  component: naming
+  document: true
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall have naming rules of Principle V govern every file, local-style yield on naming, and
+    local-style still govern indentation, comment-convention, and file-organisation.
+  verification:
+    method: script_gate
+    criteria: The constitution names N-1 through N-12 in Principle V, states one spelling rule governs
+      every C++ identifier the project owns, records that a local spelling yields to those rules, and still
+      keeps local style for indentation, comment conventions, and file organisation.
+    deciding: case:foundation_gate::naming_constitution_rules
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-NAMING-UC-001
+    - SG-FND-NAMING-UC-002
+    - SG-FND-NAMING-UC-003
+    - SG-FND-NAMING-UC-004
+    verified_by:
+    - case:foundation_gate::naming_constitution_rules
+- id: SG-FND-NAMING-010
+  tier: microarchitecture
+  area: foundation
+  component: naming
+  document: true
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall amend the constitution by its Governance procedure, bumping the version
+    and adding a rationale, Sync Impact Report, lineage row, and date.
+  verification:
+    method: script_gate
+    criteria: The constitution states the Governance amendment procedure, the 2.14.0 version bump, the
+      rationale, the Sync Impact Report, the 2.14.0 lineage row, and its 2026-10-07 date.
+    deciding: case:foundation_gate::naming_constitution_amendment
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-NAMING-UC-001
+    - SG-FND-NAMING-UC-002
+    - SG-FND-NAMING-UC-003
+    - SG-FND-NAMING-UC-004
+    verified_by:
+    - case:foundation_gate::naming_constitution_amendment
+- id: SG-FND-NAMING-011
+  tier: microarchitecture
+  area: foundation
+  component: naming
+  document: true
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall make the constitution the single source of truth for naming, with every
+    other naming source deriving from and matching it.
+  verification:
+    method: script_gate
+    criteria: The constitution states N-1 and N-2, and .clang-tidy sets ClassCase and FunctionCase to
+      match.
+    deciding: case:foundation_gate::naming_constitution_authority
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-NAMING-UC-001
+    - SG-FND-NAMING-UC-002
+    - SG-FND-NAMING-UC-003
+    - SG-FND-NAMING-UC-004
+    verified_by:
+    - case:foundation_gate::naming_constitution_authority
+- id: SG-FND-NAMING-012
+  tier: microarchitecture
+  area: foundation
+  component: naming
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall make later-spec obey naming-rule, allow deviation only through
+    constitutional-amendment, require suppression to name constitution-exception it applies, and forbid
+    local-override-plan-comment deviation.
+  verification:
+    method: script_gate
+    criteria: A scan of the retired suppression sites finds no readability-identifier-naming NOLINT line,
+      a spec, a plan, a local naming override, or a suppression comment creates no deviation, and a suppression
+      names the constitution exception entry it applies.
+    deciding: case:foundation_gate::naming_suppressions
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-NAMING-UC-001
+    - SG-FND-NAMING-UC-002
+    - SG-FND-NAMING-UC-003
+    - SG-FND-NAMING-UC-004
+    verified_by:
+    - case:foundation_gate::naming_suppressions
+- id: SG-FND-NAMING-014
+  tier: microarchitecture
+  area: foundation
+  component: naming
+  document: true
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall carry the exception list into the constitution as the only list, with
+    each applied exception and its reason.
+  verification:
+    method: script_gate
+    criteria: The constitution text states that no exception exists outside its closed list.
+    deciding: case:foundation_gate::naming_exception_list
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-NAMING-UC-001
+    - SG-FND-NAMING-UC-002
+    - SG-FND-NAMING-UC-003
+    - SG-FND-NAMING-UC-004
+    verified_by:
+    - case:foundation_gate::naming_exception_list
+- id: SG-FND-NAMING-015
+  tier: microarchitecture
+  area: foundation
+  component: naming
+  document: true
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall publish a rename map in the foundation naming directory and documentation, pairing
+    every changed shipped-header name with no stale spelling outside it.
+  verification:
+    method: script_gate
+    criteria: Both the specification rename map and its documentation page carry a commit table and an entry
+      that expects commit f7591cc, and the rename map is published in the foundation naming directory and
+      in the documentation.
+    deciding: case:foundation_gate::naming_rename_map
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-NAMING-UC-001
+    - SG-FND-NAMING-UC-002
+    - SG-FND-NAMING-UC-003
+    - SG-FND-NAMING-UC-004
+    verified_by:
+    - case:foundation_gate::naming_rename_map
+- id: SG-FND-NAMING-020
+  tier: microarchitecture
+  area: foundation
+  component: naming
+  document: true
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall correct the two stale documentation claims and record the closed-directory
+    edit in the successor log.
+  verification:
+    method: script_gate
+    criteria: >-
+      The counters overhead page drops the removed pmu_probe_fast name, the spec and its checklist
+      carry the phrase hand-kept ABI number, and the stale major position claim is gone.
+    deciding: case:foundation_gate::naming_stale_docs
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-NAMING-UC-001
+    - SG-FND-NAMING-UC-002
+    - SG-FND-NAMING-UC-003
+    - SG-FND-NAMING-UC-004
+    verified_by:
+    - case:foundation_gate::naming_stale_docs
+- id: SG-FND-NAMING-301
+  tier: microarchitecture
+  area: foundation
+  component: naming
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall keep each release object file's machine code identical
+    after a symbol rename.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.foundation.object_text
+    criteria: Two object texts with equal hashes report no finding, and a pair whose
+      hashes differ exits 1 and prints the object name.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.foundation.object_text
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-FND-NAMING-302
+  tier: microarchitecture
+  area: foundation
+  component: naming
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall keep each sampling figure within five percent of
+    its gate-baseline value.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.foundation.sampling_figures
+    criteria: The sampling figures gate exits 0 on the repository page and on a fixture
+      with both figures within five percent, and a fixture with a figure outside five
+      percent exits 1 and prints the move.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.foundation.sampling_figures
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-FND-NAMING-304
+  tier: microarchitecture
+  area: foundation
+  component: naming
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The change shall land as a bisectable sequence of commits that each compile
+    and pass their tests.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.foundation.bisectable
+    criteria: A sequence whose every commit compiles and passes reports no finding,
+      and a commit that fails its tests exits 1 and prints that hash.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.foundation.bisectable
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-FND-NAMING-304.1
+  tier: microarchitecture
+  area: foundation
+  component: naming
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The change shall keep a whitespace change with no renamed identifier
+    out of the sequence.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.foundation.whitespace_commit
+    criteria: A sequence of rename commits reports no finding, and a sequence that
+      carries a whitespace-only commit exits 1 and prints that hash.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.foundation.whitespace_commit
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-FND-NAMING-305
+  tier: microarchitecture
+  area: foundation
+  component: naming
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The change shall update every gate, registry, script, and CI step that names a renamed identifier.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.foundation.reference_update
+    criteria: A reference set whose every entry is updated reports no finding, and
+      a stale reference exits 1 and prints that name.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.foundation.reference_update
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-FND-NAMING-306
+  tier: microarchitecture
+  area: foundation
+  component: naming
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The change shall remove the qualification workaround found at each identifier clash site.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.foundation.qualification_sites
+    criteria: Source without the workaround reports no finding, and source that still
+      carries it exits 1 and prints the pattern.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.foundation.qualification_sites
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-FND-NAMING-307
+  tier: microarchitecture
+  area: foundation
+  component: naming
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The change shall remove each naming suppression that the new rules make
+    unnecessary.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.foundation.suppressions
+    criteria: Source with no suppression reports no finding, and source that keeps
+      one exits 1 and prints that suppression.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.foundation.suppressions
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-FND-NAMING-308
+  tier: microarchitecture
+  area: foundation
+  component: naming
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall record the gate-baseline commit with its passing
+    tests, gate results, and finding count.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.foundation.baseline_record
+    criteria: A record with all four fields reports no finding, and a record without
+      the finding count exits 1 and prints that field.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.foundation.baseline_record
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-FND-NAMING-311
+  tier: microarchitecture
+  area: foundation
+  component: naming
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall reject an owned identifier that breaks the naming rules and report zero findings
+    when none break them.
+  verification:
+    method: script_gate
+    deciding: case:foundation_gate::naming_gate
+    criteria: The naming gate runs clang-tidy with the project configuration, exits zero on a camelBack
+      function, and reports readability-identifier-naming for a PascalCase function.
+  relationships:
+    verified_by:
+    - case:foundation_gate::naming_gate
+    - case:rdct_migrated_cases::migrated.foundation.naming_check
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-FND-NAMING-312
+  tier: microarchitecture
+  area: foundation
+  component: naming
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The change shall add no deprecated alias for an old name.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.foundation.deprecated_alias
+    criteria: A tree with no deprecated alias reports no finding, and a tree that
+      adds one exits 1 and prints the attribute.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.foundation.deprecated_alias
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []

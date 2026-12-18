@@ -1,0 +1,6 @@
+- master_id: SG-SCRATCH-001
+  unit: 0
+  text: The harness shall read the counter at 42.
+  requirement: SG-SCRATCH-001
+  match: manual
+  note: Clause "The harness shall read the counter" is stated by "read the counter at 7"; the counter noun stands in the target.

@@ -1,0 +1,5 @@
+artifacts:
+- path: source/probe/probe.cpp
+  kind: source
+  owner: probe
+  file_hash: '0000000000000000000000000000000000000000000000000000000000000000'

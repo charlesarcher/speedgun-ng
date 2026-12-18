@@ -41,11 +41,13 @@
 #include "detail/gcov_flush.hpp"
 #include "detail/pass_fixture.hpp"
 #include "detail/pass_plan.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters_core.hpp"
 
 namespace
 {
+int rdctFailures = 0;
 
 [[noreturn]] auto fail(const char* what) -> void
 {
@@ -1286,6 +1288,8 @@ auto checkRow(const ResolutionRow& row,
 // two answers and the forced record.
 auto resolutionTable() -> void
 {
+  sg::test::RdctCase cPassMethodResolution(
+      "harness_pass_plan_test", "pass.method_resolution", rdctFailures);
   for (const auto& row : resolutionRows()) {
     const SourceList sources =
         sourceListOf(row.columns, sg::test::kHostPassLimit);
@@ -1610,12 +1614,93 @@ auto main(const int argc, char** argv) -> int
     }
     fail("the scenario name is not one of this file's list");
   }
+  auto run = [](std::string_view name)
+  {
+    for (const auto& entry : scenarios()) {
+      if (entry.name == name) {
+        // The scenario runs in its own child so a failing claim leaves the
+        // case token open for its guard: the child's `exit` would otherwise
+        // skip the FAIL line of the scope that carries it.
+        const pid_t child = fork();
+        if (child == 0) {
+          entry.body();
+          std::_Exit(0);
+        }
+        int status = 0;
+        if (child < 0 || waitpid(child, &status, 0) < 0 || !WIFEXITED(status)
+            || WEXITSTATUS(status) != 0)
+        {
+          std::fprintf(
+              stderr,
+              "HARNESS PASS PLAN TEST FAIL: the scenario '%s' " "failed\n",
+              std::string(name).c_str());
+          ++rdctFailures;
+        }
+        return;
+      }
+    }
+    fail("the scenario name is not one of this file's list");
+  };
+  {
+    sg::test::RdctCase cPassSplit(
+        "harness_pass_plan_test", "pass.split_table", rdctFailures);
+    {
+      sg::test::RdctCase cPassColumnIndex(
+          "harness_pass_plan_test", "pass.column_index", rdctFailures);
+      run("split-table");
+    }
+  }
+  {
+    sg::test::RdctCase cPassFirstFit(
+        "harness_pass_plan_test", "pass.first_fit", rdctFailures);
+    run("minimum-count");
+  }
+  {
+    sg::test::RdctCase cPassEventsOne(
+        "harness_pass_plan_test", "pass.events_one_pass", rdctFailures);
+    {
+      sg::test::RdctCase cPassOversubscribed(
+          "harness_pass_plan_test", "pass.oversubscribed", rdctFailures);
+      run("over-limit");
+    }
+  }
+  {
+    sg::test::RdctCase cPassClockLeaves(
+        "harness_pass_plan_test", "pass.clock_leaves", rdctFailures);
+    run("clock-leaves");
+  }
+  {
+    sg::test::RdctCase cPassMergeColumns(
+        "harness_pass_plan_test", "pass.merge_columns", rdctFailures);
+    run("merge-table");
+  }
+  {
+    sg::test::RdctCase cPassMergePrimary(
+        "harness_pass_plan_test", "pass.merge_primary", rdctFailures);
+    run("merge-spread-field");
+  }
   for (const auto& scenario : scenarios()) {
+    const std::string_view mapped[] = {"split-table",
+                                       "minimum-count",
+                                       "over-limit",
+                                       "clock-leaves",
+                                       "merge-table",
+                                       "merge-spread-field"};
+    bool handled = false;
+    for (const auto& name : mapped) {
+      if (scenario.name == name) {
+        handled = true;
+        break;
+      }
+    }
+    if (handled) {
+      continue;
+    }
     scenario.body();
   }
   for (const auto& breach : breaches()) {
     breachAborts(breach.name, breach.marker);
   }
   std::printf("harness_pass_plan_test: ok\n");
-  return 0;
+  return rdctFailures == 0 ? 0 : 1;
 }

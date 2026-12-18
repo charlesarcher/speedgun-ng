@@ -152,6 +152,7 @@ shape_source() {
   cat <<'SOURCE'
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 
 #include "speedgun-ng/barrier.hpp"
 #include "speedgun-ng/benchmark.hpp"
@@ -180,6 +181,20 @@ __attribute__((noinline)) auto plantedSampleLoop(sg::State& state,
   for (auto _ : state) {
     sg::doNotOptimize(value);
     plantedSample();
+  }
+}
+
+// The liveness shape of the measured-loop file rule: a body that reads a
+// file on every iteration, so the detector has to reject it.
+__attribute__((noinline)) auto plantedFileLoop(sg::State& state,
+                                               std::uint64_t value) -> void
+{
+  for (auto _ : state) {
+    sg::doNotOptimize(value);
+    std::FILE* file = std::fopen("/dev/null", "r");
+    if (file != nullptr) {
+      std::fclose(file);
+    }
   }
 }
 
@@ -428,6 +443,14 @@ liveness_probe() {
     return 1
   fi
   echo "  $cxx: detector fails on a loop that samples per iteration (live)"
+
+  if analyze "$obj" "$cxx" 'plantedFileLoop'; then
+    echo "FAIL $cxx: a loop that reads a file passed, so the" \
+      >&2
+    echo "      file-read rule proves nothing" >&2
+    return 1
+  fi
+  echo "  $cxx: detector fails on a loop that reads a file (live)"
   return 0
 }
 

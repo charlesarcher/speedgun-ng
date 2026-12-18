@@ -1,0 +1,2656 @@
+metadata:
+  product: SG
+  category: amendments
+  version: 1.0.0
+  last_updated: '2026-12-14'
+amendments:
+- id: AM-SG-CNT-COLLECTION-001.1
+  supersedes: SG-CNT-COLLECTION-001
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-001.1 states one clause of SG-CNT-COLLECTION-001 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-001.2
+  supersedes: SG-CNT-COLLECTION-001
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-001.2 states one clause of SG-CNT-COLLECTION-001 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-001.3
+  supersedes: SG-CNT-COLLECTION-001
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-001.3 states one clause of SG-CNT-COLLECTION-001 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-001.4
+  supersedes: SG-CNT-COLLECTION-001
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-001.4 states one clause of SG-CNT-COLLECTION-001 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-001.5
+  supersedes: SG-CNT-COLLECTION-001
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-001.5 states one clause of SG-CNT-COLLECTION-001 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-001.6
+  supersedes: SG-CNT-COLLECTION-001
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-001.6 states one clause of SG-CNT-COLLECTION-001 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-002.1
+  supersedes: SG-CNT-COLLECTION-002
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-002.1 states one clause of SG-CNT-COLLECTION-002 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-002.2
+  supersedes: SG-CNT-COLLECTION-002
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-002.2 states one clause of SG-CNT-COLLECTION-002 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-002.3
+  supersedes: SG-CNT-COLLECTION-002
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-002.3 states one clause of SG-CNT-COLLECTION-002 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-004.1
+  supersedes: SG-CNT-COLLECTION-004
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-004.1 states one clause of SG-CNT-COLLECTION-004 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-006.1
+  supersedes: SG-CNT-COLLECTION-006
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-006.1 states one clause of SG-CNT-COLLECTION-006 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-009.1
+  supersedes: SG-CNT-COLLECTION-009
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-009.1 states one clause of SG-CNT-COLLECTION-009 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-009.2
+  supersedes: SG-CNT-COLLECTION-009
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-009.2 states one clause of SG-CNT-COLLECTION-009 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-010.1
+  supersedes: SG-CNT-COLLECTION-010
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-010.1 states one clause of SG-CNT-COLLECTION-010 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-012.1
+  supersedes: SG-CNT-COLLECTION-012
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-012.1 states one clause of SG-CNT-COLLECTION-012 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-013.1
+  supersedes: SG-CNT-COLLECTION-013
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-013.1 states one clause of SG-CNT-COLLECTION-013 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-013.2
+  supersedes: SG-CNT-COLLECTION-013
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-013.2 states one clause of SG-CNT-COLLECTION-013 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-015.1
+  supersedes: SG-CNT-COLLECTION-015
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-015.1 states one clause of SG-CNT-COLLECTION-015 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-015.2
+  supersedes: SG-CNT-COLLECTION-015
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-015.2 states one clause of SG-CNT-COLLECTION-015 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-015.3
+  supersedes: SG-CNT-COLLECTION-015
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-015.3 states one clause of SG-CNT-COLLECTION-015 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-015.4
+  supersedes: SG-CNT-COLLECTION-015
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-015.4 states one clause of SG-CNT-COLLECTION-015 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-017.1
+  supersedes: SG-CNT-COLLECTION-017
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-017.1 states one clause of SG-CNT-COLLECTION-017 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-017.2
+  supersedes: SG-CNT-COLLECTION-017
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-017.2 states one clause of SG-CNT-COLLECTION-017 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-017.3
+  supersedes: SG-CNT-COLLECTION-017
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-017.3 states one clause of SG-CNT-COLLECTION-017 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-018.1
+  supersedes: SG-CNT-COLLECTION-018
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-018.1 states one clause of SG-CNT-COLLECTION-018 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-018.2
+  supersedes: SG-CNT-COLLECTION-018
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-018.2 states one clause of SG-CNT-COLLECTION-018 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-018.3
+  supersedes: SG-CNT-COLLECTION-018
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-018.3 states one clause of SG-CNT-COLLECTION-018 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-018.4
+  supersedes: SG-CNT-COLLECTION-018
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-018.4 states one clause of SG-CNT-COLLECTION-018 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-018.5
+  supersedes: SG-CNT-COLLECTION-018
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-018.5 states one clause of SG-CNT-COLLECTION-018 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-019.1
+  supersedes: SG-CNT-COLLECTION-019
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-019.1 states one clause of SG-CNT-COLLECTION-019 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-019.2
+  supersedes: SG-CNT-COLLECTION-019
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-019.2 states one clause of SG-CNT-COLLECTION-019 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-019.3
+  supersedes: SG-CNT-COLLECTION-019
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-019.3 states one clause of SG-CNT-COLLECTION-019 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-021.1
+  supersedes: SG-CNT-COLLECTION-021
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-021.1 states one clause of SG-CNT-COLLECTION-021 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-021.2
+  supersedes: SG-CNT-COLLECTION-021
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-021.2 states one clause of SG-CNT-COLLECTION-021 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-021.3
+  supersedes: SG-CNT-COLLECTION-021
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-021.3 states one clause of SG-CNT-COLLECTION-021 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-022.1
+  supersedes: SG-CNT-COLLECTION-022
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-022.1 states one clause of SG-CNT-COLLECTION-022 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-022.2
+  supersedes: SG-CNT-COLLECTION-022
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-022.2 states one clause of SG-CNT-COLLECTION-022 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-023.1
+  supersedes: SG-CNT-COLLECTION-023
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-023.1 states one clause of SG-CNT-COLLECTION-023 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-023.2
+  supersedes: SG-CNT-COLLECTION-023
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-023.2 states one clause of SG-CNT-COLLECTION-023 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-023.3
+  supersedes: SG-CNT-COLLECTION-023
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-023.3 states one clause of SG-CNT-COLLECTION-023 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-024.1
+  supersedes: SG-CNT-COLLECTION-024
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-024.1 states one clause of SG-CNT-COLLECTION-024 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-024.2
+  supersedes: SG-CNT-COLLECTION-024
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-024.2 states one clause of SG-CNT-COLLECTION-024 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-024.3
+  supersedes: SG-CNT-COLLECTION-024
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-024.3 states one clause of SG-CNT-COLLECTION-024 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-025.1
+  supersedes: SG-CNT-COLLECTION-025
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-025.1 states one clause of SG-CNT-COLLECTION-025 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-025.2
+  supersedes: SG-CNT-COLLECTION-025
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-025.2 states one clause of SG-CNT-COLLECTION-025 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-025.3
+  supersedes: SG-CNT-COLLECTION-025
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-025.3 states one clause of SG-CNT-COLLECTION-025 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-026.1
+  supersedes: SG-CNT-COLLECTION-026
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-026.1 states one clause of SG-CNT-COLLECTION-026 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-026.2
+  supersedes: SG-CNT-COLLECTION-026
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-026.2 states one clause of SG-CNT-COLLECTION-026 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-026.3
+  supersedes: SG-CNT-COLLECTION-026
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-026.3 states one clause of SG-CNT-COLLECTION-026 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-026.4
+  supersedes: SG-CNT-COLLECTION-026
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-026.4 states one clause of SG-CNT-COLLECTION-026 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-028.1
+  supersedes: SG-CNT-COLLECTION-028
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-028.1 states one clause of SG-CNT-COLLECTION-028 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-028.2
+  supersedes: SG-CNT-COLLECTION-028
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-028.2 states one clause of SG-CNT-COLLECTION-028 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-028.3
+  supersedes: SG-CNT-COLLECTION-028
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-028.3 states one clause of SG-CNT-COLLECTION-028 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-029.1
+  supersedes: SG-CNT-COLLECTION-029
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-029.1 states one clause of SG-CNT-COLLECTION-029 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-031.1
+  supersedes: SG-CNT-COLLECTION-031
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-031.1 states one clause of SG-CNT-COLLECTION-031 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-031.2
+  supersedes: SG-CNT-COLLECTION-031
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-031.2 states one clause of SG-CNT-COLLECTION-031 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-031.3
+  supersedes: SG-CNT-COLLECTION-031
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-031.3 states one clause of SG-CNT-COLLECTION-031 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-034.1
+  supersedes: SG-CNT-COLLECTION-034
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-034.1 states one clause of SG-CNT-COLLECTION-034 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-035.1
+  supersedes: SG-CNT-COLLECTION-035
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-035.1 states one clause of SG-CNT-COLLECTION-035 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-035.2
+  supersedes: SG-CNT-COLLECTION-035
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-035.2 states one clause of SG-CNT-COLLECTION-035 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-035.3
+  supersedes: SG-CNT-COLLECTION-035
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-035.3 states one clause of SG-CNT-COLLECTION-035 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-035.4
+  supersedes: SG-CNT-COLLECTION-035
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-035.4 states one clause of SG-CNT-COLLECTION-035 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-035.5
+  supersedes: SG-CNT-COLLECTION-035
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-035.5 states one clause of SG-CNT-COLLECTION-035 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-040.1
+  supersedes: SG-CNT-COLLECTION-040
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-040.1 states one clause of SG-CNT-COLLECTION-040 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-041.1
+  supersedes: SG-CNT-COLLECTION-041
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-041.1 states one clause of SG-CNT-COLLECTION-041 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-041.2
+  supersedes: SG-CNT-COLLECTION-041
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-041.2 states one clause of SG-CNT-COLLECTION-041 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-042.1
+  supersedes: SG-CNT-COLLECTION-042
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-042.1 states one clause of SG-CNT-COLLECTION-042 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-042.2
+  supersedes: SG-CNT-COLLECTION-042
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-042.2 states one clause of SG-CNT-COLLECTION-042 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-043.1
+  supersedes: SG-CNT-COLLECTION-043
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-043.1 states one clause of SG-CNT-COLLECTION-043 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-044.1
+  supersedes: SG-CNT-COLLECTION-044
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-044.1 states one clause of SG-CNT-COLLECTION-044 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-044.2
+  supersedes: SG-CNT-COLLECTION-044
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-044.2 states one clause of SG-CNT-COLLECTION-044 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-044.3
+  supersedes: SG-CNT-COLLECTION-044
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-044.3 states one clause of SG-CNT-COLLECTION-044 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-045.1
+  supersedes: SG-CNT-COLLECTION-045
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-045.1 states one clause of SG-CNT-COLLECTION-045 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-045.2
+  supersedes: SG-CNT-COLLECTION-045
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-045.2 states one clause of SG-CNT-COLLECTION-045 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-045.3
+  supersedes: SG-CNT-COLLECTION-045
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-045.3 states one clause of SG-CNT-COLLECTION-045 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-048.1
+  supersedes: SG-CNT-COLLECTION-048
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-048.1 states one clause of SG-CNT-COLLECTION-048 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-048.2
+  supersedes: SG-CNT-COLLECTION-048
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-048.2 states one clause of SG-CNT-COLLECTION-048 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-049.1
+  supersedes: SG-CNT-COLLECTION-049
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-049.1 states one clause of SG-CNT-COLLECTION-049 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-050.1
+  supersedes: SG-CNT-COLLECTION-050
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-050.1 states one clause of SG-CNT-COLLECTION-050 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-052.1
+  supersedes: SG-CNT-COLLECTION-052
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-052.1 states one clause of SG-CNT-COLLECTION-052 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-052.2
+  supersedes: SG-CNT-COLLECTION-052
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-052.2 states one clause of SG-CNT-COLLECTION-052 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-059.1
+  supersedes: SG-CNT-COLLECTION-059
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-059.1 states one clause of SG-CNT-COLLECTION-059 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-059.2
+  supersedes: SG-CNT-COLLECTION-059
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-059.2 states one clause of SG-CNT-COLLECTION-059 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-063.1
+  supersedes: SG-CNT-COLLECTION-063
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-063.1 states one clause of SG-CNT-COLLECTION-063 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-064.1
+  supersedes: SG-CNT-COLLECTION-064
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-064.1 states one clause of SG-CNT-COLLECTION-064 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-064.2
+  supersedes: SG-CNT-COLLECTION-064
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-064.2 states one clause of SG-CNT-COLLECTION-064 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-069.1
+  supersedes: SG-CNT-COLLECTION-069
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-069.1 states one clause of SG-CNT-COLLECTION-069 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-069.2
+  supersedes: SG-CNT-COLLECTION-069
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-069.2 states one clause of SG-CNT-COLLECTION-069 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-069.3
+  supersedes: SG-CNT-COLLECTION-069
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-069.3 states one clause of SG-CNT-COLLECTION-069 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-069.4
+  supersedes: SG-CNT-COLLECTION-069
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-069.4 states one clause of SG-CNT-COLLECTION-069 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-071.1
+  supersedes: SG-CNT-COLLECTION-071
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-071.1 states one clause of SG-CNT-COLLECTION-071 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-071.2
+  supersedes: SG-CNT-COLLECTION-071
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-071.2 states one clause of SG-CNT-COLLECTION-071 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-073.1
+  supersedes: SG-CNT-COLLECTION-073
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-073.1 states one clause of SG-CNT-COLLECTION-073 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-074.1
+  supersedes: SG-CNT-COLLECTION-074
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-074.1 states one clause of SG-CNT-COLLECTION-074 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-074.2
+  supersedes: SG-CNT-COLLECTION-074
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-074.2 states one clause of SG-CNT-COLLECTION-074 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-083.1
+  supersedes: SG-CNT-COLLECTION-083
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-083.1 states one clause of SG-CNT-COLLECTION-083 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-083.2
+  supersedes: SG-CNT-COLLECTION-083
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-083.2 states one clause of SG-CNT-COLLECTION-083 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-083.3
+  supersedes: SG-CNT-COLLECTION-083
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-083.3 states one clause of SG-CNT-COLLECTION-083 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-084.1
+  supersedes: SG-CNT-COLLECTION-084
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-084.1 states one clause of SG-CNT-COLLECTION-084 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-085.1
+  supersedes: SG-CNT-COLLECTION-085
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-085.1 states one clause of SG-CNT-COLLECTION-085 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-091.1
+  supersedes: SG-CNT-COLLECTION-091
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-091.1 states one clause of SG-CNT-COLLECTION-091 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-094.1
+  supersedes: SG-CNT-COLLECTION-094
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-094.1 states one clause of SG-CNT-COLLECTION-094 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-095.2
+  supersedes: SG-CNT-COLLECTION-095
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-095.2 states one clause of SG-CNT-COLLECTION-095 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-098.1
+  supersedes: SG-CNT-COLLECTION-098
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-098.1 states one clause of SG-CNT-COLLECTION-098 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-098.2
+  supersedes: SG-CNT-COLLECTION-098
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-098.2 states one clause of SG-CNT-COLLECTION-098 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-098.3
+  supersedes: SG-CNT-COLLECTION-098
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-098.3 states one clause of SG-CNT-COLLECTION-098 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-098.4
+  supersedes: SG-CNT-COLLECTION-098
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-098.4 states one clause of SG-CNT-COLLECTION-098 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-100.1
+  supersedes: SG-CNT-COLLECTION-100
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-100.1 states one clause of SG-CNT-COLLECTION-100 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-103.1
+  supersedes: SG-CNT-COLLECTION-103
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-103.1 states one clause of SG-CNT-COLLECTION-103 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-103.2
+  supersedes: SG-CNT-COLLECTION-103
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-103.2 states one clause of SG-CNT-COLLECTION-103 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-103.3
+  supersedes: SG-CNT-COLLECTION-103
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-103.3 states one clause of SG-CNT-COLLECTION-103 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-103.4
+  supersedes: SG-CNT-COLLECTION-103
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-103.4 states one clause of SG-CNT-COLLECTION-103 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-103.5
+  supersedes: SG-CNT-COLLECTION-103
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-103.5 states one clause of SG-CNT-COLLECTION-103 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-108.1
+  supersedes: SG-CNT-COLLECTION-108
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-108.1 states one clause of SG-CNT-COLLECTION-108 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-108.2
+  supersedes: SG-CNT-COLLECTION-108
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-108.2 states one clause of SG-CNT-COLLECTION-108 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-108.3
+  supersedes: SG-CNT-COLLECTION-108
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-108.3 states one clause of SG-CNT-COLLECTION-108 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-108.4
+  supersedes: SG-CNT-COLLECTION-108
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-108.4 states one clause of SG-CNT-COLLECTION-108 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-108.5
+  supersedes: SG-CNT-COLLECTION-108
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-108.5 states one clause of SG-CNT-COLLECTION-108 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-108.6
+  supersedes: SG-CNT-COLLECTION-108
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-108.6 states one clause of SG-CNT-COLLECTION-108 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-108.7
+  supersedes: SG-CNT-COLLECTION-108
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-108.7 states one clause of SG-CNT-COLLECTION-108 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-113.1
+  supersedes: SG-CNT-COLLECTION-113
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-113.1 states one clause of SG-CNT-COLLECTION-113 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-116.1
+  supersedes: SG-CNT-COLLECTION-116
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-116.1 states one clause of SG-CNT-COLLECTION-116 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-118.1
+  supersedes: SG-CNT-COLLECTION-118
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-118.1 states one clause of SG-CNT-COLLECTION-118 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-118.2
+  supersedes: SG-CNT-COLLECTION-118
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-118.2 states one clause of SG-CNT-COLLECTION-118 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-118.3
+  supersedes: SG-CNT-COLLECTION-118
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-118.3 states one clause of SG-CNT-COLLECTION-118 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-118.4
+  supersedes: SG-CNT-COLLECTION-118
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-118.4 states one clause of SG-CNT-COLLECTION-118 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-118.5
+  supersedes: SG-CNT-COLLECTION-118
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-118.5 states one clause of SG-CNT-COLLECTION-118 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-120.1
+  supersedes: SG-CNT-COLLECTION-120
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-120.1 states one clause of SG-CNT-COLLECTION-120 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-120.2
+  supersedes: SG-CNT-COLLECTION-120
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-120.2 states one clause of SG-CNT-COLLECTION-120 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-127.1
+  supersedes: SG-CNT-COLLECTION-127
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-127.1 states one clause of SG-CNT-COLLECTION-127 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-127.2
+  supersedes: SG-CNT-COLLECTION-127
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-127.2 states one clause of SG-CNT-COLLECTION-127 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-128.1
+  supersedes: SG-CNT-COLLECTION-128
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-128.1 states one clause of SG-CNT-COLLECTION-128 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-128.2
+  supersedes: SG-CNT-COLLECTION-128
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-128.2 states one clause of SG-CNT-COLLECTION-128 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-128.3
+  supersedes: SG-CNT-COLLECTION-128
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-128.3 states one clause of SG-CNT-COLLECTION-128 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-139.1
+  supersedes: SG-CNT-COLLECTION-139
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-139.1 states one clause of SG-CNT-COLLECTION-139 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-139.2
+  supersedes: SG-CNT-COLLECTION-139
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-139.2 states one clause of SG-CNT-COLLECTION-139 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-142.1
+  supersedes: SG-CNT-COLLECTION-142
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-142.1 states one clause of SG-CNT-COLLECTION-142 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-142.2
+  supersedes: SG-CNT-COLLECTION-142
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-142.2 states one clause of SG-CNT-COLLECTION-142 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-142.3
+  supersedes: SG-CNT-COLLECTION-142
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-142.3 states one clause of SG-CNT-COLLECTION-142 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-142.4
+  supersedes: SG-CNT-COLLECTION-142
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-142.4 states one clause of SG-CNT-COLLECTION-142 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-148.1
+  supersedes: SG-CNT-COLLECTION-148
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-148.1 states one clause of SG-CNT-COLLECTION-148 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-148.2
+  supersedes: SG-CNT-COLLECTION-148
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-148.2 states one clause of SG-CNT-COLLECTION-148 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-159.1
+  supersedes: SG-CNT-COLLECTION-159
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-159.1 states one clause of SG-CNT-COLLECTION-159 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-164.1
+  supersedes: SG-CNT-COLLECTION-164
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-164.1 states one clause of SG-CNT-COLLECTION-164 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-164.2
+  supersedes: SG-CNT-COLLECTION-164
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-164.2 states one clause of SG-CNT-COLLECTION-164 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-165.1
+  supersedes: SG-CNT-COLLECTION-165
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-165.1 states one clause of SG-CNT-COLLECTION-165 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-166.1
+  supersedes: SG-CNT-COLLECTION-166
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-166.1 states one clause of SG-CNT-COLLECTION-166 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-166.2
+  supersedes: SG-CNT-COLLECTION-166
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-166.2 states one clause of SG-CNT-COLLECTION-166 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-166.3
+  supersedes: SG-CNT-COLLECTION-166
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-166.3 states one clause of SG-CNT-COLLECTION-166 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-166.4
+  supersedes: SG-CNT-COLLECTION-166
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-166.4 states one clause of SG-CNT-COLLECTION-166 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-COLLECTION-169.1
+  supersedes: SG-CNT-COLLECTION-169
+  change_type: split
+  rationale: Split child SG-CNT-COLLECTION-169.1 states one clause of SG-CNT-COLLECTION-169 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-METRICS-007.1
+  supersedes: SG-CNT-METRICS-007
+  change_type: split
+  rationale: Split child SG-CNT-METRICS-007.1 states one clause of SG-CNT-METRICS-007 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-METRICS-009.1
+  supersedes: SG-CNT-METRICS-009
+  change_type: split
+  rationale: Split child SG-CNT-METRICS-009.1 states one clause of SG-CNT-METRICS-009 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-METRICS-018.1
+  supersedes: SG-CNT-METRICS-018
+  change_type: split
+  rationale: Split child SG-CNT-METRICS-018.1 states one clause of SG-CNT-METRICS-018 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-METRICS-018.2
+  supersedes: SG-CNT-METRICS-018
+  change_type: split
+  rationale: Split child SG-CNT-METRICS-018.2 states one clause of SG-CNT-METRICS-018 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-METRICS-018.3
+  supersedes: SG-CNT-METRICS-018
+  change_type: split
+  rationale: Split child SG-CNT-METRICS-018.3 states one clause of SG-CNT-METRICS-018 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-METRICS-019.1
+  supersedes: SG-CNT-METRICS-019
+  change_type: split
+  rationale: Split child SG-CNT-METRICS-019.1 states one clause of SG-CNT-METRICS-019 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-METRICS-028.1
+  supersedes: SG-CNT-METRICS-028
+  change_type: split
+  rationale: Split child SG-CNT-METRICS-028.1 states one clause of SG-CNT-METRICS-028 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-002.1
+  supersedes: SG-CNT-PROBE-002
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-002.1 states one clause of SG-CNT-PROBE-002 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-006.1
+  supersedes: SG-CNT-PROBE-006
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-006.1 states one clause of SG-CNT-PROBE-006 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-009.1
+  supersedes: SG-CNT-PROBE-009
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-009.1 states one clause of SG-CNT-PROBE-009 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-009.2
+  supersedes: SG-CNT-PROBE-009
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-009.2 states one clause of SG-CNT-PROBE-009 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-009.3
+  supersedes: SG-CNT-PROBE-009
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-009.3 states one clause of SG-CNT-PROBE-009 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-009.4
+  supersedes: SG-CNT-PROBE-009
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-009.4 states one clause of SG-CNT-PROBE-009 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-011.1
+  supersedes: SG-CNT-PROBE-011
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-011.1 states one clause of SG-CNT-PROBE-011 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-011.2
+  supersedes: SG-CNT-PROBE-011
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-011.2 states one clause of SG-CNT-PROBE-011 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-011.3
+  supersedes: SG-CNT-PROBE-011
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-011.3 states one clause of SG-CNT-PROBE-011 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-012.1
+  supersedes: SG-CNT-PROBE-012
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-012.1 states one clause of SG-CNT-PROBE-012 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-012.2
+  supersedes: SG-CNT-PROBE-012
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-012.2 states one clause of SG-CNT-PROBE-012 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-012.3
+  supersedes: SG-CNT-PROBE-012
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-012.3 states one clause of SG-CNT-PROBE-012 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-013.1
+  supersedes: SG-CNT-PROBE-013
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-013.1 states one clause of SG-CNT-PROBE-013 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-015.1
+  supersedes: SG-CNT-PROBE-015
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-015.1 states one clause of SG-CNT-PROBE-015 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-015.2
+  supersedes: SG-CNT-PROBE-015
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-015.2 states one clause of SG-CNT-PROBE-015 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-020.1
+  supersedes: SG-CNT-PROBE-020
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-020.1 states one clause of SG-CNT-PROBE-020 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-032.1
+  supersedes: SG-CNT-PROBE-032
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-032.1 states one clause of SG-CNT-PROBE-032 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-032.2
+  supersedes: SG-CNT-PROBE-032
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-032.2 states one clause of SG-CNT-PROBE-032 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-032.3
+  supersedes: SG-CNT-PROBE-032
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-032.3 states one clause of SG-CNT-PROBE-032 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-033.2
+  supersedes: SG-CNT-PROBE-033
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-033.2 states one clause of SG-CNT-PROBE-033 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-033.3
+  supersedes: SG-CNT-PROBE-033
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-033.3 states one clause of SG-CNT-PROBE-033 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-034.3
+  supersedes: SG-CNT-PROBE-034
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-034.3 states one clause of SG-CNT-PROBE-034 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-037.1
+  supersedes: SG-CNT-PROBE-037
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-037.1 states one clause of SG-CNT-PROBE-037 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-037.2
+  supersedes: SG-CNT-PROBE-037
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-037.2 states one clause of SG-CNT-PROBE-037 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-037.4
+  supersedes: SG-CNT-PROBE-037
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-037.4 states one clause of SG-CNT-PROBE-037 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-042.1
+  supersedes: SG-CNT-PROBE-042
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-042.1 states one clause of SG-CNT-PROBE-042 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-042.2
+  supersedes: SG-CNT-PROBE-042
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-042.2 states one clause of SG-CNT-PROBE-042 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-042.3
+  supersedes: SG-CNT-PROBE-042
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-042.3 states one clause of SG-CNT-PROBE-042 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-042.4
+  supersedes: SG-CNT-PROBE-042
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-042.4 states one clause of SG-CNT-PROBE-042 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-042.5
+  supersedes: SG-CNT-PROBE-042
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-042.5 states one clause of SG-CNT-PROBE-042 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-042.6
+  supersedes: SG-CNT-PROBE-042
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-042.6 states one clause of SG-CNT-PROBE-042 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-042.7
+  supersedes: SG-CNT-PROBE-042
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-042.7 states one clause of SG-CNT-PROBE-042 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-043.1
+  supersedes: SG-CNT-PROBE-043
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-043.1 states one clause of SG-CNT-PROBE-043 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-CNT-PROBE-043.2
+  supersedes: SG-CNT-PROBE-043
+  change_type: split
+  rationale: Split child SG-CNT-PROBE-043.2 states one clause of SG-CNT-PROBE-043 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-DOC-MAINPAGE-038.1
+  supersedes: SG-DOC-MAINPAGE-038
+  change_type: split
+  rationale: Split child SG-DOC-MAINPAGE-038.1 states one clause of SG-DOC-MAINPAGE-038 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-DOC-MAINPAGE-038.2
+  supersedes: SG-DOC-MAINPAGE-038
+  change_type: split
+  rationale: Split child SG-DOC-MAINPAGE-038.2 states one clause of SG-DOC-MAINPAGE-038 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-FND-CONTRACTS-008.1
+  supersedes: SG-FND-CONTRACTS-008
+  change_type: split
+  rationale: Split child SG-FND-CONTRACTS-008.1 states one clause of SG-FND-CONTRACTS-008 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-FND-CONTRACTS-008.2
+  supersedes: SG-FND-CONTRACTS-008
+  change_type: split
+  rationale: Split child SG-FND-CONTRACTS-008.2 states one clause of SG-FND-CONTRACTS-008 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-FND-CONTRACTS-009.1
+  supersedes: SG-FND-CONTRACTS-009
+  change_type: split
+  rationale: Split child SG-FND-CONTRACTS-009.1 states one clause of SG-FND-CONTRACTS-009 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-FND-CONTRACTS-009.2
+  supersedes: SG-FND-CONTRACTS-009
+  change_type: split
+  rationale: Split child SG-FND-CONTRACTS-009.2 states one clause of SG-FND-CONTRACTS-009 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-FND-CONTRACTS-010.1
+  supersedes: SG-FND-CONTRACTS-010
+  change_type: split
+  rationale: Split child SG-FND-CONTRACTS-010.1 states one clause of SG-FND-CONTRACTS-010 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-FND-CONTRACTS-014.1
+  supersedes: SG-FND-CONTRACTS-014
+  change_type: split
+  rationale: Split child SG-FND-CONTRACTS-014.1 states one clause of SG-FND-CONTRACTS-014 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-FND-CONTRACTS-014.2
+  supersedes: SG-FND-CONTRACTS-014
+  change_type: split
+  rationale: Split child SG-FND-CONTRACTS-014.2 states one clause of SG-FND-CONTRACTS-014 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-FND-CONTRACTS-017.1
+  supersedes: SG-FND-CONTRACTS-017
+  change_type: split
+  rationale: Split child SG-FND-CONTRACTS-017.1 states one clause of SG-FND-CONTRACTS-017 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-FND-CONTRACTS-017.2
+  supersedes: SG-FND-CONTRACTS-017
+  change_type: split
+  rationale: Split child SG-FND-CONTRACTS-017.2 states one clause of SG-FND-CONTRACTS-017 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-FND-CONTRACTS-017.3
+  supersedes: SG-FND-CONTRACTS-017
+  change_type: split
+  rationale: Split child SG-FND-CONTRACTS-017.3 states one clause of SG-FND-CONTRACTS-017 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-FND-CONTRACTS-018.1
+  supersedes: SG-FND-CONTRACTS-018
+  change_type: split
+  rationale: Split child SG-FND-CONTRACTS-018.1 states one clause of SG-FND-CONTRACTS-018 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-FND-NAMING-304.1
+  supersedes: SG-FND-NAMING-304
+  change_type: split
+  rationale: Split child SG-FND-NAMING-304.1 states one clause of SG-FND-NAMING-304 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-FND-PROSE-006.1
+  supersedes: SG-FND-PROSE-006
+  change_type: split
+  rationale: Split child SG-FND-PROSE-006.1 states one clause of SG-FND-PROSE-006 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-COMPARISON-001.1
+  supersedes: SG-HARN-COMPARISON-001
+  change_type: split
+  rationale: Split child SG-HARN-COMPARISON-001.1 states one clause of SG-HARN-COMPARISON-001 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-COMPARISON-001.2
+  supersedes: SG-HARN-COMPARISON-001
+  change_type: split
+  rationale: Split child SG-HARN-COMPARISON-001.2 states one clause of SG-HARN-COMPARISON-001 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-COMPARISON-001.3
+  supersedes: SG-HARN-COMPARISON-001
+  change_type: split
+  rationale: Split child SG-HARN-COMPARISON-001.3 states one clause of SG-HARN-COMPARISON-001 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-COMPARISON-002.1
+  supersedes: SG-HARN-COMPARISON-002
+  change_type: split
+  rationale: Split child SG-HARN-COMPARISON-002.1 states one clause of SG-HARN-COMPARISON-002 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-COMPARISON-002.2
+  supersedes: SG-HARN-COMPARISON-002
+  change_type: split
+  rationale: Split child SG-HARN-COMPARISON-002.2 states one clause of SG-HARN-COMPARISON-002 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-COMPARISON-003.1
+  supersedes: SG-HARN-COMPARISON-003
+  change_type: split
+  rationale: Split child SG-HARN-COMPARISON-003.1 states one clause of SG-HARN-COMPARISON-003 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-COMPARISON-004.2
+  supersedes: SG-HARN-COMPARISON-004
+  change_type: split
+  rationale: Split child SG-HARN-COMPARISON-004.2 states one clause of SG-HARN-COMPARISON-004 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-COMPARISON-006.1
+  supersedes: SG-HARN-COMPARISON-006
+  change_type: split
+  rationale: Split child SG-HARN-COMPARISON-006.1 states one clause of SG-HARN-COMPARISON-006 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-COMPARISON-006.3
+  supersedes: SG-HARN-COMPARISON-006
+  change_type: split
+  rationale: Split child SG-HARN-COMPARISON-006.3 states one clause of SG-HARN-COMPARISON-006 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-COMPARISON-008.1
+  supersedes: SG-HARN-COMPARISON-008
+  change_type: split
+  rationale: Split child SG-HARN-COMPARISON-008.1 states one clause of SG-HARN-COMPARISON-008 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-COMPARISON-011.1
+  supersedes: SG-HARN-COMPARISON-011
+  change_type: split
+  rationale: Split child SG-HARN-COMPARISON-011.1 states one clause of SG-HARN-COMPARISON-011 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-COMPARISON-028.1
+  supersedes: SG-HARN-COMPARISON-028
+  change_type: split
+  rationale: Split child SG-HARN-COMPARISON-028.1 states one clause of SG-HARN-COMPARISON-028 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-COMPARISON-028.5
+  supersedes: SG-HARN-COMPARISON-028
+  change_type: split
+  rationale: Split child SG-HARN-COMPARISON-028.5 states one clause of SG-HARN-COMPARISON-028 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-COMPARISON-029.4
+  supersedes: SG-HARN-COMPARISON-029
+  change_type: split
+  rationale: Split child SG-HARN-COMPARISON-029.4 states one clause of SG-HARN-COMPARISON-029 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-COMPARISON-041.1
+  supersedes: SG-HARN-COMPARISON-041
+  change_type: split
+  rationale: Split child SG-HARN-COMPARISON-041.1 states one clause of SG-HARN-COMPARISON-041 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-COMPARISON-041.2
+  supersedes: SG-HARN-COMPARISON-041
+  change_type: split
+  rationale: Split child SG-HARN-COMPARISON-041.2 states one clause of SG-HARN-COMPARISON-041 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-001.1
+  supersedes: SG-HARN-EXECUTION-001
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-001.1 states one clause of SG-HARN-EXECUTION-001 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-001.2
+  supersedes: SG-HARN-EXECUTION-001
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-001.2 states one clause of SG-HARN-EXECUTION-001 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-002.1
+  supersedes: SG-HARN-EXECUTION-002
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-002.1 states one clause of SG-HARN-EXECUTION-002 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-002.2
+  supersedes: SG-HARN-EXECUTION-002
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-002.2 states one clause of SG-HARN-EXECUTION-002 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-004.1
+  supersedes: SG-HARN-EXECUTION-004
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-004.1 states one clause of SG-HARN-EXECUTION-004 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-004.2
+  supersedes: SG-HARN-EXECUTION-004
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-004.2 states one clause of SG-HARN-EXECUTION-004 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-004.3
+  supersedes: SG-HARN-EXECUTION-004
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-004.3 states one clause of SG-HARN-EXECUTION-004 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-005.1
+  supersedes: SG-HARN-EXECUTION-005
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-005.1 states one clause of SG-HARN-EXECUTION-005 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-005.2
+  supersedes: SG-HARN-EXECUTION-005
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-005.2 states one clause of SG-HARN-EXECUTION-005 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-010.1
+  supersedes: SG-HARN-EXECUTION-010
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-010.1 states one clause of SG-HARN-EXECUTION-010 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-011.1
+  supersedes: SG-HARN-EXECUTION-011
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-011.1 states one clause of SG-HARN-EXECUTION-011 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-011.2
+  supersedes: SG-HARN-EXECUTION-011
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-011.2 states one clause of SG-HARN-EXECUTION-011 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-011.3
+  supersedes: SG-HARN-EXECUTION-011
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-011.3 states one clause of SG-HARN-EXECUTION-011 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-011.4
+  supersedes: SG-HARN-EXECUTION-011
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-011.4 states one clause of SG-HARN-EXECUTION-011 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-011.5
+  supersedes: SG-HARN-EXECUTION-011
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-011.5 states one clause of SG-HARN-EXECUTION-011 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-012.1
+  supersedes: SG-HARN-EXECUTION-012
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-012.1 states one clause of SG-HARN-EXECUTION-012 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-017.1
+  supersedes: SG-HARN-EXECUTION-017
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-017.1 states one clause of SG-HARN-EXECUTION-017 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-017.2
+  supersedes: SG-HARN-EXECUTION-017
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-017.2 states one clause of SG-HARN-EXECUTION-017 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-018.1
+  supersedes: SG-HARN-EXECUTION-018
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-018.1 states one clause of SG-HARN-EXECUTION-018 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-019.1
+  supersedes: SG-HARN-EXECUTION-019
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-019.1 states one clause of SG-HARN-EXECUTION-019 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-025.1
+  supersedes: SG-HARN-EXECUTION-025
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-025.1 states one clause of SG-HARN-EXECUTION-025 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-026.1
+  supersedes: SG-HARN-EXECUTION-026
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-026.1 states one clause of SG-HARN-EXECUTION-026 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-027.1
+  supersedes: SG-HARN-EXECUTION-027
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-027.1 states one clause of SG-HARN-EXECUTION-027 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-027.2
+  supersedes: SG-HARN-EXECUTION-027
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-027.2 states one clause of SG-HARN-EXECUTION-027 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-032.1
+  supersedes: SG-HARN-EXECUTION-032
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-032.1 states one clause of SG-HARN-EXECUTION-032 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-032.2
+  supersedes: SG-HARN-EXECUTION-032
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-032.2 states one clause of SG-HARN-EXECUTION-032 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-033.1
+  supersedes: SG-HARN-EXECUTION-033
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-033.1 states one clause of SG-HARN-EXECUTION-033 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-034.1
+  supersedes: SG-HARN-EXECUTION-034
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-034.1 states one clause of SG-HARN-EXECUTION-034 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-034.2
+  supersedes: SG-HARN-EXECUTION-034
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-034.2 states one clause of SG-HARN-EXECUTION-034 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-034.3
+  supersedes: SG-HARN-EXECUTION-034
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-034.3 states one clause of SG-HARN-EXECUTION-034 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-034.4
+  supersedes: SG-HARN-EXECUTION-034
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-034.4 states one clause of SG-HARN-EXECUTION-034 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-034.5
+  supersedes: SG-HARN-EXECUTION-034
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-034.5 states one clause of SG-HARN-EXECUTION-034 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-035.1
+  supersedes: SG-HARN-EXECUTION-035
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-035.1 states one clause of SG-HARN-EXECUTION-035 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-035.2
+  supersedes: SG-HARN-EXECUTION-035
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-035.2 states one clause of SG-HARN-EXECUTION-035 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-036.1
+  supersedes: SG-HARN-EXECUTION-036
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-036.1 states one clause of SG-HARN-EXECUTION-036 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-036.2
+  supersedes: SG-HARN-EXECUTION-036
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-036.2 states one clause of SG-HARN-EXECUTION-036 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-037.1
+  supersedes: SG-HARN-EXECUTION-037
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-037.1 states one clause of SG-HARN-EXECUTION-037 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-049.1
+  supersedes: SG-HARN-EXECUTION-049
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-049.1 states one clause of SG-HARN-EXECUTION-049 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-050.1
+  supersedes: SG-HARN-EXECUTION-050
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-050.1 states one clause of SG-HARN-EXECUTION-050 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-051.1
+  supersedes: SG-HARN-EXECUTION-051
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-051.1 states one clause of SG-HARN-EXECUTION-051 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-052.2
+  supersedes: SG-HARN-EXECUTION-052
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-052.2 states one clause of SG-HARN-EXECUTION-052 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-056.1
+  supersedes: SG-HARN-EXECUTION-056
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-056.1 states one clause of SG-HARN-EXECUTION-056 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-056.2
+  supersedes: SG-HARN-EXECUTION-056
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-056.2 states one clause of SG-HARN-EXECUTION-056 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-056.3
+  supersedes: SG-HARN-EXECUTION-056
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-056.3 states one clause of SG-HARN-EXECUTION-056 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-056.4
+  supersedes: SG-HARN-EXECUTION-056
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-056.4 states one clause of SG-HARN-EXECUTION-056 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-057.1
+  supersedes: SG-HARN-EXECUTION-057
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-057.1 states one clause of SG-HARN-EXECUTION-057 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-057.2
+  supersedes: SG-HARN-EXECUTION-057
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-057.2 states one clause of SG-HARN-EXECUTION-057 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-057.3
+  supersedes: SG-HARN-EXECUTION-057
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-057.3 states one clause of SG-HARN-EXECUTION-057 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-058.1
+  supersedes: SG-HARN-EXECUTION-058
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-058.1 states one clause of SG-HARN-EXECUTION-058 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-058.2
+  supersedes: SG-HARN-EXECUTION-058
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-058.2 states one clause of SG-HARN-EXECUTION-058 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-059.1
+  supersedes: SG-HARN-EXECUTION-059
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-059.1 states one clause of SG-HARN-EXECUTION-059 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-060.1
+  supersedes: SG-HARN-EXECUTION-060
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-060.1 states one clause of SG-HARN-EXECUTION-060 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-061.1
+  supersedes: SG-HARN-EXECUTION-061
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-061.1 states one clause of SG-HARN-EXECUTION-061 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-061.2
+  supersedes: SG-HARN-EXECUTION-061
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-061.2 states one clause of SG-HARN-EXECUTION-061 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-062.1
+  supersedes: SG-HARN-EXECUTION-062
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-062.1 states one clause of SG-HARN-EXECUTION-062 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-062.2
+  supersedes: SG-HARN-EXECUTION-062
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-062.2 states one clause of SG-HARN-EXECUTION-062 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-062.3
+  supersedes: SG-HARN-EXECUTION-062
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-062.3 states one clause of SG-HARN-EXECUTION-062 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-063.1
+  supersedes: SG-HARN-EXECUTION-063
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-063.1 states one clause of SG-HARN-EXECUTION-063 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-064.2
+  supersedes: SG-HARN-EXECUTION-064
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-064.2 states one clause of SG-HARN-EXECUTION-064 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-065.1
+  supersedes: SG-HARN-EXECUTION-065
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-065.1 states one clause of SG-HARN-EXECUTION-065 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-070.1
+  supersedes: SG-HARN-EXECUTION-070
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-070.1 states one clause of SG-HARN-EXECUTION-070 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-071.1
+  supersedes: SG-HARN-EXECUTION-071
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-071.1 states one clause of SG-HARN-EXECUTION-071 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-074.2
+  supersedes: SG-HARN-EXECUTION-074
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-074.2 states one clause of SG-HARN-EXECUTION-074 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-082.1
+  supersedes: SG-HARN-EXECUTION-082
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-082.1 states one clause of SG-HARN-EXECUTION-082 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-082.2
+  supersedes: SG-HARN-EXECUTION-082
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-082.2 states one clause of SG-HARN-EXECUTION-082 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-085.1
+  supersedes: SG-HARN-EXECUTION-085
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-085.1 states one clause of SG-HARN-EXECUTION-085 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-086.2
+  supersedes: SG-HARN-EXECUTION-086
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-086.2 states one clause of SG-HARN-EXECUTION-086 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-086.3
+  supersedes: SG-HARN-EXECUTION-086
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-086.3 states one clause of SG-HARN-EXECUTION-086 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-092.1
+  supersedes: SG-HARN-EXECUTION-092
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-092.1 states one clause of SG-HARN-EXECUTION-092 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-098.1
+  supersedes: SG-HARN-EXECUTION-098
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-098.1 states one clause of SG-HARN-EXECUTION-098 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-102.1
+  supersedes: SG-HARN-EXECUTION-102
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-102.1 states one clause of SG-HARN-EXECUTION-102 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-105.1
+  supersedes: SG-HARN-EXECUTION-105
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-105.1 states one clause of SG-HARN-EXECUTION-105 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-108.5
+  supersedes: SG-HARN-EXECUTION-108
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-108.5 states one clause of SG-HARN-EXECUTION-108 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-124.1
+  supersedes: SG-HARN-EXECUTION-124
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-124.1 states one clause of SG-HARN-EXECUTION-124 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-125.6
+  supersedes: SG-HARN-EXECUTION-125
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-125.6 states one clause of SG-HARN-EXECUTION-125 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-138.1
+  supersedes: SG-HARN-EXECUTION-138
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-138.1 states one clause of SG-HARN-EXECUTION-138 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-139.1
+  supersedes: SG-HARN-EXECUTION-139
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-139.1 states one clause of SG-HARN-EXECUTION-139 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-140.1
+  supersedes: SG-HARN-EXECUTION-140
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-140.1 states one clause of SG-HARN-EXECUTION-140 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-141.1
+  supersedes: SG-HARN-EXECUTION-141
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-141.1 states one clause of SG-HARN-EXECUTION-141 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-145.1
+  supersedes: SG-HARN-EXECUTION-145
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-145.1 states one clause of SG-HARN-EXECUTION-145 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-149.1
+  supersedes: SG-HARN-EXECUTION-149
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-149.1 states one clause of SG-HARN-EXECUTION-149 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-149.2
+  supersedes: SG-HARN-EXECUTION-149
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-149.2 states one clause of SG-HARN-EXECUTION-149 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-160.1
+  supersedes: SG-HARN-EXECUTION-160
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-160.1 states one clause of SG-HARN-EXECUTION-160 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-184.2
+  supersedes: SG-HARN-EXECUTION-184
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-184.2 states one clause of SG-HARN-EXECUTION-184 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-185.2
+  supersedes: SG-HARN-EXECUTION-185
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-185.2 states one clause of SG-HARN-EXECUTION-185 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-191.1
+  supersedes: SG-HARN-EXECUTION-191
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-191.1 states one clause of SG-HARN-EXECUTION-191 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-209.1
+  supersedes: SG-HARN-EXECUTION-209
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-209.1 states one clause of SG-HARN-EXECUTION-209 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-209.3
+  supersedes: SG-HARN-EXECUTION-209
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-209.3 states one clause of SG-HARN-EXECUTION-209 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-223.1
+  supersedes: SG-HARN-EXECUTION-223
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-223.1 states one clause of SG-HARN-EXECUTION-223 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-223.2
+  supersedes: SG-HARN-EXECUTION-223
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-223.2 states one clause of SG-HARN-EXECUTION-223 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-223.6
+  supersedes: SG-HARN-EXECUTION-223
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-223.6 states one clause of SG-HARN-EXECUTION-223 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-240.1
+  supersedes: SG-HARN-EXECUTION-240
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-240.1 states one clause of SG-HARN-EXECUTION-240 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-240.2
+  supersedes: SG-HARN-EXECUTION-240
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-240.2 states one clause of SG-HARN-EXECUTION-240 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-246.2
+  supersedes: SG-HARN-EXECUTION-246
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-246.2 states one clause of SG-HARN-EXECUTION-246 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-248.1
+  supersedes: SG-HARN-EXECUTION-248
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-248.1 states one clause of SG-HARN-EXECUTION-248 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-255.1
+  supersedes: SG-HARN-EXECUTION-255
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-255.1 states one clause of SG-HARN-EXECUTION-255 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-260.1
+  supersedes: SG-HARN-EXECUTION-260
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-260.1 states one clause of SG-HARN-EXECUTION-260 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-261.2
+  supersedes: SG-HARN-EXECUTION-261
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-261.2 states one clause of SG-HARN-EXECUTION-261 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-263.1
+  supersedes: SG-HARN-EXECUTION-263
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-263.1 states one clause of SG-HARN-EXECUTION-263 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-277.1
+  supersedes: SG-HARN-EXECUTION-277
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-277.1 states one clause of SG-HARN-EXECUTION-277 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-284.1
+  supersedes: SG-HARN-EXECUTION-284
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-284.1 states one clause of SG-HARN-EXECUTION-284 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-286.2
+  supersedes: SG-HARN-EXECUTION-286
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-286.2 states one clause of SG-HARN-EXECUTION-286 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-304.2
+  supersedes: SG-HARN-EXECUTION-304
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-304.2 states one clause of SG-HARN-EXECUTION-304 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-314.1
+  supersedes: SG-HARN-EXECUTION-314
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-314.1 states one clause of SG-HARN-EXECUTION-314 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-320.1
+  supersedes: SG-HARN-EXECUTION-320
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-320.1 states one clause of SG-HARN-EXECUTION-320 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-320.3
+  supersedes: SG-HARN-EXECUTION-320
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-320.3 states one clause of SG-HARN-EXECUTION-320 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-330.1
+  supersedes: SG-HARN-EXECUTION-330
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-330.1 states one clause of SG-HARN-EXECUTION-330 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-356.1
+  supersedes: SG-HARN-EXECUTION-356
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-356.1 states one clause of SG-HARN-EXECUTION-356 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-369.1
+  supersedes: SG-HARN-EXECUTION-369
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-369.1 states one clause of SG-HARN-EXECUTION-369 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-369.2
+  supersedes: SG-HARN-EXECUTION-369
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-369.2 states one clause of SG-HARN-EXECUTION-369 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-373.1
+  supersedes: SG-HARN-EXECUTION-373
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-373.1 states one clause of SG-HARN-EXECUTION-373 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-426.4
+  supersedes: SG-HARN-EXECUTION-426
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-426.4 states one clause of SG-HARN-EXECUTION-426 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-459.1
+  supersedes: SG-HARN-EXECUTION-459
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-459.1 states one clause of SG-HARN-EXECUTION-459 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-460.4
+  supersedes: SG-HARN-EXECUTION-460
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-460.4 states one clause of SG-HARN-EXECUTION-460 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-460.5
+  supersedes: SG-HARN-EXECUTION-460
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-460.5 states one clause of SG-HARN-EXECUTION-460 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-461.1
+  supersedes: SG-HARN-EXECUTION-461
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-461.1 states one clause of SG-HARN-EXECUTION-461 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-462.1
+  supersedes: SG-HARN-EXECUTION-462
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-462.1 states one clause of SG-HARN-EXECUTION-462 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-462.4
+  supersedes: SG-HARN-EXECUTION-462
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-462.4 states one clause of SG-HARN-EXECUTION-462 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-463.1
+  supersedes: SG-HARN-EXECUTION-463
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-463.1 states one clause of SG-HARN-EXECUTION-463 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-463.5
+  supersedes: SG-HARN-EXECUTION-463
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-463.5 states one clause of SG-HARN-EXECUTION-463 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-466.1
+  supersedes: SG-HARN-EXECUTION-466
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-466.1 states one clause of SG-HARN-EXECUTION-466 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-467.1
+  supersedes: SG-HARN-EXECUTION-467
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-467.1 states one clause of SG-HARN-EXECUTION-467 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-511.1
+  supersedes: SG-HARN-EXECUTION-511
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-511.1 states one clause of SG-HARN-EXECUTION-511 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-511.2
+  supersedes: SG-HARN-EXECUTION-511
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-511.2 states one clause of SG-HARN-EXECUTION-511 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-513.1
+  supersedes: SG-HARN-EXECUTION-513
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-513.1 states one clause of SG-HARN-EXECUTION-513 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-513.2
+  supersedes: SG-HARN-EXECUTION-513
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-513.2 states one clause of SG-HARN-EXECUTION-513 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-513.3
+  supersedes: SG-HARN-EXECUTION-513
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-513.3 states one clause of SG-HARN-EXECUTION-513 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-533.1
+  supersedes: SG-HARN-EXECUTION-533
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-533.1 states one clause of SG-HARN-EXECUTION-533 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-542.1
+  supersedes: SG-HARN-EXECUTION-542
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-542.1 states one clause of SG-HARN-EXECUTION-542 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-542.2
+  supersedes: SG-HARN-EXECUTION-542
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-542.2 states one clause of SG-HARN-EXECUTION-542 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-542.3
+  supersedes: SG-HARN-EXECUTION-542
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-542.3 states one clause of SG-HARN-EXECUTION-542 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-542.4
+  supersedes: SG-HARN-EXECUTION-542
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-542.4 states one clause of SG-HARN-EXECUTION-542 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-551.1
+  supersedes: SG-HARN-EXECUTION-551
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-551.1 states one clause of SG-HARN-EXECUTION-551 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-551.2
+  supersedes: SG-HARN-EXECUTION-551
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-551.2 states one clause of SG-HARN-EXECUTION-551 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-553.1
+  supersedes: SG-HARN-EXECUTION-553
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-553.1 states one clause of SG-HARN-EXECUTION-553 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-553.2
+  supersedes: SG-HARN-EXECUTION-553
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-553.2 states one clause of SG-HARN-EXECUTION-553 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-573.1
+  supersedes: SG-HARN-EXECUTION-573
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-573.1 states one clause of SG-HARN-EXECUTION-573 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-573.2
+  supersedes: SG-HARN-EXECUTION-573
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-573.2 states one clause of SG-HARN-EXECUTION-573 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-697.1
+  supersedes: SG-HARN-EXECUTION-697
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-697.1 states one clause of SG-HARN-EXECUTION-697 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-697.2
+  supersedes: SG-HARN-EXECUTION-697
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-697.2 states one clause of SG-HARN-EXECUTION-697 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-697.3
+  supersedes: SG-HARN-EXECUTION-697
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-697.3 states one clause of SG-HARN-EXECUTION-697 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-697.4
+  supersedes: SG-HARN-EXECUTION-697
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-697.4 states one clause of SG-HARN-EXECUTION-697 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-697.5
+  supersedes: SG-HARN-EXECUTION-697
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-697.5 states one clause of SG-HARN-EXECUTION-697 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-001.1
+  supersedes: SG-HARN-GRAPH-001
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-001.1 states one clause of SG-HARN-GRAPH-001 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-001.2
+  supersedes: SG-HARN-GRAPH-001
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-001.2 states one clause of SG-HARN-GRAPH-001 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-001.3
+  supersedes: SG-HARN-GRAPH-001
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-001.3 states one clause of SG-HARN-GRAPH-001 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-001.4
+  supersedes: SG-HARN-GRAPH-001
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-001.4 states one clause of SG-HARN-GRAPH-001 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-005.1
+  supersedes: SG-HARN-GRAPH-005
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-005.1 states one clause of SG-HARN-GRAPH-005 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-005.2
+  supersedes: SG-HARN-GRAPH-005
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-005.2 states one clause of SG-HARN-GRAPH-005 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-007.1
+  supersedes: SG-HARN-GRAPH-007
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-007.1 states one clause of SG-HARN-GRAPH-007 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-007.2
+  supersedes: SG-HARN-GRAPH-007
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-007.2 states one clause of SG-HARN-GRAPH-007 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-007.3
+  supersedes: SG-HARN-GRAPH-007
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-007.3 states one clause of SG-HARN-GRAPH-007 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-007.4
+  supersedes: SG-HARN-GRAPH-007
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-007.4 states one clause of SG-HARN-GRAPH-007 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-007.5
+  supersedes: SG-HARN-GRAPH-007
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-007.5 states one clause of SG-HARN-GRAPH-007 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-008.1
+  supersedes: SG-HARN-GRAPH-008
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-008.1 states one clause of SG-HARN-GRAPH-008 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-008.2
+  supersedes: SG-HARN-GRAPH-008
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-008.2 states one clause of SG-HARN-GRAPH-008 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-008.3
+  supersedes: SG-HARN-GRAPH-008
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-008.3 states one clause of SG-HARN-GRAPH-008 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-008.4
+  supersedes: SG-HARN-GRAPH-008
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-008.4 states one clause of SG-HARN-GRAPH-008 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-009.1
+  supersedes: SG-HARN-GRAPH-009
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-009.1 states one clause of SG-HARN-GRAPH-009 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-009.2
+  supersedes: SG-HARN-GRAPH-009
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-009.2 states one clause of SG-HARN-GRAPH-009 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-009.3
+  supersedes: SG-HARN-GRAPH-009
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-009.3 states one clause of SG-HARN-GRAPH-009 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-009.4
+  supersedes: SG-HARN-GRAPH-009
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-009.4 states one clause of SG-HARN-GRAPH-009 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-010.1
+  supersedes: SG-HARN-GRAPH-010
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-010.1 states one clause of SG-HARN-GRAPH-010 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-010.10
+  supersedes: SG-HARN-GRAPH-010
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-010.10 states one clause of SG-HARN-GRAPH-010 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-010.11
+  supersedes: SG-HARN-GRAPH-010
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-010.11 states one clause of SG-HARN-GRAPH-010 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-010.12
+  supersedes: SG-HARN-GRAPH-010
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-010.12 states one clause of SG-HARN-GRAPH-010 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-010.2
+  supersedes: SG-HARN-GRAPH-010
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-010.2 states one clause of SG-HARN-GRAPH-010 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-010.3
+  supersedes: SG-HARN-GRAPH-010
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-010.3 states one clause of SG-HARN-GRAPH-010 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-010.4
+  supersedes: SG-HARN-GRAPH-010
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-010.4 states one clause of SG-HARN-GRAPH-010 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-010.5
+  supersedes: SG-HARN-GRAPH-010
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-010.5 states one clause of SG-HARN-GRAPH-010 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-010.6
+  supersedes: SG-HARN-GRAPH-010
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-010.6 states one clause of SG-HARN-GRAPH-010 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-010.7
+  supersedes: SG-HARN-GRAPH-010
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-010.7 states one clause of SG-HARN-GRAPH-010 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-010.8
+  supersedes: SG-HARN-GRAPH-010
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-010.8 states one clause of SG-HARN-GRAPH-010 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-010.9
+  supersedes: SG-HARN-GRAPH-010
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-010.9 states one clause of SG-HARN-GRAPH-010 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-012.1
+  supersedes: SG-HARN-GRAPH-012
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-012.1 states one clause of SG-HARN-GRAPH-012 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-012.2
+  supersedes: SG-HARN-GRAPH-012
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-012.2 states one clause of SG-HARN-GRAPH-012 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-012.3
+  supersedes: SG-HARN-GRAPH-012
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-012.3 states one clause of SG-HARN-GRAPH-012 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-013.1
+  supersedes: SG-HARN-GRAPH-013
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-013.1 states one clause of SG-HARN-GRAPH-013 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-GRAPH-013.2
+  supersedes: SG-HARN-GRAPH-013
+  change_type: split
+  rationale: Split child SG-HARN-GRAPH-013.2 states one clause of SG-HARN-GRAPH-013 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REGISTRATION-001.1
+  supersedes: SG-HARN-REGISTRATION-001
+  change_type: split
+  rationale: Split child SG-HARN-REGISTRATION-001.1 states one clause of SG-HARN-REGISTRATION-001 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REGISTRATION-001.2
+  supersedes: SG-HARN-REGISTRATION-001
+  change_type: split
+  rationale: Split child SG-HARN-REGISTRATION-001.2 states one clause of SG-HARN-REGISTRATION-001 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REGISTRATION-001.3
+  supersedes: SG-HARN-REGISTRATION-001
+  change_type: split
+  rationale: Split child SG-HARN-REGISTRATION-001.3 states one clause of SG-HARN-REGISTRATION-001 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REGISTRATION-001.4
+  supersedes: SG-HARN-REGISTRATION-001
+  change_type: split
+  rationale: Split child SG-HARN-REGISTRATION-001.4 states one clause of SG-HARN-REGISTRATION-001 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REGISTRATION-002.1
+  supersedes: SG-HARN-REGISTRATION-002
+  change_type: split
+  rationale: Split child SG-HARN-REGISTRATION-002.1 states one clause of SG-HARN-REGISTRATION-002 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REGISTRATION-002.2
+  supersedes: SG-HARN-REGISTRATION-002
+  change_type: split
+  rationale: Split child SG-HARN-REGISTRATION-002.2 states one clause of SG-HARN-REGISTRATION-002 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REGISTRATION-003.1
+  supersedes: SG-HARN-REGISTRATION-003
+  change_type: split
+  rationale: Split child SG-HARN-REGISTRATION-003.1 states one clause of SG-HARN-REGISTRATION-003 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REGISTRATION-004.1
+  supersedes: SG-HARN-REGISTRATION-004
+  change_type: split
+  rationale: Split child SG-HARN-REGISTRATION-004.1 states one clause of SG-HARN-REGISTRATION-004 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REGISTRATION-004.2
+  supersedes: SG-HARN-REGISTRATION-004
+  change_type: split
+  rationale: Split child SG-HARN-REGISTRATION-004.2 states one clause of SG-HARN-REGISTRATION-004 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REGISTRATION-007.1
+  supersedes: SG-HARN-REGISTRATION-007
+  change_type: split
+  rationale: Split child SG-HARN-REGISTRATION-007.1 states one clause of SG-HARN-REGISTRATION-007 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REGISTRATION-008.1
+  supersedes: SG-HARN-REGISTRATION-008
+  change_type: split
+  rationale: Split child SG-HARN-REGISTRATION-008.1 states one clause of SG-HARN-REGISTRATION-008 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REGISTRATION-008.2
+  supersedes: SG-HARN-REGISTRATION-008
+  change_type: split
+  rationale: Split child SG-HARN-REGISTRATION-008.2 states one clause of SG-HARN-REGISTRATION-008 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REGISTRATION-009.1
+  supersedes: SG-HARN-REGISTRATION-009
+  change_type: split
+  rationale: Split child SG-HARN-REGISTRATION-009.1 states one clause of SG-HARN-REGISTRATION-009 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REGISTRATION-009.2
+  supersedes: SG-HARN-REGISTRATION-009
+  change_type: split
+  rationale: Split child SG-HARN-REGISTRATION-009.2 states one clause of SG-HARN-REGISTRATION-009 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REGISTRATION-009.3
+  supersedes: SG-HARN-REGISTRATION-009
+  change_type: split
+  rationale: Split child SG-HARN-REGISTRATION-009.3 states one clause of SG-HARN-REGISTRATION-009 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REGISTRATION-009.4
+  supersedes: SG-HARN-REGISTRATION-009
+  change_type: split
+  rationale: Split child SG-HARN-REGISTRATION-009.4 states one clause of SG-HARN-REGISTRATION-009 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REGISTRATION-012.1
+  supersedes: SG-HARN-REGISTRATION-012
+  change_type: split
+  rationale: Split child SG-HARN-REGISTRATION-012.1 states one clause of SG-HARN-REGISTRATION-012 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REGISTRATION-012.2
+  supersedes: SG-HARN-REGISTRATION-012
+  change_type: split
+  rationale: Split child SG-HARN-REGISTRATION-012.2 states one clause of SG-HARN-REGISTRATION-012 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REGISTRATION-012.3
+  supersedes: SG-HARN-REGISTRATION-012
+  change_type: split
+  rationale: Split child SG-HARN-REGISTRATION-012.3 states one clause of SG-HARN-REGISTRATION-012 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REGISTRATION-012.4
+  supersedes: SG-HARN-REGISTRATION-012
+  change_type: split
+  rationale: Split child SG-HARN-REGISTRATION-012.4 states one clause of SG-HARN-REGISTRATION-012 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REGISTRATION-012.5
+  supersedes: SG-HARN-REGISTRATION-012
+  change_type: split
+  rationale: Split child SG-HARN-REGISTRATION-012.5 states one clause of SG-HARN-REGISTRATION-012 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REGISTRATION-013.1
+  supersedes: SG-HARN-REGISTRATION-013
+  change_type: split
+  rationale: Split child SG-HARN-REGISTRATION-013.1 states one clause of SG-HARN-REGISTRATION-013 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REGISTRATION-014.1
+  supersedes: SG-HARN-REGISTRATION-014
+  change_type: split
+  rationale: Split child SG-HARN-REGISTRATION-014.1 states one clause of SG-HARN-REGISTRATION-014 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REGISTRATION-021.2
+  supersedes: SG-HARN-REGISTRATION-021
+  change_type: split
+  rationale: Split child SG-HARN-REGISTRATION-021.2 states one clause of SG-HARN-REGISTRATION-021 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REGISTRATION-021.6
+  supersedes: SG-HARN-REGISTRATION-021
+  change_type: split
+  rationale: Split child SG-HARN-REGISTRATION-021.6 states one clause of SG-HARN-REGISTRATION-021 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REPORTING-002.1
+  supersedes: SG-HARN-REPORTING-002
+  change_type: split
+  rationale: Split child SG-HARN-REPORTING-002.1 states one clause of SG-HARN-REPORTING-002 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REPORTING-002.2
+  supersedes: SG-HARN-REPORTING-002
+  change_type: split
+  rationale: Split child SG-HARN-REPORTING-002.2 states one clause of SG-HARN-REPORTING-002 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REPORTING-004.1
+  supersedes: SG-HARN-REPORTING-004
+  change_type: split
+  rationale: Split child SG-HARN-REPORTING-004.1 states one clause of SG-HARN-REPORTING-004 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REPORTING-005.1
+  supersedes: SG-HARN-REPORTING-005
+  change_type: split
+  rationale: Split child SG-HARN-REPORTING-005.1 states one clause of SG-HARN-REPORTING-005 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REPORTING-006.1
+  supersedes: SG-HARN-REPORTING-006
+  change_type: split
+  rationale: Split child SG-HARN-REPORTING-006.1 states one clause of SG-HARN-REPORTING-006 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REPORTING-006.2
+  supersedes: SG-HARN-REPORTING-006
+  change_type: split
+  rationale: Split child SG-HARN-REPORTING-006.2 states one clause of SG-HARN-REPORTING-006 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REPORTING-008.1
+  supersedes: SG-HARN-REPORTING-008
+  change_type: split
+  rationale: Split child SG-HARN-REPORTING-008.1 states one clause of SG-HARN-REPORTING-008 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REPORTING-013.1
+  supersedes: SG-HARN-REPORTING-013
+  change_type: split
+  rationale: Split child SG-HARN-REPORTING-013.1 states one clause of SG-HARN-REPORTING-013 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REPORTING-013.2
+  supersedes: SG-HARN-REPORTING-013
+  change_type: split
+  rationale: Split child SG-HARN-REPORTING-013.2 states one clause of SG-HARN-REPORTING-013 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REPORTING-023.1
+  supersedes: SG-HARN-REPORTING-023
+  change_type: split
+  rationale: Split child SG-HARN-REPORTING-023.1 states one clause of SG-HARN-REPORTING-023 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REPORTING-033.1
+  supersedes: SG-HARN-REPORTING-033
+  change_type: split
+  rationale: Split child SG-HARN-REPORTING-033.1 states one clause of SG-HARN-REPORTING-033 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REPORTING-038.1
+  supersedes: SG-HARN-REPORTING-038
+  change_type: split
+  rationale: Split child SG-HARN-REPORTING-038.1 states one clause of SG-HARN-REPORTING-038 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REPORTING-040.1
+  supersedes: SG-HARN-REPORTING-040
+  change_type: split
+  rationale: Split child SG-HARN-REPORTING-040.1 states one clause of SG-HARN-REPORTING-040 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REPORTING-043.1
+  supersedes: SG-HARN-REPORTING-043
+  change_type: split
+  rationale: Split child SG-HARN-REPORTING-043.1 states one clause of SG-HARN-REPORTING-043 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REPORTING-046.1
+  supersedes: SG-HARN-REPORTING-046
+  change_type: split
+  rationale: Split child SG-HARN-REPORTING-046.1 states one clause of SG-HARN-REPORTING-046 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REPORTING-050.1
+  supersedes: SG-HARN-REPORTING-050
+  change_type: split
+  rationale: Split child SG-HARN-REPORTING-050.1 states one clause of SG-HARN-REPORTING-050 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REPORTING-053.1
+  supersedes: SG-HARN-REPORTING-053
+  change_type: split
+  rationale: Split child SG-HARN-REPORTING-053.1 states one clause of SG-HARN-REPORTING-053 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REPORTING-069.1
+  supersedes: SG-HARN-REPORTING-069
+  change_type: split
+  rationale: Split child SG-HARN-REPORTING-069.1 states one clause of SG-HARN-REPORTING-069 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REPORTING-069.2
+  supersedes: SG-HARN-REPORTING-069
+  change_type: split
+  rationale: Split child SG-HARN-REPORTING-069.2 states one clause of SG-HARN-REPORTING-069 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REPORTING-170.2
+  supersedes: SG-HARN-REPORTING-170
+  change_type: split
+  rationale: Split child SG-HARN-REPORTING-170.2 states one clause of SG-HARN-REPORTING-170 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REPORTING-170.3
+  supersedes: SG-HARN-REPORTING-170
+  change_type: split
+  rationale: Split child SG-HARN-REPORTING-170.3 states one clause of SG-HARN-REPORTING-170 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REPORTING-185.1
+  supersedes: SG-HARN-REPORTING-185
+  change_type: split
+  rationale: Split child SG-HARN-REPORTING-185.1 states one clause of SG-HARN-REPORTING-185 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REPORTING-185.2
+  supersedes: SG-HARN-REPORTING-185
+  change_type: split
+  rationale: Split child SG-HARN-REPORTING-185.2 states one clause of SG-HARN-REPORTING-185 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REPORTING-210.1
+  supersedes: SG-HARN-REPORTING-210
+  change_type: split
+  rationale: Split child SG-HARN-REPORTING-210.1 states the driver bin-count clause of SG-HARN-REPORTING-210, added by the VIPER-26-02 fix on 2026-12-22.
+  effective_date: '2026-12-22'
+- id: AM-SG-HARN-REPORTING-221.1
+  supersedes: SG-HARN-REPORTING-221
+  change_type: split
+  rationale: Split child SG-HARN-REPORTING-221.1 states one clause of SG-HARN-REPORTING-221 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-REPORTING-221.2
+  supersedes: SG-HARN-REPORTING-221
+  change_type: split
+  rationale: Split child SG-HARN-REPORTING-221.2 states one clause of SG-HARN-REPORTING-221 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-TOPOLOGY-002.1
+  supersedes: SG-HARN-TOPOLOGY-002
+  change_type: split
+  rationale: Split child SG-HARN-TOPOLOGY-002.1 states one clause of SG-HARN-TOPOLOGY-002 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-TOPOLOGY-005.1
+  supersedes: SG-HARN-TOPOLOGY-005
+  change_type: split
+  rationale: Split child SG-HARN-TOPOLOGY-005.1 states one clause of SG-HARN-TOPOLOGY-005 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-TOPOLOGY-005.2
+  supersedes: SG-HARN-TOPOLOGY-005
+  change_type: split
+  rationale: Split child SG-HARN-TOPOLOGY-005.2 states one clause of SG-HARN-TOPOLOGY-005 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-TOPOLOGY-005.3
+  supersedes: SG-HARN-TOPOLOGY-005
+  change_type: split
+  rationale: Split child SG-HARN-TOPOLOGY-005.3 states one clause of SG-HARN-TOPOLOGY-005 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-TOPOLOGY-006.1
+  supersedes: SG-HARN-TOPOLOGY-006
+  change_type: split
+  rationale: Split child SG-HARN-TOPOLOGY-006.1 states one clause of SG-HARN-TOPOLOGY-006 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-TOPOLOGY-006.2
+  supersedes: SG-HARN-TOPOLOGY-006
+  change_type: split
+  rationale: Split child SG-HARN-TOPOLOGY-006.2 states one clause of SG-HARN-TOPOLOGY-006 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-TOPOLOGY-008.1
+  supersedes: SG-HARN-TOPOLOGY-008
+  change_type: split
+  rationale: Split child SG-HARN-TOPOLOGY-008.1 states one clause of SG-HARN-TOPOLOGY-008 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-TOPOLOGY-009.1
+  supersedes: SG-HARN-TOPOLOGY-009
+  change_type: split
+  rationale: Split child SG-HARN-TOPOLOGY-009.1 states one clause of SG-HARN-TOPOLOGY-009 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-TOPOLOGY-009.2
+  supersedes: SG-HARN-TOPOLOGY-009
+  change_type: split
+  rationale: Split child SG-HARN-TOPOLOGY-009.2 states one clause of SG-HARN-TOPOLOGY-009 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-TOPOLOGY-010.1
+  supersedes: SG-HARN-TOPOLOGY-010
+  change_type: split
+  rationale: Split child SG-HARN-TOPOLOGY-010.1 states one clause of SG-HARN-TOPOLOGY-010 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-TOPOLOGY-010.2
+  supersedes: SG-HARN-TOPOLOGY-010
+  change_type: split
+  rationale: Split child SG-HARN-TOPOLOGY-010.2 states one clause of SG-HARN-TOPOLOGY-010 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-TOPOLOGY-015.1
+  supersedes: SG-HARN-TOPOLOGY-015
+  change_type: split
+  rationale: Split child SG-HARN-TOPOLOGY-015.1 states one clause of SG-HARN-TOPOLOGY-015 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-TOPOLOGY-015.2
+  supersedes: SG-HARN-TOPOLOGY-015
+  change_type: split
+  rationale: Split child SG-HARN-TOPOLOGY-015.2 states one clause of SG-HARN-TOPOLOGY-015 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-TOPOLOGY-016.1
+  supersedes: SG-HARN-TOPOLOGY-016
+  change_type: split
+  rationale: Split child SG-HARN-TOPOLOGY-016.1 states one clause of SG-HARN-TOPOLOGY-016 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-TOPOLOGY-036.1
+  supersedes: SG-HARN-TOPOLOGY-036
+  change_type: split
+  rationale: Split child SG-HARN-TOPOLOGY-036.1 states one clause of SG-HARN-TOPOLOGY-036 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-TOPOLOGY-047.1
+  supersedes: SG-HARN-TOPOLOGY-047
+  change_type: split
+  rationale: Split child SG-HARN-TOPOLOGY-047.1 states one clause of SG-HARN-TOPOLOGY-047 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-TOPOLOGY-066.1
+  supersedes: SG-HARN-TOPOLOGY-066
+  change_type: split
+  rationale: Split child SG-HARN-TOPOLOGY-066.1 states one clause of SG-HARN-TOPOLOGY-066 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-TOPOLOGY-066.2
+  supersedes: SG-HARN-TOPOLOGY-066
+  change_type: split
+  rationale: Split child SG-HARN-TOPOLOGY-066.2 states one clause of SG-HARN-TOPOLOGY-066 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-TOPOLOGY-072.1
+  supersedes: SG-HARN-TOPOLOGY-072
+  change_type: split
+  rationale: Split child SG-HARN-TOPOLOGY-072.1 states one clause of SG-HARN-TOPOLOGY-072 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-BUDGETS-028.1
+  supersedes: SG-HUNT-BUDGETS-028
+  change_type: split
+  rationale: Split child SG-HUNT-BUDGETS-028.1 states one clause of SG-HUNT-BUDGETS-028 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-BUDGETS-028.2
+  supersedes: SG-HUNT-BUDGETS-028
+  change_type: split
+  rationale: Split child SG-HUNT-BUDGETS-028.2 states one clause of SG-HUNT-BUDGETS-028 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-BUDGETS-030.1
+  supersedes: SG-HUNT-BUDGETS-030
+  change_type: split
+  rationale: Split child SG-HUNT-BUDGETS-030.1 states one clause of SG-HUNT-BUDGETS-030 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-BUDGETS-044.1
+  supersedes: SG-HUNT-BUDGETS-044
+  change_type: split
+  rationale: Split child SG-HUNT-BUDGETS-044.1 states one clause of SG-HUNT-BUDGETS-044 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-BUDGETS-304.1
+  supersedes: SG-HUNT-BUDGETS-304
+  change_type: split
+  rationale: Split child SG-HUNT-BUDGETS-304.1 states one clause of SG-HUNT-BUDGETS-304 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-BUDGETS-315.1
+  supersedes: SG-HUNT-BUDGETS-315
+  change_type: split
+  rationale: Split child SG-HUNT-BUDGETS-315.1 states one clause of SG-HUNT-BUDGETS-315 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-BUDGETS-317.1
+  supersedes: SG-HUNT-BUDGETS-317
+  change_type: split
+  rationale: Split child SG-HUNT-BUDGETS-317.1 states one clause of SG-HUNT-BUDGETS-317 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-BUDGETS-324.1
+  supersedes: SG-HUNT-BUDGETS-324
+  change_type: split
+  rationale: Split child SG-HUNT-BUDGETS-324.1 states one clause of SG-HUNT-BUDGETS-324 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-BUDGETS-326.1
+  supersedes: SG-HUNT-BUDGETS-326
+  change_type: split
+  rationale: Split child SG-HUNT-BUDGETS-326.1 states one clause of SG-HUNT-BUDGETS-326 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-BUDGETS-331.1
+  supersedes: SG-HUNT-BUDGETS-331
+  change_type: split
+  rationale: Split child SG-HUNT-BUDGETS-331.1 states one clause of SG-HUNT-BUDGETS-331 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-BUDGETS-334.1
+  supersedes: SG-HUNT-BUDGETS-334
+  change_type: split
+  rationale: Split child SG-HUNT-BUDGETS-334.1 states one clause of SG-HUNT-BUDGETS-334 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-BUDGETS-334.2
+  supersedes: SG-HUNT-BUDGETS-334
+  change_type: split
+  rationale: Split child SG-HUNT-BUDGETS-334.2 states one clause of SG-HUNT-BUDGETS-334 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-002.1
+  supersedes: SG-HUNT-CORE-002
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-002.1 states one clause of SG-HUNT-CORE-002 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-004.1
+  supersedes: SG-HUNT-CORE-004
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-004.1 states one clause of SG-HUNT-CORE-004 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-007.1
+  supersedes: SG-HUNT-CORE-007
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-007.1 states one clause of SG-HUNT-CORE-007 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-008.1
+  supersedes: SG-HUNT-CORE-008
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-008.1 states one clause of SG-HUNT-CORE-008 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-008.2
+  supersedes: SG-HUNT-CORE-008
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-008.2 states one clause of SG-HUNT-CORE-008 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-009.1
+  supersedes: SG-HUNT-CORE-009
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-009.1 states one clause of SG-HUNT-CORE-009 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-009.2
+  supersedes: SG-HUNT-CORE-009
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-009.2 states one clause of SG-HUNT-CORE-009 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-009.3
+  supersedes: SG-HUNT-CORE-009
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-009.3 states one clause of SG-HUNT-CORE-009 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-010.1
+  supersedes: SG-HUNT-CORE-010
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-010.1 states one clause of SG-HUNT-CORE-010 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-010.2
+  supersedes: SG-HUNT-CORE-010
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-010.2 states one clause of SG-HUNT-CORE-010 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-010.3
+  supersedes: SG-HUNT-CORE-010
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-010.3 states one clause of SG-HUNT-CORE-010 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-012.1
+  supersedes: SG-HUNT-CORE-012
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-012.1 states one clause of SG-HUNT-CORE-012 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-012.2
+  supersedes: SG-HUNT-CORE-012
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-012.2 states one clause of SG-HUNT-CORE-012 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-013.1
+  supersedes: SG-HUNT-CORE-013
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-013.1 states one clause of SG-HUNT-CORE-013 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-013.2
+  supersedes: SG-HUNT-CORE-013
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-013.2 states one clause of SG-HUNT-CORE-013 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-013.3
+  supersedes: SG-HUNT-CORE-013
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-013.3 states one clause of SG-HUNT-CORE-013 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-014.1
+  supersedes: SG-HUNT-CORE-014
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-014.1 states one clause of SG-HUNT-CORE-014 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-014.2
+  supersedes: SG-HUNT-CORE-014
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-014.2 states one clause of SG-HUNT-CORE-014 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-015.1
+  supersedes: SG-HUNT-CORE-015
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-015.1 states one clause of SG-HUNT-CORE-015 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-015.2
+  supersedes: SG-HUNT-CORE-015
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-015.2 states one clause of SG-HUNT-CORE-015 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-015.3
+  supersedes: SG-HUNT-CORE-015
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-015.3 states one clause of SG-HUNT-CORE-015 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-015.4
+  supersedes: SG-HUNT-CORE-015
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-015.4 states one clause of SG-HUNT-CORE-015 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-016.1
+  supersedes: SG-HUNT-CORE-016
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-016.1 states one clause of SG-HUNT-CORE-016 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-016.2
+  supersedes: SG-HUNT-CORE-016
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-016.2 states one clause of SG-HUNT-CORE-016 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-194.1
+  supersedes: SG-HUNT-CORE-194
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-194.1 states one clause of SG-HUNT-CORE-194 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-194.2
+  supersedes: SG-HUNT-CORE-194
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-194.2 states one clause of SG-HUNT-CORE-194 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-195.1
+  supersedes: SG-HUNT-CORE-195
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-195.1 states one clause of SG-HUNT-CORE-195 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-195.2
+  supersedes: SG-HUNT-CORE-195
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-195.2 states one clause of SG-HUNT-CORE-195 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-195.3
+  supersedes: SG-HUNT-CORE-195
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-195.3 states one clause of SG-HUNT-CORE-195 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-198.1
+  supersedes: SG-HUNT-CORE-198
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-198.1 states one clause of SG-HUNT-CORE-198 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-211.1
+  supersedes: SG-HUNT-CORE-211
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-211.1 states one clause of SG-HUNT-CORE-211 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-211.2
+  supersedes: SG-HUNT-CORE-211
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-211.2 states one clause of SG-HUNT-CORE-211 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-213.1
+  supersedes: SG-HUNT-CORE-213
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-213.1 states one clause of SG-HUNT-CORE-213 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-401.1
+  supersedes: SG-HUNT-CORE-401
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-401.1 states one clause of SG-HUNT-CORE-401 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-401.2
+  supersedes: SG-HUNT-CORE-401
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-401.2 states one clause of SG-HUNT-CORE-401 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HUNT-CORE-407.1
+  supersedes: SG-HUNT-CORE-407
+  change_type: split
+  rationale: Split child SG-HUNT-CORE-407.1 states one clause of SG-HUNT-CORE-407 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-VND-QUILL-012.1
+  supersedes: SG-VND-QUILL-012
+  change_type: split
+  rationale: Split child SG-VND-QUILL-012.1 states one clause of SG-VND-QUILL-012 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-VND-QUILL-012.2
+  supersedes: SG-VND-QUILL-012
+  change_type: split
+  rationale: Split child SG-VND-QUILL-012.2 states one clause of SG-VND-QUILL-012 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-VND-YAMLCPP-020.1
+  supersedes: SG-VND-YAMLCPP-020
+  change_type: split
+  rationale: Split child SG-VND-YAMLCPP-020.1 states one clause of SG-VND-YAMLCPP-020 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-VND-QUILL-011.1
+  supersedes: SG-VND-QUILL-011
+  change_type: split
+  rationale: Split child SG-VND-QUILL-011.1 states the instrumentation clause of SG-VND-QUILL-011 under clarify S-4.
+  effective_date: '2026-12-14'
+- id: AM-SG-HARN-EXECUTION-568.1
+  supersedes: SG-HARN-EXECUTION-568
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-568.1 states the thread-rule comment clause of SG-HARN-EXECUTION-568.
+  effective_date: '2026-12-16'
+- id: AM-SG-HARN-TOPOLOGY-036.3
+  supersedes: SG-HARN-TOPOLOGY-036
+  change_type: split
+  rationale: Split child SG-HARN-TOPOLOGY-036.3 states the process-mask line clause of SG-HARN-TOPOLOGY-036.
+  effective_date: '2026-12-16'
+- id: AM-SG-HARN-EXECUTION-546.1
+  supersedes: SG-HARN-EXECUTION-546
+  change_type: split
+  rationale: Split child SG-HARN-EXECUTION-546.1 states the execution-test time-source clause of SG-HARN-EXECUTION-546.
+  effective_date: '2026-12-16'
+- id: AM-SG-HARN-COMPARISON-005.4
+  supersedes: SG-HARN-COMPARISON-005
+  change_type: split
+  rationale: Split child SG-HARN-COMPARISON-005.4 states the kept marker locations clause of SG-HARN-COMPARISON-005.
+  effective_date: '2026-12-16'
+- id: AM-SG-FND-CONTRACTS-037.1
+  supersedes: SG-FND-CONTRACTS-037
+  change_type: split
+  rationale: Split child SG-FND-CONTRACTS-037.1 carries the ignore-configuration clause of snapshot SG-FND-CONTRACTS-037.
+  effective_date: '2026-12-14'
+- id: AM-SG-FND-CONTRACTS-037.2
+  supersedes: SG-FND-CONTRACTS-037
+  change_type: split
+  rationale: Split child SG-FND-CONTRACTS-037.2 carries the out-of-line-dispatch export-header clause of snapshot SG-FND-CONTRACTS-037.
+  effective_date: '2026-12-14'

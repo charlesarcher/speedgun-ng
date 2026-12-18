@@ -1,0 +1,1 @@
+add_test(NAME report_shape_hwlat_probe_sample COMMAND true)

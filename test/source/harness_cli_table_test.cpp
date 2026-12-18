@@ -189,6 +189,7 @@
 #include <sstream>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -196,6 +197,7 @@
 
 #include "detail/cli_table_fixture.hpp"
 #include "detail/options.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/dbc.hpp"
 
@@ -934,8 +936,27 @@ auto inHuntBlock(const int value) -> bool
   return value >= kHuntLow && value <= kHuntHigh;
 }
 
+// FR-083, D-22: every hunt row carries no environment name, so the option
+// table is the evidence that a hunt row never reads the environment.
+auto theHuntRowsCarryNoEnvironment() -> void
+{
+  sg::test::RdctCase cNoEnvironment(
+      "harness_cli_table_test", "table.no_environment", failures);
+  std::size_t hunt = 0;
+  for (const auto& row : sg::detail::optionRows()) {
+    if (inHuntBlock(row.value)) {
+      ++hunt;
+      check(!row.fromEnvironment,
+            "a hunt row carries no environment name (FR-083)");
+    }
+  }
+  check(hunt > 0, "the table carries the hunt rows the check reads");
+}
+
 auto theValueBlocksStayUniqueAndDisjoint(const std::vector<Row>& rows) -> void
 {
+  sg::test::RdctCase cValueBlocks(
+      "harness_cli_table_test", "table.value_blocks", failures);
   const std::string* sharedName = repeatedName(rows);
   if (sharedName != nullptr) {
     report("no name repeats across the three blocks (FR-004, FR-079)",
@@ -1263,23 +1284,31 @@ auto theDetectorWordsAddNoTableRow(const std::vector<Row>& rows,
 {
   check(sg::detail::kJitterProbeOptionValue == 260,
         "the jitter probe's constant holds 260 (FR-002, FR-004)");
-  check(sg::detail::kOsNoiseOptionValue == 320,
-        "the tracer's constant holds 320 (FR-018, FR-004)");
-  const Row* const probe = rowNamed(rows, "jitter-probe");
-  const Row* const tracer = rowNamed(rows, "os-noise");
-  check(probe != nullptr && tracer != nullptr,
+  {
+    sg::test::RdctCase cTracerConstant(
+        "harness_cli_table_test", "table.tracer_constant", failures);
+    check(sg::detail::kOsNoiseOptionValue == 320,
+          "the tracer's constant holds 320 (FR-018, FR-004)");
+    const Row* const probe = rowNamed(rows, "jitter-probe");
+    const Row* const tracer = rowNamed(rows, "os-noise");
+    check(
+        probe != nullptr && tracer != nullptr,
         "the table carries the two names the two words ride (FR-002, FR-018)");
-  check(probe != nullptr && probe->value == sg::detail::kJitterProbeOptionValue,
+    check(
+        probe != nullptr && probe->value == sg::detail::kJitterProbeOptionValue,
         "the jitter probe's row answers its constant, unchanged (FR-004)");
-  check(tracer != nullptr && tracer->value == sg::detail::kOsNoiseOptionValue,
-        "the tracer's row answers its constant, unchanged (FR-018, FR-004)");
-  check(rowNamed(rows, "hwlat") == nullptr && rowNamed(rows, "smi") == nullptr,
+    check(tracer != nullptr && tracer->value == sg::detail::kOsNoiseOptionValue,
+          "the tracer's row answers its constant, unchanged (FR-018, FR-004)");
+    check(
+        rowNamed(rows, "hwlat") == nullptr && rowNamed(rows, "smi") == nullptr,
         "neither new word joins the table as a row (FR-002, FR-018, X.2)");
-  check(rows.size() == kContract.size(),
-        "the table gains no row, so the standing uniqueness checks cover the "
-        "same list (FR-002, FR-004, SC-001)");
-  check(header.find("321 to 329 free") != std::string::npos,
+    check(rows.size() == kContract.size(),
+          "the table gains no row, so the standing uniqueness checks cover the "
+          "same list (FR-002, FR-004, SC-001)");
+    check(
+        header.find("321 to 329 free") != std::string::npos,
         "the constants block keeps 321 to 329 free for tracers (FR-018, D-2)");
+  }
 }
 
 auto theScanCarriesNoShortLetter(const std::string& optionText) -> void
@@ -1964,6 +1993,57 @@ auto thePageAndTheTableAgreeInBothDirections(const std::filesystem::path& start)
   }
 }
 
+// FR-074: the guide page states the source order the option rows follow, so
+// a reader meets the precedence rule where the option reference stands.
+auto theGuidePageStatesTheSourceOrder(const std::filesystem::path& start)
+    -> void
+{
+  const std::string page = guidePageText(start);
+  check(!page.empty(),
+        "the guide page of the option reference can be read (FR-074)");
+  std::string flat;
+  flat.reserve(page.size());
+  bool gap = false;
+  for (const char current : page) {
+    if (current == ' ' || current == '\n' || current == '\t' || current == '\r')
+    {
+      gap = true;
+      continue;
+    }
+    if (gap && !flat.empty()) {
+      flat.push_back(' ');
+    }
+    gap = false;
+    flat.push_back(current);
+  }
+  const std::string lead = "The highest source that sets an option wins";
+  const auto leadAt = flat.find(lead);
+  check(leadAt != std::string::npos,
+        "the guide page states the source precedence order (FR-074)");
+  if (leadAt == std::string::npos) {
+    return;
+  }
+  const std::string sources[] = {
+      "the command line",
+      "then the option file",
+      "then the environment",
+      "then the built-in default",
+  };
+  const auto stop = flat.find('.', leadAt);
+  const auto limit = stop == std::string::npos ? flat.size() : stop;
+  auto after = leadAt + lead.size();
+  for (const std::string& source : sources) {
+    const auto found = flat.find(source, after);
+    const std::string message = "the guide page names " + source
+        + " after the source above it (FR-074)";
+    check(found != std::string::npos && found < limit, message.c_str());
+    if (found == std::string::npos || found >= limit) {
+      return;
+    }
+    after = found + source.size();
+  }
+}
+
 }  // namespace
 
 // The one family the two-count case runs. An empty body keeps the run
@@ -2100,24 +2180,58 @@ auto main(int argc, char** argv) -> int
     optionText = scanOptionString(table);
   }
 
-  theTableAnswersARowList(rows);
+  {
+    sg::test::RdctCase rdctCase1(
+        "harness_cli_table_test", "table.one_table", failures);
+    theTableAnswersARowList(rows);
+  }
   theTableHoldsFortyThreeRows(rows);
   theNamesStandInTheContractOrder(rows);
   eachRowCarriesItsArgumentKind(rows);
   eachRowCarriesItsValue(rows);
-  theBaseOptionsKeepTheirMasterValues(rows);
-  theNewNamesTakeTheReservedConstants(rows);
-  noNameAndNoValueRepeat(rows);
+  {
+    sg::test::RdctCase rdctCase2(
+        "harness_cli_table_test", "table.base_values", failures);
+    theBaseOptionsKeepTheirMasterValues(rows);
+  }
+  {
+    sg::test::RdctCase rdctCase3(
+        "harness_cli_table_test", "table.reserved_constants", failures);
+    theNewNamesTakeTheReservedConstants(rows);
+  }
+  {
+    sg::test::RdctCase cUniqueness(
+        "harness_cli_table_test", "table.uniqueness", failures);
+    noNameAndNoValueRepeat(rows);
+  }
   theValueBlocksStayUniqueAndDisjoint(rows);
-  graphRowValueBlockAndUniqueness(rows, header);
+  {
+    sg::test::RdctCase cTableGraphRow(
+        "harness_cli_table_test", "table.graph_row", failures);
+    graphRowValueBlockAndUniqueness(rows, header);
+  }
   theTracerRowsStandInTheirBlock(rows);
   theLayoutRowStandsInItsBlock(rows);
   theTopdownRowStandsInItsBlock(rows);
-  theHuntNamesTakeTheReservedConstants(rows);
+  {
+    sg::test::RdctCase cHuntNames(
+        "harness_cli_table_test", "table.hunt_names", failures);
+    theHuntNamesTakeTheReservedConstants(rows);
+  }
+  theHuntRowsCarryNoEnvironment();
   theFixtureTwinReportsItsPlantedDefects();
   theCarriedConstantsNameTheirOptions(rows);
   theDetectorWordsAddNoTableRow(rows, header);
   theScanCarriesNoShortLetter(optionText);
+  {
+    sg::test::RdctCase cGetopt(
+        "harness_cli_table_test", "table.getopt_entry", failures);
+    check(!optionText.empty(),
+          "the scanned command-line source parses with getopt_long (FR-001)");
+    static_assert(
+        std::is_same_v<decltype(&sg::speedgunMain), int (*)(int, char**)>,
+        "the suite links the entry function speedgunMain (D-1)");
+  }
 
   const std::string version = projectVersion(*directory);
   check(!version.empty(),
@@ -2125,13 +2239,38 @@ auto main(int argc, char** argv) -> int
   theVersionBindingsReadTheMovedNumbers(*directory);
   theSampleOutputNamesTheProjectVersion(*directory, version);
 
-  theHelpAnswerPrintsOneLinePerRow();
-  theVersionAnswerPrintsTheProjectVersion(version);
-  helpAndVersionAnswerStatusZero();
-  theWalkAnswersTheFirstEventItMeets();
+  {
+    sg::test::RdctCase rdctCase4(
+        "harness_cli_table_test", "table.help_lines", failures);
+    theHelpAnswerPrintsOneLinePerRow();
+  }
+  {
+    sg::test::RdctCase rdctCase5(
+        "harness_cli_table_test", "table.version_line", failures);
+    theVersionAnswerPrintsTheProjectVersion(version);
+  }
+  {
+    sg::test::RdctCase rdctCase6(
+        "harness_cli_table_test", "table.help_status", failures);
+    helpAndVersionAnswerStatusZero();
+  }
+  {
+    sg::test::RdctCase rdctCaseWalkFirst(
+        "harness_cli_table_test", "table.walk_first", failures);
+    theWalkAnswersTheFirstEventItMeets();
+  }
   theRulesOptionShowsInTheHelpAnswer();
   theRulesOptionShowsOnTheGuidePage(*directory);
-  thePageAndTheTableAgreeInBothDirections(*directory);
+  {
+    sg::test::RdctCase cGuideRows(
+        "harness_cli_table_test", "table.guide_page_rows", failures);
+    thePageAndTheTableAgreeInBothDirections(*directory);
+  }
+  {
+    sg::test::RdctCase cGuideOrder(
+        "harness_cli_table_test", "table.guide_page_precedence", failures);
+    theGuidePageStatesTheSourceOrder(*directory);
+  }
   aFlagGivenAValueKeepsTheBaseLine();
   aTwoCountThreadListRunsAtBothCounts();
 

@@ -1,0 +1,9 @@
+version: 1
+
+rules:
+  - family: XI.1
+  - family: XI.2
+  - family: XI.3
+  - family: XI.4
+  - family: XI.5
+  - family: XI.6

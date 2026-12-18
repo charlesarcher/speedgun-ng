@@ -1,0 +1,6 @@
+map:
+- kind: user_story
+  source_document: specs/900-fixture/spec.md
+  source_id: US1
+  stable_id: SG-NOPE-UC-999
+  requirement_link: SG-NOPE-REQ-999

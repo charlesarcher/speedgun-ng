@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <span>
+#include <tuple>
 #include <vector>
 
 /**
@@ -50,6 +51,18 @@ struct SpectrumResult
   std::uint64_t stepNs = 0;
   std::vector<SpectrumPeriod> periods;
 };
+
+/// @brief FR-018: the composite key the kept-bin sort answers: power
+/// descending, period ascending, insertion position ascending. The tuple
+/// states the key directly; the negation keeps power descending under the
+/// standard lexicographic comparison, and the position breaks the tie the
+/// power and period leave standing.
+[[nodiscard]] inline auto spectrumCompositeKey(const double power,
+                                               const std::uint64_t periodNs,
+                                               const std::size_t position)
+{
+  return std::tuple {-power, periodNs, position};
+}
 
 /// @brief FR-017, R-12: the kept FWQ unit times as the transform's input.
 ///

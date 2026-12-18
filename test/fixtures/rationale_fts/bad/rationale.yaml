@@ -1,0 +1,4 @@
+rationale:
+- id: DR-SCRATCH-001
+  title: A fixture rationale record
+  rationale: The fixture record holds no target word for the query.

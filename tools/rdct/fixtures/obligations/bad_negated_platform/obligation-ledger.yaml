@@ -1,0 +1,6 @@
+- master_id: SG-SCRATCH-001
+  unit: 0
+  text: The tool shall keep the matrix on Linux and macOS.
+  requirement: SG-SCRATCH-001
+  match: semantic
+  note: The statement or criteria of SG-SCRATCH-001 carries every clause noun.

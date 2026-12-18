@@ -1,0 +1,6 @@
+- master_id: SG-SCRATCH-001
+  unit: 0
+  text: The tool shall print one value.
+  requirement: SG-SCRATCH-001
+  match: manual
+  note: 'The source clause maps to SG-SCRATCH-001; its deciding case case:gate::one observes the same behavior.'

@@ -37,11 +37,29 @@ Bug fixes and trivial changes (typos, formatting, build fixes) may bypass
 the workflow. Changes touching public API, behavior, or build
 configuration may not.
 
+## RDCT query (IX)
+
+The requirement and design registry lives under `datamodel/`. A build-time SQLite database gives agents a fast query surface.
+
+```bash
+cmake --build build --target rdct_db
+.venv/bin/python tools/rdct/rdct query --q "<text>"
+.venv/bin/python tools/rdct/rdct show <ID>
+.venv/bin/python tools/rdct/rdct trace <ID>
+.venv/bin/python tools/rdct/rdct tests <ID>
+.venv/bin/python tools/rdct/rdct design <ID>
+```
+
+Query the database before reading raw requirement or design YAML. Check freshness with `.venv/bin/python tools/rdct/rdct freshness` in a new session. Do not hand-edit the database or the generated matrix.
+
+Each requirement names one deciding case in `verification.deciding` (`case:<ctest>::<case>`) and prints `RDCT-CASE` lines from that case. `rdct verify-run --junit build/ctest-junit.xml` checks the run. A record with no deciding case is not in the product registry.
+
 ## Build, test, verify
 
 The `dev` presets are machine-local: `CMakeUserPresets.json` is
 machine-local and never committed, and a fresh clone carries no `dev`
-preset. On a fresh clone drive the daily loop with `ci-rocky`, a release
+preset. Run `uv sync` first; it creates `.venv`, and every Python tool runs
+from it as `.venv/bin/python`. On a fresh clone drive the daily loop with `ci-rocky`, a release
 developer-mode build into `build`:
 `cmake --preset=ci-rocky` then `cmake --build build` then
 `ctest --test-dir build --output-on-failure`. Once per feature, also

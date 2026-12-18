@@ -1,0 +1,1118 @@
+metadata:
+  product: SG
+  category: budgets
+  version: 1.0.0
+  last_updated: '2026-12-06'
+requirements:
+- id: SG-HUNT-BUDGETS-030
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: unwanted_behavior
+  statement: If the prepush script receives an unknown option, then the gate shall exit with status 2
+    before any step runs.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.prepush.bad_input_stops
+    criteria: The prepush script tools/ci/prepush.sh given --unknown-option exits with status 2 and
+      prints no line that contains the word step, so no gate step starts.
+  relationships:
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:rdct_product_cases::product.prepush.bad_input_stops
+- id: SG-HUNT-BUDGETS-030.1
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: unwanted_behavior
+  statement: 'If the host''s clang-format reports a version other than the pinned one, then the gate shall stop with
+    an error before any formatting step.'
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.prepush.bad_input_stops
+    criteria: With a clang-format stub reporting version 9.9.9 on PATH against the pinned 18.1.8, the
+      prepush script exits 1 and writes version found 9.9.9 to stderr, while a copy without the
+      version gate reports no stop.
+  relationships:
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:rdct_product_cases::product.prepush.bad_input_stops
+- id: SG-HUNT-BUDGETS-007
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall keep each build job's cache under CCACHE_DIR inside the workspace and
+    restore it through actions/cache under the D-9 keys.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.ci.ccache
+    criteria: The CI workflow sets CCACHE_DIR from github.workspace to a .ccache path and carries
+      an actions/cache restore step, an actions/cache/save@v4 step, restore-keys, and
+      CCACHE_KEY_PREFIX; a scratch copy with the two cache uses replaced by upload-artifact is
+      rejected.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.ci.ccache
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-008
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall restore the ccache on a pull-request run and save it only on a push to master.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.ci.ccache
+    criteria: The case reads .github/workflows/ci.yml and expects restore steps on every run and save steps guarded by
+      github.event_name == 'push'; a planted save step without the push guard or a missing restore step fails.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.ci.ccache
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-BUDGETS-UC-001
+- id: SG-HUNT-BUDGETS-039
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall require the workflow-and-ref concurrency key to cancel older pull-request runs and leave
+    master pushes uncanceled.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.ci.concurrency
+    criteria: The case reads .github/workflows/ci.yml and expects concurrency.group naming github.workflow and
+      github.ref and cancel-in-progress true only for github.event_name == 'pull_request'; a workflow with no
+      concurrency key or unconditional cancel-in-progress fails.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.ci.concurrency
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-BUDGETS-UC-001
+- id: SG-HUNT-BUDGETS-043
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: event_driven
+  statement: When lcov refuses a trace whose measures all read 100 percent, the gate shall report a tool
+    failure and keep a shortfall separate.
+  verification:
+    method: script_gate
+    deciding: case:rdct_store_gate::coverage_tool_failure
+    criteria: Given lcov refuses a trace whose lines read 100.0 percent, the gate reads the result and
+      reports the tool failure while a trace with a zero line remains a shortfall.
+  relationships:
+    verified_by:
+    - case:rdct_store_gate::coverage_tool_failure
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-BUDGETS-UC-001
+- id: SG-HUNT-BUDGETS-029
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a push is prepared, the harness shall run the named prepush steps in order and state
+    the time of each step.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.prepush.step_order
+    criteria: Given a prepush run of tools/ci/prepush.sh with the named steps, the script runs each
+      named step in order and states a numeric time for each.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.prepush.step_order
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-BUDGETS-UC-001
+- id: SG-HUNT-BUDGETS-035
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall keep the rocky job's dnf package cache (`keepcache=1`) keyed on its package list and restore it after `dnf -y install tar zstd`.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.ci.dnf_cache
+    criteria: When the rocky CI job reads its workflow, the case finds `keepcache=1`, the `dnf -y install $DNF_BOOTSTRAP` step, and a `/var/cache/dnf` cache keyed by the package list. A workflow with `keepcache=0` yields a failed assertion.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.ci.dnf_cache
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-BUDGETS-UC-001
+- id: SG-HUNT-BUDGETS-044
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall run the coverage job's instrumented suite under the unlocked `gcda` merge limit with `-j 1` or a `RESOURCE_LOCK` over fork-exec entries (D-8).
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.ci.coverage_parallel
+    criteria: When the coverage CI job reads its workflow, the case finds `ctest -j 1` or `RESOURCE_LOCK` in the coverage test step. A workflow with `ctest -j 8` yields a failed assertion.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.ci.coverage_parallel
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-BUDGETS-UC-001
+- id: SG-HUNT-BUDGETS-044.1
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The run shall carry the exec children's counts in the coverage trace of that lane (D-8).
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.ci.coverage_trace
+    criteria: When the case runs a scratch parent and its exec child under coverage instrumentation, it finds both function counts in an `lcov` capture of the whole tree, misses the child count in a capture confined to the parent directory, and reads `-d "${PROJECT_BINARY_DIR}"` and `geninfo_unexecuted_blocks=1` from `cmake/coverage.cmake`; a subdirectory capture or a capture without unexecuted blocks yields a failed assertion.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.ci.coverage_trace
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-BUDGETS-UC-001
+- id: SG-HUNT-BUDGETS-301
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a workflow build job passes a build parallelism other than the runner
+    cpu count, the gate shall fail that job.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.build_parallel
+    criteria: A build job that passes no explicit parallelism or passes the runner
+      cpu count reports no finding, and a job that passes an explicit numeric value
+      other than the runner cpu count, including two, exits 1 and prints the job
+      name with the cpu count.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.build_parallel
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-302
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a test starts more than one thread and sets no matching `PROCESSORS`
+    value, the gate shall fail that test.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.registration_processors
+    criteria: An entry with four threads and `PROCESSORS` 4 reports no finding, and
+      an entry with four threads and `PROCESSORS` 2 exits 1 and names the test with
+      both counts.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.registration_processors
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-303
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: event_driven
+  statement: When tests share a cpu pin or a device node, the gate shall require one
+    matching `RESOURCE_LOCK` on both.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.registration_resource_lock
+    criteria: Two tests that share a file and carry the same lock report no finding,
+      and a pair with one unset lock exits 1 and prints the resource with both test
+      names.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.registration_resource_lock
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-304
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a test registration carries a sleep or retry loop or until-pass repeat, the gate shall
+    fail the entry.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.registration_no_repeat
+    criteria: A plain run command reports no finding, and an entry whose command carries
+      `--repeat until-pass` exits 1 and prints that selector.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.registration_no_repeat
+    satisfies: &id001
+    - SG-BLK-HUNT-001
+    decomposes_to: &id002 []
+    derived_from: &id003 []
+    usecases: &id004 []
+- id: SG-HUNT-BUDGETS-304.1
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a test registration carries a `--repeat until-pass` selector, the
+    gate shall fail the entry.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.registration_until_pass
+    criteria: A run command without a repeat selector reports no finding, and an entry
+      whose command carries `--repeat until-pass` exits 1 and prints that selector.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.registration_until_pass
+    satisfies: *id001
+    decomposes_to: *id002
+    derived_from: *id003
+    usecases: *id004
+- id: SG-HUNT-BUDGETS-305
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall set `CMAKE_C_COMPILER_LAUNCHER` and `CMAKE_CXX_COMPILER_LAUNCHER` to `ccache` in the CI
+    presets.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.preset_launcher
+    criteria: A preset that names `ccache` in both launcher variables reports no finding,
+      and a preset that names it only for C exits 1 and prints the missing variable.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.preset_launcher
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-306
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall leave `CCACHE_BASEDIR` and `CCACHE_SLOPPINESS` unset
+    in every job.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.ci_env_unset
+    criteria: A workflow whose jobs set neither variable reports no finding, and a
+      job that sets `CCACHE_BASEDIR` exits 1 and prints the job name with the variable.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.ci_env_unset
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-307
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall carry a configure preset `ci-ubuntu-test` that inherits
+    `ci-build`, `ci-linux`, and `dev-mode`.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.preset_ci_ubuntu_test
+    criteria: A preset that inherits all three base presets reports no finding, and
+      one that omits `dev-mode` exits 1 and prints the inherited list it found.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.preset_ci_ubuntu_test
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-308
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall keep the inheritance list that the `dbc-gate` and `prose-lint`
+    jobs configure for `ci-ubuntu`.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.preset_ci_ubuntu
+    criteria: A preset named `ci-ubuntu` with three inherited base presets reports
+      no finding, and a preset that drops one base exits 1 and prints the shortened
+      list.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.preset_ci_ubuntu
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-309
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall configure `ci-ubuntu-test` and keep the install-tree
+    audit, the package audit, the example link manifest, and the vendored pmu-events
+    check.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.job_test_steps
+    criteria: A `test` job that configures `ci-ubuntu-test` and runs all four named
+      steps reports no finding, and a job without the pmu-events check exits 1 and
+      prints that step.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.job_test_steps
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-310
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall configure the `ci-ubuntu` preset and build the tree.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.job_static_analysis
+    criteria: A job that configures `ci-ubuntu` and runs a build reports no finding,
+      and a job that configures `ci-build` exits 1 and names the preset it configures.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.job_static_analysis
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-311
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: event_driven
+  statement: When either analyzer reports a finding, the gate shall fail the `static-analysis`
+    job.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.analyzer_finding
+    criteria: A findings log with no analyzer entry reports no finding, and a log
+      with one clang-tidy warning exits 1 and prints the warning line.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.analyzer_finding
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-312
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall store no analyzer result in a CI cache.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.cache_scope
+    criteria: A cache step whose path and key name only the compiler cache reports
+      no finding, and a cache that names a clang-tidy result directory exits 1 and
+      prints the cached path.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.cache_scope
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-313
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall shard the `static-analysis` target list across two or
+    three runners.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.analyzer_shards
+    criteria: A job with two shards reports no finding, and a job with one shard exits
+      1 and prints the shard count.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.analyzer_shards
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-314
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall add one `ctest` entry per semantics-matrix cell and one
+    for the observe probe.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.matrix_entries
+    criteria: A registration with four cells and one probe reports no finding, and
+      a registration with three cells exits 1 and prints both counts.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.matrix_entries
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-315
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall build each matrix entry into its own directory.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.matrix_directory
+    criteria: An entry that builds in its own directory reports no finding, and an
+      entry with no build directory exits 1 and prints the entry name.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.matrix_directory
+    satisfies: &id005
+    - SG-BLK-HUNT-001
+    decomposes_to: &id006 []
+    derived_from: &id007 []
+    usecases: &id008 []
+- id: SG-HUNT-BUDGETS-315.1
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall take each matrix entry's `JOBS` value from a CMake value.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.matrix_jobs
+    criteria: An entry whose jobs value comes from a CMake variable reports no finding,
+      and an entry that reads the process count exits 1 and prints the entry name.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.matrix_jobs
+    satisfies: *id005
+    decomposes_to: *id006
+    derived_from: *id007
+    usecases: *id008
+- id: SG-HUNT-BUDGETS-316
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall set `PROCESSORS` to each matrix entry's `JOBS` value.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.matrix_processors
+    criteria: An entry with jobs 2 and `PROCESSORS` 2 reports no finding, and an entry
+      with `PROCESSORS` 1 exits 1 and prints the entry name.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.matrix_processors
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-317
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall keep every check of the cell that each matrix entry comes
+    from.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.matrix_checks
+    criteria: An entry that carries each check of its cell reports no finding, and
+      an entry that drops one check exits 1 and prints the dropped check.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.matrix_checks
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-317.1
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall write the probe sources once per matrix entry.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.matrix_probe_once
+    criteria: A probe entry that writes its sources once reports no finding, and an
+      entry that writes them twice exits 1 and prints the write count.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.matrix_probe_once
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-318
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a lane other than test or test-rocky or tsan sets the matrix registration
+    value, the gate shall fail that lane.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.matrix_lane_value
+    criteria: A fixture whose coverage lane leaves the value unset reports no finding,
+      and a fixture whose coverage lane sets it exits 1 and prints that lane field.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.matrix_lane_value
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-319
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall record the compiler version in the configure log of each
+    registering lane.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.lane_compiler_version
+    criteria: A fixture whose three registering lanes each log the compiler version
+      reports no finding, and a lane whose log omits the version exits 1 and prints
+      that lane record.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.lane_compiler_version
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-320
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall give every test entry exactly one of the two tier labels
+    and a written reason on each entry in the second tier.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.tier_one_label
+    criteria: A registration with one label per entry and a reason on the slow entry
+      reports no finding, and an entry with both labels exits 1 and prints its label
+      list.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.tier_one_label
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-321
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: event_driven
+  statement: When the two label lists overlap or leave out an entry, the gate shall
+    fail the tier check.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.tier_lists
+    criteria: Lists that partition the entry set report no finding, and lists that
+      both name one entry exit 1 and print that entry name.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.tier_lists
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-322
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a CI job filters ctest by label, the gate shall fail that job.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.ci_no_label_filter
+    criteria: A job that runs ctest with no label filter reports no finding, and a
+      job that passes a label filter exits 1 and prints the job name.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.ci_no_label_filter
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-028
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall carry a configure preset `prepush` that sets dev-mode
+    and the `ccache` launcher.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.prepush_preset
+    criteria: A preset named `prepush` whose launcher variables name `ccache` reports
+      no finding, and a preset without the C++ launcher exits 1 and prints the missing
+      variable.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.prepush_preset
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-028.1
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall carry one test preset that filters one tier label
+    and a second test preset that filters nothing.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.prepush_test_presets
+    criteria: Two test presets that filter one label and no label report no finding,
+      and a second preset that carries a filter exits 1 and prints the preset name.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.prepush_test_presets
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-028.2
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall keep the preset name dev unused.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.preset_dev_unused
+    criteria: A preset set with no `dev` configure or test preset reports no finding,
+      and a set that adds a `dev` configure preset exits 1 and prints the preset name.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.preset_dev_unused
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-324
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall read the `TESTS` property of the directory during registration and set `TIMEOUT` 300 on
+    every entry that holds none.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.timeout_fill
+    criteria: An entry with no declared timeout receives 300, and a registration that
+      applies no value exits 1 and prints the entry name.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.timeout_fill
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-324.1
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall keep every `TIMEOUT` value below 300 that the base branch
+    sets.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.timeout_keep_lower
+    criteria: An entry declared at 120 keeps 120, and a registration that raises it
+      to 300 exits 1 and prints the entry name.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.timeout_keep_lower
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-325
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall fail an entry whose `TIMEOUT` value differs from its budget
+    row.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.budget_rows
+    criteria: An entry whose timeout equals its budget row reports no finding, and
+      an entry whose value differs exits 1 and prints both values.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.budget_rows
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-326
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall record the time of each install step.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.install_time
+    criteria: A run whose install steps each carry a time reports no finding, and
+      a step with no time exits 1 and prints the step name.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.install_time
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-326.1
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall keep the verdict unchanged after a cache restore miss.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.cache_miss_verdict
+    criteria: A run that reports the same verdict with and without the cache reports
+      no finding, and a run whose verdict moves exits 1 and prints both verdicts.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.cache_miss_verdict
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-327
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The build shall cache `/var/cache/apt/archives` in a key built from the Ubuntu job''s package list.'
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.apt_cache
+    criteria: A ubuntu job whose cache path holds the archive directory and whose
+      key hashes the package list reports no finding, and a job with no keyed cache
+      exits 1 and prints the job name.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.apt_cache
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-329
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: event_driven
+  statement: When the `docs` job runs, the gate shall require `static-analysis` in
+    its `needs` list.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.docs_needs
+    criteria: A docs job whose needs list names static-analysis reports no finding,
+      and a docs job without it exits 1 and prints the missing job.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.docs_needs
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-330
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall run every test entry in each sanitizer job.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.sanitizer_entries
+    criteria: A sanitizer job that runs the full test set reports no finding, and
+      a job that drops one entry exits 1 and prints the dropped name.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.sanitizer_entries
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-331
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall skip no test entry and drop no test entry from CI.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.ci_test_set
+    criteria: A CI test set equal to the base set reports no finding, and a set that
+      loses one entry exits 1 and prints that entry.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.ci_test_set
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-331.1
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall keep the `SKIP_RETURN_CODE` rule that the base branch
+    sets for each entry.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.skip_rule_kept
+    criteria: An entry whose skip code equals the base code reports no finding, and
+      an entry whose code differs exits 1 and prints the entry name.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.skip_rule_kept
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-332
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall find the two tiers and the prepush script in the starting
+    section in 25 lines or fewer.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.quickstart_contract
+    criteria: A start section of 20 lines that names both tiers and the script reports
+      no finding, and a section of 30 lines exits 1 and prints its line count.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.quickstart_contract
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-333
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The change shall add no command-line option, environment variable, or
+    schema key.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.change_scope_surface
+    criteria: A change whose three sets match the base sets reports no finding, and
+      a change that adds one environment name exits 1 and prints that name.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.change_scope_surface
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-334
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall reject a ctest line that carries a `--timeout` flag.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.no_ctest_timeout
+    criteria: A workflow whose ctest line carries no timeout flag reports no finding,
+      and a line that passes `--timeout 300` exits 1 and prints the job name.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.no_ctest_timeout
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-334.1
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall reject a job that raises `timeout-minutes`.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.no_job_timeout
+    criteria: A job with no timeout-minutes key reports no finding, and a job that
+      sets it exits 1 and prints the job name.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.no_job_timeout
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-334.2
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall reject an entry whose budget ceiling moved above its budget
+    row.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.ceiling_move
+    criteria: An entry whose timeout equals its budget row reports no finding, and
+      an entry raised above the row exits 1 and prints both values.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.ceiling_move
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []

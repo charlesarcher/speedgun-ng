@@ -117,7 +117,14 @@
 #include "detail/hunt_topdown.hpp"
 #include "detail/internal.hpp"
 #include "detail/metric_fixture.hpp"
+#include "detail/rdct_case.hpp"
 #include "detail/topdown_fixture.hpp"
+
+namespace
+{
+int rdctFailures = 0;
+}  // namespace
+
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters_topdown.hpp"
 #include "speedgun-ng/hunt.hpp"
@@ -182,6 +189,24 @@ auto checkText(const std::string& answer,
                  answer.c_str(),
                  expected.c_str());
     std::exit(1);
+  }
+}
+
+// The soft arm of the text check: a case that carries an RDCT case token
+// records the failure and lets the guard print the FAIL line, instead of
+// leaving the scope through `exit` with the token already started.
+auto checkTextSoft(const std::string& answer,
+                   const std::string& expected,
+                   const char* const what) -> void
+{
+  if (answer != expected) {
+    std::fprintf(stderr,
+                 "HARNESS HUNT TOPDOWN TEST FAIL: %s\n  answer:   '%s'\n  "
+                 "expected: '%s'\n",
+                 what,
+                 answer.c_str(),
+                 expected.c_str());
+    ++rdctFailures;
   }
 }
 
@@ -399,22 +424,27 @@ constexpr std::string_view kDeepPath {
 // the area, and the path carries every name above it.
 auto scenarioAreaTakesTheDeepestNode() -> void
 {
-  const auto tree = backendTree();
-  const auto index = sg::detail::topdownDeepestNode(tree, kDeepAddress);
-  check(index.has_value(),
+  {
+    sg::test::RdctCase cTopdownAreaDeepest(
+        "harness_hunt_topdown_test", "topdown.area_deepest", rdctFailures);
+
+    const auto tree = backendTree();
+    const auto index = sg::detail::topdownDeepestNode(tree, kDeepAddress);
+    check(index.has_value(),
         "a node names the address, so the deepest-node ask answers an index "
         "(FR-001)");
-  check(*index == 2,
+    check(*index == 2,
         "the level-3 node wins over the level-2 node that names the same "
         "address two levels above it (FR-003, D-4)");
-  checkText(sg::detail::topdownPathOf(tree, *index),
+    checkText(sg::detail::topdownPathOf(tree, *index),
             std::string {kDeepPath},
             "the path reads the level-1 name, then the names below it, "
             "joined root first in the order the parent links reach (FR-007, D-10)");
-  checkText(sg::detail::topdownArea(kDeepAddress, tree, {}),
+    checkText(sg::detail::topdownArea(kDeepAddress, tree, {}),
             std::string {kDeepPath},
             "the area of the address is that path, so the mapper answers the "
             "deepest node and no other (FR-001, FR-007)");
+  }
 }
 
 // FR-007, D-10: a level-1 node settles a path of one name.
@@ -437,39 +467,51 @@ auto scenarioLevelOneNodeAnswersOneName() -> void
 // puts `tma_branch_resteers` first, and the table puts it last.
 auto scenarioTieGoesToTheFirstRowInTableOrder() -> void
 {
-  auto tree = tieTree();
-  const auto index = sg::detail::topdownDeepestNode(tree, "cpu/two_parents");
-  check(index.has_value() && *index == 2,
+  {
+    sg::test::RdctCase cTopdownTieFirstRow(
+        "harness_hunt_topdown_test", "topdown.tie_first_row", rdctFailures);
+
+    auto tree = tieTree();
+    const auto index = sg::detail::topdownDeepestNode(tree, "cpu/two_parents");
+    check(index.has_value() && *index == 2,
         "two level-2 nodes name the address, and the ask answers the lower "
         "index of the two (FR-003, D-4)");
-  checkText(sg::detail::topdownArea("cpu/two_parents", tree, {}),
-            "topdown.frontend_bound > topdown.intel.tma_fetch_latency",
-            "the row that stands first in table order names the area (FR-003)");
-  std::swap(tree.nodes[2], tree.nodes[3]);
-  const auto swapped = sg::detail::topdownDeepestNode(tree, "cpu/two_parents");
-  check(swapped.has_value() && *swapped == 2,
-        "the swapped table answers the row that now stands first, so the name "
-        "text decides nothing (FR-003, D-4)");
-  checkText(sg::detail::topdownArea("cpu/two_parents", tree, {}),
-            "topdown.bad_speculation > topdown.intel.tma_branch_resteers",
-            "the swapped table answers the other path, so table order decides "
-            "the tie (FR-003)");
+    checkText(
+        sg::detail::topdownArea("cpu/two_parents", tree, {}),
+        "topdown.frontend_bound > topdown.intel.tma_fetch_latency",
+        "the row that stands first in table order names the area (FR-003)");
+    std::swap(tree.nodes[2], tree.nodes[3]);
+    const auto swapped =
+        sg::detail::topdownDeepestNode(tree, "cpu/two_parents");
+    check(swapped.has_value() && *swapped == 2,
+          "the swapped table answers the row that now stands first, so the "
+          "name " "text decides nothing (FR-003, D-4)");
+    checkText(sg::detail::topdownArea("cpu/two_parents", tree, {}),
+              "topdown.bad_speculation > topdown.intel.tma_branch_resteers",
+              "the swapped table answers the other path, so table order "
+              "decides " "the tie (FR-003)");
+  }
 }
 
 // FR-002, AP-4: the mapper compares an address with the spelling a node
 // carries. The alias of a branch address names no node, so no path reaches it.
 auto scenarioSecondSpellingNamesNoNode() -> void
 {
-  const auto tree = backendTree();
-  check(sg::detail::topdownDeepestNode(tree, kBranchAddress).has_value(),
-        "the spelling a node's formula carries names that node (FR-002)");
-  check(!sg::detail::topdownDeepestNode(tree, kBranchAlias).has_value(),
+  {
+    sg::test::RdctCase cTopdownNoNodeForAlias(
+        "harness_hunt_topdown_test", "topdown.no_node_for_alias", rdctFailures);
+
+    const auto tree = backendTree();
+    check(sg::detail::topdownDeepestNode(tree, kBranchAddress).has_value(),
+          "the spelling a node's formula carries names that node (FR-002)");
+    check(!sg::detail::topdownDeepestNode(tree, kBranchAlias).has_value(),
         "the second spelling of one address stands in no node's list, so the "
         "ask answers no node for it (FR-002, AP-4)");
-  const auto path = sg::detail::topdownArea(kBranchAlias, tree, {});
-  check(path != sg::detail::topdownArea(kBranchAddress, tree, {}),
+    const auto path = sg::detail::topdownArea(kBranchAlias, tree, {});
+    check(path != sg::detail::topdownArea(kBranchAddress, tree, {}),
         "the alias answers no node path, so the two spellings of one address "
         "answer two areas (FR-002)");
+  }
 }
 
 // The whole log of one died child, or the empty text where the file stands
@@ -585,15 +627,15 @@ auto checkRefusalAnswers(const sg::counters::TopdownSelection& selection,
 {
   check(askedRefusal(selection).kind == kind, what);
   const auto absent = std::optional<sg::counters::TopdownTree> {};
-  checkText(sg::detail::topdownArea(kListedAddress, absent, plantedGroups()),
+  checkTextSoft(sg::detail::topdownArea(kListedAddress, absent, plantedGroups()),
             std::string {kUnmappedText},
             "an absent tree answers the unmapped word for an address a "
             "standing listing names, so the refusal answers ahead of the "
             "listing (FR-005, D-16)");
-  checkText(sg::detail::topdownArea(kListedMetric, absent, plantedGroups()),
-            std::string {kUnmappedText},
-            "an absent tree answers the unmapped word for every address of the "
-            "run, and not the group of its own row (FR-005)");
+  checkTextSoft(sg::detail::topdownArea(kListedMetric, absent, plantedGroups()),
+                std::string {kUnmappedText},
+                "an absent tree answers the unmapped word for every address of "
+                "the " "run, and not the group of its own row (FR-005)");
 }
 
 // The `MIDR` of an Arm part answers no tree, so every address of such a run
@@ -610,10 +652,17 @@ auto scenarioArmMidrAnswersUnmapped() -> void
 // answers the unmapped word for every address (FR-005).
 auto scenarioUnknownVendorAnswersUnmapped() -> void
 {
-  checkRefusalAnswers(areaSelection(unmatchedIdentity()),
-                      sg::counters::TopdownUnsupport::UNKNOWN_VENDOR,
-                      "a vendor no mapping-file row names answers the unknown "
-                      "vendor kind (specs/042-topdown FR-004)");
+  {
+    sg::test::RdctCase cTopdownUnsupportedUnmapped(
+        "harness_hunt_topdown_test",
+        "topdown.unsupported_unmapped",
+        rdctFailures);
+
+    checkRefusalAnswers(areaSelection(unmatchedIdentity()),
+                        sg::counters::TopdownUnsupport::UNKNOWN_VENDOR,
+                        "a vendor no mapping-file row names answers the "
+                        "unknown " "vendor kind (specs/042-topdown FR-004)");
+  }
 }
 
 // An identity the mapping file matches no directory for answers no tree, so
@@ -674,16 +723,21 @@ auto scenarioTwoScopeRowsAnswerUnmapped() -> void
 // repeated name, so no case repeats one (D-16).
 auto scenarioAreaFallsBackToTheVendorFileStem() -> void
 {
-  const auto tree = backendTree();
-  checkText(sg::detail::topdownArea(kListedAddress, tree, plantedGroups()),
-            "cache",
-            "an address no node names answers the stem of the file that holds "
-            "its row, the Skylake-X spelling (FR-004, D-3)");
-  checkText(sg::detail::topdownArea(
+  {
+    sg::test::RdctCase cTopdownVendorStem(
+        "harness_hunt_topdown_test", "topdown.vendor_stem", rdctFailures);
+
+    const auto tree = backendTree();
+    checkText(sg::detail::topdownArea(kListedAddress, tree, plantedGroups()),
+              "cache",
+              "an address no node names answers the stem of the file that "
+              "holds " "its row, the Skylake-X spelling (FR-004, D-3)");
+    checkText(sg::detail::topdownArea(
                 "cpu/l2_lines_out.dram_only_slc", tree, zen5Groups()),
             "l2-cache",
             "the same reading over the Zen 5 listing answers that vendor's own "
             "stem, " "so no name is renamed (FR-004, D-3, AP-7)");
+  }
 }
 
 // FR-037, D-16: the index keys on the bare name, so the device prefix stands
@@ -694,17 +748,22 @@ auto scenarioAreaFallsBackToTheVendorFileStem() -> void
 // `provider.cpp` builds.
 auto scenarioIndexDropsTheDevicePrefix() -> void
 {
-  const auto groups = std::vector<TopdownEventGroup> {
-      TopdownEventGroup {.event = "cache-misses", .group = "cache"}};
-  const auto tree = backendTree();
-  checkText(sg::detail::topdownArea("cpu/cache-misses", tree, groups), "cache",
+  {
+    sg::test::RdctCase cTopdownIndexPrefix(
+        "harness_hunt_topdown_test", "topdown.index_prefix", rdctFailures);
+
+    const auto groups = std::vector<TopdownEventGroup> {
+        TopdownEventGroup {.event = "cache-misses", .group = "cache"}};
+    const auto tree = backendTree();
+    checkText(sg::detail::topdownArea("cpu/cache-misses", tree, groups), "cache",
             "the address carries a device and the row carries the bare name, so "
             "the lookup reads the name with its prefix dropped (FR-037, D-16)");
-  checkText(sg::detail::topdownArea("cpu_atom/cache-misses", tree, groups),
+    checkText(sg::detail::topdownArea("cpu_atom/cache-misses", tree, groups),
             "cache",
             "a second device spelling of the same bare name answers the one "
             "group the listing holds, so the strip names a prefix and no "
             "suffix (FR-037)");
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -780,18 +839,23 @@ auto scenarioNoNodeAndNoRowAnswersUnmapped() -> void
 // three kinds of answer the mapper holds.
 auto scenarioTwoCallsAnswerOneArea() -> void
 {
-  const auto tree = backendTree();
-  const auto groups = plantedGroups();
-  for (const auto& address : {std::string_view {kDeepAddress},
-                              std::string_view {kListedAddress},
-                              std::string_view {"cpu/no_such_event_at_all"}})
   {
-    const auto first = sg::detail::topdownArea(address, tree, groups);
-    const auto second = sg::detail::topdownArea(address, tree, groups);
-    checkText(second, first,
+    sg::test::RdctCase cTopdownRepeatableArea(
+        "harness_hunt_topdown_test", "topdown.repeatable_area", rdctFailures);
+
+    const auto tree = backendTree();
+    const auto groups = plantedGroups();
+    for (const auto& address : {std::string_view {kDeepAddress},
+                                std::string_view {kListedAddress},
+                                std::string_view {"cpu/no_such_event_at_all"}})
+    {
+      const auto first = sg::detail::topdownArea(address, tree, groups);
+      const auto second = sg::detail::topdownArea(address, tree, groups);
+      checkText(second, first,
               "one address over one tree and one listing answers one text "
               "twice, so no figure that moves between calls stands in the "
               "answer (FR-006)");
+    }
   }
 }
 
@@ -970,19 +1034,25 @@ auto scenarioLevelSixAskClampsToAShallowTable() -> void
 // companion of D-9 lands with its own collector and reads this shape.
 auto scenarioAreaAndCompanionAsksDifferInLevelAlone() -> void
 {
-  auto options = plantedIdentityOptions();
-  options.topdownLevel = 3;
-  const auto area = sg::detail::topdownAreaSelection(options);
-  auto companion = area;
-  companion.level = 1;
-  check(area.level != companion.level,
+  {
+    sg::test::RdctCase cTopdownAsksLevelOnly(
+        "harness_hunt_topdown_test", "topdown.asks_level_only", rdctFailures);
+
+    auto options = plantedIdentityOptions();
+    options.topdownLevel = 3;
+    const auto area = sg::detail::topdownAreaSelection(options);
+    auto companion = area;
+    companion.level = 1;
+    check(area.level != companion.level,
         "the two asks of one run hold two levels, so the deep tree cannot "
         "answer the block and the level-1 tree cannot answer the area (D-17)");
-  check(identityText(companion.identity) == identityText(area.identity),
-        "one identity feeds both asks (FR-033)");
-  checkPlantedTable(companion.table, area.table,
-                    "one table read feeds both asks, so the two asks differ in "
-                    "the level alone (FR-033)");
+    check(identityText(companion.identity) == identityText(area.identity),
+          "one identity feeds both asks (FR-033)");
+    checkPlantedTable(companion.table,
+                      area.table,
+                      "one table read feeds both asks, so the two asks differ "
+                      "in " "the level alone (FR-033)");
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -1260,36 +1330,42 @@ auto scenarioAnAmdNodeNamesAnAmdPath() -> void
 // ranked rows and the unranked row alike, and the skipped list gains nothing.
 auto scenarioStampSetsEveryEntryIncludingUnranked() -> void
 {
-  auto results =
-      std::vector<sg::BenchmarkResult> {huntedResult("bmTopdownStamp")};
-  const auto tree = std::optional {backendTree()};
-  sg::detail::stampTopdownAreas(results, tree, plantedGroups());
-  const auto& hunt = *results.front().hunt;
-  check(hunt.entries.size() == 2,
+  {
+    sg::test::RdctCase cTopdownStampEveryEntry(
+        "harness_hunt_topdown_test", "topdown.stamp_every_entry", rdctFailures);
+
+    auto results =
+        std::vector<sg::BenchmarkResult> {huntedResult("bmTopdownStamp")};
+    const auto tree = std::optional {backendTree()};
+    sg::detail::stampTopdownAreas(results, tree, plantedGroups());
+    const auto& hunt = *results.front().hunt;
+    check(hunt.entries.size() == 2,
         "the stamp added no record and removed none, so the table keeps its "
         "shape (FR-010)");
-  checkText(hunt.entries[0].address, std::string {kListedAddress},
-            "the ranked row still stands first, so the stamp reordered nothing "
-            "(FR-010)");
-  checkText(hunt.entries[0].topdownArea, "cache",
+    checkText(hunt.entries[0].address,
+              std::string {kListedAddress},
+              "the ranked row still stands first, so the stamp reordered "
+              "nothing " "(FR-010)");
+    checkText(hunt.entries[0].topdownArea, "cache",
             "the ranked row carries the stem of the row its address names "
             "(FR-009)");
-  checkText(hunt.entries[1].topdownArea,
+    checkText(hunt.entries[1].topdownArea,
             "topdown.backend_bound > topdown.intel.tma_core_bound",
             "the row no rank reached carries its area too, because `entries` "
             "covers every planned column of the run (FR-009, D-8)");
-  check(hunt.entries[0].rank.has_value() && *hunt.entries[0].rank == 1
+    check(hunt.entries[0].rank.has_value() && *hunt.entries[0].rank == 1
             && !hunt.entries[1].rank.has_value(),
         "the rank of each row stands as it stood, the unranked row included "
         "(FR-010)");
-  check(sameDouble(hunt.entries[0].rate, 12.5)
-            && sameDouble(hunt.entries[0].cv, 1.25)
-            && sameDouble(hunt.entries[1].rate, 3.5)
-            && sameDouble(hunt.entries[1].cv, 31.0),
-        "no figure of any record moves with an area set (FR-010)");
-  check(hunt.skipped.size() == 1
-            && hunt.skipped.front().address == "cpu/refused_event",
-        "the skipped list gains no entry and loses none (FR-009)");
+    check(sameDouble(hunt.entries[0].rate, 12.5)
+              && sameDouble(hunt.entries[0].cv, 1.25)
+              && sameDouble(hunt.entries[1].rate, 3.5)
+              && sameDouble(hunt.entries[1].cv, 31.0),
+          "no figure of any record moves with an area set (FR-010)");
+    check(hunt.skipped.size() == 1
+              && hunt.skipped.front().address == "cpu/refused_event",
+          "the skipped list gains no entry and loses none (FR-009)");
+  }
 }
 
 // FR-010: a result that carries no hunt record changes by zero field, so the
@@ -1341,7 +1417,7 @@ auto runIsolated(const Scenario& scenario) -> bool
     if (&__gcov_dump != nullptr) {
       __gcov_dump();
     }
-    std::_Exit(0);
+    std::_Exit(rdctFailures == 0 ? 0 : 1);
   }
   int status = 0;
   if (waitpid(child, &status, 0) < 0) {
@@ -1360,6 +1436,7 @@ auto runIsolated(const Scenario& scenario) -> bool
 
 auto main(int argc, char** argv) -> int
 {
+  sg::test::RdctFallback rdctFallback;
   // The scripted host a planted table resolves its rows against: the metric
   // fixture device and its leaves, laid down once per process. No case opens an
   // event on it, and a seam answers from its own record (FR-029, FR-030).

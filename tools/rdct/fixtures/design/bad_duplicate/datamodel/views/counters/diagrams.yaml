@@ -1,0 +1,7 @@
+views:
+- id: view:datamodel/views/counters/counters-flow.puml
+  kind: flow
+  source: datamodel/views/counters/counters-flow.puml
+  provenance: source
+  requirements:
+  - SG-CNT-TEST-001

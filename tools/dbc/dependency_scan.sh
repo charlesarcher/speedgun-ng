@@ -45,6 +45,7 @@ fi
 CMAKELISTS="$REPO_ROOT/CMakeLists.txt"
 CMAKE_DIR="$REPO_ROOT/cmake"
 
+printf 'RDCT-CASE dbc_dependency_scan::contracts.no_external_dependency BEGIN\n'
 echo "DBC dependency scan (FR-033/SC-009)"
 echo "Scanning: CMakeLists.txt + cmake/"
 echo
@@ -160,8 +161,10 @@ echo "Summary: $lib_runtime library-runtime, $vendored_private vendored-private,
 if [ "$lib_runtime" -eq 0 ]; then
   echo "Library target speedgun-ng_speedgun-ng has ZERO external runtime dependencies."
   echo "PASS (SC-009)"
+  printf 'RDCT-CASE dbc_dependency_scan::contracts.no_external_dependency PASS\n'
   exit 0
 else
   echo "FAIL: $lib_runtime library-runtime finding(s) would introduce external runtime deps."
+  printf 'RDCT-CASE dbc_dependency_scan::contracts.no_external_dependency FAIL\n'
   exit 1
 fi

@@ -182,13 +182,29 @@ auto dftPeriods(std::span<const double> samples,
           KeptBin {.periodNs = (points * stepNs) / bin, .power = binPower});
     }
   }
-  // Two stable passes order the list: the period pass first, then the power
-  // pass, so a tie in power keeps the period order the first pass set
-  // (FR-018).
-  std::ranges::stable_sort(
-      kept, std::less<> {}, [](const KeptBin& item) { return item.periodNs; });
-  std::ranges::stable_sort(
-      kept, std::greater<> {}, [](const KeptBin& item) { return item.power; });
+  // One sort carries the answer the two stable passes gave: the power pass
+  // kept the period order for a tie, so the final order is power
+  // descending, then periodNs ascending, then the insertion position the
+  // bin loop set (FR-018). The composite key states that order directly,
+  // and sorting positions keeps the key exact; no stable buffer stands here.
+  std::vector<std::size_t> order(kept.size());
+  for (std::size_t position = 0; position < kept.size(); ++position) {
+    order[position] = position;
+  }
+  std::ranges::sort(
+      order,
+      [&](std::size_t left, std::size_t right)
+      {
+        return spectrumCompositeKey(kept[left].power, kept[left].periodNs, left)
+            < spectrumCompositeKey(
+                   kept[right].power, kept[right].periodNs, right);
+      });
+  std::vector<KeptBin> ordered;
+  ordered.reserve(kept.size());
+  for (const std::size_t position : order) {
+    ordered.push_back(kept[position]);
+  }
+  kept.swap(ordered);
   if (!kept.empty()) {
     const double strongest = kept.front().power;
     const auto take = std::min(kept.size(), kSpectrumTop);

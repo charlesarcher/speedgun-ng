@@ -1,0 +1,9 @@
+tests:
+- id: scan_test
+  kind: ctest
+  path: test/x.txt
+  sources:
+  - test/cases_tool.py
+  cases:
+  - runs_tool
+  requirements: []

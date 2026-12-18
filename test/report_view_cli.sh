@@ -6,7 +6,9 @@
 # and every row of the table answers the contract.
 #
 # The rows: the four views over multi.json answer their bytes on
-# standard output at status 0; a document the reader refuses, a
+# standard output at status 0; the driver bin count row counts 20 rects
+# in the histogram and page outputs and 20 bin lines in the text output;
+# a document the reader refuses, a
 # benchmark the document does not carry, a column outside the
 # selector, a view word outside the four, a missing required argument
 # and a repeated required argument each answer one refusal line on
@@ -74,6 +76,25 @@ for view in histogram plot page text; do
          "view bytes ${#out}, stderr lines $err_lines)"
   fi
 done
+
+# ---- The driver bin count (SG-HARN-REPORTING-210.1) ----
+
+printf 'RDCT-CASE report_view_cli_test::report_view.driver_passes_twenty_bins BEGIN\n'
+drive "$FIXTURES/multi.json" --benchmark='bmViews/threads:2' \
+      --metric=time --view=histogram
+rects=$(printf '%s' "$out" | grep -o '<rect' | wc -l)
+drive "$FIXTURES/multi.json" --benchmark='bmViews/threads:2' \
+      --metric=time --view=page
+page_rects=$(printf '%s' "$out" | grep -o '<rect' | wc -l)
+drive "$FIXTURES/multi.json" --benchmark='bmViews/threads:2' \
+      --metric=time --view=text
+bin_lines=$(printf '%s' "$out" | grep -cE '^[0-9.eE+-]+-[0-9.eE+-]+( [^:]+)?: [0-9]+')
+if [ "$status" -ne 0 ] || [ "$rects" -ne 20 ] || [ "$page_rects" -ne 20 ] || [ "$bin_lines" -ne 20 ]; then
+  note "the driver bin count failed (status $status, rect elements $rects, page rect elements $page_rects, text bin lines $bin_lines)"
+  printf 'RDCT-CASE report_view_cli_test::report_view.driver_passes_twenty_bins FAIL\n'
+else
+  printf 'RDCT-CASE report_view_cli_test::report_view.driver_passes_twenty_bins PASS\n'
+fi
 
 # ---- The reader fault ----
 
@@ -153,7 +174,7 @@ if [ "$status" -ne 0 ] || [ "$err_lines" -ne 0 ] \
        "stderr lines $err_lines): $out"
 fi
 
-python3 - "$FIXTURES/single.json" "$WORKDIR/empty_series.json" <<'EOF'
+"${PYTHON:?run uv sync}" - "$FIXTURES/single.json" "$WORKDIR/empty_series.json" <<'EOF'
 import json, sys
 
 document = json.load(open(sys.argv[1]))

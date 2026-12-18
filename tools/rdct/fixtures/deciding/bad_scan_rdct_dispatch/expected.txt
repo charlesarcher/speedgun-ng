@@ -1,0 +1,1 @@
+RDCT-SCAN SG-TEST-SCAN-001: scan_test::dispatch.case only reads source text

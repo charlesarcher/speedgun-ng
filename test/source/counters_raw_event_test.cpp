@@ -449,10 +449,53 @@ using Case = auto (*)() -> void;
 
 /// Names the scenario ahead of its checks, so a failing line reads as the
 /// scenario that printed it (T006 records those names).
+struct NameToken
+{
+  const char* name;
+  const char* token;
+};
+
+auto tokenFor(const std::string_view name) -> const char*
+{
+  static const NameToken kTokens[] {
+      {"rawAcceptRecordsTypeAndConfigWord",
+       "counters_raw_event_test::raw.leaf_word"},
+      {"rawAttrMatchesCatalogRowAttr", "counters_raw_event_test::raw.attr"},
+      {"rawProbeErrnoArms", "counters_raw_event_test::raw.availability"},
+      {"rawProbeScopeRelabel", "counters_raw_event_test::raw.scope"},
+      {"absentDeviceRefusesWithoutProbe",
+       "counters_raw_event_test::raw.absent_device"},
+      {"wideLeafNeverProbes", "counters_raw_event_test::raw.width_library"},
+      {"typedRouteUnitNoneEventsOne",
+       "counters_raw_event_test::raw.typed_route"},
+      {"formulaResolvesRawEventName", "counters_raw_event_test::raw.formula"},
+      {"listingsNeverReadRawTable", "counters_raw_event_test::raw.listings"},
+      {"duplicateSpellsDistinctAddresses",
+       "counters_raw_event_test::raw.duplicate"},
+      {"unshapedLeafShapesNeverProbe", "counters_raw_event_test::raw.unshaped"},
+  };
+  for (const auto& entry : kTokens) {
+    if (name == entry.name) {
+      return entry.token;
+    }
+  }
+  return nullptr;
+}
+
 auto runCase(const std::string_view name, const Case body) -> void
 {
+  const char* const token = tokenFor(name);
+  if (token != nullptr) {
+    std::printf("RDCT-CASE %s BEGIN\n", token);
+  }
   std::printf("case: %s\n", std::string(name).c_str());
+  const int before = failures;
   body();
+  if (token != nullptr) {
+    std::printf(
+        "RDCT-CASE %s %s\n", token, failures == before ? "PASS" : "FAIL");
+  }
+  std::fflush(stdout);
 }
 
 }  // namespace

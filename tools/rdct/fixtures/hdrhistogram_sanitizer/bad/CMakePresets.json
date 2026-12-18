@@ -1,0 +1,30 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "ci-sanitize",
+      "binaryDir": "${sourceDir}/build/sanitize",
+      "cacheVariables": {
+        "CMAKE_CXX_FLAGS_SANITIZE": "-O2 -g -fsanitize=address,undefined"
+      }
+    },
+    {
+      "name": "ci-tsan",
+      "binaryDir": "${sourceDir}/build/tsan",
+      "cacheVariables": {
+        "CMAKE_CXX_FLAGS": "-O2 -g -fsanitize=thread"
+      }
+    },
+    {
+      "name": "ci-coverage",
+      "binaryDir": "${sourceDir}/build/coverage"
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "ci-build",
+      "configurePreset": "ci-sanitize"
+    }
+  ],
+  "testPresets": []
+}

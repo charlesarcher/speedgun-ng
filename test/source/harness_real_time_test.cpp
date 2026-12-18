@@ -53,6 +53,7 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters.hpp"
 
@@ -329,13 +330,38 @@ auto main(const int argc, char** argv) -> int
 
   // Each scripted scenario owns one provider script, so each runs in a
   // re-exec of this binary; a failed check exits there and shows here.
+  int rdctFailures = 0;
   const std::string self = argc > 0 ? argv[0] : "harness_real_time_test";
-  for (const auto& scenario : {"real-walk", "cpu-walk", "aggregate"}) {
-    const int status = std::system(("\"" + self + "\" " + scenario).c_str());
-    // A signaled child carries no exit code, so the exit test stands only
-    // for a child that ran to completion.
+  {
+    sg::test::RdctCase cRealWalk(
+        "harness_real_time_test", "real.real_walk", rdctFailures);
+    {
+      sg::test::RdctCase cRealEndpointFold(
+          "harness_real_time_test", "real.endpoint_fold", rdctFailures);
+      const int status = std::system(("\"" + self + "\" real-walk").c_str());
+      // A signaled child carries no exit code, so the exit test stands only
+      // for a child that ran to completion.
+      check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
+            "the scripted scenario passes");
+    }
+  }
+  {
+    sg::test::RdctCase cRealCpuWalk(
+        "harness_real_time_test", "real.cpu_walk", rdctFailures);
+    const int status = std::system(("\"" + self + "\" cpu-walk").c_str());
     check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
           "the scripted scenario passes");
+  }
+  {
+    sg::test::RdctCase cRealAggregate(
+        "harness_real_time_test", "real.aggregate", rdctFailures);
+    {
+      sg::test::RdctCase cRealScriptedColumns(
+          "harness_real_time_test", "real.scripted_columns", rdctFailures);
+      const int status = std::system(("\"" + self + "\" aggregate").c_str());
+      check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
+            "the scripted scenario passes");
+    }
   }
   std::puts("harness_real_time_test: ok");
   return 0;

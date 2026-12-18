@@ -1,0 +1,22 @@
+rationale:
+- id: DR-RDCT-001
+  title: Derived EARS and one deciding case
+  rationale: The registry parses checked-in YAML through schemas, derives the EARS form from the statement, and treats a named case as the only deciding verifier. We rejected a stored EARS block and program-level test names. A stored copy drifts from the statement, and a program name does not say which assertion decides a record. One named case keeps coverage checkable from test output.
+  enforced_by:
+    requirements:
+    - SG-BLK-RDCT-001
+    - SG-PROG-RDCT-001
+    - SG-RDCT-REQ-001
+    - SG-RDCT-REQ-002
+    - SG-RDCT-REQ-003
+    - SG-RDCT-REQ-004
+    - SG-RDCT-REQ-005
+    - SG-RDCT-REQ-006
+    - SG-RDCT-REQ-007
+    - SG-RDCT-REQ-008
+    - SG-RDCT-REQ-009
+    - SG-RDCT-REQ-011
+    - SG-RDCT-REQ-012
+    - SG-RDCT-REQ-013
+  citations:
+  - datamodel/requirements/

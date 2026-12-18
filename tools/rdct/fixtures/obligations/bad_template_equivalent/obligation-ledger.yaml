@@ -1,0 +1,6 @@
+- master_id: SG-SCRATCH-001
+  unit: 0
+  text: The tool shall print one value.
+  requirement: SG-SCRATCH-001
+  match: manual
+  note: 'The tool clause "The tool shall print one value" is stated by "The tool shall print one value"; the case observes equivalent behavior.'

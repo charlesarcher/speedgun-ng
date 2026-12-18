@@ -28,11 +28,14 @@
 
 #include <unistd.h>
 
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters.hpp"
 
 namespace
 {
+
+int rdctFailures = 0;
 
 auto fail(const char* what) -> void
 {
@@ -208,14 +211,18 @@ auto registerDisabledFixture() -> void
 // registration drawing no error.
 auto disabledNeverRunsScenario() -> void
 {
-  (void)sg::registerBenchmark(&bmDisabled, "DISABLED_slow");
-  (void)sg::registerBenchmark(&bmQuick, "bmQuick");
+  {
+    sg::test::RdctCase cRegistrationDisabled(
+        "harness_disabled_test", "registration.disabled", rdctFailures);
+    (void)sg::registerBenchmark(&bmDisabled, "DISABLED_slow");
+    (void)sg::registerBenchmark(&bmQuick, "bmQuick");
 
-  captureRun({"--iterations=1"});
-  check(disabledRuns == 0,
-        "a DISABLED_ family with no filter runs no function (FR-020)");
-  check(siblingRuns > 0,
-        "a non-disabled sibling in the same process runs (FR-020)");
+    captureRun({"--iterations=1"});
+    check(disabledRuns == 0,
+          "a DISABLED_ family with no filter runs no function (FR-020)");
+    check(siblingRuns > 0,
+          "a non-disabled sibling in the same process runs (FR-020)");
+  }
 }
 
 // FR-020: list mode keeps the DISABLED_ family out of the printed set and

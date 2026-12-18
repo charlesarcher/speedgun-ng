@@ -1,0 +1,6 @@
+resolutions:
+- source_document: specs/900-fixture/spec.md
+  source_original_id: FR-001
+  resolution_type: record
+  rationale: Content match at cosine 0.500 to SG-NOPE-AREA-999.
+  new_id: SG-NOPE-AREA-999

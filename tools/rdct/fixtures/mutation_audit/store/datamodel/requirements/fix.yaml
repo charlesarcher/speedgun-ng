@@ -1,0 +1,15 @@
+metadata:
+  feature: mutation-audit-fixtures
+requirements:
+  - id: SG-FIX-A
+    area: harness
+    verification:
+      deciding: case:fixtures.historical.missing_file
+  - id: SG-FIX-B
+    area: harness
+    verification:
+      deciding: case:fixtures.historical.line_range
+  - id: SG-FIX-C
+    area: harness
+    verification:
+      deciding: case:fixtures.historical.survivor

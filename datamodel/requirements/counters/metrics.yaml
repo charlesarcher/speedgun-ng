@@ -1,0 +1,1147 @@
+metadata:
+  product: SG
+  category: metrics
+  version: 1.0.0
+  last_updated: '2026-12-06'
+requirements:
+- id: SG-CNT-METRICS-001
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall read each vendored architecture metric row as a metric definition keeping the
+    name, group text, scale-and-unit text, and description with table spellings.
+  verification:
+    method: test
+    criteria: The case loads each vendored directory and checks that every definition keeps the table
+      row's name, description, group, and scale-unit text and that the definition count equals the parsed
+      row count.
+    deciding: case:counters_metric_lookup_test::metrics.every_definition_row
+  relationships:
+    verified_by:
+    - case:counters_metric_lookup_test::metrics.every_definition_row
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-METRICS-UC-001
+    - SG-CNT-METRICS-UC-002
+    - SG-CNT-METRICS-UC-003
+    - SG-CNT-METRICS-UC-004
+- id: SG-CNT-METRICS-002
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall keep each metric definition store beside its directory's event table, loading
+    it once on first use with no run-time path lookup.
+  verification:
+    method: test
+    criteria: The case parses one metric directory twice and expects the second call to return the same
+      table object address.
+    deciding: case:counters_metric_lookup_test::metrics.directory_parse_once
+  relationships:
+    verified_by:
+    - case:counters_metric_lookup_test::metrics.directory_parse_once
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-METRICS-UC-001
+    - SG-CNT-METRICS-UC-002
+    - SG-CNT-METRICS-UC-003
+    - SG-CNT-METRICS-UC-004
+- id: SG-CNT-METRICS-003
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a metric expression is read, the library shall accept the decimal, hexadecimal,
+    exponent, dotted, privilege, at-form, operator, parenthesis, and unary-minus forms.
+  verification:
+    method: test
+    criteria: The parser accepts decimal, hexadecimal, exponent, dotted, privilege, at-form, operator,
+      parenthesis, and unary-minus forms in one pass.
+    deciding: case:counters_metric_formula_test::metrics.grammar_forms
+  relationships:
+    verified_by:
+    - case:counters_metric_formula_test::metrics.grammar_forms
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-METRICS-UC-001
+    - SG-CNT-METRICS-UC-002
+    - SG-CNT-METRICS-UC-003
+    - SG-CNT-METRICS-UC-004
+- id: SG-CNT-METRICS-004
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall accept the four functions the pinned tables use, min, max, d_ratio, and
+    has_event, plus the source_count helper.
+  verification:
+    method: test
+    criteria: The case parses formulas using min, max, the ratio helper, has_event, and source_count and
+      expects every one to return its node kind.
+    deciding: case:counters_metric_formula_test::metrics.parser_functions
+  relationships:
+    verified_by:
+    - case:counters_metric_formula_test::metrics.parser_functions
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-METRICS-UC-001
+    - SG-CNT-METRICS-UC-002
+    - SG-CNT-METRICS-UC-003
+    - SG-CNT-METRICS-UC-004
+- id: SG-CNT-METRICS-005
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall accept the parser-conditional form value if test else value, where test compares two
+    values using the pinned tree's two comparisons.
+  verification:
+    method: test
+    criteria: The parser accepts the conditional form value if test else value, where the test compares two
+      values with less-than or greater-than, the two comparisons the pinned tree uses, and the case expects
+      the conditional node with both value branches.
+    deciding: case:counters_metric_formula_test::metrics.conditional_form
+  relationships:
+    verified_by:
+    - case:counters_metric_formula_test::metrics.conditional_form
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-METRICS-UC-001
+    - SG-CNT-METRICS-UC-002
+    - SG-CNT-METRICS-UC-003
+    - SG-CNT-METRICS-UC-004
+- id: SG-CNT-METRICS-006
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: event_driven
+  statement: When an expression carries a hash-prefixed-literal constant, the library shall resolve it at load from
+    object-kind package-core-thread simultaneous-multithreading state and catalog calibration-frequency
+    time-stamp-counter host-fact.
+  verification:
+    method: test
+    criteria: The case parses a hash-prefixed literal and expects its node kind field to hold a host constant
+      named SMT_on, while the load resolves the literal from the object tree's package, core, and thread counts,
+      the simultaneous-multithreading state, and the catalog entry's calibration frequency for the time-stamp
+      counter.
+    deciding: case:counters_metric_formula_test::metrics.host_constant
+  relationships:
+    verified_by:
+    - case:counters_metric_formula_test::metrics.host_constant
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-METRICS-UC-001
+    - SG-CNT-METRICS-UC-002
+    - SG-CNT-METRICS-UC-003
+    - SG-CNT-METRICS-UC-004
+- id: SG-CNT-METRICS-007
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: event_driven
+  statement: When an expression carries a construct the grammar rejects, the library shall record a refusal
+    whose reason names that construct.
+  verification:
+    method: test
+    criteria: The case parses a formula with an unclosed group and expects the refusal message text to
+      name the closing bracket it wanted.
+    deciding: case:counters_metric_formula_test::metrics.reason_names_construct
+  relationships:
+    verified_by:
+    - case:counters_metric_formula_test::metrics.reason_names_construct
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-METRICS-UC-001
+    - SG-CNT-METRICS-UC-002
+    - SG-CNT-METRICS-UC-003
+    - SG-CNT-METRICS-UC-004
+- id: SG-CNT-METRICS-007.1
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: event_driven
+  statement: When one row of a table refuses, the library shall load the remaining rows of that table.
+  verification:
+    method: test
+    criteria: The case loads a four row table with three refused formulas and expects the row count value
+      to stay four.
+    deciding: case:counters_metric_formula_test::metrics.refused_row_keeps_others
+  relationships:
+    verified_by:
+    - case:counters_metric_formula_test::metrics.refused_row_keeps_others
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-METRICS-008
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a metric expression names another metric of the same table, the library shall expand
+    that reference before the metric becomes visible.
+  verification:
+    method: test
+    criteria: The case folds a metric that names another metric and expects the same value as the hand-composed
+      expanded expression.
+    deciding: case:counters_metric_lookup_test::metrics.reference_expands
+  relationships:
+    verified_by:
+    - case:counters_metric_lookup_test::metrics.reference_expands
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-METRICS-UC-001
+    - SG-CNT-METRICS-UC-002
+    - SG-CNT-METRICS-UC-003
+    - SG-CNT-METRICS-UC-004
+- id: SG-CNT-METRICS-009
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: event_driven
+  statement: When metric references form a cycle, the library shall refuse every metric of that cycle
+    with a reason naming the cycle.
+  verification:
+    method: test
+    criteria: The case asks for one metric of a reference cycle and expects its refusal kind field to
+      name a cycle with the partner metric in the reason.
+    deciding: case:counters_metric_lookup_test::metrics.cycle_refused
+  relationships:
+    verified_by:
+    - case:counters_metric_lookup_test::metrics.cycle_refused
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-METRICS-UC-001
+    - SG-CNT-METRICS-UC-002
+    - SG-CNT-METRICS-UC-003
+    - SG-CNT-METRICS-UC-004
+- id: SG-CNT-METRICS-009.1
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: event_driven
+  statement: When metric references form a cycle, the library shall keep every metric outside that cycle
+    available.
+  verification:
+    method: test
+    criteria: The case resolves a metric outside a refused reference cycle and expects it to return a
+      fold equal to its scripted delta.
+    deciding: case:counters_metric_lookup_test::metrics.outside_cycle_available
+  relationships:
+    verified_by:
+    - case:counters_metric_lookup_test::metrics.outside_cycle_available
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-METRICS-010
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a metric's terms cannot compose into one expression under typed composition dimension rules, the
+    library shall refuse at load with a reason naming operands.
+  verification:
+    method: test
+    criteria: The case composes terms of different dimensions and expects a dimension refusal message
+      whose reason names the rule.
+    deciding: case:counters_metric_lookup_test::metrics.terms_do_not_compose
+  relationships:
+    verified_by:
+    - case:counters_metric_lookup_test::metrics.terms_do_not_compose
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-METRICS-UC-001
+    - SG-CNT-METRICS-UC-002
+    - SG-CNT-METRICS-UC-003
+    - SG-CNT-METRICS-UC-004
+- id: SG-CNT-METRICS-011
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a directory carries two rows with one metric name, the library shall keep the first, refuse the second
+    at load with reason naming duplicate.
+  verification:
+    method: test
+    criteria: A duplicated metric name keeps the first row and reports a collision whose reason names
+      the duplicate.
+    deciding: case:counters_metric_lookup_test::metrics.duplicate_collision
+  relationships:
+    verified_by:
+    - case:counters_metric_lookup_test::metrics.duplicate_collision
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-METRICS-UC-001
+    - SG-CNT-METRICS-UC-002
+    - SG-CNT-METRICS-UC-003
+    - SG-CNT-METRICS-UC-004
+- id: SG-CNT-METRICS-012
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall settle a `has_event` test from the leaves the host counts.
+  verification:
+    method: test
+    criteria: The case folds two has_event helper rows and expects the counted leaf to return its delta
+      and the uncounted leaf to return zero.
+    deciding: case:counters_metric_lookup_test::metrics.has_event_settled
+  relationships:
+    verified_by:
+    - case:counters_metric_lookup_test::metrics.has_event_settled
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-METRICS-UC-001
+    - SG-CNT-METRICS-UC-002
+    - SG-CNT-METRICS-UC-003
+    - SG-CNT-METRICS-UC-004
+- id: SG-CNT-METRICS-013
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall read a table row that carries a metric formula as a definition and not
+    as an event row.
+  verification:
+    method: test
+    criteria: The case parses a table with a metric formula row and expects it to return as a definition
+      while a formula-free name stays an event row.
+    deciding: case:counters_linux_pmu_seam_test::pmu.metric_formula_row
+  relationships:
+    verified_by:
+    - case:counters_linux_pmu_seam_test::pmu.metric_formula_row
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-METRICS-UC-001
+    - SG-CNT-METRICS-UC-002
+    - SG-CNT-METRICS-UC-003
+    - SG-CNT-METRICS-UC-004
+- id: SG-CNT-METRICS-015
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall give a caller one named host metric as a `MetricResult` with group and
+    unit text, and exact case-sensitive matching to `MetricName`.
+  verification:
+    method: test
+    criteria: The caller asks the counters library for the cpi metric by name and expects a scope or
+      recorder to fold a value equal to a hand-composed quotient with group and unit text together. The
+      same case queries uppercase CPI and partial cp and expects exact case-sensitive misses whose
+      diagnostic names the queried text.
+    deciding: case:counters_metric_lookup_test::metrics.lookup_by_name
+  relationships:
+    verified_by:
+    - case:counters_metric_lookup_test::metrics.lookup_by_name
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-METRICS-UC-001
+    - SG-CNT-METRICS-UC-002
+    - SG-CNT-METRICS-UC-003
+    - SG-CNT-METRICS-UC-004
+- id: SG-CNT-METRICS-016
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: event_driven
+  statement: When no host metric carries the requested name, the library shall return a one-line recoverable error
+    message carrying near-miss names.
+  verification:
+    method: test
+    criteria: The case asks for a missing metric name and expects a recoverable error whose message names
+      the queried text.
+    deciding: case:counters_metric_lookup_test::metrics.miss_reason
+  relationships:
+    verified_by:
+    - case:counters_metric_lookup_test::metrics.miss_reason
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-METRICS-UC-001
+    - SG-CNT-METRICS-UC-002
+    - SG-CNT-METRICS-UC-003
+    - SG-CNT-METRICS-UC-004
+- id: SG-CNT-METRICS-017
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall return a recoverable error saying the host carries no metric table when
+    no vendored table is selected.
+  verification:
+    method: test
+    criteria: The case asks for a metric on a host with no table and expects an error naming the missing
+      event table directory.
+    deciding: case:counters_metric_lookup_test::metrics.no_table_reason
+  relationships:
+    verified_by:
+    - case:counters_metric_lookup_test::metrics.no_table_reason
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-METRICS-UC-001
+    - SG-CNT-METRICS-UC-002
+    - SG-CNT-METRICS-UC-003
+    - SG-CNT-METRICS-UC-004
+- id: SG-CNT-METRICS-018
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a row carries a scale factor, the library shall apply that factor to the value the fold
+    answers.
+  verification:
+    method: test
+    criteria: The case folds a scaled row and expects the table factor to multiply the value exactly once.
+    deciding: case:counters_metric_lookup_test::metrics.scale_factor
+  relationships:
+    verified_by:
+    - case:counters_metric_lookup_test::metrics.scale_factor
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-METRICS-UC-001
+    - SG-CNT-METRICS-UC-002
+    - SG-CNT-METRICS-UC-003
+    - SG-CNT-METRICS-UC-004
+- id: SG-CNT-METRICS-018.3
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a scale spelling stands outside that conversion table, the library shall refuse the
+    row that carries it.
+  verification:
+    method: test
+    criteria: The case resolves a row with an untabled scale text and expects the refusal kind field to
+      name an unknown scale.
+    deciding: case:counters_metric_lookup_test::metrics.unknown_scale_refused
+  relationships:
+    verified_by:
+    - case:counters_metric_lookup_test::metrics.unknown_scale_refused
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-METRICS-018.2
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall hold one scale conversion table that names every scale spelling of the
+    directories it vendors.
+  verification:
+    method: test
+    criteria: The case sweeps every vendored directory and expects the unknown scale spelling number to
+      hold at zero.
+    deciding: case:counters_metric_lookup_test::metrics.scale_table_complete
+  relationships:
+    verified_by:
+    - case:counters_metric_lookup_test::metrics.scale_table_complete
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-METRICS-018.1
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a row carries scale-and-unit text, the library shall answer that text beside the metric
+    it resolves.
+  verification:
+    method: test
+    criteria: The case reads the resolved metric unit field and expects the table's own scale-and-unit
+      spelling.
+    deciding: case:counters_metric_lookup_test::metrics.scale_unit_text
+  relationships:
+    verified_by:
+    - case:counters_metric_lookup_test::metrics.scale_unit_text
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-METRICS-019
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall parse the metric rows of one directory once and reuse that parse for later
+    requests.
+  verification:
+    method: test
+    criteria: The case parses one directory twice and expects both calls to return the same table object
+      address.
+    deciding: case:counters_metric_lookup_test::metrics.directory_parse_once
+  relationships:
+    verified_by:
+    - case:counters_metric_lookup_test::metrics.directory_parse_once
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-METRICS-UC-001
+    - SG-CNT-METRICS-UC-002
+    - SG-CNT-METRICS-UC-003
+    - SG-CNT-METRICS-UC-004
+- id: SG-CNT-METRICS-019.1
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall resolve the metric table of one host once and reuse that table for later
+    requests.
+  verification:
+    method: test
+    criteria: The case resolves one host twice and expects both calls to return the same table object
+      address.
+    deciding: case:counters_metric_lookup_test::metrics.host_table_once
+  relationships:
+    verified_by:
+    - case:counters_metric_lookup_test::metrics.host_table_once
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-METRICS-020
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a metric is not available, the library shall make the disclosure carry the refusal kind
+    and the reason recorded at load.
+  verification:
+    method: test
+    criteria: The case resolves a metric whose reference names no counted leaf and expects an unresolved
+      refusal message carrying the reference in its reason.
+    deciding: case:counters_metric_lookup_test::metrics.unavailable_reason
+  relationships:
+    verified_by:
+    - case:counters_metric_lookup_test::metrics.unavailable_reason
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-METRICS-UC-001
+    - SG-CNT-METRICS-UC-002
+    - SG-CNT-METRICS-UC-003
+    - SG-CNT-METRICS-UC-004
+- id: SG-CNT-METRICS-021
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: event_driven
+  statement: When the catalog option runs, the library shall print one line per host metric naming its object-path,
+    metric-name, group, unit, availability state, and refusal reason.
+  verification:
+    method: test
+    criteria: The scripted listing prints one metric line for each scripted row, with its group, unit,
+      and refusal kind, and the row of another object prints no line.
+    deciding: case:harness_catalog_test::catalog.metric_rows
+  relationships:
+    verified_by:
+    - case:harness_catalog_test::catalog.metric_rows
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-METRICS-UC-001
+    - SG-CNT-METRICS-UC-002
+    - SG-CNT-METRICS-UC-003
+    - SG-CNT-METRICS-UC-004
+- id: SG-CNT-METRICS-022
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall keep the counter lines of the listing in their current spelling, order,
+    and content.
+  verification:
+    method: test
+    criteria: The catalog listing keeps the counter lines with their current spelling, order, and content
+      beside the metric lines.
+    deciding: case:harness_catalog_test::catalog.counter_lines
+  relationships:
+    verified_by:
+    - case:harness_catalog_test::catalog.counter_lines
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-METRICS-UC-001
+    - SG-CNT-METRICS-UC-002
+    - SG-CNT-METRICS-UC-003
+    - SG-CNT-METRICS-UC-004
+- id: SG-CNT-METRICS-023
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall keep an unavailable metric in the listing of the host with its reason, accounting for
+    every metric row of the host's table.
+  verification:
+    method: test
+    criteria: When the host lists metrics, the listing prints one line for every metric row and reports the
+      unavailable metric with reason=no leaf this host counts.
+    deciding: case:harness_catalog_test::catalog.metric_rows
+  relationships:
+    verified_by:
+    - case:harness_catalog_test::catalog.metric_rows
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-METRICS-UC-001
+    - SG-CNT-METRICS-UC-002
+    - SG-CNT-METRICS-UC-003
+    - SG-CNT-METRICS-UC-004
+- id: SG-CNT-METRICS-024
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a host selected no event table, the library shall answer no metric listing for that
+    host.
+  verification:
+    method: test
+    criteria: The case asks for catalog lines on a host with no table and expects the listing to be empty.
+    deciding: case:counters_metric_lookup_test::metrics.no_table_no_listing
+  relationships:
+    verified_by:
+    - case:counters_metric_lookup_test::metrics.no_table_no_listing
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-METRICS-UC-001
+    - SG-CNT-METRICS-UC-002
+    - SG-CNT-METRICS-UC-003
+    - SG-CNT-METRICS-UC-004
+- id: SG-CNT-METRICS-025
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall make a benchmark able to attach a named host-metric as report-column through
+    harness-today-metric-path, with ratio-scaled-gap fields on the row-label.
+  verification:
+    method: test
+    criteria: The benchmark attaches the cpi metric through the metric path the harness publishes today,
+      and the row carries the label with ratio, scaled, and gap fields.
+    deciding: case:harness_time_columns_test::metric.attach_fields
+  relationships:
+    verified_by:
+    - case:harness_time_columns_test::metric.attach_fields
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-METRICS-UC-001
+    - SG-CNT-METRICS-UC-002
+    - SG-CNT-METRICS-UC-003
+    - SG-CNT-METRICS-UC-004
+- id: SG-CNT-METRICS-027
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a named host metric cannot be counted, the library shall print the refusal kind in place
+    of the number and continue the run.
+  verification:
+    method: test
+    criteria: The report prints the refusal kind of a metric the host cannot count, and the benchmark
+      run continues to its normal status.
+    deciding: case:harness_gap_test::metric.refusal_kind
+  relationships:
+    verified_by:
+    - case:harness_gap_test::metric.refusal_kind
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-METRICS-UC-001
+    - SG-CNT-METRICS-UC-002
+    - SG-CNT-METRICS-UC-003
+    - SG-CNT-METRICS-UC-004
+- id: SG-CNT-METRICS-028
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a command-line name matches no host metric, the harness shall print one line and exit
+    with status 2 before any measurement starts.
+  verification:
+    method: test
+    criteria: The child run exits with status 2 and prints "no metric named" for a metric name that matches
+      no host row.
+    deciding: case:harness_cli_test::metric.unknown_name
+  relationships:
+    verified_by:
+    - case:harness_cli_test::metric.unknown_name
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-METRICS-UC-001
+    - SG-CNT-METRICS-UC-002
+    - SG-CNT-METRICS-UC-003
+    - SG-CNT-METRICS-UC-004
+- id: SG-CNT-METRICS-029
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall source a metric column's value through the plan and recorder, so the timed
+    loop reads no counter beyond the plan's events.
+  verification:
+    method: test
+    criteria: When a report row carries an attached metric column, the row reports ratio=1.000, scaled=0,
+      and gap=0 for that metric.
+    deciding: case:harness_time_columns_test::metric.attach_fields
+  relationships:
+    verified_by:
+    - case:harness_time_columns_test::metric.attach_fields
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-METRICS-UC-001
+    - SG-CNT-METRICS-UC-002
+    - SG-CNT-METRICS-UC-003
+    - SG-CNT-METRICS-UC-004
+- id: SG-CNT-METRICS-034
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: event_driven
+  statement: When the mapping file is consulted, the library shall key on vendor, family, model, and CPU-stepping in
+    form pinned-mapfile-patterns match, so different steppings select directories.
+  verification:
+    method: test
+    criteria: The case selects a directory for two model 55 parts at different steppings and expects two
+      different tables.
+    deciding: case:counters_linux_pmu_seam_test::pmu.stepping_boundary
+  relationships:
+    verified_by:
+    - case:counters_linux_pmu_seam_test::pmu.stepping_boundary
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-METRICS-UC-001
+    - SG-CNT-METRICS-UC-002
+    - SG-CNT-METRICS-UC-003
+    - SG-CNT-METRICS-UC-004
+- id: SG-CNT-METRICS-035
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall verify by fixtures that steppings below and at the model-55 boundary each
+    select their named directory.
+  verification:
+    method: test
+    criteria: The case selects a directory for parts below and at the stepping boundary and expects each
+      selected path value to equal its boundary table.
+    deciding: case:counters_linux_pmu_seam_test::pmu.stepping_boundary
+  relationships:
+    verified_by:
+    - case:counters_linux_pmu_seam_test::pmu.stepping_boundary
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-METRICS-UC-001
+    - SG-CNT-METRICS-UC-002
+    - SG-CNT-METRICS-UC-003
+    - SG-CNT-METRICS-UC-004
+- id: SG-CNT-METRICS-036
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall match every pinned mapfile row carrying a stepping class with at least
+    one fixture key, so a class-adding re-pin fails.
+  verification:
+    method: test
+    criteria: The mapping-file sweep reports that every stepping-class row matches the concrete key it
+      spells.
+    deciding: case:counters_linux_pmu_seam_test::pmu.mapfile_stepping_sweep
+  relationships:
+    verified_by:
+    - case:counters_linux_pmu_seam_test::pmu.mapfile_stepping_sweep
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-METRICS-UC-001
+    - SG-CNT-METRICS-UC-002
+    - SG-CNT-METRICS-UC-003
+    - SG-CNT-METRICS-UC-004
+- id: SG-CNT-METRICS-038
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall give every metric row of vendored-table a unit-test verdict, an expression or refusal
+    with reason, never dropped without verdict or silent drop.
+  verification:
+    method: test
+    criteria: The unit test case sweeps the vendored rows and expects the number of refused rows that were
+      dropped without a reason to stay 0.
+    deciding: case:counters_metric_lookup_test::metrics.every_row_verdict
+  relationships:
+    verified_by:
+    - case:counters_metric_lookup_test::metrics.every_row_verdict
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-METRICS-UC-001
+    - SG-CNT-METRICS-UC-002
+    - SG-CNT-METRICS-UC-003
+    - SG-CNT-METRICS-UC-004
+- id: SG-CNT-METRICS-042
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall print one line and exit with status 2 for an invalid command-line option
+    value, matching the scanner behavior.
+  verification:
+    method: test
+    criteria: The child run exits non-zero and prints the option fault for an invalid warmup-time value.
+    deciding: case:harness_cli_test::option.invalid_value
+  relationships:
+    verified_by:
+    - case:harness_cli_test::option.invalid_value
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-METRICS-UC-001
+    - SG-CNT-METRICS-UC-002
+    - SG-CNT-METRICS-UC-003
+    - SG-CNT-METRICS-UC-004
+- id: SG-CNT-METRICS-014
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall add no runtime dependency to the metric parser.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.dependency.no_third_party
+    criteria: The installed CMake package files report no third-party runtime name on any
+      `link_libraries` or interface link line, and a planted yaml-cpp entry is detected.
+  relationships:
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:rdct_product_cases::product.dependency.no_third_party
+- id: SG-CNT-METRICS-039
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall keep the real-PMU unit a skipped test and drive every value test from the
+    fake provider.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.counters.fake_provider
+    criteria: The test build file reports the real-PMU unit registered with skip return code two,
+      and every counters metric value test includes the shared metric fixture whose host is
+      `FakeProvider`.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.counters.fake_provider
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-METRICS-041
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall run no test that sleeps or reads a clock to decide a verdict.
+  verification:
+    method: test
+    deciding: case:time_source_gate::registration.time_source
+    criteria: Every C and C++ file outside the counters library in source, include, example, test,
+      and tools reports no banned clock term, and planted scratch files are reported.
+  relationships:
+    verified_by:
+    - case:time_source_gate::registration.time_source
+    - case:rdct_product_cases::product.tests.no_sleep_verdict
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-METRICS-026
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall add one report column per metric named on command line through the counter option column
+    path and merge a metric named twice.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.metrics.column_path
+    criteria: When the command line names the cpi metric, the run adds one column through the counter option
+      path, and the same metric named twice merges.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.metrics.column_path
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-METRICS-028.1
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print metric columns in the order the command line names them.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.metrics.column_path
+    criteria: The counters metric column test exits zero and prints `order=cpi,l2_mpi`, placing the
+      first named metric column before the second.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.metrics.column_path
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+
+- id: SG-CNT-METRICS-030
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall teach this capability on page in a drift-gate-recognized section, with one purpose
+    sentence, one example snippet, one result sentence, and `run_docs_` target.
+  verification:
+    method: test
+    deciding: case:rdct_migrated_cases::migrated.docs.metrics_section
+    criteria: The page carries the drift-recognized section title, one purpose sentence, one example
+      snippet, one result sentence, and the CI run target, and a page without them prints a finding
+      that names the missing token.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.docs.metrics_section
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-METRICS-031
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The repository shall record the placement-size in this spec-budget note: section-title, owner-file,
+    section-line-page-line counts against both caps `SECTION_LINE_CAP` and `PAGE_LINE_CAP`, and the recorded-raise.'
+  verification:
+    method: test
+    deciding: case:rdct_migrated_cases::migrated.docs.metrics_budget
+    criteria: The spec budget note names the section title set, the owner file, the placement, the section
+      and page line counts against both caps, and the recorded raise, and a spec without them yields
+      a finding.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.docs.metrics_budget
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-METRICS-032
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall carry a reference table row for each counters metric public name, and pass the
+    drift-gate option check for the command-line metric option.
+  verification:
+    method: test
+    deciding: case:rdct_migrated_cases::migrated.docs.quickref_rows
+    criteria: The drift gate's option check passes with the command-line metric option in the quick-
+      reference table, and the table carries a row for each public name and a page without them
+      yields a finding.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.docs.quickref_rows
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-METRICS-033
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall keep counters metric detail a reader needs beyond the page live in a docs pages page
+    matching subject.
+  verification:
+    method: test
+    deciding: case:rdct_migrated_cases::migrated.docs.metrics_page
+    criteria: The detail a reader needs lives in a page under the docs pages directory, in `docs/pages/harness.md`
+      when no other page holds the matching subject, and a change outside that directory yields a finding.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.docs.metrics_page
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-CNT-METRICS-037
+  tier: microarchitecture
+  area: counters
+  component: metrics
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall leave both SOVERSION numbers unchanged unless an exported layout makes the zero rule in
+    CMakeLists move one, and any move names layout.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.version.soversion_both
+    criteria: A moved layout with its name exits zero, a moved layout without a name exits 1, and the 0.x
+      rule in the make file leaves an unchanged layout at zero.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.version.soversion_both
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []

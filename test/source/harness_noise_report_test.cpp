@@ -33,6 +33,7 @@
 #include <unistd.h>
 
 #include "detail/json_fixture.hpp"
+#include "detail/rdct_case.hpp"
 
 using sg::test::check;
 using sg::test::fail;
@@ -738,16 +739,43 @@ auto theTracerReaderErrorArms() -> void
 
 auto main() -> int
 {
-  theTracerLinesStandBesideTheStandingBlock();
-  theNotAvailableRecordPrintsOneDisclosureLine();
-  theTimerlatFiguresPrintTwoFilledAndThreeAbsent();
-  aTracerFreeRunPrintsNoTracerLine();
-  theTracerRecordRoundTrips();
+  {
+    sg::test::RdctCase cBlock(
+        "harness_noise_report_test", "noise.report_block", sg::test::failures);
+    theTracerLinesStandBesideTheStandingBlock();
+  }
+  {
+    sg::test::RdctCase cNotAvailable("harness_noise_report_test",
+                                     "noise.report_not_available",
+                                     sg::test::failures);
+    theNotAvailableRecordPrintsOneDisclosureLine();
+  }
+  {
+    sg::test::RdctCase cFigures("harness_noise_report_test",
+                                "noise.report_figures",
+                                sg::test::failures);
+    theTimerlatFiguresPrintTwoFilledAndThreeAbsent();
+  }
+  {
+    sg::test::RdctCase cTracerless("harness_noise_report_test",
+                                   "noise.report_tracerless",
+                                   sg::test::failures);
+    aTracerFreeRunPrintsNoTracerLine();
+  }
+  {
+    sg::test::RdctCase cJson(
+        "harness_noise_report_test", "noise.report_json", sg::test::failures);
+    theTracerRecordRoundTrips();
+  }
   aDocumentWrittenBeforeTheKeyReadsTracerLess();
   theSchemaCarriesTheTracerKey();
   theWrittenTracerDocumentPassesTheSchema();
-  theTracerLessDocumentMatchesTheFixtureBytes();
-  theNotAvailableRecordWritesNoTracerKey();
+  {
+    sg::test::RdctCase cAbsent(
+        "harness_noise_report_test", "noise.report_absent", sg::test::failures);
+    theTracerLessDocumentMatchesTheFixtureBytes();
+    theNotAvailableRecordWritesNoTracerKey();
+  }
   theTracerReaderErrorArms();
   // specs/048-hwlat-probe T038: the detector lines. The rows stand red until
   // T043 prints them, so they close the unit.

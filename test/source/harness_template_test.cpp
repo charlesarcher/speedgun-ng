@@ -28,11 +28,14 @@
 
 #include <unistd.h>
 
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters.hpp"
 
 namespace
 {
+
+int rdctFailures = 0;
 
 auto fail(const char* what) -> void
 {
@@ -199,15 +202,20 @@ auto scriptedProvider() -> void
 // this file states, hand-computed from the naming rule.
 auto singleTypeArgumentScenario() -> void
 {
-  const std::string listed = captureRun({"--list"});
-  check(instanceRuns == 0, "list mode runs no benchmark function (FR-011)");
-  check(lineOf(listed, "sortOf<int>") == "sortOf<int>",
+  {
+    sg::test::RdctCase cRegistrationTemplate(
+        "harness_template_test", "registration.template", rdctFailures);
+    const std::string listed = captureRun({"--list"});
+    check(instanceRuns == 0, "list mode runs no benchmark function (FR-011)");
+    check(
+        lineOf(listed, "sortOf<int>") == "sortOf<int>",
         "one type argument registers one instance named sortOf<int> (FR-014)");
-  check(linesOf(listed, "sortOf<int>").size() == 1,
-        "the registration prints exactly one instance name (FR-014)");
-  check(linesOf(listed, "sortOf<int >").empty(),
+    check(linesOf(listed, "sortOf<int>").size() == 1,
+          "the registration prints exactly one instance name (FR-014)");
+    check(linesOf(listed, "sortOf<int >").empty(),
         "the name carries no spacing the macro site did not write (FR-014, "
         "R-13)");
+  }
 }
 
 // FR-014, R-13: two type arguments still register one instance, and the type

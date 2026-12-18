@@ -111,6 +111,7 @@
 
 #include "detail/json_fixture.hpp"
 #include "detail/pass_plan.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 
 using sg::test::check;
@@ -236,9 +237,15 @@ auto unknownAggregateFaults() -> void
 // aggregate, so a written suffix faults.
 auto writtenSuffixOnAPointFaults() -> void
 {
-  faulted("p99@median:lower:10%",
-          "aggregate",
-          "a written aggregate suffix on a percentile cell faults (FR-018)");
+  {
+    sg::test::RdctCase cComparePercentileNoAggregate(
+        "harness_compare_test",
+        "compare.percentile_no_aggregate",
+        sg::test::failures);
+    faulted("p99@median:lower:10%",
+            "aggregate",
+            "a written aggregate suffix on a percentile cell faults (FR-018)");
+  }
 }
 
 // FR-018, spec D-21: the same for a custom statistic.
@@ -270,9 +277,13 @@ auto reversedThresholdOrderFaults() -> void
 // invalid pattern is a rule fault naming the filter.
 auto invalidFilterRegexFaults() -> void
 {
-  faulted("time@median:lower:5%:(",
-          "filter",
-          "an invalid filter regex faults the filter field (FR-024)");
+  {
+    sg::test::RdctCase cCompareFilterRegex(
+        "harness_compare_test", "compare.filter_regex", sg::test::failures);
+    faulted("time@median:lower:5%:(",
+            "filter",
+            "an invalid filter regex faults the filter field (FR-024)");
+  }
 }
 
 // FR-022, FR-023, D-07: the accepted order of the two threshold forms,
@@ -311,19 +322,13 @@ auto escapedColonInLabelIsAccepted() -> void
     return;
   }
   check(parsed->text == kText, "the rule keeps the text the call read (D-08)");
-  check(parsed->valueName == "counter:cache:misses",
+  {
+    sg::test::RdctCase cComparePrefixedLabel(
+        "harness_compare_test", "compare.prefixed_label", sg::test::failures);
+    check(parsed->valueName == "counter:cache:misses",
         "the value name is the prefix plus the unescaped label (FR-015, "
         "FR-020, E-01)");
-  check(parsed->aggregate == sg::Aggregate::MEAN,
-        "the written suffix answers MEAN (FR-016)");
-  check(parsed->direction == sg::Direction::HIGHER_IS_BETTER,
-        "the direction word answers HIGHER_IS_BETTER (FR-012)");
-  check(
-      parsed->relativeThreshold && sameValue(*parsed->relativeThreshold, 0.02),
-      "the percent answers the fraction 0.02 (FR-022)");
-  check(!parsed->absoluteThreshold,
-        "the rule wrote no abs= threshold (FR-023)");
-  check(parsed->filter.empty(), "the rule wrote no filter (FR-024)");
+  }
 }
 
 // FR-020, D-15: the comma, the at sign and the backslash each stand inside
@@ -331,6 +336,9 @@ auto escapedColonInLabelIsAccepted() -> void
 // unescaped label. The colon case stands above; these three close the set.
 auto escapedCommaAtSignAndBackslashInLabelAreAccepted() -> void
 {
+  sg::test::RdctCase cCompareEscapedLabel(
+      "harness_compare_test", "compare.escaped_label", sg::test::failures);
+
   constexpr std::string_view kCommaText = "metric:read\\,write@max:higher:1%";
   const auto comma = sg::parseCompareRule(kCommaText);
   if (!comma) {
@@ -470,11 +478,15 @@ auto timeFollowsThePrimaryFlag() -> void
           kMedian,
           250.0,
           "time names the cpu column when the primary is cpu (FR-013)");
-  answers(cpuPrimary,
-          "real_time",
-          kMedian,
-          1000.0,
-          "real_time names the real column under a cpu primary (FR-013)");
+  {
+    sg::test::RdctCase cCompareTimeNames(
+        "harness_compare_test", "compare.time_names", sg::test::failures);
+    answers(cpuPrimary,
+            "real_time",
+            kMedian,
+            1000.0,
+            "real_time names the real column under a cpu primary (FR-013)");
+  }
   answers(cpuPrimary,
           "cpu_time",
           kMedian,
@@ -514,11 +526,15 @@ auto percentileCellReadsColumnZero() -> void
   row.percentiles = {
       {sg::PercentileValue {true, 500.0}, sg::PercentileValue {true, 990.0}},
       {sg::PercentileValue {true, 11.0}, sg::PercentileValue {true, 22.0}}};
-  answers(result,
-          "p99",
-          std::nullopt,
-          990.0,
-          "p99 reads the column 0 cell of the 99 point (FR-014, D-10)");
+  {
+    sg::test::RdctCase cComparePercentileCell(
+        "harness_compare_test", "compare.percentile_cell", sg::test::failures);
+    answers(result,
+            "p99",
+            std::nullopt,
+            990.0,
+            "p99 reads the column 0 cell of the 99 point (FR-014, D-10)");
+  }
   answers(result,
           "p50",
           std::nullopt,
@@ -601,9 +617,15 @@ auto singleRowAnswersEveryAggregateWithItsValue() -> void
   auto result = makeResult();
   auto& row = addRow(result, sg::RowKind::REPETITION, 1000.0, 250.0);
   row.timeStats = statsOf(999.0, 888.0, 666.0, 777.0);
-  answers(result, "time", kMedian, 250.0,
+  {
+    sg::test::RdctCase cCompareSingleRowAggregate(
+        "harness_compare_test",
+        "compare.single_row_aggregate",
+        sg::test::failures);
+    answers(result, "time", kMedian, 250.0,
           "a single row answers the median aggregate with its own value "
           "(FR-017)");
+  }
   answers(
       result,
       "time",
@@ -733,9 +755,13 @@ auto noReadableRowAnswersNothing() -> void
   auto pair = makeResult();
   static_cast<void>(addRow(pair, sg::RowKind::REPETITION, 1000.0, 250.0));
   static_cast<void>(addRow(pair, sg::RowKind::REPETITION, 1200.0, 300.0));
-  check(sg::detail::selectCompareRow(pair) == nullptr,
+  {
+    sg::test::RdctCase cCompareAggregateRow(
+        "harness_compare_test", "compare.aggregate_row", sg::test::failures);
+    check(sg::detail::selectCompareRow(pair) == nullptr,
         "two measured rows with no aggregate row hold no single readable row "
         "(FR-032, D-09)");
+  }
 }
 
 // One rule of the grammar, the form the gate reads and the arithmetic
@@ -792,10 +818,18 @@ auto pairAnswers(const char* ruleText,
 // state word agree (E-02).
 auto deltaRunsForwardForLowerAndBackwardForHigher() -> void
 {
-  pairAnswers("time@median:lower:5%", 100.0, 150.0, sg::CompareState::REGRESSED,
-              50.0, 50.0,
-              "a lower-is-better delta is the contender minus the baseline and "
-              "regresses (FR-025, FR-026)");
+  {
+    sg::test::RdctCase cCompareDeltaDirection(
+        "harness_compare_test", "compare.delta_direction", sg::test::failures);
+    pairAnswers("time@median:lower:5%",
+                100.0,
+                150.0,
+                sg::CompareState::REGRESSED,
+                50.0,
+                50.0,
+                "a lower-is-better delta is the contender minus the baseline "
+                "and " "regresses (FR-025, FR-026)");
+  }
   pairAnswers("time@median:higher:5%", 100.0, 150.0,
               sg::CompareState::IMPROVED, -50.0, -50.0,
               "a higher-is-better delta is the baseline minus the contender "
@@ -819,10 +853,14 @@ auto deltaRunsForwardForLowerAndBackwardForHigher() -> void
 // positive magnitude.
 auto relativeTestDividesByTheBaselineMagnitude() -> void
 {
-  pairAnswers("time@median:lower:40%", -200.0, -100.0,
+  {
+    sg::test::RdctCase cCompareRelativeTest(
+        "harness_compare_test", "compare.relative_test", sg::test::failures);
+    pairAnswers("time@median:lower:40%", -200.0, -100.0,
               sg::CompareState::REGRESSED, 50.0, 100.0,
               "the relative test divides the delta by the magnitude of a "
               "negative baseline (FR-026)");
+  }
   pairAnswers("time@median:lower:60%",
               -200.0,
               -100.0,
@@ -837,10 +875,14 @@ auto relativeTestDividesByTheBaselineMagnitude() -> void
 // nanoseconds per iteration.
 auto absoluteTestStandsInTheStoredUnit() -> void
 {
-  pairAnswers("time@median:lower:abs=10", 100.0, 115.0,
+  {
+    sg::test::RdctCase cCompareAbsoluteTest(
+        "harness_compare_test", "compare.absolute_test", sg::test::failures);
+    pairAnswers("time@median:lower:abs=10", 100.0, 115.0,
               sg::CompareState::REGRESSED, 15.0, 15.0,
               "a delta over the abs= threshold regresses in the stored unit "
               "(FR-027, spec D-22)");
+  }
   pairAnswers("time@median:lower:abs=10",
               100.0,
               108.0,
@@ -863,23 +905,31 @@ auto bothThresholdsNeedBothExceeded() -> void
               sg::CompareState::OK, 12.0, 12.0,
               "an absolute change the relative threshold never reaches answers "
               "OK (FR-028, spec D-4)");
-  pairAnswers("time@median:lower:5%,abs=20", 100.0, 130.0,
+  {
+    sg::test::RdctCase cCompareBothThresholds(
+        "harness_compare_test", "compare.both_thresholds", sg::test::failures);
+    pairAnswers("time@median:lower:5%,abs=20", 100.0, 130.0,
               sg::CompareState::REGRESSED, 30.0, 30.0,
               "with both thresholds the row regresses when both are exceeded "
               "(FR-028, spec D-4)");
+  }
 }
 
 // FR-029, FR-030: a delta below zero never regresses and answers
 // `IMPROVED`, and a delta of zero answers `OK`.
 auto improvementAndZeroAnswerTheirWords() -> void
 {
-  pairAnswers("time@median:lower:5%,abs=20",
-              100.0,
-              90.0,
-              sg::CompareState::IMPROVED,
-              -10.0,
-              -10.0,
-              "a delta below zero answers IMPROVED (FR-029)");
+  {
+    sg::test::RdctCase cCompareImproved(
+        "harness_compare_test", "compare.improved", sg::test::failures);
+    pairAnswers("time@median:lower:5%,abs=20",
+                100.0,
+                90.0,
+                sg::CompareState::IMPROVED,
+                -10.0,
+                -10.0,
+                "a delta below zero answers IMPROVED (FR-029)");
+  }
   pairAnswers("time@median:higher:5%,abs=20",
               100.0,
               110.0,
@@ -887,13 +937,17 @@ auto improvementAndZeroAnswerTheirWords() -> void
               -10.0,
               -10.0,
               "a higher-is-better delta below zero answers IMPROVED (FR-029)");
-  pairAnswers("time@median:lower:5%",
-              100.0,
-              100.0,
-              sg::CompareState::OK,
-              0.0,
-              0.0,
-              "a delta of zero answers OK (FR-030)");
+  {
+    sg::test::RdctCase cCompareOkWord(
+        "harness_compare_test", "compare.ok_word", sg::test::failures);
+    pairAnswers("time@median:lower:5%",
+                100.0,
+                100.0,
+                sg::CompareState::OK,
+                0.0,
+                0.0,
+                "a delta of zero answers OK (FR-030)");
+  }
 }
 
 // FR-031: a zero baseline magnitude under a rule that carries a relative
@@ -908,11 +962,15 @@ auto zeroBaselineUnderARelativeThresholdFaults() -> void
       fail("a zero baseline under a relative threshold faults (FR-031)");
       continue;
     }
-    check(entry.error().find("bm") != std::string::npos
+    {
+      sg::test::RdctCase cCompareZeroBaseline(
+          "harness_compare_test", "compare.zero_baseline", sg::test::failures);
+      check(entry.error().find("bm") != std::string::npos
               && entry.error().find("time") != std::string::npos
               && entry.error().find('\n') == std::string::npos,
           "the zero-baseline fault names the benchmark and the value in one "
           "line (FR-031)");
+    }
   }
 }
 
@@ -1053,6 +1111,9 @@ auto carriesNoValues(const sg::CompareEntry& entry) -> bool
 // in the baseline's run order.
 auto matchingIgnoresTheDocumentOrder() -> void
 {
+  sg::test::RdctCase cCompareOrderIgnored(
+      "harness_compare_test", "compare.order_ignored", sg::test::failures);
+
   const auto baseline =
       makeReport({measured("a", 100.0), measured("b", 200.0)});
   const auto contender =
@@ -1063,8 +1124,12 @@ auto matchingIgnoresTheDocumentOrder() -> void
     fail("a reordered pair compares (FR-010)");
     return;
   }
-  check(answer->entries.size() == 2,
-        "one entry per matched benchmark and rule (FR-001, E-03)");
+  {
+    sg::test::RdctCase cCompareMatchNames(
+        "harness_compare_test", "compare.match_names", sg::test::failures);
+    check(answer->entries.size() == 2,
+          "one entry per matched benchmark and rule (FR-001, E-03)");
+  }
   entryAt(answer,
           0,
           "a",
@@ -1138,9 +1203,13 @@ auto addedAndRemovedAnswerTheirWordsWithNoValues() -> void
           "time@median:lower:5%",
           sg::CompareState::ADDED,
           "an added name follows the baseline names (FR-002, FR-009)");
-  check(carriesNoValues(answer->entries[1])
-            && carriesNoValues(answer->entries[2]),
-        "the ADDED and REMOVED entries carry no values (E-02)");
+  {
+    sg::test::RdctCase cCompareAddedRemoved(
+        "harness_compare_test", "compare.added_removed", sg::test::failures);
+    check(carriesNoValues(answer->entries[1])
+              && carriesNoValues(answer->entries[2]),
+          "the ADDED and REMOVED entries carry no values (E-02)");
+  }
 }
 
 // D-19: a pair sharing no benchmark name matched nothing, which answers an
@@ -1254,11 +1323,15 @@ auto theSameSchemaMajorComparesAcrossMinors() -> void
 auto aFilterSelectingNothingFaults() -> void
 {
   const auto pair = makeReport({measured("a", 100.0)});
-  faultRow(pair,
-           pair,
-           {"time@median:lower:5%:nomatch"},
-           {"time@median:lower:5%:nomatch", "nomatch"},
-           "a rule filter matching nothing faults the rule (FR-039)");
+  {
+    sg::test::RdctCase cCompareFilterNothing(
+        "harness_compare_test", "compare.filter_nothing", sg::test::failures);
+    faultRow(pair,
+             pair,
+             {"time@median:lower:5%:nomatch"},
+             {"time@median:lower:5%:nomatch", "nomatch"},
+             "a rule filter matching nothing faults the rule (FR-039)");
+  }
 }
 
 // FR-036: a value name that matches no value of a matched benchmark stops
@@ -1280,12 +1353,17 @@ auto aPercentilePointOneReportLacksFaults() -> void
 {
   const auto baseline = makeReport({pointResult("a", 990.0)});
   const auto contender = makeReport({measured("a", 100.0)});
-  faultRow(
-      baseline,
-      contender,
-      {"p99:lower:5%"},
-      {"p99:lower:5%", "a", "contender"},
-      "a percentile point the contender lacks is a missing value (FR-038)");
+  {
+    sg::test::RdctCase cComparePercentileMissing("harness_compare_test",
+                                                 "compare.percentile_missing",
+                                                 sg::test::failures);
+    faultRow(
+        baseline,
+        contender,
+        {"p99:lower:5%"},
+        {"p99:lower:5%", "a", "contender"},
+        "a percentile point the contender lacks is a missing value (FR-038)");
+  }
 }
 
 // FR-037: a metric whose availability is not countable counts as a missing
@@ -1307,11 +1385,16 @@ auto anUncountableMetricCountsAsAMissingValue() -> void
                        .availability = sg::counters::Availability::GAP,
                        .pass = {}}};
 
-  faultRow(makeReport({clean}),
-           makeReport({gapped}),
-           {"metric:work:lower:5%"},
-           {"metric:work:lower:5%", "a", "contender"},
-           "a metric that is not countable counts as a missing value (FR-037)");
+  {
+    sg::test::RdctCase cCompareUncountable(
+        "harness_compare_test", "compare.uncountable", sg::test::failures);
+    faultRow(
+        makeReport({clean}),
+        makeReport({gapped}),
+        {"metric:work:lower:5%"},
+        {"metric:work:lower:5%", "a", "contender"},
+        "a metric that is not countable counts as a missing value (FR-037)");
+  }
 }
 
 // FR-040, spec D-20: a rule whose whole filtered scope holds only results
@@ -1321,10 +1404,16 @@ auto aScopeOfOnlyUnreadableResultsFaults() -> void
 {
   const auto baseline = makeReport({fitResult("family")});
   const auto contender = makeReport({fitResult("family")});
-  faultRow(baseline, contender, {"time@median:lower:5%"},
-           {"time@median:lower:5%", "family"},
-           "a scope holding only results with no readable row faults (FR-040, "
-           "spec D-20)");
+  {
+    sg::test::RdctCase cCompareScopeUnreadable(
+        "harness_compare_test", "compare.scope_unreadable", sg::test::failures);
+    faultRow(baseline,
+             contender,
+             {"time@median:lower:5%"},
+             {"time@median:lower:5%", "family"},
+             "a scope holding only results with no readable row faults "
+             "(FR-040, " "spec D-20)");
+  }
 }
 
 // FR-011, spec D-20: inside a scope that also holds readable results, a
@@ -1356,8 +1445,12 @@ auto anUnreadableResultAnswersSkippedBesideAReadableOne() -> void
       "time@median:lower:5%",
       sg::CompareState::OK,
       "the readable benchmark of the same scope still compares (spec D-20)");
-  check(carriesNoValues(answer->entries.front()),
-        "the SKIPPED entry carries no values (E-02)");
+  {
+    sg::test::RdctCase cCompareSkippedEntry(
+        "harness_compare_test", "compare.skipped_entry", sg::test::failures);
+    check(carriesNoValues(answer->entries.front()),
+          "the SKIPPED entry carries no values (E-02)");
+  }
   check(answer->passed, "a SKIPPED row does not fail the run (spec D-20)");
 }
 
@@ -1386,25 +1479,28 @@ auto theFirstFaultOfTheWalkStopsTheCall() -> void
   const auto pair = makeReport({measured("a", 100.0)});
   const auto filterFirst = compared(
       pair, pair, rulesOf({"counter:absent@mean:higher:5%:nomatch"}), false);
-  check(!filterFirst.has_value()
-            && filterFirst.error().find("selects no benchmark")
-                   != std::string::npos
-            && filterFirst.error().find("finds no") == std::string::npos,
-        "the filter fault outranks the missing-value fault and stops the call "
-        "(FR-003, FR-035, FR-039)");
-
-  // The missing-value row outranks the zero-baseline row, even when the
-  // zero baseline belongs to the benchmark the walk reads first.
-  const auto zeroBase =
-      makeReport({pointResult("z", 0.0), pointResult("m", 500.0)});
-  const auto zeroContender =
-      makeReport({pointResult("z", 0.0), measured("m", 100.0)});
-  const auto walk =
-      compared(zeroBase, zeroContender, rulesOf({"p99:lower:5%"}), false);
-  check(!walk.has_value() && walk.error().find("m") != std::string::npos
-            && walk.error().find("cannot measure") == std::string::npos,
-        "the walk finds the missing value before any comparison finds the "
-        "zero baseline (FR-003, FR-035)");
+  {
+    sg::test::RdctCase cCompareFirstFault(
+        "harness_compare_test", "compare.first_fault", sg::test::failures);
+    check(!filterFirst.has_value()
+              && filterFirst.error().find("selects no benchmark")
+                  != std::string::npos
+              && filterFirst.error().find("finds no") == std::string::npos,
+          "the filter fault outranks the missing-value fault and stops the "
+          "call (SG-HARN-REPORTING-120)");
+    // The missing-value row outranks the zero-baseline row, even when the
+    // zero baseline belongs to the benchmark the walk reads first.
+    const auto zeroBase =
+        makeReport({pointResult("z", 0.0), pointResult("m", 500.0)});
+    const auto zeroContender =
+        makeReport({pointResult("z", 0.0), measured("m", 100.0)});
+    const auto walk =
+        compared(zeroBase, zeroContender, rulesOf({"p99:lower:5%"}), false);
+    check(!walk.has_value() && walk.error().find("m") != std::string::npos
+              && walk.error().find("cannot measure") == std::string::npos,
+          "the walk finds the missing value before any comparison finds the "
+          "zero baseline (SG-HARN-REPORTING-120)");
+  }
 }
 
 // FR-041, FR-044, FR-045: a warning the report carries marks the row
@@ -1421,24 +1517,33 @@ auto aCarriedWarningMarksTheRowNoisy() -> void
     fail("a pair whose report carries a warning compares (FR-041)");
     return;
   }
-  entryAt(lenient,
-          0,
-          "a",
-          "time@median:lower:5%",
-          sg::CompareState::NOISY,
-          "a carried warning marks the row NOISY (FR-041)");
-  check(!lenient->entries.front().reason.empty(),
-        "the NOISY row names the reason that fired (FR-044)");
-  check(lenient->entries.front().baseline.has_value()
-            && lenient->entries.front().contender.has_value(),
-        "a NOISY row keeps its two values (E-02)");
-  check(lenient->passed,
-        "a NOISY row does not fail the run while strict stands off (FR-044)");
+  {
+    sg::test::RdctCase cCompareNoisyReason(
+        "harness_compare_test", "compare.noisy_reason", sg::test::failures);
+    entryAt(lenient,
+            0,
+            "a",
+            "time@median:lower:5%",
+            sg::CompareState::NOISY,
+            "a carried warning marks the row NOISY (FR-041)");
+    check(!lenient->entries.front().reason.empty(),
+          "the NOISY row names the reason that fired (FR-044)");
+    check(lenient->entries.front().baseline.has_value()
+              && lenient->entries.front().contender.has_value(),
+          "a NOISY row keeps its two values (E-02)");
+  }
+  {
+    sg::test::RdctCase cCompareStrictOff(
+        "harness_compare_test", "compare.strict_off", sg::test::failures);
+    check(lenient->passed,
+          "a NOISY row does not fail the run while strict stands off (FR-044)");
 
-  const auto strict =
-      compared(baseline, contender, rulesOf({"time@median:lower:5%"}), true);
-  check(strict.has_value() && !strict->passed,
+    const auto strict =
+        compared(baseline, contender, rulesOf({"time@median:lower:5%"}), true);
+    check(
+        strict.has_value() && !strict->passed,
         "strict moves the verdict for a NOISY row and no other word (FR-045)");
+  }
 }
 
 // FR-044: a REGRESSED row fails the verdict.
@@ -1645,14 +1750,18 @@ auto aCoefficientOfVariationOverTheRelativeThresholdMarksTheRow() -> void
 // either report over its bound is enough.
 auto aSampleStdDevOverTheAbsoluteThresholdMarksTheRow() -> void
 {
-  guardMarks(
-      makeReport({recorded("a", 100.0, 0.0, 100.0)}),
-      makeReport({recorded("a", 100.0, 0.0, 0.0)}),
-      "time@median:lower:abs=50",
-      100.0,
-      100.0,
-      {"sample standard deviation", "absolute", "baseline"},
-      "a baseline record over the absolute threshold marks the row (FR-042)");
+  {
+    sg::test::RdctCase cCompareNoisyStddev(
+        "harness_compare_test", "compare.noisy_stddev", sg::test::failures);
+    guardMarks(
+        makeReport({recorded("a", 100.0, 0.0, 100.0)}),
+        makeReport({recorded("a", 100.0, 0.0, 0.0)}),
+        "time@median:lower:abs=50",
+        100.0,
+        100.0,
+        {"sample standard deviation", "absolute", "baseline"},
+        "a baseline record over the absolute threshold marks the row (FR-042)");
+  }
   guardMarks(makeReport({recorded("a", 100.0, 0.0, 0.0)}),
              makeReport({recorded("a", 100.0, 0.0, 75.0)}),
              "time@median:lower:abs=50",
@@ -1675,13 +1784,17 @@ auto aSampleStdDevOverTheAbsoluteThresholdMarksTheRow() -> void
 // either report marks the row.
 auto aMetricRunningRatioBelowOneMarksTheRow() -> void
 {
-  guardMarks(makeReport({metricRun("a", 2.0, 0.5)}),
-             makeReport({metricRun("a", 2.0, 1.0)}),
-             "metric:work:lower:5%",
-             2.0,
-             2.0,
-             {"running ratio", "baseline"},
-             "a baseline metric ratio below one marks the row (FR-043)");
+  {
+    sg::test::RdctCase cCompareNoisyRatio(
+        "harness_compare_test", "compare.noisy_ratio", sg::test::failures);
+    guardMarks(makeReport({metricRun("a", 2.0, 0.5)}),
+               makeReport({metricRun("a", 2.0, 1.0)}),
+               "metric:work:lower:5%",
+               2.0,
+               2.0,
+               {"running ratio", "baseline"},
+               "a baseline metric ratio below one marks the row (FR-043)");
+  }
   guardMarks(
       makeReport({metricRun("a", 2.0, 1.0)}),
       makeReport({metricRun("a", 2.0, 0.25)}),
@@ -1711,14 +1824,18 @@ auto aValueWithNoRecordIsGuardedByTheCarriedWarningAlone() -> void
       "a statistic value reads no record of the run it stands in (FR-046)");
   auto warned = makeReport({statisticRun("a", 10.0, 0.9)});
   warned.noiseWarnings = {sg::NoiseWarning {.runnableCpus = 3}};
-  guardMarks(
-      warned,
-      makeReport({statisticRun("a", 10.0, 0.9)}),
-      "stat:peak:lower:5%",
-      10.0,
-      10.0,
-      {"noise warning", "baseline"},
-      "a carried warning guards a value that carries no record (FR-046)");
+  {
+    sg::test::RdctCase cCompareNoRecordGuard(
+        "harness_compare_test", "compare.no_record_guard", sg::test::failures);
+    guardMarks(
+        warned,
+        makeReport({statisticRun("a", 10.0, 0.9)}),
+        "stat:peak:lower:5%",
+        10.0,
+        10.0,
+        {"noise warning", "baseline"},
+        "a carried warning guards a value that carries no record (FR-046)");
+  }
 }
 
 // The seven numbers one matrix result carries, one for each name of the
@@ -2136,13 +2253,17 @@ auto theLibraryCallAnswersTheEntriesAndTheVerdict() -> void
     fail("a library caller compares two report values (FR-001)");
     return;
   }
-  check(entryOrder(*answer)
+  {
+    sg::test::RdctCase cCompareEntryOrder(
+        "harness_compare_test", "compare.entry_order", sg::test::failures);
+    check(entryOrder(*answer)
             == "first time@median:lower:5%; first real_time:lower:5%; "
                "second time@median:lower:5%; second real_time:lower:5%; "
                "late time@median:lower:5%; late real_time:lower:5%; "
                "early time@median:lower:5%; early real_time:lower:5%",
         "one entry per benchmark per rule, the baseline's run order first and "
         "the added names after in the contender's order (FR-001, FR-002)");
+  }
   if (answer->entries.size() != 8) {
     fail("the entry list holds one entry per benchmark per rule (FR-002)");
     return;
@@ -2151,27 +2272,32 @@ auto theLibraryCallAnswersTheEntriesAndTheVerdict() -> void
   const sg::CompareEntry& regressed = answer->entries[2];
   check(regressed.state == sg::CompareState::REGRESSED,
         "a change over the threshold answers REGRESSED (FR-026)");
-  check(regressed.baseline && sameValue(*regressed.baseline, 100.0)
-            && regressed.contender && sameValue(*regressed.contender, 120.0),
-        "the entry carries both values in the stored unit (E-02, spec D-22)");
-  check(regressed.changePercent && sameValue(*regressed.changePercent, 20.0)
-            && regressed.changeAbsolute
-            && sameValue(*regressed.changeAbsolute, 20.0),
-        "the entry carries the change as a percent and in the stored unit "
-        "(E-02, FR-025)");
-  check(answer->entries[1].state == sg::CompareState::OK
-            && answer->entries[1].baseline
-            && sameValue(*answer->entries[1].baseline, 1000.0)
-            && answer->entries[1].contender
-            && sameValue(*answer->entries[1].contender, 1000.0),
-        "the second rule reads its own column for the same benchmark (FR-013, "
-        "FR-034)");
-  check(answer->entries[4].state == sg::CompareState::ADDED
-            && carriesNoValues(answer->entries[4]),
-        "a name the contender holds alone answers ADDED with no values "
-        "(FR-009, " "E-02)");
-  check(!answer->passed,
+  {
+    sg::test::RdctCase cCompareEntryValues(
+        "harness_compare_test", "compare.entry_values", sg::test::failures);
+    check(regressed.baseline && sameValue(*regressed.baseline, 100.0)
+              && regressed.contender && sameValue(*regressed.contender, 120.0),
+          "the entry carries both values in the stored unit (E-02, spec D-22)");
+    check(regressed.changePercent && sameValue(*regressed.changePercent, 20.0)
+              && regressed.changeAbsolute
+              && sameValue(*regressed.changeAbsolute, 20.0),
+          "the entry carries the change as a percent and in the stored unit "
+          "(E-02, FR-025)");
+    check(answer->entries[1].state == sg::CompareState::OK
+              && answer->entries[1].baseline
+              && sameValue(*answer->entries[1].baseline, 1000.0)
+              && answer->entries[1].contender
+              && sameValue(*answer->entries[1].contender, 1000.0),
+          "the second rule reads its own column for the same benchmark "
+          "(FR-013, " "FR-034)");
+    check(answer->entries[4].state == sg::CompareState::ADDED
+              && carriesNoValues(answer->entries[4]),
+          "a name the contender holds alone answers ADDED with no values "
+          "(FR-009, " "E-02)");
+    check(
+        !answer->passed,
         "one REGRESSED row moves the single verdict to false (FR-001, FR-044)");
+  }
 
   const auto clean = libraryCall(
       baseline,
@@ -2194,15 +2320,19 @@ auto theLibraryCallAppliesTheDefaultRuleToAnEmptyRuleList() -> void
     fail("a comparison that names no rule answers a result (FR-033)");
     return;
   }
-  check(defaulted->entries.size() == 1,
-        "the empty rule list answers the entries of one rule (FR-033)");
-  entryAt(defaulted,
-          0,
-          "a",
-          "time@median:lower:5%",
-          sg::CompareState::REGRESSED,
-          "the default rule reads the 10% change (FR-033, spec D-5)");
-  check(!defaulted->passed, "the default rule moves the verdict (FR-044)");
+  {
+    sg::test::RdctCase cCompareDefaultRule(
+        "harness_compare_test", "compare.default_rule", sg::test::failures);
+    check(defaulted->entries.size() == 1,
+          "the empty rule list answers the entries of one rule (FR-033)");
+    entryAt(defaulted,
+            0,
+            "a",
+            "time@median:lower:5%",
+            sg::CompareState::REGRESSED,
+            "the default rule reads the 10% change (FR-033, spec D-5)");
+    check(!defaulted->passed, "the default rule moves the verdict (FR-044)");
+  }
 
   const auto named = libraryCall(
       baseline, contender, rulesOf({"time@median:lower:20%"}), false);
@@ -2210,15 +2340,19 @@ auto theLibraryCallAppliesTheDefaultRuleToAnEmptyRuleList() -> void
     fail("a named rule compares (FR-034)");
     return;
   }
-  check(named->entries.size() == 1,
-        "one named rule answers one entry (FR-034)");
-  entryAt(named,
-          0,
-          "a",
-          "time@median:lower:20%",
-          sg::CompareState::OK,
-          "a named rule replaces the default (FR-034)");
-  check(named->passed, "the verdict follows the named rule (FR-044)");
+  {
+    sg::test::RdctCase cCompareNamedRuleOnly(
+        "harness_compare_test", "compare.named_rule_only", sg::test::failures);
+    check(named->entries.size() == 1,
+          "one named rule answers one entry (FR-034)");
+    entryAt(named,
+            0,
+            "a",
+            "time@median:lower:20%",
+            sg::CompareState::OK,
+            "a named rule replaces the default (FR-034)");
+    check(named->passed, "the verdict follows the named rule (FR-044)");
+  }
 }
 
 // FR-004, FR-005: the one parse call answers the fields a library caller
@@ -2233,19 +2367,53 @@ auto aLibraryRuleCarriesItsParsedFieldsIntoTheComparison() -> void
          "FR-024)");
     return;
   }
-  check(parsed->text == kText, "the rule keeps the text the call read (D-08)");
-  check(parsed->valueName == "time", "the value name is time (FR-013)");
-  check(parsed->aggregate == sg::Aggregate::MAX,
-        "the written suffix answers MAX (FR-016)");
-  check(parsed->direction == sg::Direction::LOWER_IS_BETTER,
-        "the direction word answers LOWER_IS_BETTER (FR-012)");
-  check(
-      parsed->relativeThreshold && sameValue(*parsed->relativeThreshold, 0.05),
-      "the percent answers the fraction 0.05 (FR-022)");
-  check(parsed->absoluteThreshold && sameValue(*parsed->absoluteThreshold, 5.0),
+  {
+    sg::test::RdctCase cCompareParseFields(
+        "harness_compare_test", "compare.parse_fields", sg::test::failures);
+    check(parsed->text == kText,
+          "the rule keeps the text the call read (D-08)");
+  }
+  {
+    sg::test::RdctCase cCompareRuleFields(
+        "harness_compare_test", "compare.rule_fields", sg::test::failures);
+    check(parsed->valueName == "time",
+          "the value name is time (SG-HARN-REPORTING-097)");
+    const auto higherRule =
+        sg::parseCompareRule("counter:cache\\:misses@mean:higher:2%");
+    check(higherRule.has_value()
+              && higherRule->direction == sg::Direction::HIGHER_IS_BETTER,
+          "the direction word answers HIGHER_IS_BETTER "
+          "(SG-HARN-REPORTING-097)");
+    check(higherRule.has_value() && higherRule->filter.empty(),
+          "the rule wrote no filter (SG-HARN-REPORTING-097)");
+    check(
+        parsed->direction == sg::Direction::LOWER_IS_BETTER,
+        "the direction word answers LOWER_IS_BETTER " "(SG-HARN-REPORTING-"
+                                                      "097)");
+  }
+  {
+    sg::test::RdctCase cCompareThresholdForms(
+        "harness_compare_test", "compare.threshold_forms", sg::test::failures);
+    check(parsed->relativeThreshold
+              && sameValue(*parsed->relativeThreshold, 0.05),
+          "the percent answers the fraction 0.05 (FR-022)");
+    check(
+        parsed->absoluteThreshold && sameValue(*parsed->absoluteThreshold, 5.0),
         "the abs= marker answers 5 in the stored unit (FR-023, spec D-22)");
-  check(parsed->filter == "second",
-        "the filter holds the text after the threshold field (FR-024)");
+    const auto relativeRule =
+        sg::parseCompareRule("counter:cache\\:misses@mean:higher:2%");
+    check(relativeRule.has_value() && relativeRule->relativeThreshold
+              && sameValue(*relativeRule->relativeThreshold, 0.02),
+          "the percent answers the fraction 0.02 (SG-HARN-REPORTING-107)");
+    check(relativeRule.has_value() && !relativeRule->absoluteThreshold,
+          "the rule wrote no abs= threshold (SG-HARN-REPORTING-107)");
+  }
+  {
+    sg::test::RdctCase cComparePrefixFirst(
+        "harness_compare_test", "compare.prefix_first", sg::test::failures);
+    check(parsed->filter == "second",
+          "the filter holds the text after the threshold field (FR-024)");
+  }
 
   const auto baseline =
       makeReport({measured("first", 100.0), measured("second", 100.0)});
@@ -2276,11 +2444,15 @@ auto aLibraryRuleCarriesItsParsedFieldsIntoTheComparison() -> void
         "a change under both thresholds passes (FR-028, FR-044)");
 
   const auto bad = sg::parseCompareRule("time@median:lower:5%,abs");
-  check(!bad.has_value()
+  {
+    sg::test::RdctCase cCompareParseError(
+        "harness_compare_test", "compare.parse_error", sg::test::failures);
+    check(!bad.has_value()
             && faultNames(bad.error(), "time@median:lower:5%,abs", "threshold")
             && bad.error().find('\n') == std::string::npos,
         "a rule text the parse cannot read answers one line naming the "
         "threshold field and the text read (FR-005)");
+  }
 }
 
 // FR-002, FR-024, FR-034: a rule whose filter admits one benchmark stands
@@ -2408,6 +2580,79 @@ auto aValidRuleBesideAFaultyRuleAnswersOneFault() -> void
         "FR-036)");
 }
 
+auto tableShapesCapture() -> std::string
+{
+  auto base = makeResult();
+  base.name = "a";
+  base.statisticValues = {
+      sg::StatisticValue {"peak", sg::StatUnit::TIME, 33.0},
+      sg::StatisticValue {"share", sg::StatUnit::PERCENTAGE, 4.0}};
+  static_cast<void>(addRow(base, sg::RowKind::REPETITION, 1000.0, 100.0));
+  auto other = makeResult();
+  other.name = "b";
+  other.timeUnit = static_cast<sg::TimeUnit>(42);
+  static_cast<void>(addRow(other, sg::RowKind::REPETITION, 1000.0, 100.0));
+
+  sg::ReportData baseline;
+  baseline.results = {base, other};
+  sg::ReportData contender;
+  contender.results = {measured("a", 103.0), measured("new", 300.0)};
+
+  // One entry: with `value` the cells print scaled numbers, without it
+  // the table prints `n/a`.
+  const auto entryOf = [](const char* name,
+                          const char* ruleText,
+                          const sg::CompareState state = sg::CompareState::OK,
+                          const double value = 0.0) -> sg::CompareEntry
+  {
+    auto entry = sg::CompareEntry {};
+    entry.name = name;
+    entry.ruleText = ruleText;
+    entry.state = state;
+    if (value > 0.0) {
+      entry.baseline = value;
+      entry.contender = value + 3.0;
+      entry.changePercent = 3.0;
+      entry.changeAbsolute = 3.0;
+    }
+    return entry;
+  };
+  const sg::CompareResult comparison {
+      {entryOf("a", "time@median:lower:5%", sg::CompareState::OK, 100.0),
+       entryOf("a", "counter:bytes:lower:5%", sg::CompareState::OK, 7.0),
+       entryOf("a", "stat:peak:lower:5%", sg::CompareState::OK, 30.0),
+       entryOf("a", "stat:share:higher:5%", sg::CompareState::OK, 30.0),
+       entryOf("a", "stat:missing:lower:5%", sg::CompareState::OK, 30.0),
+       entryOf("a", "p50:lower:5%", sg::CompareState::OK, 30.0),
+       entryOf("a", "real_time:lower:5%", sg::CompareState::OK, 100.0),
+       entryOf("a", "cpu_time:lower:5%", sg::CompareState::OK, 100.0),
+       entryOf("new", "time@median:lower:5%", sg::CompareState::ADDED),
+       entryOf("gone", "counter:x:lower:5%", sg::CompareState::REMOVED),
+       entryOf("b", "garbage", sg::CompareState::SKIPPED),
+       entryOf("b",
+               "time@median:lower:5%",
+               static_cast<sg::CompareState>(42),
+               100.0)},
+      true};
+
+  constexpr const char* const kTableCapture =
+      "harness_compare_table_capture.txt";
+  const int savedOut = dup(STDOUT_FILENO);
+  if (std::freopen(kTableCapture, "w", stdout) == nullptr) {
+    fail("the table capture opens");
+    return {};
+  }
+  sg::detail::printCompareTable(
+      comparison, baseline, contender, "base.json", "contender.json");
+  std::fflush(stdout);
+  if (dup2(savedOut, STDOUT_FILENO) < 0) {
+    fail("the table capture closes");
+    return {};
+  }
+  close(savedOut);
+  return sg::test::readText(kTableCapture);
+}
+
 // FR-055: the three divisors of the unit a report declares scale the value
 // cells and the absolute change of the table.
 auto theTableScalesEveryDeclaredUnit() -> void
@@ -2462,7 +2707,21 @@ auto theTableScalesEveryDeclaredUnit() -> void
   }
   close(savedOut);
   const std::string printed = sg::test::readText(kScaleCapture);
-  check(printed.find("1.000 us") != std::string::npos
+  const std::string shapes = tableShapesCapture();
+  const auto lineWithShapes =
+      [&shapes](const std::string& needle) -> std::string
+  {
+    const std::size_t at = shapes.find(needle);
+    if (at == std::string::npos) {
+      return {};
+    }
+    const std::size_t end = shapes.find('\n', at);
+    return shapes.substr(at, end - at);
+  };
+  {
+    sg::test::RdctCase cCompareTableUnits(
+        "harness_compare_test", "compare.table_units", sg::test::failures);
+    check(printed.find("1.000 us") != std::string::npos
             && printed.find("+0.003 us") != std::string::npos
             && printed.find("1.000 ms") != std::string::npos
             && printed.find("+0.003 ms") != std::string::npos
@@ -2470,8 +2729,26 @@ auto theTableScalesEveryDeclaredUnit() -> void
             && printed.find("+0.003 s") != std::string::npos,
         "the table divides the value cells and the absolute change by the "
         "unit the baseline declares (FR-055)");
-  check(printed.find(" ns") == std::string::npos,
-        "a declared unit replaces the nanosecond label (FR-055)");
+    check(printed.find(" ns") == std::string::npos,
+          "a declared unit replaces the nanosecond label (FR-055)");
+    check(lineWithShapes("stat:peak").find("ns") != std::string::npos
+              && lineWithShapes("stat:share").find("ns") == std::string::npos,
+          "a statistic of the time unit prints scaled and one of another "
+          "unit prints unscaled (SG-HARN-REPORTING-140)");
+    check(lineWithShapes("counter:bytes").find("ns") == std::string::npos
+              && lineWithShapes("real_time").find("ns") != std::string::npos
+              && lineWithShapes("cpu_time").find("ns") != std::string::npos,
+          "a counter column prints unscaled and the two named time columns "
+          "print scaled (SG-HARN-REPORTING-140)");
+    check(lineWithShapes("garbage").find("n/a") != std::string::npos,
+          "a rule text the parse refuses prints its cells with no unit "
+          "(SG-HARN-REPORTING-140)");
+    check(shapes.find("42") == std::string::npos
+              && lineWithShapes("time@median:lower:5%").find("ns")
+                     != std::string::npos,
+          "a time unit outside the four prints under the nanosecond guard "
+          "(SG-HARN-REPORTING-140)");
+  }
 }
 
 // T055: the grammar corners the fault table had not reached. A percentile
@@ -2572,13 +2849,26 @@ auto theGrammarFaultsEveryUnreadableCorner() -> void
 auto theGrammarAcceptsTheRemainingShapes() -> void
 {
   const auto bare = sg::parseCompareRule("time:lower:5%");
-  check(bare.has_value() && bare->valueName == "time"
-            && bare->aggregate == sg::Aggregate::MEDIAN && bare->filter.empty(),
-        "a rule with no aggregate suffix defaults to the median (FR-016)");
-  const auto emptyFilter = sg::parseCompareRule("time@median:lower:5%:");
-  check(emptyFilter.has_value() && emptyFilter->filter.empty(),
-        "a rule with an empty filter field parses with an empty filter "
-        "(FR-024)");
+  {
+    sg::test::RdctCase cCompareDefaultAggregate("harness_compare_test",
+                                                "compare.default_aggregate",
+                                                sg::test::failures);
+    check(bare.has_value() && bare->valueName == "time"
+              && bare->aggregate == sg::Aggregate::MEDIAN
+              && bare->filter.empty(),
+          "a rule with no aggregate suffix defaults to the median (FR-016)");
+    const auto emptyFilter = sg::parseCompareRule("time@median:lower:5%:");
+    check(emptyFilter.has_value() && emptyFilter->filter.empty(),
+          "a rule with an empty filter field parses with an empty filter "
+          "(FR-024)");
+    const auto meanRule =
+        sg::parseCompareRule("counter:cache\\:misses@mean:higher:2%");
+    check(meanRule.has_value() && meanRule->aggregate == sg::Aggregate::MEAN,
+          "the written suffix answers MEAN (SG-HARN-REPORTING-101)");
+    const auto maxRule = sg::parseCompareRule("time@max:lower:5%,abs=5:second");
+    check(maxRule.has_value() && maxRule->aggregate == sg::Aggregate::MAX,
+          "the written suffix answers MAX (SG-HARN-REPORTING-101)");
+  }
   const auto plainEscape = sg::parseCompareRule("counter:a\\xb:lower:5%");
   check(plainEscape.has_value() && plainEscape->valueName == "counter:a\\xb",
         "a backslash before a plain character stands inside the label "
@@ -2739,75 +3029,7 @@ auto theBatchFilterDropsAndMovesTheLists() -> void
 // FR-056).
 auto theTablePrintsTheShapesNoFixtureCarries() -> void
 {
-  auto base = makeResult();
-  base.name = "a";
-  base.statisticValues = {
-      sg::StatisticValue {"peak", sg::StatUnit::TIME, 33.0},
-      sg::StatisticValue {"share", sg::StatUnit::PERCENTAGE, 4.0}};
-  static_cast<void>(addRow(base, sg::RowKind::REPETITION, 1000.0, 100.0));
-  auto other = makeResult();
-  other.name = "b";
-  other.timeUnit = static_cast<sg::TimeUnit>(42);
-  static_cast<void>(addRow(other, sg::RowKind::REPETITION, 1000.0, 100.0));
-
-  sg::ReportData baseline;
-  baseline.results = {base, other};
-  sg::ReportData contender;
-  contender.results = {measured("a", 103.0), measured("new", 300.0)};
-
-  // One entry: with `value` the cells print scaled numbers, without it
-  // the table prints `n/a`.
-  const auto entryOf = [](const char* name,
-                          const char* ruleText,
-                          const sg::CompareState state = sg::CompareState::OK,
-                          const double value = 0.0) -> sg::CompareEntry
-  {
-    auto entry = sg::CompareEntry {};
-    entry.name = name;
-    entry.ruleText = ruleText;
-    entry.state = state;
-    if (value > 0.0) {
-      entry.baseline = value;
-      entry.contender = value + 3.0;
-      entry.changePercent = 3.0;
-      entry.changeAbsolute = 3.0;
-    }
-    return entry;
-  };
-  const sg::CompareResult comparison {
-      {entryOf("a", "time@median:lower:5%", sg::CompareState::OK, 100.0),
-       entryOf("a", "counter:bytes:lower:5%", sg::CompareState::OK, 7.0),
-       entryOf("a", "stat:peak:lower:5%", sg::CompareState::OK, 30.0),
-       entryOf("a", "stat:share:higher:5%", sg::CompareState::OK, 30.0),
-       entryOf("a", "stat:missing:lower:5%", sg::CompareState::OK, 30.0),
-       entryOf("a", "p50:lower:5%", sg::CompareState::OK, 30.0),
-       entryOf("a", "real_time:lower:5%", sg::CompareState::OK, 100.0),
-       entryOf("a", "cpu_time:lower:5%", sg::CompareState::OK, 100.0),
-       entryOf("new", "time@median:lower:5%", sg::CompareState::ADDED),
-       entryOf("gone", "counter:x:lower:5%", sg::CompareState::REMOVED),
-       entryOf("b", "garbage", sg::CompareState::SKIPPED),
-       entryOf("b",
-               "time@median:lower:5%",
-               static_cast<sg::CompareState>(42),
-               100.0)},
-      true};
-
-  constexpr const char* const kTableCapture =
-      "harness_compare_table_capture.txt";
-  const int savedOut = dup(STDOUT_FILENO);
-  if (std::freopen(kTableCapture, "w", stdout) == nullptr) {
-    fail("the table capture opens");
-    return;
-  }
-  sg::detail::printCompareTable(
-      comparison, baseline, contender, "base.json", "contender.json");
-  std::fflush(stdout);
-  if (dup2(savedOut, STDOUT_FILENO) < 0) {
-    fail("the table capture closes");
-    return;
-  }
-  close(savedOut);
-  const std::string printed = sg::test::readText(kTableCapture);
+  const std::string printed = tableShapesCapture();
 
   std::size_t rows = 0;
   for (const char* needle : {"time@median:lower:5%",
@@ -2829,11 +3051,6 @@ auto theTablePrintsTheShapesNoFixtureCarries() -> void
   for (const char line : printed) {
     rows += line == '\n';
   }
-  check(rows == 15,
-        "the table prints one row per entry under the three header lines "
-        "(FR-053)");
-  check(printed.find("unknown") != std::string::npos,
-        "a state word outside the seven prints the guard's word (FR-054)");
   const auto lineWith = [&printed](const std::string& needle) -> std::string
   {
     const std::size_t at = printed.find(needle);
@@ -2843,23 +3060,25 @@ auto theTablePrintsTheShapesNoFixtureCarries() -> void
     const std::size_t end = printed.find('\n', at);
     return printed.substr(at, end - at);
   };
-  check(lineWith("stat:peak").find("ns") != std::string::npos
-            && lineWith("stat:share").find("ns") == std::string::npos,
-        "a statistic of the time unit prints scaled and one of another "
-        "unit prints unscaled (FR-055)");
-  check(lineWith("counter:bytes").find("ns") == std::string::npos
-            && lineWith("real_time").find("ns") != std::string::npos
-            && lineWith("cpu_time").find("ns") != std::string::npos,
-        "a counter column prints unscaled and the two named time columns "
-        "print scaled (FR-055)");
-  check(lineWith("garbage").find("n/a") != std::string::npos,
-        "a rule text the parse refuses prints its cells with no unit "
-        "(D-08, FR-055)");
-  check(printed.find("42") == std::string::npos
-            && lineWith("time@median:lower:5%").find("ns")
-                   != std::string::npos,
-        "a time unit outside the four prints under the nanosecond guard "
-        "(FR-055)");
+  {
+    sg::test::RdctCase cCompareTableRows(
+        "harness_compare_test", "compare.table_rows", sg::test::failures);
+    check(rows == 15,
+          "the table prints one row per entry under the three header lines "
+          "(FR-053)");
+    const std::string row = lineWith("100.000 ns");
+    check(!row.empty() && row.find("103.000 ns") != std::string::npos
+              && row.find("+3.000%") != std::string::npos
+              && row.find("OK") != std::string::npos,
+          "the row carries both values, the change and the state (FR-053)");
+  }
+  {
+    sg::test::RdctCase cCompareTableStates(
+        "harness_compare_test", "compare.table_states", sg::test::failures);
+    check(printed.find("unknown") != std::string::npos,
+          "a state word outside the seven prints the guard's word, so the "
+          "seven words are the only state words the table carries (FR-054)");
+  }
 }
 
 // specs/024 FR-038: the pass disclosure stands on the entry, beside the method
@@ -2976,6 +3195,8 @@ auto answersValue(const std::optional<double>& value, const double want) -> bool
 // count word of the 35 rows.
 auto theThreeAttributionNamesResolve() -> void
 {
+  sg::test::RdctCase rdctCase(
+      "harness_compare_test", "compare.jitter_fields", sg::test::failures);
   const std::vector<std::string> heads {
       "jitter:0:", "jitter:any:", "jitter:run:0:", "jitter:run:any:"};
   const std::vector<std::string_view> fields {
@@ -3136,6 +3357,9 @@ auto theWorstCpuAnswersTheLargestAttributionFigure() -> void
 // single value takes nowhere.
 auto theThreeDetectorNamesResolve() -> void
 {
+  sg::test::RdctCase rdctCase(
+      "harness_compare_test", "compare.hwlat_fields", sg::test::failures);
+
   struct Case
   {
     const char* text;
@@ -3298,24 +3522,32 @@ auto anAbsentDetectorFigureReadsZero() -> void
                  {tracerCpu(0, {}, 3, 1), tracerCpu(1, {}, 7, 2)});
   const auto named = compared(
       baseline, contender, rulesOf({"hwlat:0:maxGapNs:lower:abs=1"}), false);
-  check(
-      named.has_value() && named->entries.size() == 1
-          && answersValue(named->entries[0].baseline, 100.0)
-          && answersValue(named->entries[0].contender, 0.0),
-      "a named tracer cpu whose figure stands absent reads 0 (FR-027, FR-028)");
-  const auto worst = compared(
-      baseline, contender, rulesOf({"hwlat:any:maxGapNs:higher:abs=1"}), false);
-  check(worst.has_value() && worst->entries.size() == 1
-            && answersValue(worst->entries[0].baseline, 250.0)
-            && answersValue(worst->entries[0].contender, 0.0),
-        "the largest figure of a report whose cpus carry none reads 0, and the "
-        "run gains no status (FR-027, FR-028)");
-  const auto gapCount = compared(
-      baseline, contender, rulesOf({"hwlat:any:gapCount:lower:abs=1"}), false);
-  check(gapCount.has_value() && gapCount->entries.size() == 1
-            && answersValue(gapCount->entries[0].contender, 7.0),
-        "a figure the same cpus do carry reaches the row beside the absent "
-        "one (FR-027, FR-028)");
+  {
+    sg::test::RdctCase cCompareAbsentDetector(
+        "harness_compare_test", "compare.absent_detector", sg::test::failures);
+    check(named.has_value() && named->entries.size() == 1
+              && answersValue(named->entries[0].baseline, 100.0)
+              && answersValue(named->entries[0].contender, 0.0),
+          "a named tracer cpu whose figure stands absent reads 0 (FR-027, "
+          "FR-028)");
+    const auto worst = compared(baseline,
+                                contender,
+                                rulesOf({"hwlat:any:maxGapNs:higher:abs=1"}),
+                                false);
+    check(worst.has_value() && worst->entries.size() == 1
+              && answersValue(worst->entries[0].baseline, 250.0)
+              && answersValue(worst->entries[0].contender, 0.0),
+          "the largest figure of a report whose cpus carry none reads 0, and "
+          "the " "run gains no status (FR-027, FR-028)");
+    const auto gapCount = compared(baseline,
+                                   contender,
+                                   rulesOf({"hwlat:any:gapCount:lower:abs=1"}),
+                                   false);
+    check(gapCount.has_value() && gapCount->entries.size() == 1
+              && answersValue(gapCount->entries[0].contender, 7.0),
+          "a figure the same cpus do carry reaches the row beside the absent "
+          "one (FR-027, FR-028)");
+  }
 }
 
 // ---- T079: the three detector lines the rows above leave unread (FR-038,
@@ -3500,16 +3732,24 @@ auto main() -> int
   thePassDisclosureStaysOutOfTheComparison();
   theThreeAttributionNamesResolve();
   theThreeAttributionNamesReadTheFolds();
-  theRunScopedAttributionNameReadsTheRunRecord();
-  anAbsentAttributionFigureReadsZero();
+  {
+    sg::test::RdctCase rdctCase1(
+        "harness_compare_test", "compare.jitter_no_probe", sg::test::failures);
+    theRunScopedAttributionNameReadsTheRunRecord();
+  }
   theWorstCpuAnswersTheLargestAttributionFigure();
   theThreeDetectorNamesResolve();
   theDetectorRuleReadsTheTracerRecord();
-  aDetectorNameTheTracerRecordLacksFaults();
   theDetectorNameWithoutItsPartsFaults();
-  anAbsentDetectorFigureReadsZero();
   theDetectorRuleReadsTheInterceptCount();
-  theWorstCpuOfARecordThatCarriesNoTracerCpuFaults();
+  {
+    sg::test::RdctCase cAbsentFigure(
+        "harness_compare_test", "compare.absent_figure", sg::test::failures);
+    anAbsentAttributionFigureReadsZero();
+    anAbsentDetectorFigureReadsZero();
+    aDetectorNameTheTracerRecordLacksFaults();
+    theWorstCpuOfARecordThatCarriesNoTracerCpuFaults();
+  }
   aHandBuiltRuleWithAnUnreadableDetectorNameFaults();
   std::printf(sg::test::failures == 0 ? "ok\n" : "%d checks failed\n",
               sg::test::failures);

@@ -30,6 +30,7 @@
 
 #include <sys/wait.h>
 
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/barrier.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters.hpp"
@@ -243,13 +244,31 @@ auto main(int argc, char** argv) -> int
     fail("unknown mode");
   }
 
+  int rdctFailures = 0;
   const std::string self = argv[0];
-  for (const auto& scenario :
-       {"reportOnly", "displayOnly", "singleReport", "singleDisplay"})
   {
-    const int status = std::system(("\"" + self + "\" " + scenario).c_str());
+    sg::test::RdctCase cAggregatesReport(
+        "harness_aggregates_only_test", "aggregates.report_only", rdctFailures);
+    const int status = std::system(("\"" + self + "\" reportOnly").c_str());
     check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
           "the scripted scenario passes (FR-016 to FR-018)");
+  }
+  {
+    sg::test::RdctCase cAggregatesDisplay("harness_aggregates_only_test",
+                                          "aggregates.display_only",
+                                          rdctFailures);
+    const int status = std::system(("\"" + self + "\" displayOnly").c_str());
+    check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
+          "the scripted scenario passes (FR-016 to FR-018)");
+  }
+  {
+    sg::test::RdctCase cAggregatesSingle(
+        "harness_aggregates_only_test", "aggregates.single_row", rdctFailures);
+    for (const auto& scenario : {"singleReport", "singleDisplay"}) {
+      const int status = std::system(("\"" + self + "\" " + scenario).c_str());
+      check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
+            "the scripted scenario passes (FR-016 to FR-018)");
+    }
   }
 
   std::puts("harness_aggregates_only_test: ok");

@@ -114,6 +114,8 @@
 // stands in `source/harness/cli.cpp` (T023); this block carries its own
 // declaration for this translation unit, the way
 // `harness_graph_file_test.cpp:101` declares the graph file reader it drives.
+#include "detail/rdct_case.hpp"
+
 namespace sg
 {
 [[nodiscard]] auto graphRunEntryOf(
@@ -408,11 +410,115 @@ auto readFile(const std::string& path) -> std::string
   return buffer.str();
 }
 
-// Fork a child that registers the scenario's benchmarks, plants the
-// environment row the scenario names, runs the entry point with `arguments`,
-// prints the start ranks of a threaded run, and exits with the entry point's
-// status. A refusal can exit from inside the entry point, so the work stands
-// in a child.
+// The word that turns a child of this binary into one helper run, so the
+// child answers that helper and answers nothing else.
+constexpr const char* kChildWord = "--graph-test-child";
+
+auto setupName(void (*setup)()) -> std::string
+{
+  if (setup == nullptr) {
+    return "none";
+  }
+  if (setup == &setupChainThree) {
+    return "chain3";
+  }
+  if (setup == &setupPairTwo) {
+    return "pair2";
+  }
+  if (setup == &setupChainFour) {
+    return "chain4";
+  }
+  if (setup == &setupSingle) {
+    return "single";
+  }
+  if (setup == &setupTwoSingles) {
+    return "twoSingles";
+  }
+  if (setup == &setupTwoThreaded) {
+    return "twoThreaded";
+  }
+  if (setup == &setupFailingChainThree) {
+    return "failingChain3";
+  }
+  fail("the setup function is one of this file's table");
+  return {};
+}
+
+auto setupByName(std::string_view name) -> void (*)()
+{
+  if (name == "none") {
+    return nullptr;
+  }
+  if (name == "chain3") {
+    return &setupChainThree;
+  }
+  if (name == "pair2") {
+    return &setupPairTwo;
+  }
+  if (name == "chain4") {
+    return &setupChainFour;
+  }
+  if (name == "single") {
+    return &setupSingle;
+  }
+  if (name == "twoSingles") {
+    return &setupTwoSingles;
+  }
+  if (name == "twoThreaded") {
+    return &setupTwoThreaded;
+  }
+  if (name == "failingChain3") {
+    return &setupFailingChainThree;
+  }
+  fail("the setup name is one of this file's table");
+  return nullptr;
+}
+
+// One child run: setup the scenario's benchmarks, run the entry point with
+// `arguments`, print the start ranks of a threaded run, and return the entry
+// point's status. The environment row reaches the child through `envp`, not
+// through a process setter (FR-012).
+auto graphChildMain(int argc, char** argv) -> int
+{
+  const std::string_view name = argc > 2 ? argv[2] : "none";
+  if (auto setup = setupByName(name); setup != nullptr) {
+    setup();
+  }
+  std::vector<std::string> words {"harness_cli_graph_test"};
+  for (int index = 3; index < argc; ++index) {
+    words.emplace_back(argv[index]);
+  }
+  std::vector<char*> childArgv;
+  for (auto& word : words) {
+    childArgv.push_back(word.data());
+  }
+  const int status =
+      sg::speedgunMain(static_cast<int>(childArgv.size()), childArgv.data());
+  auto order = std::string {};
+  for (int rank = 0; rank < printedContexts; ++rank) {
+    for (int slot = 0; slot < printedContexts; ++slot) {
+      if (startRank[static_cast<std::size_t>(slot)].load(
+              std::memory_order_relaxed)
+          == rank)
+      {
+        if (!order.empty()) {
+          order += ",";
+        }
+        order += std::to_string(slot);
+      }
+    }
+  }
+  std::printf("graph-order=%s\n", order.c_str());
+  (void)std::fflush(stdout);
+  (void)std::fflush(stderr);
+  return status;
+}
+
+// Fork a child that execs this binary with the child word, the setup name,
+// the scenario's arguments and the optional environment row in `envp`, so
+// the child registers the scenario's benchmarks, runs the entry point,
+// prints the start ranks, and exits with the entry point's status. A refusal
+// can exit from inside the entry point, so the work stands in a child.
 auto runChild(const std::string& mode,
               const std::vector<std::string>& arguments,
               void (*setup)(),
@@ -432,42 +538,32 @@ auto runChild(const std::string& mode,
     {
       _exit(3);
     }
-    if (environmentName != nullptr) {
-      (void)::setenv(environmentName, environmentValue, 1);
-    }
-    if (setup != nullptr) {
-      setup();
-    }
-    std::vector<std::string> words {"harness_cli_graph_test"};
+    std::vector<std::string> words {
+        "harness_cli_graph_test", kChildWord, setupName(setup)};
     for (const auto& argument : arguments) {
       words.push_back(argument);
     }
-    std::vector<char*> argv;
+    std::vector<char*> childArgv;
     for (auto& word : words) {
-      argv.push_back(word.data());
+      childArgv.push_back(word.data());
     }
-    const int status =
-        sg::speedgunMain(static_cast<int>(argv.size()), argv.data());
-    auto order = std::string {};
-    for (int rank = 0; rank < printedContexts; ++rank) {
-      for (int slot = 0; slot < printedContexts; ++slot) {
-        if (startRank[static_cast<std::size_t>(slot)].load(
-                std::memory_order_relaxed)
-            == rank)
-        {
-          if (!order.empty()) {
-            order += ",";
-          }
-          order += std::to_string(slot);
-        }
-      }
+    childArgv.push_back(nullptr);
+    std::vector<std::string> names;
+    for (char** entry = environ; entry != nullptr && *entry != nullptr; ++entry)
+    {
+      names.emplace_back(*entry);
     }
-    std::printf("graph-order=%s\n", order.c_str());
-    (void)std::fflush(stdout);
-    (void)std::fflush(stderr);
-    // std::exit runs the atexit handlers, and the coverage preset writes its
-    // counters from one, so the child's walk reaches it (SC-07).
-    std::exit(status);
+    if (environmentName != nullptr) {
+      names.push_back(std::string(environmentName) + "="
+                      + (environmentValue != nullptr ? environmentValue : ""));
+    }
+    std::vector<char*> envp;
+    for (auto& name : names) {
+      envp.push_back(name.data());
+    }
+    envp.push_back(nullptr);
+    execve("/proc/self/exe", childArgv.data(), envp.data());
+    _exit(127);
   }
   int waitStatus = 0;
   if (waitpid(pid, &waitStatus, 0) < 0) {
@@ -1126,6 +1222,10 @@ auto scenarioBareGraphEmptyOptionFileRefuses() -> int
 
 auto main(int argc, char** argv) -> int
 {
+  if (argc > 1 && std::string_view(argv[1]) == kChildWord) {
+    return graphChildMain(argc, argv);
+  }
+
   struct Scenario
   {
     const char* name;
@@ -1171,7 +1271,83 @@ auto main(int argc, char** argv) -> int
     return 1;
   }
 
+  int rdctFailures = 0;
+  auto run = [&scenarios](std::string_view name)
+  {
+    for (const auto& scenario : scenarios) {
+      if (std::string_view(scenario.name) == name) {
+        check(scenario.run() == 0, scenario.name);
+        return;
+      }
+    }
+    fail("the scenario name is not one of this file's list");
+  };
+  {
+    sg::test::RdctCase cGraphRow(
+        "harness_cli_graph_test", "graph.option_row", rdctFailures);
+    run("graphRowPrintsHelpAndOptions");
+  }
+  {
+    sg::test::RdctCase cGraphEqualsFile(
+        "harness_cli_graph_test", "graph.equals_file", rdctFailures);
+    run("graphEqualsFileReads");
+  }
+  {
+    sg::test::RdctCase cGraphOptionFile(
+        "harness_cli_graph_test", "graph.option_file", rdctFailures);
+    run("bareGraphTakesOptionFilePath");
+  }
+  {
+    sg::test::RdctCase cGraphNoPath(
+        "harness_cli_graph_test", "graph.no_path", rdctFailures);
+    run("bareGraphNoPathRefuses");
+  }
+  {
+    sg::test::RdctCase cGraphCountMismatch(
+        "harness_cli_graph_test", "graph.count_mismatch", rdctFailures);
+    run("countMismatchRefuses");
+  }
+  {
+    sg::test::RdctCase cGraphNoThreaded(
+        "harness_cli_graph_test", "graph.no_threaded", rdctFailures);
+    run("noThreadedRunRefuses");
+  }
+  {
+    sg::test::RdctCase cGraphSingleContext(
+        "harness_cli_graph_test", "graph.single_context", rdctFailures);
+    run("singleContextTakesNoGraph");
+  }
+  {
+    sg::test::RdctCase cGraphRunRecord(
+        "harness_cli_graph_test", "graph.run_record", rdctFailures);
+    run("graphRunWritesRecord");
+  }
+  {
+    sg::test::RdctCase cGraphParseOnce(
+        "harness_cli_graph_test", "graph.parse_once", rdctFailures);
+    run("graphParsesOnceBeforeRun");
+  }
   for (const auto& scenario : scenarios) {
+    const std::string_view mapped[] = {"graphRowPrintsHelpAndOptions",
+                                       "graphEqualsFileReads",
+                                       "bareGraphTakesOptionFilePath",
+                                       "bareGraphNoPathRefuses",
+                                       "bareGraphEmptyOptionFileRefuses",
+                                       "countMismatchRefuses",
+                                       "noThreadedRunRefuses",
+                                       "singleContextTakesNoGraph",
+                                       "graphRunWritesRecord",
+                                       "graphParsesOnceBeforeRun"};
+    bool handled = false;
+    for (const auto& name : mapped) {
+      if (std::string_view(scenario.name) == name) {
+        handled = true;
+        break;
+      }
+    }
+    if (handled) {
+      continue;
+    }
     check(scenario.run() == 0, scenario.name);
   }
 

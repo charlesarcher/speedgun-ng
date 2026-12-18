@@ -1,0 +1,6 @@
+- master_id: SG-SCRATCH-001
+  unit: 0
+  text: The harness shall pin the full version 13.0.0.
+  requirement: SG-SCRATCH-001
+  match: semantic
+  note: The statement or criteria of SG-SCRATCH-001 carries every clause noun.

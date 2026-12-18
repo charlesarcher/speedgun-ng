@@ -46,7 +46,17 @@ harness_precheck_fake_root_/
 /harness_jitter_cli_*
 /harness_json_*
 
+# Root scratch captures written by the harness capture, comparison, and pass-collect suites.
+/harness_capture_raw.json
+/harness_capture_window.json
+/harness_compare_scale_capture.txt
+/harness_compare_table_capture.txt
+/harness_pass_collect_report.json
+
 # The record roots, the stream captures and the planted schema copy the two
 # host-record suites write and read back in the working directory
 # (harness_host_record_test, harness_host_record_schema_test).
 /harness_host_record_*
+
+# uv virtual environment
+.venv/

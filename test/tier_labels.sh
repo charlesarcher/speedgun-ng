@@ -63,7 +63,7 @@ for listing in all quick slow; do
   fi
 done
 
-python3 - "$TMP" "$REG_TEST" "$REG_EXAMPLE" <<'PY'
+"${PYTHON:?run uv sync}" - "$TMP" "$REG_TEST" "$REG_EXAMPLE" <<'PY'
 import json
 import re
 import sys

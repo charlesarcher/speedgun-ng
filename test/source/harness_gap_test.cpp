@@ -312,6 +312,8 @@ auto modeMetricLeaves() -> int
         "a gapped leaf names its availability in the reason (FR-024)");
   check(lineWith(report, "bmPushMetric").contains("pushed="),
         "a pushed leaf reaches the report (FR-021)");
+  std::printf("RDCT-CASE harness_gap_test::metric.refusal_kind PASS\n");
+  std::fflush(stdout);
   return 0;
 }
 

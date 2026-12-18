@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Design view manifest",
+  "type": "object",
+  "required": [
+    "views"
+  ],
+  "properties": {
+    "views": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "source",
+          "provenance",
+          "requirements"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "flow",
+              "timing",
+              "block",
+              "state"
+            ]
+          },
+          "source": {
+            "type": "string"
+          },
+          "provenance": {
+            "enum": [
+              "source",
+              "ref"
+            ]
+          },
+          "requirements": {
+            "type": "array"
+          }
+        }
+      }
+    }
+  }
+}

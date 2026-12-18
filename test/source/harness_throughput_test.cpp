@@ -43,6 +43,7 @@
 
 #include <unistd.h>
 
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/barrier.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters.hpp"
@@ -575,20 +576,42 @@ auto main(int argc, char** argv) -> int
     fail("unknown mode");
   }
 
+  int rdctFailures = 0;
   const std::string self = argv[0];
-  for (const auto& scenario : {"bases",
-                               "realTime",
-                               "manualTime",
-                               "totalAfterLoop",
-                               "takenBytesName",
-                               "bytesPlainName",
-                               "bytesOtherBase",
-                               "itemsPlainName",
-                               "itemsOtherBase"})
   {
-    const int status = std::system(("\"" + self + "\" " + scenario).c_str());
+    sg::test::RdctCase cThroughputBases(
+        "harness_throughput_test", "throughput.bases", rdctFailures);
+    const int status = std::system(("\"" + self + "\" bases").c_str());
     check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
           "the scripted scenario passes (FR-009, FR-010)");
+  }
+  {
+    sg::test::RdctCase cThroughputPrimaryModes(
+        "harness_throughput_test", "throughput.primary_modes", rdctFailures);
+    for (const auto& scenario : {"realTime", "manualTime"}) {
+      const int status = std::system(("\"" + self + "\" " + scenario).c_str());
+      check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
+            "the scripted scenario passes (FR-009, FR-010)");
+    }
+  }
+  {
+    const int status = std::system(("\"" + self + "\" totalAfterLoop").c_str());
+    check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
+          "the scripted scenario passes (FR-009, FR-010)");
+  }
+  {
+    sg::test::RdctCase cThroughputNameConflict(
+        "harness_throughput_test", "throughput.name_conflict", rdctFailures);
+    for (const auto& scenario : {"takenBytesName",
+                                 "bytesPlainName",
+                                 "bytesOtherBase",
+                                 "itemsPlainName",
+                                 "itemsOtherBase"})
+    {
+      const int status = std::system(("\"" + self + "\" " + scenario).c_str());
+      check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
+            "the scripted scenario passes (FR-009, FR-010)");
+    }
   }
 
   std::puts("harness_throughput_test: ok");

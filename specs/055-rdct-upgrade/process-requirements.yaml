@@ -1,0 +1,795 @@
+metadata:
+  kind: process
+  note: Process obligations moved out of the product requirement registry.
+requirements:
+- id: SG-HARN-COMPARISON-032
+  reason: The row records the host acceptance run at the squashed head and the readings that run writes into the pull-request text.
+  tier: microarchitecture
+  area: harness
+  component: comparison
+  type: constraint
+  ears_pattern: ubiquitous
+  lane_step: host_acceptance
+  statement: Every required local acceptance command shall run at the final squashed head, and the pull-request body, or one untracked artifact beside it, shall name that head beside each reading. The tracked record carries dated rows labeled preliminary with the head each was taken at. The lanes, the stress matrix and the coverage reading stand in the local-acceptance section below. A lane that a host refuses stands recorded as blocked with the command and the refusal; an equivalent mask is no substitute. A base failure stands identified and open.
+  verification:
+    method: script_gate
+    criteria: The acceptance log at the pushed head shows the named action, its command, and its result.
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-COMPARISON-UC-001
+    - SG-HARN-COMPARISON-UC-002
+    - SG-HARN-COMPARISON-UC-003
+    - SG-HARN-COMPARISON-UC-004
+    - SG-HARN-COMPARISON-UC-005
+    verified_by:
+    - script:tools/dbc/coverage_gate.sh
+- id: SG-HARN-COMPARISON-037
+  reason: The row names the local acceptance commands of one section and the head and text where their readings stand.
+  tier: microarchitecture
+  area: harness
+  component: comparison
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: Every required local acceptance command of the local-acceptance section below shall run at the final squashed head, including the N13e rows the requirement phase names N13E-004, and the pull-request body, or one untracked artifact beside it, shall name that head beside each reading. The tracked record carries dated rows labeled preliminary with the head each was taken at. A lane that a host refuses stands recorded as blocked with the command and the refusal. A base failure stands identified and open.
+  verification:
+    method: script_gate
+    criteria: The acceptance log at the pushed head shows the named action, its command, and its result.
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-COMPARISON-UC-001
+    - SG-HARN-COMPARISON-UC-002
+    - SG-HARN-COMPARISON-UC-003
+    - SG-HARN-COMPARISON-UC-004
+    - SG-HARN-COMPARISON-UC-005
+    verified_by:
+    - test:test_tier_labels
+  lane_step: host_acceptance
+- id: SG-HARN-COMPARISON-042
+  reason: The row repeats the acceptance run demand for the second command set and records its readings in the pull-request text.
+  tier: microarchitecture
+  area: harness
+  component: comparison
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: Every required local acceptance command shall run at the final squashed head, and the pull-request body, or one untracked artifact beside it, shall name that head beside each reading. The tracked record carries dated rows labeled preliminary with the head each was taken at. A lane that a host refuses stands recorded as blocked with the command and the refusal. A base failure stands identified and open.
+  verification:
+    method: script_gate
+    criteria: The acceptance log at the pushed head shows the named action, its command, and its result.
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-COMPARISON-UC-001
+    - SG-HARN-COMPARISON-UC-002
+    - SG-HARN-COMPARISON-UC-003
+    - SG-HARN-COMPARISON-UC-004
+    - SG-HARN-COMPARISON-UC-005
+    verified_by:
+    - test:harness_context_barrier_test
+  lane_step: host_acceptance
+- id: SG-HARN-EXECUTION-564
+  reason: The delivery branch carries this work, pushes once, rebases onto the current master when it moved, and squashes at the end.
+  tier: microarchitecture
+  area: harness
+  component: execution
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The lane shall carry its work on the branch `049-names-old-records`, push it, rebase it onto the current `origin/master` when master moved before the final push, squash it to one commit, push the squashed head, and open one pull request to `master`; it shall never merge that pull request and shall close no issue. When the merge base moved, it shall re-derive every base count named in this spec at the new merge base and record the result in the lane records.
+  verification:
+    method: script_gate
+    criteria: The acceptance log at the pushed head shows the named action, its command, and its result.
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-EXECUTION-UC-078
+    - SG-HARN-EXECUTION-UC-079
+    - SG-HARN-EXECUTION-UC-080
+    verified_by:
+    - test:harness_compare_cli_test
+    - test:harness_execution_context_test
+  lane_step: push
+- id: SG-HUNT-CORE-037
+  reason: The commit series follows the constitution footer, rebases and proves each leased push.
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The commit series shall follow the constitution form, with `Refs: the requirement` and `Approved-by: OmO` in one footer block; rebase (never merge) and one `--force-with-lease` push per round, followed by `git ls-remote origin <branch>` shown in the record.'
+  verification:
+    method: script_gate
+    criteria: The acceptance log at the pushed head shows the named action, its command, and its result.
+  relationships:
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-001
+    - SG-HUNT-CORE-UC-002
+    - SG-HUNT-CORE-UC-003
+    - SG-HUNT-CORE-UC-004
+    verified_by:
+    - test:harness_hunt_plan_test
+  lane_step: push
+- id: SG-HUNT-CORE-121
+  reason: The lane moves the hunter acceptance run to the host-validation feature and records the move.
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: the hunter acceptance run the PR 47 prompt asked for shall move to the host-validation feature (the requirement); the hunter core shall record the move and close the item.
+  verification:
+    method: script_gate
+    criteria: The gate log records the stated command and its pass or fail status at the pushed head.
+  relationships:
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-010
+    - SG-HUNT-CORE-UC-011
+    - SG-HUNT-CORE-UC-012
+    - SG-HUNT-CORE-UC-013
+    - SG-HUNT-CORE-UC-014
+    verified_by:
+    - test:harness_cli_sources_test
+    - test:harness_compare_test
+    - test:host_record_write
+  lane_step: host_acceptance
+- id: SG-HUNT-CORE-122
+  reason: The review keeps each pull-request item tied to the master tree and closes it with evidence or a named question.
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: each item shall be confirmed against master and closed with evidence; an item the master tree does not settle shall go to the pull request as a question and shall stop on its own commit.
+  verification:
+    method: script_gate
+    criteria: The acceptance log at the pushed head shows the named action, its command, and its result.
+  relationships:
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-010
+    - SG-HUNT-CORE-UC-011
+    - SG-HUNT-CORE-UC-012
+    - SG-HUNT-CORE-UC-013
+    - SG-HUNT-CORE-UC-014
+    verified_by:
+    - test:counters_core_test
+    - test:harness_compare_test
+  lane_step: pr_text
+- id: SG-HUNT-CORE-134
+  reason: The lane keeps each subject at 50 characters or fewer and each body line at 72 or fewer.
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: A subject shall hold 50 characters or fewer, each body line 72 or fewer, and each body shall say only what the code does (PR 46 Q-3).
+  verification:
+    method: script_gate
+    criteria: The acceptance log records the stated obligation with its command and result at the pushed head.
+  relationships:
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-010
+    - SG-HUNT-CORE-UC-011
+    - SG-HUNT-CORE-UC-012
+    - SG-HUNT-CORE-UC-013
+    - SG-HUNT-CORE-UC-014
+    verified_by:
+    - test:harness_cli_sources_test
+    - test:harness_compare_cli_test
+  lane_step: pr_text
+- id: SG-HUNT-CORE-139
+  reason: A CI file changes only after an approval, and the out-of-scope list states the two exceptions.
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: No CI file shall change without approval; the Out of scope list and its two exceptions state the boundary.
+  verification:
+    method: script_gate
+    criteria: The acceptance log records the stated obligation with its command and result at the pushed head.
+  relationships:
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-010
+    - SG-HUNT-CORE-UC-011
+    - SG-HUNT-CORE-UC-012
+    - SG-HUNT-CORE-UC-013
+    - SG-HUNT-CORE-UC-014
+    verified_by:
+    - test:harness_hunt_plan_test
+  lane_step: approval
+- id: SG-HUNT-CORE-140
+  reason: The delivery uses rebase and one lease-protected push, then proves the remote head with git ls-remote.
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The branch shall rebase only, push once with `--force-with-lease`, and prove the push with `git ls-remote`.
+  verification:
+    method: script_gate
+    criteria: The acceptance log at the pushed head shows the named action, its command, and its result.
+  relationships:
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-010
+    - SG-HUNT-CORE-UC-011
+    - SG-HUNT-CORE-UC-012
+    - SG-HUNT-CORE-UC-013
+    - SG-HUNT-CORE-UC-014
+    verified_by:
+    - test:harness_hunt_plan_test
+  lane_step: push
+- id: SG-HUNT-CORE-145
+  reason: One pull-request comment lists each item with its commit or question, the coverage numbers, and the acceptance result.
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: One pull-request comment shall list each item with its commit or its question, the coverage numbers, and the CI run; it shall name no approval, no acceptance and no person.
+  verification:
+    method: script_gate
+    criteria: The acceptance log at the pushed head shows the named action, its command, and its result.
+  relationships:
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-010
+    - SG-HUNT-CORE-UC-011
+    - SG-HUNT-CORE-UC-012
+    - SG-HUNT-CORE-UC-013
+    - SG-HUNT-CORE-UC-014
+    verified_by:
+    - test:harness_cli_sources_test
+    - test:harness_compare_cli_test
+  lane_step: pr_text
+- id: SG-HUNT-BUDGETS-053
+  reason: The pull request reports, per job, the difference between the master and branch ctest lists.
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The pull request shall give, per job, the difference between the `ctest -N` list of master and that of the branch, with the reason for each difference.
+  verification:
+    method: script_gate
+    criteria: The acceptance log at the pushed head shows the named action, its command, and its result.
+  relationships:
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-BUDGETS-UC-001
+    - SG-HUNT-BUDGETS-UC-002
+    - SG-HUNT-BUDGETS-UC-003
+    - SG-HUNT-BUDGETS-UC-004
+    - SG-HUNT-BUDGETS-UC-005
+    - SG-HUNT-BUDGETS-UC-006
+    - SG-HUNT-BUDGETS-UC-007
+    - SG-HUNT-BUDGETS-UC-008
+    verified_by:
+    - test:counters_limit_source_test
+    - test:harness_compare_cli_test
+  lane_step: pr_text
+- id: SG-HUNT-BUDGETS-059
+  reason: The work rebases onto master, pushes with a lease, and shows the remote head.
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The work shall rebase onto master, push with `git push --force-with-lease`, and show `git ls-remote origin 030-ci-speedup` after each push.
+  verification:
+    method: script_gate
+    criteria: The acceptance log at the pushed head shows the named action, its command, and its result.
+  relationships:
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-BUDGETS-UC-001
+    - SG-HUNT-BUDGETS-UC-002
+    - SG-HUNT-BUDGETS-UC-003
+    - SG-HUNT-BUDGETS-UC-004
+    - SG-HUNT-BUDGETS-UC-005
+    - SG-HUNT-BUDGETS-UC-006
+    - SG-HUNT-BUDGETS-UC-007
+    - SG-HUNT-BUDGETS-UC-008
+    verified_by:
+    - test:harness_hunt_plan_test
+  lane_step: push
+- id: SG-HUNT-BUDGETS-062
+  reason: The lane keeps no ruling or approval text that names a person.
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall hold no ruling, acceptance or approval text that names a person as the approver.
+  verification:
+    method: script_gate
+    criteria: The acceptance log records the stated obligation with its command and result at the pushed head.
+  relationships:
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-BUDGETS-UC-001
+    - SG-HUNT-BUDGETS-UC-002
+    - SG-HUNT-BUDGETS-UC-003
+    - SG-HUNT-BUDGETS-UC-004
+    - SG-HUNT-BUDGETS-UC-005
+    - SG-HUNT-BUDGETS-UC-006
+    - SG-HUNT-BUDGETS-UC-007
+    - SG-HUNT-BUDGETS-UC-008
+    verified_by:
+    - test:example_drift
+    - test:harness_cli_sources_test
+    - test:harness_compare_cli_test
+  lane_step: approval
+- id: SG-HUNT-BUDGETS-063
+  reason: After each push the work reads every CI job log and fixes the failures the change introduced.
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: After each push the work shall read the log of every CI job and fix the failures this change introduces.
+  verification:
+    method: script_gate
+    criteria: The acceptance log at the pushed head shows the named action, its command, and its result.
+  relationships:
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-BUDGETS-UC-001
+    - SG-HUNT-BUDGETS-UC-002
+    - SG-HUNT-BUDGETS-UC-003
+    - SG-HUNT-BUDGETS-UC-004
+    - SG-HUNT-BUDGETS-UC-005
+    - SG-HUNT-BUDGETS-UC-006
+    - SG-HUNT-BUDGETS-UC-007
+    - SG-HUNT-BUDGETS-UC-008
+    verified_by:
+    - test:counters_clock_push_test
+    - test:example_drift
+    - test:harness_cli_sources_test
+  lane_step: push
+- id: SG-HUNT-BUDGETS-064
+  reason: A job already red at the base is named in the pull request with its unrelated cause.
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a job is already red on the base commit for a reason this change did not cause, the pull request shall name the job, the base record, and the owning spec.
+  verification:
+    method: script_gate
+    criteria: The acceptance log at the pushed head shows the named action, its command, and its result.
+  relationships:
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-BUDGETS-UC-001
+    - SG-HUNT-BUDGETS-UC-002
+    - SG-HUNT-BUDGETS-UC-003
+    - SG-HUNT-BUDGETS-UC-004
+    - SG-HUNT-BUDGETS-UC-005
+    - SG-HUNT-BUDGETS-UC-006
+    - SG-HUNT-BUDGETS-UC-007
+    - SG-HUNT-BUDGETS-UC-008
+    verified_by:
+    - test:harness_compare_cli_test
+  lane_step: pr_text
+- id: SG-HUNT-CORE-197
+  reason: The shared acceptance set runs for every phase at the final squashed head.
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  lane_step: host_acceptance
+  statement: The shared acceptance set shall run for every phase at the final squashed head.
+  verification:
+    method: script_gate
+    criteria: The acceptance log at the pushed head shows the named action, its command, and its result.
+  relationships:
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-021
+    - SG-HUNT-CORE-UC-022
+    - SG-HUNT-CORE-UC-023
+    - SG-HUNT-CORE-UC-024
+    - SG-HUNT-CORE-UC-025
+    verified_by:
+    - test:barrier_shape
+    - test:example_drift
+    - test:harness_cli_sources_test
+    - test:harness_compare_test
+    - test:harness_topdown_report_test
+- id: SG-HUNT-CORE-106
+  reason: The pull-request comment lists each coverage keep-set pattern that no longer matches code.
+  tier: microarchitecture
+  area: hunter
+  component: core
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: the coverage keep-set shall stand; after the requirement lands, the pull-request comment shall list each pattern and each allowance row that no longer matches code, with the coverage trace and the zero list as evidence, and shall ask before any removal.
+  verification:
+    method: script_gate
+    criteria: The acceptance log at the pushed head shows the named action, its command, and its result.
+  relationships:
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-CORE-UC-010
+    - SG-HUNT-CORE-UC-011
+    - SG-HUNT-CORE-UC-012
+    - SG-HUNT-CORE-UC-013
+    - SG-HUNT-CORE-UC-014
+    verified_by:
+    - test:counters_core_test
+    - test:harness_cli_sources_test
+    - test:harness_compare_test
+  lane_step: pr_text
+- id: SG-HUNT-BUDGETS-056
+  reason: One pull-request comment carries the before and after tables, the ccache hit rates, and the ctest list.
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: One pull-request comment shall carry the before and after tables, the `ccache -s` hit rates, the `ctest -N` list difference and the finding-list proof.
+  verification:
+    method: script_gate
+    criteria: The acceptance log at the pushed head shows the named action, its command, and its result.
+  relationships:
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HUNT-BUDGETS-UC-001
+    - SG-HUNT-BUDGETS-UC-002
+    - SG-HUNT-BUDGETS-UC-003
+    - SG-HUNT-BUDGETS-UC-004
+    - SG-HUNT-BUDGETS-UC-005
+    - SG-HUNT-BUDGETS-UC-006
+    - SG-HUNT-BUDGETS-UC-007
+    - SG-HUNT-BUDGETS-UC-008
+    verified_by:
+    - test:harness_compare_cli_test
+  lane_step: pr_text
+- id: SG-HARN-EXECUTION-592
+  reason: The delivery ends with a single branch, a single squashed change, and one review request under the OmO identity.
+  kind: requirement
+  classification: candidate-process
+  statement: The lane shall keep one branch, one squashed commit, one pull request with the template and the OmO identity, the push rules of the shared binding, and shall never merge and never close an issue.
+  verification:
+    method: script_gate
+    criteria: The acceptance log at the pushed head shows the named action, its command, and its result.
+  lane_step: push
+- id: SG-HUNT-CORE-103
+  reason: The lane reads each conflict block from an earlier rebase against master, fixes any wrong side and names the unrepaired files.
+  kind: requirement
+  classification: candidate-process
+  statement: each of the 38 conflict blocks the PR 47 rebase resolved by keeping both sides shall be read against master and shall stand correct or be fixed; the eight files the merge commit `4f701ae` did not repair shall be named in the record.
+  verification:
+    method: script_gate
+    criteria: The acceptance log at the pushed head shows the named action, its command, and its result.
+  lane_step: rebase
+- id: SG-HUNT-CORE-107
+  reason: The round text names the benchmarking result in its body.
+  kind: requirement
+  classification: candidate-process
+  statement: The benchmarking shall stand in the commit body.
+  verification:
+    method: script_gate
+    criteria: The acceptance log at the pushed head shows the named action, its command, and its result.
+  lane_step: pr_text
+- id: SG-CNT-PROBE-047
+  reason: 'A one-time delivery action: the branch stays linear and rebases onto the base.'
+  tier: microarchitecture
+  area: counters
+  component: probe
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: A lane branch shall remain linear and rebase onto the base branch.
+  verification:
+    method: script_gate
+    criteria: The acceptance log at the pushed head shows the named action, its command, and its result.
+  relationships:
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-PROBE-UC-001
+    - SG-CNT-PROBE-UC-002
+    - SG-CNT-PROBE-UC-003
+    - SG-CNT-PROBE-UC-004
+    - SG-CNT-PROBE-UC-005
+  lane_step: rebase
+- id: SG-CNT-COLLECTION-096
+  reason: Every changed line traces to a specification requirement, and the change adds no refactoring.
+  tier: microarchitecture
+  area: counters
+  component: collection
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: Every changed line shall trace to a requirement in this specification, and the change shall add no refactoring, comment rewording, or formatting outside the lines it must touch.
+  verification:
+    method: script_gate
+    criteria: The change record names one requirement for every modified line and shows no refactor, comment rewording, or formatting outside those lines.
+  relationships:
+    verified_by:
+    - script:tools/rdct/rdct_mutation_audit.py
+    satisfies:
+    - SG-BLK-CNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-CNT-COLLECTION-UC-012
+    - SG-CNT-COLLECTION-UC-013
+    - SG-CNT-COLLECTION-UC-014
+    - SG-CNT-COLLECTION-UC-015
+  lane_step: pr_text
+- id: SG-HARN-EXECUTION-557
+  reason: Every rewrite keeps run ids, round numbers, commit shas, paths, job names and measured figures.
+  tier: microarchitecture
+  area: harness
+  component: execution
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: Every rewrite shall preserve run ids, pull request numbers, commit shas, file paths that name no user, job names, and measured figures.
+  verification:
+    method: inspection
+    criteria: The lane artifact records the documentation, coverage, release, source, or CI obligation and its outcome.
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-EXECUTION-UC-078
+    - SG-HARN-EXECUTION-UC-079
+    - SG-HARN-EXECUTION-UC-080
+  lane_step: pr_text
+- id: SG-HARN-EXECUTION-620
+  reason: The close leaves one pull request open, merges nothing, and closes no issue.
+  tier: microarchitecture
+  area: harness
+  component: execution
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: One pull request shall stand open at the close, no merge shall happen, and no issue shall close.
+  verification:
+    method: inspection
+    criteria: The lane artifact records the documentation, coverage, release, source, or CI obligation and its outcome.
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-EXECUTION-UC-087
+    - SG-HARN-EXECUTION-UC-088
+    - SG-HARN-EXECUTION-UC-089
+    - SG-HARN-EXECUTION-UC-090
+  lane_step: pr_text
+- id: SG-HARN-COMPARISON-033
+  reason: The phase lands one review request that states the measured commit, the proof, and the cold readings.
+  tier: microarchitecture
+  area: harness
+  component: comparison
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The phase shall open one pull request whose body names the measured SHA, the evidence, the cold rows and the push proof. After every push, `git ls-remote origin refs/heads/fix/barrier-entry-fwq` shall equal `git rev-parse HEAD`. The work shall not merge the pull request and shall close no issue.
+  verification:
+    method: inspection
+    criteria: The lane artifact records the documentation, coverage, release, source, or CI obligation and its outcome.
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-COMPARISON-UC-001
+    - SG-HARN-COMPARISON-UC-002
+    - SG-HARN-COMPARISON-UC-003
+    - SG-HARN-COMPARISON-UC-004
+    - SG-HARN-COMPARISON-UC-005
+  lane_step: pr_text
+- id: SG-HARN-COMPARISON-033.1
+  tier: microarchitecture
+  area: harness
+  component: execution
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: After every push, `git ls-remote origin refs/heads/fix/barrier-entry-fwq` shall equal `git rev-parse HEAD`.
+  reason: After a push the remote branch head equals the local head through git ls-remote and rev-parse.
+  verification:
+    method: inspection
+    criteria: The lane record names the pre-fix head, the commit, the push, or the squash tree and its check.
+  lane_step: push
+- id: SG-HARN-COMPARISON-005.2
+  tier: microarchitecture
+  area: foundation
+  component: naming
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The PR body shall give the count by file and the kept list, one reason per marker.
+  reason: The pull-request body gives the count by file and the kept marker list with one reason per marker.
+  verification:
+    method: inspection
+    criteria: The lane record names the commit or head, the gate search, and the marker count.
+  lane_step: pr_text
+- id: SG-HARN-EXECUTION-617.2
+  tier: microarchitecture
+  area: harness
+  component: execution
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The branch shall stand rebased onto `origin/master` as it then stands before that squash, and the requirement's correction list shall re-read the lines it names after the rebase.
+  reason: The branch stands rebased onto origin/master before the squash, and the requirement text is checked.
+  verification:
+    method: inspection
+    criteria: The lane record names the commit, the rebase or squash, the push form, the pre-push step, or the CI run.
+  lane_step: rebase
+- id: SG-HARN-EXECUTION-619.1
+  tier: microarchitecture
+  area: harness
+  component: execution
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The first push shall run `git push -u origin fix/intel-closeout-repairs`, a later push shall use the lease form, and each push shall be followed by a remote read whose hash equals the local head.
+  reason: The first push sets the upstream, and later pushes use the lease.
+  verification:
+    method: inspection
+    criteria: The lane record names the commit, the rebase or squash, the push form, the pre-push step, or the CI run.
+  lane_step: push
+- id: SG-HUNT-CORE-122.1
+  tier: microarchitecture
+  area: harness
+  component: execution
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: each item shall be confirmed against master and closed with evidence; an item the master tree does not settle shall go to the pull request as a question and shall stop on its own commit.
+  reason: The split child repeats the review demand for the second item list, so it keeps the same evidence rule.
+  verification:
+    method: inspection
+    criteria: The lane record names the step, the head, and the outcome.
+  lane_step: pr_text
+- id: SG-HUNT-CORE-134.1
+  tier: microarchitecture
+  area: harness
+  component: execution
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: A subject shall hold 50 characters or fewer, each body line 72 or fewer, and each body shall say only what the code does (PR 46 Q-3).
+  reason: The round text keeps each subject and body within its limits.
+  verification:
+    method: inspection
+    criteria: The lane record names the step, the head, and the outcome.
+  lane_step: pr_text
+- id: SG-HUNT-CORE-145.1
+  tier: microarchitecture
+  area: harness
+  component: execution
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: One pull-request comment shall list each item with its commit or its question, the coverage numbers, and the CI run; it shall name no approval, no acceptance and no person.
+  reason: The split child repeats the pull-request comment demand for its own item list.
+  verification:
+    method: inspection
+    criteria: The lane record names the step, the head, and the outcome.
+  lane_step: pr_text
+- id: SG-HUNT-BUDGETS-060.2
+  tier: microarchitecture
+  area: harness
+  component: execution
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: No other approval line shall appear.
+  reason: The lane keeps the commit footer pair in order.
+  verification:
+    method: inspection
+    criteria: The lane record names the step, the head, and the outcome.
+  lane_step: approval
+- id: SG-HUNT-CORE-103.1
+  tier: microarchitecture
+  area: harness
+  component: execution
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: each of the 38 conflict blocks the PR 47 rebase resolved by keeping both sides shall be read against master and shall stand correct or be fixed; the eight files the merge commit `4f701ae` did not repair shall be named in the record.
+  reason: The lane reads each rebase conflict block against master.
+  verification:
+    method: inspection
+    criteria: The lane record names the step, the head, and the outcome.
+  lane_step: rebase
+- id: SG-HARN-EXECUTION-620.1
+  tier: microarchitecture
+  area: harness
+  component: execution
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: One pull request shall stand open at the close, no merge shall happen, and no issue shall close.
+  reason: The split child repeats the close rule for the second pull-request set.
+  verification:
+    method: inspection
+    criteria: The lane record names the step, the head, and the outcome.
+  lane_step: pr_text
+- id: SG-HARN-COMPARISON-033.2
+  tier: microarchitecture
+  area: harness
+  component: execution
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The work shall not merge the pull request and shall close no issue.
+  reason: The work does not merge the pull request and closes no issue.
+  verification:
+    method: inspection
+    criteria: The lane record names the step, the head, and the outcome.
+  lane_step: pr_text
+- id: SG-HARN-REPORTING-035.1
+  tier: microarchitecture
+  area: harness
+  component: execution
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: A shared-list edit shall keep the lines of both features after a rebase, and an edit outside that boundary shall stop and record its reason in the plan first.
+  reason: A shared-list edit keeps both sides' lines after a rebase; an edit outside that boundary is rejected.
+  verification:
+    method: inspection
+    criteria: The lane record names the step, the head, and the outcome.
+  lane_step: rebase

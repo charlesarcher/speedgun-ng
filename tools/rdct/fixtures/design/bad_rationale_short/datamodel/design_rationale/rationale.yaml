@@ -1,0 +1,6 @@
+rationale:
+- id: DR-TEST-001
+  rationale: "The registry seam is simpler than a table."
+  enforced_by:
+    requirements:
+    - SG-HARN-TEST-001

@@ -197,11 +197,25 @@ auto main(int argc, char** argv) -> int
   if (!handle.name().empty()) {
     const auto cpu = system.object("cpu");
     if (cpu.has_value()) {
-      const auto instructions =
-          cpu->counter<sg::counters::Dim<0, 1>>("instructions");
-      const auto cycles = cpu->counter<sg::counters::Dim<0, 1>>("cpu-cycles");
-      if (instructions.has_value() && cycles.has_value()) {
-        handle.addMetric(*instructions / *cycles, "instructions/cycle");
+      const auto rows = cpu->counters();
+      const auto countable = [&rows](std::string_view name)
+      {
+        for (const auto& entry : rows) {
+          if (entry.name == name
+              && entry.avail == sg::counters::Availability::COUNTABLE)
+          {
+            return true;
+          }
+        }
+        return false;
+      };
+      if (countable("instructions") && countable("cpu-cycles")) {
+        const auto instructions =
+            cpu->counter<sg::counters::Dim<0, 1>>("instructions");
+        const auto cycles = cpu->counter<sg::counters::Dim<0, 1>>("cpu-cycles");
+        if (instructions.has_value() && cycles.has_value()) {
+          handle.addMetric(*instructions / *cycles, "instructions/cycle");
+        }
       }
     }
   }

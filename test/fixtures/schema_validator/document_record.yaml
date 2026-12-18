@@ -1,0 +1,21 @@
+metadata:
+  product: SG
+  category: scratch
+  version: 1.0.0
+  last_updated: '2026-12-16'
+requirements:
+- id: SG-SCRATCH-001
+  tier: microarchitecture
+  area: scratch
+  component: scratch
+  type: functional
+  ears_pattern: ubiquitous
+  statement: The repository shall state the rule in the page.
+  document: true
+  verification:
+    method: test
+    criteria: The scratch case reads the page text.
+    deciding: case:scratch::one
+  relationships:
+    verified_by:
+    - case:scratch::one

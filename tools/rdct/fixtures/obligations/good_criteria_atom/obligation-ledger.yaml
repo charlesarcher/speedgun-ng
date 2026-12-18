@@ -1,0 +1,7 @@
+- master_id: SG-SCRATCH-001
+  unit: 0
+  text: The harness shall read the counter at --alpha.
+  requirement: SG-SCRATCH-001
+  match: manual
+  note: Clause "The harness shall read the counter at --alpha" is stated by "The case reads the counter
+    at --alpha". The clause noun counter stands in the target and the option stands in the criteria.

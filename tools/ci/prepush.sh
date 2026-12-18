@@ -210,8 +210,10 @@ step 'prose gate' python3 tools/prose/prose_gate.py --base origin/master
 # no prepush build preset to name.
 step 'configure' cmake --preset=prepush
 step 'build' cmake --build build/prepush -j "$(nproc)"
-step 'quick tier, full affinity' ctest --preset prepush-quick -j "$(nproc)"
-step 'quick tier, two cpus' taskset -c 0,1 ctest --preset prepush-quick -j 2
+step 'quick tier, full affinity' ctest --preset prepush-quick -j "$(nproc)" --test-output-size-passed 50000 --test-output-size-failed 50000 --output-junit "$PWD/build/ctest-junit.xml"
+step 'RDCT run check' .venv/bin/python tools/rdct/rdct verify-run --junit build/ctest-junit.xml
+step 'quick tier, two cpus' taskset -c 0,1 ctest --preset prepush-quick -j 2 --test-output-size-passed 50000 --test-output-size-failed 50000 --output-junit "$PWD/build/ctest-junit.xml"
+step 'RDCT run check' .venv/bin/python tools/rdct/rdct verify-run --junit build/ctest-junit.xml
 
 # Step 10, the naming check on the changed units, mirrors the shape
 # CI fails on: the one check .clang-tidy pins as WarningsAsErrors at
@@ -278,7 +280,8 @@ if [ "$FULL" = 1 ]; then
     CXX=clang++ cmake --preset=ci-tsan
     cmake --build build/tsan -j "$(nproc)"
   }
-  step 'slow tier' ctest --preset prepush-full -j "$(nproc)"
+  step 'slow tier' ctest --preset prepush-full -j "$(nproc)" --test-output-size-passed 50000 --test-output-size-failed 50000 --output-junit "$PWD/build/ctest-junit.xml"
+  step 'RDCT run check' .venv/bin/python tools/rdct/rdct verify-run --junit build/ctest-junit.xml
   step 'consumer release build' consumer_release_build
   step 'tsan configure and link' tsan_configure_and_link
 fi

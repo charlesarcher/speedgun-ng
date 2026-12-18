@@ -1,0 +1,1 @@
+RDCT-SCAN SG-TEST-SCAN-001: scan_test::read_tidy only reads source text (.clang-tidy)

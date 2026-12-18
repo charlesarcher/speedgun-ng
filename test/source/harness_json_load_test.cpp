@@ -26,6 +26,7 @@
 #include <utility>
 
 #include "detail/json_fixture.hpp"
+#include "detail/rdct_case.hpp"
 
 using sg::test::check;
 
@@ -42,6 +43,38 @@ constexpr const char* const kTopdownDoc = "harness_json_load_topdown.json";
 // build older than the record's minor wrote.
 constexpr const char* const kLimitDoc = "harness_json_load_limits.json";
 constexpr const char* const kLimitOldDoc = "harness_json_load_limits_old.json";
+
+// FR-016, specs/039 FR-031: the optional group key of a context record. The
+// writer emits it where the context names one, and the reader answers it.
+auto theContextGroupRoundTrips() -> void
+{
+  sg::test::RdctCase cJsonContextGroup(
+      "harness_json_load_test", "json.context_group", sg::test::failures);
+  sg::detail::RunOptions options;
+  options.fixedIterations = sg::test::kWindowIterations;
+  const auto run = sg::test::scriptedRun(options);
+  sg::ReportData data;
+  data.results.push_back(run.result);
+  data.rowRaw = run.rowRaw;
+  data.contextRaw = run.contextRaw;
+  data.results.back().contexts.push_back(sg::ContextDisclosure {
+      .waitMode = sg::WaitMode::SPIN,
+      .placement = "l3 group 0",
+      .applied = true,
+      .group = "l3 group 0",
+  });
+  const auto path = std::string("harness_json_load_group.json");
+  check(sg::detail::writeReport(path, data),
+        "the writer wrote the group key (FR-016)");
+  check(sg::test::readText(path).find("\"group\":\"l3 group 0\"")
+            != std::string::npos,
+        "the written context record carries the group (FR-016)");
+  const auto loaded = sg::loadReport(path);
+  check(loaded.has_value() && !loaded->results.empty()
+            && !loaded->results[0].contexts.empty()
+            && loaded->results[0].contexts[0].group == "l3 group 0",
+        "the reader answers the group it loaded (FR-016)");
+}
 
 auto roundTripClosesTheFormat() -> void
 {
@@ -60,42 +93,50 @@ auto roundTripClosesTheFormat() -> void
   const std::string first = sg::test::readText(kWritten);
 
   const auto loaded = sg::loadReport(kWritten);
-  check(loaded.has_value(), "the reader read the written document (FR-022)");
-  if (!loaded.has_value()) {
-    std::printf("  %s\n", loaded.error().c_str());
-    return;
-  }
-  check(sg::test::sameReport(*loaded, data),
-        "each loaded value answers the run that wrote it (FR-022, SC-010)");
-
-  check(sg::detail::writeReport(kAgain, *loaded),
-        "the writer wrote the loaded values again (FR-011)");
-  check(sg::test::readText(kAgain) == first,
-        "the second writing is byte for byte the first (FR-011, SC-002)");
-
-  sg::ReportData bare = *loaded;
-  for (auto& rows : bare.rowRaw) {
-    for (auto& row : rows) {
-      row.columns.clear();
+  {
+    sg::test::RdctCase cJsonWriteDocument(
+        "harness_json_load_test", "json.write_document", sg::test::failures);
+    check(loaded.has_value(), "the reader read the written document (FR-022)");
+    if (!loaded.has_value()) {
+      std::printf("  %s\n", loaded.error().c_str());
+      return;
     }
-  }
-  for (auto& rows : bare.contextRaw) {
-    for (auto& contexts : rows) {
-      for (auto& context : contexts) {
-        context.columns.clear();
+    check(sg::test::sameReport(*loaded, data),
+          "each loaded value answers the run that wrote it (FR-022, SC-010)");
+
+    check(sg::detail::writeReport(kAgain, *loaded),
+          "the writer wrote the loaded values again (FR-011)");
+    check(sg::test::readText(kAgain) == first,
+          "the second writing is byte for byte the first (FR-011, SC-002)");
+
+    sg::ReportData bare = *loaded;
+    for (auto& rows : bare.rowRaw) {
+      for (auto& row : rows) {
+        row.columns.clear();
       }
     }
+    for (auto& rows : bare.contextRaw) {
+      for (auto& contexts : rows) {
+        for (auto& context : contexts) {
+          context.columns.clear();
+        }
+      }
+    }
+    check(sg::detail::writeReport("harness_json_load_bare.json", bare),
+          "the writer wrote the same values with no chunk columns");
+    const auto reloaded = sg::loadReport("harness_json_load_bare.json");
+    check(reloaded.has_value() && sg::test::sameReport(*reloaded, bare),
+          "a document with no chunk columns answers the same values (FR-026)");
+    check(sg::detail::writeReport("harness_json_load_bare2.json", *reloaded),
+          "the bare document wrote again");
   }
-  check(sg::detail::writeReport("harness_json_load_bare.json", bare),
-        "the writer wrote the same values with no chunk columns");
-  const auto reloaded = sg::loadReport("harness_json_load_bare.json");
-  check(reloaded.has_value() && sg::test::sameReport(*reloaded, bare),
-        "a document with no chunk columns answers the same values (FR-026)");
-  check(sg::detail::writeReport("harness_json_load_bare2.json", *reloaded),
-        "the bare document wrote again");
-  check(sg::test::readText("harness_json_load_bare2.json")
-            == sg::test::readText("harness_json_load_bare.json"),
-        "the bare document round-trips byte for byte (FR-011, SC-002)");
+  {
+    sg::test::RdctCase cJsonRoundTripBytes(
+        "harness_json_load_test", "json.round_trip_bytes", sg::test::failures);
+    check(sg::test::readText("harness_json_load_bare2.json")
+              == sg::test::readText("harness_json_load_bare.json"),
+          "the bare document round-trips byte for byte (FR-011, SC-002)");
+  }
 }
 
 auto versionRuleGatesTheReader() -> void
@@ -116,87 +157,106 @@ auto versionRuleGatesTheReader() -> void
   // The plant stands one minor past the stamp, which is 1.17 for this build
   // (the null figures of a refused metric column, FR-023, FR-024).
   sg::test::writeText("harness_json_load_minor.json", withVersion("\"1.18\""));
-  check(sg::loadReport("harness_json_load_minor.json").has_value(),
-        "a later minor of the same major loads (FR-010)");
+  {
+    sg::test::RdctCase cJsonMinorLoads(
+        "harness_json_load_test", "json.minor_loads", sg::test::failures);
+    check(sg::loadReport("harness_json_load_minor.json").has_value(),
+          "a later minor of the same major loads (FR-010)");
 
-  // The minor the writer stamps, `kSchemaVersion` of
-  // `source/harness/json_report.cpp`, is the current one for the reader: it
-  // loads and answers that text through `schemaVersion` (specs/046 FR-020,
-  // FR-023, SC-003).
-  // specs/048-hwlat-probe FR-004, D-5 moved the stamp to 1.16 with the
-  // eleven detector keys. The stamp moves to 1.17 where a refused metric
-  // column writes `null` for its value and its running ratio, a value kind
-  // the earlier minors never wrote there (FR-023, FR-024).
-  sg::test::writeText("harness_json_load_nowminor.json",
-                      withVersion("\"1.17\""));
-  const auto current = sg::loadReport("harness_json_load_nowminor.json");
-  check(current.has_value() && current->schemaVersion == "1.17",
-        "a document at the minor this build stamps loads and answers it "
-        "(specs/046-hunter-topdown FR-020, specs/041-counter-probe FR-051, "
-        "SC-003)");
+    // The minor the writer stamps, `kSchemaVersion` of
+    // `source/harness/json_report.cpp`, is the current one for the reader: it
+    // loads and answers that text through `schemaVersion` (specs/046 FR-020,
+    // FR-023, SC-003).
+    // specs/048-hwlat-probe FR-004, D-5 moved the stamp to 1.16 with the
+    // eleven detector keys. The stamp moves to 1.17 where a refused metric
+    // column writes `null` for its value and its running ratio, a value kind
+    // the earlier minors never wrote there (FR-023, FR-024).
+    sg::test::writeText("harness_json_load_nowminor.json",
+                        withVersion("\"1.17\""));
+    const auto current = sg::loadReport("harness_json_load_nowminor.json");
+    check(current.has_value() && current->schemaVersion == "1.17",
+          "a document at the minor this build stamps loads and answers it "
+          "(specs/046-hunter-topdown FR-020, specs/041-counter-probe FR-051, "
+          "SC-003)");
+  }
 
   sg::test::writeText("harness_json_load_major.json", withVersion("\"2.0\""));
   const auto refused = sg::loadReport("harness_json_load_major.json");
-  check(
-      !refused.has_value() && refused.error().find("2.0") != std::string::npos,
-      "a later major is refused, naming the version it carries (FR-023)");
-
-  sg::test::writeText("harness_json_load_current.json", withVersion("\"1.4\""));
-  check(sg::loadReport("harness_json_load_current.json").has_value(),
-        "the version this build writes loads (FR-010)");
-
-  // Three texts state no major, each for its own reason: "1" carries no dot,
-  // "1." leaves nothing after the dot it carries, ".1" leaves nothing before
-  // it. The refusal names the text it was given, so the three read as three
-  // checks and not one (specs/026 D-13).
-  struct NoMajorRow
   {
-    const char* const value;
-    const char* const file;
-    const char* const marker;
-  };
+    sg::test::RdctCase cJsonMajorRefused(
+        "harness_json_load_test", "json.major_refused", sg::test::failures);
+    check(!refused.has_value()
+              && refused.error().find("2.0") != std::string::npos,
+          "a later major is refused, naming the version it carries (FR-023)");
 
-  static constexpr NoMajorRow kNoMajor[] {
-      {"\"1\"", "harness_json_load_bare.json", "carries schema version '1'"},
-      {"\"1.\"",
-       "harness_json_load_dotlast.json",
-       "carries schema version '1.'"},
-      {"\".1\"",
-       "harness_json_load_dotfirst.json",
-       "carries schema version '.1'"},
-  };
-  for (const NoMajorRow& row : kNoMajor) {
-    sg::test::writeText(row.file, withVersion(row.value));
-    const auto missing = sg::loadReport(row.file);
-    check(!missing.has_value()
-              && missing.error().find(row.marker) != std::string::npos,
-          "a version that states no major is refused, naming that version "
-          "(FR-023, specs/026 D-13)");
+    sg::test::writeText("harness_json_load_current.json",
+                        withVersion("\"1.4\""));
+    check(sg::loadReport("harness_json_load_current.json").has_value(),
+          "the version this build writes loads (FR-010)");
+
+    // Three texts state no major, each for its own reason: "1" carries no dot,
+    // "1." leaves nothing after the dot it carries, ".1" leaves nothing before
+    // it. The refusal names the text it was given, so the three read as three
+    // checks and not one (specs/026 D-13).
+    struct NoMajorRow
+    {
+      const char* const value;
+      const char* const file;
+      const char* const marker;
+    };
+
+    static constexpr NoMajorRow kNoMajor[] {
+        {"\"1\"", "harness_json_load_bare.json", "carries schema version '1'"},
+        {"\"1.\"",
+         "harness_json_load_dotlast.json",
+         "carries schema version '1.'"},
+        {"\".1\"",
+         "harness_json_load_dotfirst.json",
+         "carries schema version '.1'"},
+    };
+    for (const NoMajorRow& row : kNoMajor) {
+      sg::test::writeText(row.file, withVersion(row.value));
+      const auto missing = sg::loadReport(row.file);
+      check(!missing.has_value()
+                && missing.error().find(row.marker) != std::string::npos,
+            "a version that states no major is refused, naming that version "
+            "(FR-023, specs/026 D-13)");
+    }
+
+    sg::test::writeText("harness_json_load_number.json", withVersion("1"));
+    check(!sg::loadReport("harness_json_load_number.json").has_value(),
+          "a version that is not a string is refused (FR-023)");
   }
-
-  sg::test::writeText("harness_json_load_number.json", withVersion("1"));
-  check(!sg::loadReport("harness_json_load_number.json").has_value(),
-        "a version that is not a string is refused (FR-023)");
 
   std::string noVersion = text;
   const auto speedgunAt = noVersion.find(",\"speedgun\"");
   noVersion.erase(1, speedgunAt);
   sg::test::writeText("harness_json_load_nokey.json", noVersion);
-  check(!sg::loadReport("harness_json_load_nokey.json").has_value(),
-        "a document whose version key stands missing is refused (FR-023)");
+  {
+    sg::test::RdctCase cJsonLoaderError(
+        "harness_json_load_test", "json.loader_error", sg::test::failures);
+    {
+      const auto missingVersion =
+          sg::loadReport("harness_json_load_nokey.json");
+      check(!missingVersion.has_value()
+              && missingVersion.error().find("schemaVersion") != std::string::npos,
+          "a document whose version key stands missing is refused and named "
+          "(FR-023)");
+    }
 
-  sg::test::writeText("harness_json_load_broken.json",
-                      "{\"schemaVersion\":\"1.0\"");
-  check(!sg::loadReport("harness_json_load_broken.json").has_value(),
-        "a file that holds no JSON is refused (FR-024)");
+    sg::test::writeText("harness_json_load_broken.json",
+                        "{\"schemaVersion\":\"1.0\"");
+    check(!sg::loadReport("harness_json_load_broken.json").has_value(),
+          "a file that holds no JSON is refused (FR-024)");
 
-  check(!sg::loadReport("harness_json_load_absent.json").has_value(),
-        "a file that stands absent is refused (FR-024)");
+    check(!sg::loadReport("harness_json_load_absent.json").has_value(),
+          "a file that stands absent is refused (FR-024)");
 
-  const auto unreadable = sg::loadReport("/proc/self/mem");
-  check(!unreadable.has_value()
-            && unreadable.error().find("cannot be read") != std::string::npos,
-        "a file that opens but cannot be read answers its refusal (FR-024)");
+    const auto unreadable = sg::loadReport("/proc/self/mem");
+    check(!unreadable.has_value()
+              && unreadable.error().find("cannot be read") != std::string::npos,
+          "a file that opens but cannot be read answers its refusal (FR-024)");
+  }
 }
 
 // Every optional field the format carries, in one document the writer
@@ -254,72 +314,97 @@ auto everyFieldOfTheDocumentLoads() -> void
   }
 
   const sg::BenchmarkResult& entry = loaded->results[0];
-  check(entry.outcome == sg::RunOutcome::SKIPPED
-            && entry.reason == "the scripted skip" && entry.hideRepetitionRows
-            && entry.timeUnit == sg::TimeUnit::MILLISECONDS
-            && !entry.primaryIsCpu && entry.pauseSamplesFolded,
-        "the entry answers its outcome, reason, unit and flags (FR-012)");
-  check(entry.percentilePoints.size() == 1
-            && sg::test::sameValue(entry.percentilePoints[0], 50.0),
-        "the entry answers its percentile points (FR-013)");
-  check(entry.contexts.size() == 2
-            && entry.contexts[0].waitMode == sg::WaitMode::SPIN
-            && entry.contexts[0].placement == "l3 group 0"
-            && entry.contexts[0].applied
-            && entry.contexts[1].waitMode == sg::WaitMode::BLOCK
-            && !entry.contexts[1].applied,
-        "the entry answers the disclosure of each context (FR-016)");
-  check(entry.metricLabels.size() == 1 && entry.metricLabels[0] == "work"
-            && entry.counterLabels.size() == 1
-            && entry.counterLabels[0] == "ctr",
-        "the entry answers its two label lists (FR-014)");
-  check(entry.counterStats.size() == 1 && entry.counterStats[0].samples == 4,
-        "the entry answers its counter statistics (FR-025)");
-  check(entry.statisticValues.size() == 1
-            && entry.statisticValues[0].name == "custom"
-            && entry.statisticValues[0].unit == sg::StatUnit::TIME
-            && sg::test::sameValue(entry.statisticValues[0].value, 4.5),
-        "the entry answers its custom statistic (FR-015)");
-  check(loaded->runJitterStats.has_value()
-            && loaded->runJitterStats->size() == 1
-            && (*loaded->runJitterStats)[0].cpu == 2
-            && (*loaded->runJitterStats)[0].stats.gapCount == 1
-            && (*loaded->runJitterStats)[0].stats.thresholdNs == 280,
-        "the run-level jitter record reads into the carrier (E-07, FR-031)");
-  check(entry.jitterFolds.size() == 1 && entry.jitterFolds[0].cpu == 3
-            && entry.jitterFolds[0].stats.gapCount == 4,
-        "the entry's jitter scope reads into its carrier (E-08, FR-027)");
+  {
+    sg::test::RdctCase cJsonEntryFields(
+        "harness_json_load_test", "json.entry_fields", sg::test::failures);
+    check(entry.outcome == sg::RunOutcome::SKIPPED
+              && entry.reason == "the scripted skip" && entry.hideRepetitionRows
+              && entry.timeUnit == sg::TimeUnit::MILLISECONDS
+              && !entry.primaryIsCpu && entry.pauseSamplesFolded,
+          "the entry answers its outcome, reason, unit and flags (FR-012)");
+    check(entry.contextPercentiles.size() == 1
+              && entry.contextPercentiles[0].size() == 1
+              && entry.contextPercentiles[0][0].size() == 1
+              && !entry.contextPercentiles[0][0][0].available,
+          "a document value held as null loads with its availability false");
+  }
+  {
+    sg::test::RdctCase cJsonContextRecord(
+        "harness_json_load_test", "json.context_record", sg::test::failures);
+    check(entry.contexts.size() == 2
+              && entry.contexts[0].waitMode == sg::WaitMode::SPIN
+              && entry.contexts[0].placement == "l3 group 0"
+              && entry.contexts[0].applied
+              && entry.contexts[1].waitMode == sg::WaitMode::BLOCK
+              && !entry.contexts[1].applied,
+          "the entry answers the disclosure of each context (FR-016)");
+  }
+  {
+    sg::test::RdctCase cJsonCounterStats(
+        "harness_json_load_test", "json.counter_stats", sg::test::failures);
+    check(entry.counterStats.size() == 1 && entry.counterStats[0].samples == 4,
+          "the entry answers its counter statistics (FR-025)");
+    check(entry.statisticValues.size() == 1
+              && entry.statisticValues[0].name == "custom"
+              && entry.statisticValues[0].unit == sg::StatUnit::TIME
+              && sg::test::sameValue(entry.statisticValues[0].value, 4.5),
+          "the entry answers its custom statistic (FR-015)");
+    check(loaded->runJitterStats.has_value()
+              && loaded->runJitterStats->size() == 1
+              && (*loaded->runJitterStats)[0].cpu == 2
+              && (*loaded->runJitterStats)[0].stats.gapCount == 1
+              && (*loaded->runJitterStats)[0].stats.thresholdNs == 280,
+          "the run-level jitter record reads into the carrier (E-07, FR-031)");
+    check(entry.jitterFolds.size() == 1 && entry.jitterFolds[0].cpu == 3
+              && entry.jitterFolds[0].stats.gapCount == 4,
+          "the entry's jitter scope reads into its carrier (E-08, FR-027)");
 
-  check(entry.rows.size() == 1, "the entry answers its one row (FR-012)");
+    check(entry.rows.size() == 1, "the entry answers its one row (FR-012)");
+    check(entry.metricLabels.size() == 1 && entry.metricLabels[0] == "work"
+              && entry.counterLabels.size() == 1
+              && entry.counterLabels[0] == "ctr",
+          "the entry answers its two label lists (SG-HARN-REPORTING-049)");
+    check(entry.percentilePoints.size() == 1
+              && sg::test::sameValue(entry.percentilePoints[0], 50.0),
+          "the entry answers its percentile points (SG-HARN-REPORTING-049)");
+  }
   const sg::ResultRow& row = entry.rows[0];
-  check(row.kind == sg::RowKind::AGGREGATE && row.label == "aggregate"
-            && row.endpointSamples == 7 && row.pauseSamplesFolded
-            && row.timeAvailability == sg::counters::Availability::GAP,
-        "the row answers its kind, label and availability (FR-012)");
-  check(row.counters.size() == 2 && sg::test::sameValue(row.counters[1], 2.5)
-            && row.counterDisclosure == "two contexts",
-        "the row answers its counter values and its disclosure (FR-014)");
-  check(row.fit.quantity == "real time" && row.fit.curve == "N"
-            && sg::test::sameValue(row.fit.coefficient, 2.5)
-            && sg::test::sameValue(row.fit.rmsPercent, 1.5)
-            && row.fit.scalesWithUnit && row.fit.reason == "the scripted fit",
-        "the row answers its fit (FR-017)");
-  check(row.timeStats.samples == 2
-            && sg::test::sameValue(row.timeStats.median, 1.5),
-        "the row answers its time statistics (FR-025)");
-  check(row.metricStats.size() == 1
-            && sg::test::sameValue(row.metricStats[0].mean, 9.0),
-        "the row answers its metric statistics (FR-025)");
-  check(row.percentiles.size() == 1 && row.percentiles[0].size() == 1
-            && row.percentiles[0][0].available
-            && sg::test::sameValue(row.percentiles[0][0].value, 3.5),
-        "the row answers its percentile cell (FR-013)");
-  check(
-      entry.contextPercentiles.size() == 1
-          && entry.contextPercentiles[0].size() == 1
-          && !entry.contextPercentiles[0][0][0].available
-          && sg::test::sameValue(entry.contextPercentiles[0][0][0].value, 0.0),
-      "the row answers its per-context percentile block (E-09)");
+  {
+    sg::test::RdctCase cJsonRowFields(
+        "harness_json_load_test", "json.row_fields", sg::test::failures);
+    check(row.kind == sg::RowKind::AGGREGATE && row.label == "aggregate"
+              && row.endpointSamples == 7 && row.pauseSamplesFolded
+              && row.timeAvailability == sg::counters::Availability::GAP,
+          "the row answers its kind, label and availability (FR-012)");
+    check(row.counters.size() == 2 && sg::test::sameValue(row.counters[1], 2.5)
+              && row.counterDisclosure == "two contexts",
+          "the row answers its counter values and its disclosure (FR-014)");
+    check(row.fit.quantity == "real time" && row.fit.curve == "N"
+              && sg::test::sameValue(row.fit.coefficient, 2.5)
+              && sg::test::sameValue(row.fit.rmsPercent, 1.5)
+              && row.fit.scalesWithUnit && row.fit.reason == "the scripted fit",
+          "the row answers its fit (FR-017)");
+    check(row.timeStats.samples == 2
+              && sg::test::sameValue(row.timeStats.median, 1.5),
+          "the row answers its time statistics (FR-025)");
+    check(row.metricStats.size() == 1
+              && sg::test::sameValue(row.metricStats[0].mean, 9.0),
+          "the row answers its metric statistics (FR-025)");
+  }
+  {
+    sg::test::RdctCase cJsonPercentileCell(
+        "harness_json_load_test", "json.percentile_cell", sg::test::failures);
+    check(row.percentiles.size() == 1 && row.percentiles[0].size() == 1
+              && row.percentiles[0][0].available
+              && sg::test::sameValue(row.percentiles[0][0].value, 3.5),
+          "the row answers its percentile cell (FR-013)");
+    check(entry.contextPercentiles.size() == 1
+              && entry.contextPercentiles[0].size() == 1
+              && !entry.contextPercentiles[0][0][0].available
+              && sg::test::sameValue(entry.contextPercentiles[0][0][0].value,
+                                     0.0),
+          "the row answers its per-context percentile block (E-09)");
+  }
   check(loaded->rowRaw.size() == 1 && loaded->rowRaw[0].size() == 1
             && loaded->rowRaw[0][0].columns.size() == 1
             && sg::test::sameValue(loaded->rowRaw[0][0].columns[0][1], 6.0),
@@ -1482,9 +1567,13 @@ auto theHeaderFieldsAndTheStoredWarningsLoad(const std::string& text) -> void
       rich->noiseWarnings.size() == 1 && rich->noiseWarnings[0].has_value()
       ? *rich->noiseWarnings[0]
       : sg::NoiseWarning {};
-  check(warning.spinning == 3 && warning.runnableCpus == 16
-            && warning.sharesOneCpu,
-        "the stored warning answers its three values (FR-070, E-06)");
+  {
+    sg::test::RdctCase cJsonNoiseWarning(
+        "harness_json_load_test", "json.noise_warning", sg::test::failures);
+    check(warning.spinning == 3 && warning.runnableCpus == 16
+              && warning.sharesOneCpu,
+          "the stored warning answers its three values (FR-070, E-06)");
+  }
 }
 
 // Each error code the extension can answer, planted once in a document
@@ -3731,9 +3820,14 @@ auto theLimitRecordNamesItsMissingParts() -> void
 auto main() -> int
 {
   roundTripClosesTheFormat();
+  theContextGroupRoundTrips();
   versionRuleGatesTheReader();
   everyFieldOfTheDocumentLoads();
-  theHuntRankFieldsLoadBackEqual();
+  {
+    sg::test::RdctCase rdctCase1(
+        "harness_json_load_test", "json.hunt_rank_fields", sg::test::failures);
+    theHuntRankFieldsLoadBackEqual();
+  }
   theAreaKeyReadsBackEqual();
   theOlderMinorDocumentLoadsNoAreas();
   aDocumentWithoutTheAreaKeyLoads();
@@ -3744,19 +3838,35 @@ auto main() -> int
   anUnknownKeyInAnOpenObjectLoads(written);
   plantedFieldsOfEveryRecordRefuse();
   firstFailingPartStopsTheFold();
-  aDocumentPredatingThePassFieldsLoads();
+  {
+    sg::test::RdctCase rdctCase2("harness_json_load_test",
+                                 "json.predating_pass_fields",
+                                 sg::test::failures);
+    aDocumentPredatingThePassFieldsLoads();
+  }
   theRootListAndTheWarningKeyAnswerTheirOwnRules(written);
   brokenDocumentsRefuseWithPointers(written);
   brokenSpansRefuseWithPointers(written);
   theContextSpansRefuseWithPointers();
-  thePrecheckRecordRoundTrips();
+  {
+    sg::test::RdctCase rdctCase3("harness_json_load_test",
+                                 "json.precheck_round_trip",
+                                 sg::test::failures);
+    thePrecheckRecordRoundTrips();
+  }
   thePrecheckRefusalsNameTheirFields();
   theGraphRefusalsNameTheirFields();
   theTopdownRecordRefusalsNameTheirFields();
-  theSeriesRecordReadsBackEveryKey();
-  thePeriodListReadsBack();
-  aMissingMethodKeyLeavesTheRunRecordEmpty();
-  aMissingSeriesKeyLeavesTheFoldsEmpty();
+  {
+    sg::test::RdctCase cJitterSeriesLoad("harness_json_load_test",
+                                         "json.jitter_series_load",
+                                         sg::test::failures);
+    theSeriesRecordReadsBackEveryKey();
+    thePeriodListReadsBack();
+    aMissingMethodKeyLeavesTheRunRecordEmpty();
+    aMissingSeriesKeyLeavesTheFoldsEmpty();
+    thePerEntrySeriesReadsIntoTheFolds();
+  }
   eachNewKeyOfTheWrongKindStandsRefused();
   aClosedSeriesItemRefusesAnUnknownKey();
   aClosedPeriodItemRefusesAnUnknownKey();
@@ -3765,25 +3875,71 @@ auto main() -> int
   theFirstKeyOfASeriesItemStopsTheFold();
   theSeriesCpuOutsideTheStatsRefuses();
   thePassMethodRefusesItsCount();
-  thePassSpreadRefusesItsCount();
-  thePassTagRefusesItsCount();
-  thePassPairRefusalNamesItsPartnerPath();
-  thePassPairChecksRunInReadOrder();
-  aStoppedEntryKeepsItsMethodAndCount();
-  aHuntEntryKeepsItsMethodAndCount();
-  aPassPairWithOneKeyAbsentLoads();
-  everyWrittenPassFormLoads();
-  theLimitRecordReadsItsOwnMinor();
+  {
+    sg::test::RdctCase rdctCase4(
+        "harness_json_load_test", "json.spread_count", sg::test::failures);
+    thePassSpreadRefusesItsCount();
+  }
+  {
+    sg::test::RdctCase rdctCase5(
+        "harness_json_load_test", "json.pass_tag_count", sg::test::failures);
+    thePassTagRefusesItsCount();
+  }
+  {
+    sg::test::RdctCase rdctCase6(
+        "harness_json_load_test", "json.pair_refusal_path", sg::test::failures);
+    thePassPairRefusalNamesItsPartnerPath();
+  }
+  {
+    sg::test::RdctCase rdctCase7("harness_json_load_test",
+                                 "json.pass_pair_presence",
+                                 sg::test::failures);
+    thePassPairChecksRunInReadOrder();
+  }
+  {
+    sg::test::RdctCase rdctCase8(
+        "harness_json_load_test", "json.stopped_entry", sg::test::failures);
+    aStoppedEntryKeepsItsMethodAndCount();
+  }
+  {
+    sg::test::RdctCase rdctCase9(
+        "harness_json_load_test", "json.hunt_entry_pair", sg::test::failures);
+    aHuntEntryKeepsItsMethodAndCount();
+  }
+  {
+    sg::test::RdctCase rdctCase10(
+        "harness_json_load_test", "json.absent_pair_key", sg::test::failures);
+    aPassPairWithOneKeyAbsentLoads();
+  }
+  {
+    sg::test::RdctCase rdctCase11(
+        "harness_json_load_test", "json.pass_forms_load", sg::test::failures);
+    everyWrittenPassFormLoads();
+  }
+  {
+    sg::test::RdctCase rdctCase12("harness_json_load_test",
+                                  "json.limit_record_minor",
+                                  sg::test::failures);
+    theLimitRecordReadsItsOwnMinor();
+  }
   theLimitRecordNamesItsMissingParts();
   // specs/048-hwlat-probe T036: the reader of the detector record. The rows
   // stand red until T042 reads the nine figures and validates the mark, so
   // they close the unit.
-  theDetectorFiguresReadBackEqual();
+  {
+    sg::test::RdctCase rdctCase13(
+        "harness_json_load_test", "json.detector_figures", sg::test::failures);
+    theDetectorFiguresReadBackEqual();
+  }
   aGapMarkOutsideTheTwoWordsRefuses();
   theRunStatsFiguresOfAnotherKindRefuse();
   thePrecheckStatsFiguresOfAnotherKindRefuse();
   theTracerFiguresOfAnotherKindRefuse();
-  theTracerSettingsOfAnotherKindRefuse();
+  {
+    sg::test::RdctCase rdctCase14(
+        "harness_json_load_test", "json.tracer_settings", sg::test::failures);
+    theTracerSettingsOfAnotherKindRefuse();
+  }
   theLimitsTextOfAnotherKindRefuses();
   aDocumentOfTheStandingMinorLoadsUnchanged();
   std::printf(sg::test::failures == 0 ? "ok\n" : "%d checks failed\n",

@@ -27,8 +27,25 @@
 
 #include "speedgun-ng/counters.hpp"
 
+namespace
+{
+int rdctFailures = 0;
+}  // namespace
+
+#include "detail/rdct_case.hpp"
+
 #ifndef SG_REGISTRATION_ORDER
 #  error "SG_REGISTRATION_ORDER must name the registration order under test"
+#endif
+
+#if SG_REGISTRATION_ORDER == 0
+#  define SG_ORDER_TEST_NAME "counters_registration_order_test_clock_first"
+#  define SG_ORDER_TEST_FULL \
+    "counters_registration_order_test_clock_first::order.disclosure"
+#else
+#  define SG_ORDER_TEST_NAME "counters_registration_order_test_pmu_first"
+#  define SG_ORDER_TEST_FULL \
+    "counters_registration_order_test_pmu_first::order.disclosure"
 #endif
 
 using sg::counters::ClockProvider;
@@ -139,8 +156,12 @@ auto gapScenario() -> void
 // disclosure the PMU window wrote must survive whichever window owns the
 // plan's last managed leaf, because each window discloses into a column of
 // its own (FR-002, D-03).
+// The case line carries the full token of each variant, so the inventory
+// can find it: SG_ORDER_TEST_FULL above.
 auto mixedProviderScenario() -> void
 {
+  sg::test::RdctCase cOrderDisclosure(
+      SG_ORDER_TEST_NAME, "order.disclosure", rdctFailures);
   const auto core = *System::local().object("package-1/core-3");
   const auto machine = *System::local().object("machine");
   const Expression<Events> cycles {*core.counter<Events>("rate_cycles")};
@@ -197,6 +218,7 @@ auto mixedProviderScenario() -> void
 
 auto main() -> int
 {
+  sg::test::RdctFallback rdctFallback;
 #if SG_REGISTRATION_ORDER == 0
   registerClock();
   registerScripted();

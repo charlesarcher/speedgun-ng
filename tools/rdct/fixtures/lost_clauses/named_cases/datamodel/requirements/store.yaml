@@ -1,0 +1,246 @@
+metadata:
+  product: SG
+  category: harness
+  version: 1.0.0
+  last_updated: '2026-12-13'
+requirements:
+- id: SG-HARN-EXECUTION-140.1
+  tier: microarchitecture
+  area: harness
+  component: execution
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall treat a cpu index the host lacks in an execution test as an SG_REQUIRE violation at the construction call.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.tests.contract_breaches
+    criteria: Given harness_execution_context_test badPlacement, the case reports a child killed by SIGABRT and a [precondition] line naming a cpu the host lacks.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.tests.contract_breaches
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-EXECUTION-356
+  tier: microarchitecture
+  area: harness
+  component: execution
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print one pre-check block per measured cpu before the tables with the console field names.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.console.precheck_block
+    criteria: A tester runs the hwlat example and sees exit status 0, the precheck cpu lines before the first iterations row, and the gapCount, gapsPerSecond, minNs, medianNs, and meanNs fields.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.console.precheck_block
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-EXECUTION-356.1
+  tier: microarchitecture
+  area: harness
+  component: execution
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall place the attribution delta lines beside the gap figures of the same measured cpu in the block.
+  verification:
+    method: test
+    deciding: case:harness_jitter_window_test::jitter.attribution_beside_gaps
+    criteria: Given one pre-check block with SMI and NMI deltas. The block places each delta line beside the gap count and gap rate lines for the same measured cpu.
+  relationships:
+    verified_by:
+    - case:harness_jitter_window_test::jitter.attribution_beside_gaps
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-EXECUTION-546
+  tier: microarchitecture
+  area: harness
+  component: execution
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall read fake files in every execution test through the file-root seam.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.test.file_root_seam
+    criteria: When the latency and hwlat tests run, each binary exits with status zero and its source installs the test proc root through `installTestProcRoot`.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.test.file_root_seam
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-EXECUTION-546.1
+  tier: microarchitecture
+  area: harness
+  component: execution
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall take execution-test time from the standing fake provider and the scripted window reader.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.tests.fake_time_sources
+    criteria: The case reads the harness execution test sources that install the scripted window reader, expects each to use the fake provider and the reader, runs the hwlat probe test with exit zero and hwlat.window PASS, and fails a planted source missing the fake provider.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.tests.fake_time_sources
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-REPORTING-185
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall disclose the probe was running, its cpus, mask, loop period, threshold, droppedGaps, skipped groups, affinity change, and kept-gap percentile basis.
+  verification:
+    method: test
+    criteria: When a run uses a probe, the console output names the running probe and its cpus, the loop period, the threshold, the exact per-cpu kept and dropped counts, the skipped L3 group, the narrowed affinity mask, and the rule that the split and the percentiles use the kept gaps only.
+    deciding: case:harness_jitter_window_test::jitter.disclosure
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-REPORTING-UC-019
+    - SG-HARN-REPORTING-UC-020
+    - SG-HARN-REPORTING-UC-021
+    - SG-HARN-REPORTING-UC-022
+    - SG-HARN-REPORTING-UC-023
+    verified_by:
+    - case:harness_jitter_window_test::jitter.disclosure
+- id: SG-HARN-REPORTING-185.1
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall disclose the skipped L3 groups in the precheck measured set.
+  verification:
+    method: test
+    deciding: case:harness_jitter_preset_test::preset.idle_group
+    criteria: Given three groups with cpus 0, 1, and 2 planned. The measured set carries skippedGroups 0 and 1.
+  relationships:
+    verified_by:
+    - case:harness_jitter_preset_test::preset.idle_group
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from:
+    - SG-HARN-REPORTING-185
+    usecases: []
+- id: SG-HARN-REPORTING-185.2
+  tier: microarchitecture
+  area: harness
+  component: reporting
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall disclose the affinity mask change the run makes.
+  verification:
+    method: test
+    deciding: case:harness_jitter_window_test::jitter.disclosure
+    criteria: Given a narrowed affinity mask. The console prints the jitter affinity mask narrowed line naming the benchmark.
+  relationships:
+    verified_by:
+    - case:harness_jitter_window_test::jitter.disclosure
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from:
+    - SG-HARN-REPORTING-185
+    usecases: []
+- id: SG-HARN-TOPOLOGY-005.2
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print one line and exit with status 2 when a preset run cannot read the host layout.
+  verification:
+    method: test
+    deciding: case:harness_cli_placement_test::topology.unreadable
+    criteria: Given a preset run that cannot read the host layout. The check confirms a preset run that cannot read the host layout prints one line and exits with status 2.
+  relationships:
+    verified_by:
+    - case:harness_cli_placement_test::topology.unreadable
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-TOPOLOGY-036
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print layout counts and L3 memberships for a listing flag, exiting 0 without running a benchmark or 2 for an unreadable layout.
+  verification:
+    method: test
+    deciding: case:harness_topology_test::topology.listing
+    criteria: Given the listing flag output. The check confirms the listing flag prints layout counts and L3 memberships and exits 0 without running a benchmark.
+  relationships:
+    verified_by:
+    - case:harness_topology_test::topology.listing
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-001
+    - SG-HARN-TOPOLOGY-UC-002
+    - SG-HARN-TOPOLOGY-UC-003
+    - SG-HARN-TOPOLOGY-UC-004
+    - SG-HARN-TOPOLOGY-UC-005
+- id: SG-HARN-TOPOLOGY-036.1
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall exit zero without running a benchmark on a readable layout and exit two with one line on an unreadable layout.
+  verification:
+    method: test
+    deciding: case:harness_group_cli_test::topology.group_option
+    criteria: A readable group layout runs the benchmark row, while a missing path and a directory path each exit 2 with one line and no row.
+  relationships:
+    verified_by:
+    - case:harness_group_cli_test::topology.group_option
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-TOPOLOGY-036.3
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print layout counts and process mask it was built from on one line for a reader to tell narrowed from full machines.
+  verification:
+    method: test
+    deciding: case:harness_cli_placement_test::topology.listing_flag
+    criteria: The listing line carries layout counts and the process mask the layout was built from for full and narrowed layouts; a planted separate mask line fails.
+  relationships:
+    verified_by:
+    - case:harness_cli_placement_test::topology.listing_flag
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []

@@ -1,0 +1,177 @@
+- master_id: SG-HARN-EXECUTION-356
+  unit: 0
+  text: The pre-check shall print its block before the benchmark tables, one block per measured cpu, the field names the console probe block uses
+  requirement: SG-HARN-EXECUTION-356
+  match: manual
+  note: The clause "before the benchmark tables, one block per measured cpu, the field names the console probe block uses" is stated by "print one pre-check block per measured cpu before the tables with the console field names". The benchmark tables are the target's tables, and the console probe block is the console block whose field names it uses.
+  aliases:
+    benchmark: tables
+    prob: console
+- master_id: SG-HARN-EXECUTION-356
+  unit: 1
+  text: the attribution deltas shall stand beside the gap figures in the block.
+  requirement: SG-HARN-EXECUTION-356.1
+  match: semantic
+  note: The statement or criteria of SG-HARN-EXECUTION-356.1 carries every clause noun.
+- master_id: SG-HARN-EXECUTION-356
+  unit: 2
+  text: The pre-check shall print the field names the console probe block uses
+  requirement: SG-HARN-EXECUTION-356
+  match: semantic
+  note: The clause carries every item and the statement carries every clause noun.
+  aliases:
+    prob: console
+- master_id: SG-HARN-EXECUTION-356
+  unit: 3
+  text: the attribution deltas shall stand beside the gap figures in the block.
+  requirement: SG-HARN-EXECUTION-356.1
+  match: semantic
+  note: The statement or criteria of SG-HARN-EXECUTION-356.1 carries every clause noun.
+- master_id: SG-HARN-EXECUTION-546
+  unit: 0
+  text: Every test of the harness execution shall read fake files through the standing file-root seam
+  requirement: SG-HARN-EXECUTION-546
+  match: semantic
+  note: The statement or criteria of SG-HARN-EXECUTION-546 carries every clause noun.
+- master_id: SG-HARN-EXECUTION-546
+  unit: 1
+  text: Every test of the harness execution shall take its time from the standing fake provider and the scripted window reader, and
+  requirement: SG-HARN-EXECUTION-546.1
+  match: manual
+  note: Clause "Every test of the harness execution shall take its time" is stated by "The harness shall take execution-test time"; the execution, fake, provider, scripted, window, and reader nouns stand in the target.
+- master_id: SG-HARN-EXECUTION-546
+  unit: 2
+  text: Every test of the harness execution shall name no cpu the host lacks.
+  requirement: SG-HARN-EXECUTION-140.1
+  match: semantic
+  note: The statement or criteria of SG-HARN-EXECUTION-140.1 carries every clause noun.
+- master_id: SG-HARN-REPORTING-185
+  unit: 0
+  text: The report shall disclose that a probe was running and on which cpus, the loop period and the threshold, the `droppedGaps` condition, the skipped groups, the affinity-mask change, and the statement that the split and the percentiles use only the kept gaps.
+  requirement: SG-HARN-REPORTING-185
+  match: manual
+  note: Clause "The report shall disclose that a probe was" is stated by "The harness shall disclose the probe was running, its cpus, mask,". The droppedGaps condition is the dropped count, the statement is the kept-gap basis, and the probe was running.
+  aliases:
+    condition: dropped
+    statement: basis
+- master_id: SG-HARN-REPORTING-185
+  unit: 2
+  text: The report shall disclose the `droppedGaps` condition
+  requirement: SG-HARN-REPORTING-185
+  match: manual
+  note: Clause "The report shall disclose the `droppedGaps` condition" is stated by "loop period, threshold, droppedGaps". The clause nouns report, disclose, and condition are carried by the target; condition maps to droppedGaps, which names the dropped-gap condition.
+  aliases:
+    condition: dropped
+- master_id: SG-HARN-REPORTING-185
+  unit: 5
+  text: The report shall disclose the statement that the split and the percentiles use only the kept gaps
+  requirement: SG-HARN-REPORTING-185
+  match: manual
+  note: Clause "The report shall disclose the statement that the split and the percentiles" is stated by "kept-gap percentile basis". The clause nouns gap, kept, and percentile are carried by the target; statement maps to basis, the kept-gap percentile basis the disclosure carries.
+  aliases:
+    statement: basis
+- master_id: SG-HARN-REPORTING-185
+  unit: 4
+  text: The report shall disclose the affinity-mask change
+  requirement: SG-HARN-REPORTING-185
+  match: semantic
+  note: The statement or criteria of SG-HARN-REPORTING-185 carries every clause noun.
+- master_id: SG-HARN-REPORTING-185
+  unit: 3
+  text: The report shall disclose the skipped groups
+  requirement: SG-HARN-REPORTING-185
+  match: semantic
+  note: The statement or criteria of SG-HARN-REPORTING-185 carries every clause noun.
+- master_id: SG-HARN-REPORTING-185
+  unit: 1
+  text: The report shall disclose the loop period and the threshold
+  requirement: SG-HARN-REPORTING-185
+  match: semantic
+  note: The statement or criteria of SG-HARN-REPORTING-185 carries every clause noun.
+- master_id: SG-HARN-TOPOLOGY-036
+  unit: 0
+  text: 'A command-line listing flag shall print the layout the harness reads: the package, L3 group, core, and hardware thread counts, and the cpu membership of each L3 group.'
+  requirement: SG-HARN-TOPOLOGY-036
+  match: manual
+  note: Clause "A command-line listing flag shall print the layout" is stated by "The harness shall print layout counts and L3 memberships". The listing flag is the command line, the counts cover package, core, and thread, and the membership covers cpu.
+  aliases:
+    command: flag
+    cor: counts
+    cpu: membership
+    hardwar: counts
+    lin: flag
+    package: counts
+    thread: counts
+- master_id: SG-HARN-TOPOLOGY-036
+  unit: 1
+  text: On a layout it reads it shall exit with status 0 and run no benchmark, the pattern of the standing list and catalog modes.
+  requirement: SG-HARN-TOPOLOGY-036
+  match: manual
+  note: Clause "On a layout it reads it shall exit with status 0 and run no benchmark" is stated by "exiting 0 without running". The standing list and catalog modes are the listing flag, and the pattern is that listing exit.
+  aliases:
+    catalog: listing
+    mod: listing
+    pattern: listing
+    status: exiting
+- master_id: SG-HARN-TOPOLOGY-036
+  unit: 2
+  text: On a layout it cannot read it shall print one line and exit with status 2, the status the requirement sets for an unreadable layout
+  requirement: SG-HARN-TOPOLOGY-005.2
+  match: manual
+  note: 'Clause "and exit with status" is stated by "and exit with status": An unreadable layout is a layout the preset run cannot read, and both print one line and exit with status 2. The clause noun unreadabl maps to the target words cannot read.'
+  aliases:
+    unreadabl: cannot read
+- master_id: SG-HARN-TOPOLOGY-036
+  unit: 3
+  text: A command-line listing flag shall print hardware thread counts
+  requirement: SG-HARN-TOPOLOGY-036
+  match: manual
+  note: Clause "A command-line listing flag shall print hardware thread counts" is stated by "The harness shall print layout counts and L3 memberships for a listing flag, exiting 0 without running a benchmark or 2 for an unreadable layout." The clause nouns command, flag, hardwar, lin, thread are carried by the target under the listed aliases.
+  aliases:
+    command: harness
+    hardwar: layout
+    lin: listing
+    thread: count
+- master_id: SG-HARN-TOPOLOGY-036
+  unit: 5
+  text: On a layout it reads it shall exit with status 0 and run no benchmark, the pattern of the standing list and catalog modes.
+  requirement: SG-HARN-TOPOLOGY-036
+  match: manual
+  note: Clause "On a layout it reads it shall exit with status 0 and run no benchmark, the pattern of the standing list and catalog modes." is stated by "The harness shall print layout counts and L3 memberships for a listing flag, exiting 0 without running a benchmark or 2 for an unreadable layout." The clause nouns benchmark, catalog, exit, layout, mod, pattern, status are carried by the target under the listed aliases.
+  aliases:
+    catalog: listing
+    mod: listing
+    pattern: listing
+    status: exit
+- master_id: SG-HARN-TOPOLOGY-036
+  unit: 7
+  text: On a layout it cannot read it shall print the status the requirement sets for an unreadable layout
+  requirement: SG-HARN-TOPOLOGY-036.1
+  match: manual
+  note: Clause "On a layout it cannot read it shall print the status the requirement sets for an unreadable layout" is stated by "The harness shall exit zero without running a benchmark on a readable layout and exit two with one line on an unreadable layout." The clause nouns layout, status, unreadabl are carried by the target under the listed aliases.
+  aliases:
+    status: exit
+- master_id: SG-HARN-TOPOLOGY-036
+  unit: 8
+  text: It shall print the process mask the layout was built from on the same line, so a reader can tell a narrowed process from a full machine.
+  requirement: SG-HARN-TOPOLOGY-036.3
+  match: manual
+  note: Clause "It shall print the process mask the layout was built from on the same line" is stated by "print layout counts and process mask it was built from on one line"; the layout, mask, line, reader, tell, narrowed, full, and machine nouns stand in the target.
+- master_id: SG-HARN-TOPOLOGY-036
+  unit: 6
+  text: On a layout it cannot read it shall print one line and exit with status 2
+  requirement: SG-HARN-TOPOLOGY-005.2
+  match: semantic
+  note: The statement or criteria of SG-HARN-TOPOLOGY-005.2 carries every clause noun.
+- master_id: SG-HARN-TOPOLOGY-036
+  unit: 4
+  text: An unknown flag shall keep the standing unknown-option behavior (Clarifications Q-3, plan decision R-07).
+  requirement: superseded
+  match: superseded
+  note: 'Split sentence: the unknown option refusal stands in SG-HARN-EXECUTION-230. The clarifications and plan citations name that standing behavior and add no demand.'
+- master_id: SG-HARN-TOPOLOGY-036
+  unit: 9
+  text: An unknown flag shall keep the standing unknown-option behavior (Clarifications Q-3, plan decision R-07).
+  requirement: superseded
+  match: superseded
+  note: The unknown-flag clause repeats the unknown-option behavior already superseded for this master; SG-HARN-EXECUTION-230 states that behavior and the clarifications and plan citations add no demand.

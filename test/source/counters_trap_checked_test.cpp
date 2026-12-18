@@ -36,10 +36,13 @@
 
 #include <unistd.h>
 
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/dbc.hpp"  // SG_CONTRACTS_SEMANTIC
 
 namespace
 {
+
+int rdctFailures = 0;
 
 // Semantic 0 (ignore) and 1 (observe) let a gated violation through, so
 // the gated modes survive; 2 (enforce) and 3 (quick_enforce) abort on it.
@@ -198,10 +201,68 @@ auto main(int argc, char** argv) -> int
     }
   }
   for (const auto& mode : kModes) {
-    if (runMode(fixture, mode, mode.alwaysOn || kGatedChecksFire) != 0) {
+    const std::string_view name {mode.name};
+    if (name == "fold-range") {
+      sg::test::RdctCase c(
+          "counters_trap_checked", "trap.fold_range", rdctFailures);
+      if (runMode(fixture, mode, mode.alwaysOn || kGatedChecksFire) != 0) {
+        ++rdctFailures;
+        return 1;
+      }
+    } else if (name == "fold-out-of-extent") {
+      sg::test::RdctCase c(
+          "counters_trap_checked", "trap.fold_out_of_extent", rdctFailures);
+      if (runMode(fixture, mode, mode.alwaysOn || kGatedChecksFire) != 0) {
+        ++rdctFailures;
+        return 1;
+      }
+    } else if (name == "overrun") {
+      sg::test::RdctCase c(
+          "counters_trap_checked", "trap.overrun", rdctFailures);
+      if (runMode(fixture, mode, mode.alwaysOn || kGatedChecksFire) != 0) {
+        ++rdctFailures;
+        return 1;
+      }
+    } else if (name == "push-cross-thread") {
+      sg::test::RdctCase c(
+          "counters_trap_checked", "trap.push_cross_thread", rdctFailures);
+      if (runMode(fixture, mode, mode.alwaysOn || kGatedChecksFire) != 0) {
+        ++rdctFailures;
+        return 1;
+      }
+    } else if (name == "push-decrement") {
+      sg::test::RdctCase c(
+          "counters_trap_checked", "trap.push_decrement", rdctFailures);
+      if (runMode(fixture, mode, mode.alwaysOn || kGatedChecksFire) != 0) {
+        ++rdctFailures;
+        return 1;
+      }
+    } else if (name == "push-foreign-sample") {
+      sg::test::RdctCase c(
+          "counters_trap_checked", "trap.push_foreign_sample", rdctFailures);
+      if (runMode(fixture, mode, mode.alwaysOn || kGatedChecksFire) != 0) {
+        ++rdctFailures;
+        return 1;
+      }
+    } else if (name == "recorder-cross-thread") {
+      sg::test::RdctCase c(
+          "counters_trap_checked", "trap.recorder_cross_thread", rdctFailures);
+      if (runMode(fixture, mode, mode.alwaysOn || kGatedChecksFire) != 0) {
+        ++rdctFailures;
+        return 1;
+      }
+    } else if (name == "scope-cross-thread") {
+      sg::test::RdctCase c(
+          "counters_trap_checked", "trap.scope_cross_thread", rdctFailures);
+      if (runMode(fixture, mode, mode.alwaysOn || kGatedChecksFire) != 0) {
+        ++rdctFailures;
+        return 1;
+      }
+    } else if (runMode(fixture, mode, mode.alwaysOn || kGatedChecksFire) != 0) {
       return 1;
     }
   }
+
   std::printf(
       "counters_trap_checked_test PASS: every misuse mode behaved as the "
       "configured contract semantic demands\n");

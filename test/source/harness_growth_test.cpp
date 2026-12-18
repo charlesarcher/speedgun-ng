@@ -16,6 +16,7 @@
 #include <limits>
 
 #include "detail/calibration.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 
 namespace
@@ -56,8 +57,10 @@ struct Sample
   }
 };
 
-auto neverQualifiesWithinTheBound() -> void
+auto neverQualifiesWithinTheBound(int& rdctFailures) -> void
 {
+  sg::test::RdctCase cGrowthBound(
+      "harness_growth_test", "growth.bound", rdctFailures);
   auto sample = Sample {10, 10, 0, 0};
   const auto result =
       sg::detail::growUntilQualified(1,
@@ -75,8 +78,10 @@ auto neverQualifiesWithinTheBound() -> void
         "an exhausted bound carries no qualifying record");
 }
 
-auto growthReachesTheCap() -> void
+auto growthReachesTheCap(int& rdctFailures) -> void
 {
+  sg::test::RdctCase cGrowthFactor(
+      "harness_growth_test", "growth.factor", rdctFailures);
   auto sample = Sample {0, 0, 0, 0};
   const auto result =
       sg::detail::growUntilQualified(1,
@@ -94,8 +99,10 @@ auto growthReachesTheCap() -> void
         "the qualifying count is the FR-016 cap");
 }
 
-auto fivefoldRealTimeQualifiesAtOnce() -> void
+auto fivefoldRealTimeQualifiesAtOnce(int& rdctFailures) -> void
 {
+  sg::test::RdctCase cGrowthFivefold(
+      "harness_growth_test", "growth.fivefold", rdctFailures);
   auto sample = Sample {5000, 10, 0, 0};
   const auto result =
       sg::detail::growUntilQualified(1,
@@ -109,8 +116,10 @@ auto fivefoldRealTimeQualifiesAtOnce() -> void
   check(sample.samples == 1, "the first run qualified");
 }
 
-auto interruptAfterARunStopsTheGrowth() -> void
+auto interruptAfterARunStopsTheGrowth(int& rdctFailures) -> void
 {
+  sg::test::RdctCase cGrowthInterrupt(
+      "harness_growth_test", "growth.interrupt", rdctFailures);
   auto sample = Sample {5000, 10, 0, 0};
   const auto result =
       sg::detail::growUntilQualified(1,
@@ -122,6 +131,20 @@ auto interruptAfterARunStopsTheGrowth() -> void
   check(result.outcome == sg::detail::GrowOutcome::INTERRUPTED,
         "the flag read after a run stops the growth (FR-032, R-06)");
   check(sample.samples == 1, "no further run starts after the interrupt");
+}
+
+auto growthUsesTheDivisorFloor(int& rdctFailures) -> void
+{
+  sg::test::RdctCase cGrowthFloor(
+      "harness_growth_test", "growth.divisor_floor", rdctFailures);
+  // A zero decision time would divide by zero; the rule divides by 1 ns
+  // instead. The count grows to ten and stops below the cap.
+  check(sg::detail::nextIterationCount(1, 0, 1000) == 10,
+        "a zero decision time divides by the 1 ns floor (FR-010)");
+  check(sg::detail::nextIterationCount(1000, 1000, 1000) == 1400,
+        "a decision time equal to the minimum takes the 1.4 factor (FR-010)");
+  check(sg::detail::nextIterationCount(1000, 500, 1000) == 2800,
+        "a decision time of half the minimum doubles the count (FR-010)");
 }
 
 }  // namespace
@@ -157,10 +180,12 @@ auto aSlowRunGrowsByOne() -> void
 
 auto main() -> int
 {
-  neverQualifiesWithinTheBound();
-  growthReachesTheCap();
-  fivefoldRealTimeQualifiesAtOnce();
-  interruptAfterARunStopsTheGrowth();
+  int rdctFailures = 0;
+  neverQualifiesWithinTheBound(rdctFailures);
+  growthReachesTheCap(rdctFailures);
+  growthUsesTheDivisorFloor(rdctFailures);
+  fivefoldRealTimeQualifiesAtOnce(rdctFailures);
+  interruptAfterARunStopsTheGrowth(rdctFailures);
   growthClampsAtTheCap();
   theFivefoldStaysInRange();
   aSlowRunGrowsByOne();

@@ -37,10 +37,10 @@ if(NOT IS_DIRECTORY "${mcss_SOURCE_DIR}")
   file(REMOVE "${mcss_SOURCE_DIR}_")
 endif()
 
-find_program(Python3_EXECUTABLE NAMES python3 python)
-if(NOT Python3_EXECUTABLE)
-  message(FATAL_ERROR "Python executable was not found")
+if(NOT DEFINED RDCT_PYTHON OR NOT EXISTS "${RDCT_PYTHON}")
+  message(FATAL_ERROR "run uv sync: RDCT_PYTHON is unset")
 endif()
+set(Python3_EXECUTABLE "${RDCT_PYTHON}")
 
 # ---- Process project() call in CMakeLists.txt ----
 

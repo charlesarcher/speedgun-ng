@@ -13,6 +13,30 @@ distribution families the CI jobs cover: Ubuntu for the main jobs and Rocky
 Linux for the container job. macOS and Windows are unsupported, and no build
 is offered for either. A future specification may add a platform.
 
+
+## Python toolchain
+
+The registry, documentation, and gate tools are Python. They are needed
+when developer mode, tests, docs, or the RDCT gate are on. A library-only
+configure sets `speedgun-ng_DEVELOPER_MODE=OFF` and needs no Python
+interpreter. `pyproject.toml` names `requires-python`, PyYAML, and
+jsonschema; `uv.lock` pins the resolution. Run `uv sync --locked` once to
+create `.venv` and install the dependencies and the dev tools. Every Python
+command in developer mode runs from that environment:
+
+```sh
+uv sync --locked
+.venv/bin/python tools/pmu_events/update_pmu_events.py --check
+```
+
+CMake resolves `RDCT_PYTHON` from the cache first and from
+`${CMAKE_SOURCE_DIR}/.venv/bin/python` second. A missing environment stops
+configure with "run uv sync" in developer mode. CI installs uv, runs
+`uv sync --locked`, and uses the venv interpreter in every job that runs
+Python. The `library-only` job poisons `python`, `python3`, `uv`, and `pip`
+on `PATH` and configures, builds, and installs with no Python. A system
+interpreter or system Python package is not a dependency.
+
 ## Counter and tracer rights
 
 The first run needs no rights: the `machine/` clock leaves count no hardware
@@ -245,7 +269,7 @@ of `CMakeLists.txt` fails configuration when the gate constant and the
 recorded ref disagree, and
 
 ```sh
-python3 tools/pmu_events/update_pmu_events.py --check
+.venv/bin/python tools/pmu_events/update_pmu_events.py --check
 ```
 
 verifies every file's sha256 against `RECORD` and the gate constant
@@ -254,7 +278,7 @@ runs `--check` in the test job; the check never touches the network.
 To re-pin:
 
 ```sh
-python3 tools/pmu_events/update_pmu_events.py --to <kernel-ref>
+.venv/bin/python tools/pmu_events/update_pmu_events.py --to <kernel-ref>
 ```
 
 The tool fetches the snapshot from kernel.org cgit, with the GitHub
@@ -270,18 +294,19 @@ through `ctest -R pmu_events_check`.
 
 ## Quality gates
 
-The style gate is judged by `clang-format` 18.1.8, the version the
-`lint` CI job installs. A newer local formatter disagrees with it in
-both directions: it reports findings on files the pinned one calls
-clean, and a tree it reformats is one the pinned formatter rejects.
+The style gate is judged by the `clang-format` that the lint CI job runs.
+Read the version from that job's `clang-format --version` output. A local
+formatter of another version disagrees in both directions: it reports
+findings on files the CI formatter calls clean, and a tree it reformats is
+one the CI formatter rejects.
 
 ```sh
-cmake -D FORMAT_COMMAND=clang-format-18 -P cmake/lint.cmake
+cmake -D FORMAT_COMMAND=clang-format -P cmake/lint.cmake
 cmake --build build/dev -t format-check
 ```
 
-Pass `FORMAT_COMMAND` when the `clang-format` on your `PATH` is not
-18.1.8. `format-fix` rewrites the files in place.
+Pass `FORMAT_COMMAND` when your `clang-format` differs from the CI one.
+`format-fix` rewrites the files in place.
 
 Two static analyzers ride the compile of each translation unit.
 `CMAKE_CXX_CLANG_TIDY` carries clang-tidy and `CMAKE_CXX_CPPCHECK` carries
@@ -290,9 +315,9 @@ cppcheck, each set by the configure preset of the same name
 the analyzer build; `ci-rocky` carries neither. No target runs either
 analyzer on its own: an analyzer speaks where a compiler speaks, and a name
 such as `analyzer-gate` stands for no target in `cmake/` or
-`CMakeLists.txt`. CI runs both in the `test` job, which installs clang-tidy
+`CMakeLists.txt`. CI runs both in the `static-analysis` job, which installs clang-tidy
 and cppcheck and builds the `ci-ubuntu` preset
-(`.github/workflows/ci.yml:165-174`).
+(`.github/workflows/ci.yml:446-571`).
 
 The `ci-ubuntu` and `ci-rocky` presets share the `build` directory, and the
 Unix Makefiles generator judges a file by its timestamp, so a `build` tree
@@ -324,7 +349,7 @@ cmake -P cmake/prose_lint.cmake
 Direct and build-target equivalents:
 
 ```sh
-python3 tools/prose/prose_gate.py --check all
+.venv/bin/python tools/prose/prose_gate.py --check all
 cmake --build build/dev -t prose-lint
 cmake --build build/dev -t prose-lint-fixtures
 ```
@@ -342,7 +367,7 @@ the option rows against the command-line table, and the substance list the
 main page must stay free of:
 
 ```sh
-python3 tools/docs/example_drift.py .
+.venv/bin/python tools/docs/example_drift.py .
 ```
 
 `report_shape` runs a built quick start binary and compares its printed
@@ -350,7 +375,7 @@ report with the sample block on the page by shape, so a number difference
 passes and a renamed or missing column fails:
 
 ```sh
-python3 tools/docs/report_shape.py --binary build/example/first_benchmark \
+.venv/bin/python tools/docs/report_shape.py --binary build/example/first_benchmark \
   --readme README.md
 ```
 

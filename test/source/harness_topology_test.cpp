@@ -76,6 +76,9 @@
 #include <unistd.h>
 
 #include "detail/internal.hpp"
+#include "detail/rdct_case.hpp"
+
+static int rdctFailures = 0;
 
 namespace
 {
@@ -539,10 +542,30 @@ auto main(int argc, char** argv) -> int
   if (argc > 1) {
     const std::string_view mode {argv[1]};
     if (mode == "hostRead") {
-      return childHostRead();
+      {
+        sg::test::RdctCase cTopologyHostRead(
+            "harness_topology_test", "topology.host_read", rdctFailures);
+        {
+          sg::test::RdctCase cTopologyLayoutRecord(
+              "harness_topology_test", "topology.layout_record", rdctFailures);
+          {
+            sg::test::RdctCase cTopologyHwlocRead(
+                "harness_topology_test", "topology.hwloc_read", rdctFailures);
+            const int status = childHostRead();
+            if (status != 0) {
+              ++rdctFailures;
+            }
+            return status;
+          }
+        }
+      }
     }
     if (mode == "maskNarrowed") {
-      return childMaskNarrowed();
+      {
+        sg::test::RdctCase cTopologyMaskNarrowed(
+            "harness_topology_test", "topology.mask_narrowed", rdctFailures);
+        return childMaskNarrowed();
+      }
     }
     if (mode == "installedOne") {
       return childInstalled(1, 1, 1);
@@ -554,10 +577,22 @@ auto main(int argc, char** argv) -> int
       return childInstalled(4, 6, 1);
     }
     if (mode == "syntheticOne") {
-      return childSyntheticOne();
+      {
+        sg::test::RdctCase cTopologySynthetic(
+            "harness_topology_test", "topology.synthetic", rdctFailures);
+        {
+          sg::test::RdctCase cTopologyInstallCall(
+              "harness_topology_test", "topology.install_call", rdctFailures);
+          return childSyntheticOne();
+        }
+      }
     }
     if (mode == "syntheticNarrowed") {
-      return childSyntheticNarrowed();
+      {
+        sg::test::RdctCase cTopologyMaskBound(
+            "harness_topology_test", "topology.mask_bound", rdctFailures);
+        return childSyntheticNarrowed();
+      }
     }
     if (mode == "malformed") {
       return childMalformed();
@@ -566,16 +601,32 @@ auto main(int argc, char** argv) -> int
       return childNoGroup();
     }
     if (mode == "listingGap") {
-      return childListingGap();
+      {
+        sg::test::RdctCase cTopologyListing(
+            "harness_topology_test", "topology.listing", rdctFailures);
+        return childListingGap();
+      }
     }
     if (mode == "loadFailed") {
-      return childLoadFailed();
+      {
+        sg::test::RdctCase cTopologyLoadRefusal(
+            "harness_topology_test", "topology.load_refusal", rdctFailures);
+        return childLoadFailed();
+      }
     }
     if (mode == "readOnce") {
-      return childReadOnce();
+      {
+        sg::test::RdctCase cTopologyReadOnce(
+            "harness_topology_test", "topology.read_once", rdctFailures);
+        return childReadOnce();
+      }
     }
     if (mode == "onlineSeams") {
-      return childOnlineSeams();
+      {
+        sg::test::RdctCase cTopologyOnlineFallback(
+            "harness_topology_test", "topology.online_fallback", rdctFailures);
+        return childOnlineSeams();
+      }
     }
     fail("unknown child mode");
   }

@@ -1,0 +1,2128 @@
+metadata:
+  product: SG
+  category: topology
+  version: 1.0.0
+  last_updated: '2026-12-06'
+requirements:
+- id: SG-HARN-TOPOLOGY-001
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The harness shall read the host layout: packages, L3 cache groups, cores, and hardware threads,
+    naming each thread''s core and L3 group.'
+  verification:
+    method: test
+    criteria: >-
+      When the host layout read is checked, the check reports it answers packages, L3 groups, cores, and
+      hardware threads, naming each thread's core and group.
+    deciding: case:harness_topology_test::topology.host_read
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-001
+    - SG-HARN-TOPOLOGY-UC-002
+    - SG-HARN-TOPOLOGY-UC-003
+    - SG-HARN-TOPOLOGY-UC-004
+    - SG-HARN-TOPOLOGY-UC-005
+    verified_by:
+    - case:harness_topology_test::topology.host_read
+- id: SG-HARN-TOPOLOGY-002
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall read the host layout at most once in one process.
+  verification:
+    method: test
+    criteria: The first layout read stands cached, and a later layout call returns the same record with
+      no second read.
+    deciding: case:harness_topology_test::topology.read_once
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-001
+    - SG-HARN-TOPOLOGY-UC-002
+    - SG-HARN-TOPOLOGY-UC-003
+    - SG-HARN-TOPOLOGY-UC-004
+    - SG-HARN-TOPOLOGY-UC-005
+    verified_by:
+    - case:harness_topology_test::topology.read_once
+- id: SG-HARN-TOPOLOGY-002.1
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall give every later caller in one process the layout the first read produced.
+  verification:
+    method: test
+    criteria: Every later caller in one process receives the layout record the first read produced.
+    deciding: case:harness_topology_test::topology.read_once
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:harness_topology_test::topology.read_once
+- id: SG-HARN-TOPOLOGY-003
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep the layout in a harness-private record, adding no public type, header,
+    or target.
+  verification:
+    method: test
+    deciding: case:harness_topology_test::topology.layout_record
+    criteria: >-
+      When the layout record is checked, the check reports the host read answers the host layout and the
+      case exits 0.
+  relationships:
+    verified_by:
+    - case:harness_topology_test::topology.layout_record
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-001
+    - SG-HARN-TOPOLOGY-UC-002
+    - SG-HARN-TOPOLOGY-UC-003
+    - SG-HARN-TOPOLOGY-UC-004
+    - SG-HARN-TOPOLOGY-UC-005
+- id: SG-HARN-TOPOLOGY-004
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall read the host layout through the vendored hwloc library.
+  verification:
+    method: test
+    deciding: case:harness_topology_test::topology.hwloc_read
+    criteria: >-
+      When the host layout read through vendored hwloc is checked, the check reports it answers packages
+      and hardware threads.
+  relationships:
+    verified_by:
+    - case:harness_topology_test::topology.hwloc_read
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-001
+    - SG-HARN-TOPOLOGY-UC-002
+    - SG-HARN-TOPOLOGY-UC-003
+    - SG-HARN-TOPOLOGY-UC-004
+    - SG-HARN-TOPOLOGY-UC-005
+- id: SG-HARN-TOPOLOGY-005
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall build the layout from the cpus this process is allowed to run on.
+  verification:
+    method: test
+    criteria: >-
+      When the narrowed host read is checked, the check reports it covers only the cpus this process runs
+      on.
+    deciding: case:harness_topology_test::topology.mask_narrowed
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-001
+    - SG-HARN-TOPOLOGY-UC-002
+    - SG-HARN-TOPOLOGY-UC-003
+    - SG-HARN-TOPOLOGY-UC-004
+    - SG-HARN-TOPOLOGY-UC-005
+    verified_by:
+    - case:harness_topology_test::topology.mask_narrowed
+- id: SG-HARN-TOPOLOGY-005.3
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print the standing bytes for a run that selects no preset.
+  verification:
+    method: test
+    deciding: case:harness_placement_report_test::topology.no_preset_bytes
+    criteria: >-
+      When a run with no preset is checked, the check reports it prints the standing bytes and no topology
+      line.
+  relationships:
+    verified_by:
+    - case:harness_placement_report_test::topology.no_preset_bytes
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-TOPOLOGY-005.2
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print one line and exit with status 2 when a preset run cannot read the
+    host layout.
+  verification:
+    method: test
+    deciding: case:harness_cli_placement_test::topology.unreadable
+    criteria: >-
+      When a preset run that cannot read the host layout is checked, the check reports it prints one line
+      and exits with status 2.
+  relationships:
+    verified_by:
+    - case:harness_cli_placement_test::topology.unreadable
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-TOPOLOGY-005.1
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall bound each preset place count by the cpus this process is allowed to run
+    on.
+  verification:
+    method: test
+    deciding: case:harness_topology_test::topology.mask_bound
+    criteria: >-
+      With cpu 0 removed from the process affinity mask, a synthetic one-thread description yields a
+      readable layout with no thread and an empty mask.
+  relationships:
+    verified_by:
+    - case:harness_topology_test::topology.mask_bound
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-TOPOLOGY-006
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall answer a machine description a test installs in place of the host read.
+  verification:
+    method: test
+    criteria: >-
+      When an installed machine description is checked, the check reports it answers the layout read in
+      place of the host.
+    deciding: case:harness_topology_test::topology.synthetic
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-001
+    - SG-HARN-TOPOLOGY-UC-002
+    - SG-HARN-TOPOLOGY-UC-003
+    - SG-HARN-TOPOLOGY-UC-004
+    - SG-HARN-TOPOLOGY-UC-005
+    verified_by:
+    - case:harness_topology_test::topology.synthetic
+- id: SG-HARN-TOPOLOGY-006.2
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall apply an installed machine description before the first layout read.
+  verification:
+    method: test
+    criteria: An installed machine description applies before the first layout read, and the read returns
+      the installed one-thread layout.
+    deciding: case:harness_topology_test::topology.synthetic
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:harness_topology_test::topology.synthetic
+- id: SG-HARN-TOPOLOGY-006.1
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall offer one internal install call that hands the layout read a description
+    text.
+  verification:
+    method: test
+    deciding: case:harness_topology_test::topology.install_call
+    criteria: >-
+      When one internal install call is checked, the check reports it hands the layout read a description
+      text.
+  relationships:
+    verified_by:
+    - case:harness_topology_test::topology.install_call
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-TOPOLOGY-007
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The harness shall provide five named presets: none, core, l3, smt, and compact.'
+  verification:
+    method: test
+    deciding: case:harness_placement_preset_test::topology.presets
+    criteria: >-
+      When the five named presets are checked, the check reports none, core, l3, smt, and compact resolve
+      to the stated cpu lists.
+  relationships:
+    verified_by:
+    - case:harness_placement_preset_test::topology.presets
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-001
+    - SG-HARN-TOPOLOGY-UC-002
+    - SG-HARN-TOPOLOGY-UC-003
+    - SG-HARN-TOPOLOGY-UC-004
+    - SG-HARN-TOPOLOGY-UC-005
+- id: SG-HARN-TOPOLOGY-008
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall give each context of a threaded run exactly one planned cpu.
+  verification:
+    method: test
+    deciding: case:harness_placement_preset_test::topology.one_cpu_each
+    criteria: >-
+      When each context of a threaded run is checked, the check reports it receives exactly one planned
+      cpu.
+  relationships:
+    verified_by:
+    - case:harness_placement_preset_test::topology.one_cpu_each
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-001
+    - SG-HARN-TOPOLOGY-UC-002
+    - SG-HARN-TOPOLOGY-UC-003
+    - SG-HARN-TOPOLOGY-UC-004
+    - SG-HARN-TOPOLOGY-UC-005
+- id: SG-HARN-TOPOLOGY-008.1
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall place no cpu on two contexts of one run.
+  verification:
+    method: test
+    deciding: case:harness_placement_preset_test::topology.no_cpu_twice
+    criteria: >-
+      The compact plan over the four-group shape names the 48 cpus 0 to 47 once each, and a run of
+      three contexts names 0, 1 and 2, so no cpu repeats.
+  relationships:
+    verified_by:
+    - case:harness_placement_preset_test::topology.no_cpu_twice
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-TOPOLOGY-009
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall give each context index the cpu its preset plan names at that place.
+  verification:
+    method: test
+    deciding: case:harness_placement_preset_test::topology.context_index
+    criteria: >-
+      The l3 preset over four groups names cpus 0, 12, 24 and 36 for context indexes zero to three,
+      and a five-context request answers an empty cpu list with place count four.
+  relationships:
+    verified_by:
+    - case:harness_placement_preset_test::topology.context_index
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-001
+    - SG-HARN-TOPOLOGY-UC-002
+    - SG-HARN-TOPOLOGY-UC-003
+    - SG-HARN-TOPOLOGY-UC-004
+    - SG-HARN-TOPOLOGY-UC-005
+- id: SG-HARN-TOPOLOGY-009.2
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall name the same cpu for each context index when one preset runs twice on
+    one mask.
+  verification:
+    method: test
+    deciding: case:harness_placement_preset_test::topology.same_cpu_twice
+    criteria: >-
+      Two calls to the compact preset over one four-group layout answer the same cpu and group lists,
+      and a 24-context core plan repeats no cpu and stays inside the mask.
+  relationships:
+    verified_by:
+    - case:harness_placement_preset_test::topology.same_cpu_twice
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-TOPOLOGY-009.1
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall walk each group of a preset plan in ascending cpu index.
+  verification:
+    method: test
+    deciding: case:harness_placement_preset_test::topology.context_index
+    criteria: The context index of a preset plan walks each group in ascending cpu index, so the lowest
+      thread of a group comes first.
+  relationships:
+    verified_by:
+    - case:harness_placement_preset_test::topology.context_index
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-TOPOLOGY-010
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall select the `none` preset for a run that states no preset.
+  verification:
+    method: test
+    deciding: case:harness_placement_preset_test::topology.none_preset
+    criteria: >-
+      When a run that states no preset is checked, the check reports it selects the `none` preset.
+  relationships:
+    verified_by:
+    - case:harness_placement_preset_test::topology.none_preset
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-001
+    - SG-HARN-TOPOLOGY-UC-002
+    - SG-HARN-TOPOLOGY-UC-003
+    - SG-HARN-TOPOLOGY-UC-004
+    - SG-HARN-TOPOLOGY-UC-005
+- id: SG-HARN-TOPOLOGY-010.2
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print for a run under the `none` preset the bytes feature 020 ships.
+  verification:
+    method: test
+    deciding: case:harness_placement_preset_test::topology.none_preset
+    criteria: >-
+      When a run under the `none` preset is checked, the check reports it prints the bytes feature 020
+      ships.
+  relationships:
+    verified_by:
+    - case:harness_placement_preset_test::topology.none_preset
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-TOPOLOGY-010.1
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall place no context of a run under the `none` preset.
+  verification:
+    method: test
+    deciding: case:harness_placement_preset_test::topology.none_preset
+    criteria: >-
+      The none preset over a four-group layout answers a plan record whose cpu and group lists stand
+      empty, so it places no context.
+  relationships:
+    verified_by:
+    - case:harness_placement_preset_test::topology.none_preset
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-TOPOLOGY-011
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall give each context the lowest-index hardware thread of a distinct core,
+    walking cores in ascending thread order.
+  verification:
+    method: test
+    deciding: case:harness_placement_preset_test::topology.core_preset
+    criteria: The core preset run prints one distinct core per context, and the process exits zero.
+  relationships:
+    verified_by:
+    - case:harness_placement_preset_test::topology.core_preset
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-001
+    - SG-HARN-TOPOLOGY-UC-002
+    - SG-HARN-TOPOLOGY-UC-003
+    - SG-HARN-TOPOLOGY-UC-004
+    - SG-HARN-TOPOLOGY-UC-005
+- id: SG-HARN-TOPOLOGY-012
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall give each context the lowest-index hardware thread of a distinct L3 group,
+    walking groups by lowest thread.
+  verification:
+    method: test
+    deciding: case:harness_placement_preset_test::topology.l3_preset
+    criteria: The l3 preset run prints one distinct L3 group per context, and the process exits zero.
+  relationships:
+    verified_by:
+    - case:harness_placement_preset_test::topology.l3_preset
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-001
+    - SG-HARN-TOPOLOGY-UC-002
+    - SG-HARN-TOPOLOGY-UC-003
+    - SG-HARN-TOPOLOGY-UC-004
+    - SG-HARN-TOPOLOGY-UC-005
+- id: SG-HARN-TOPOLOGY-013
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall give every run context a hardware thread of one core, the core holding
+    the lowest-index thread, siblings ascending.
+  verification:
+    method: test
+    deciding: case:harness_placement_preset_test::topology.smt_preset
+    criteria: The smt preset gives each context a hardware thread of one core, the core with the
+      lowest-index thread, siblings ascending.
+  relationships:
+    verified_by:
+    - case:harness_placement_preset_test::topology.smt_preset
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-001
+    - SG-HARN-TOPOLOGY-UC-002
+    - SG-HARN-TOPOLOGY-UC-003
+    - SG-HARN-TOPOLOGY-UC-004
+    - SG-HARN-TOPOLOGY-UC-005
+- id: SG-HARN-TOPOLOGY-014
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall fill every hardware thread of a core before the next core, and every core
+    of an L3 group before the next group.
+  verification:
+    method: test
+    deciding: case:harness_placement_preset_test::topology.compact_preset
+    criteria: >-
+      When compact placement is checked, the check reports it fills every hardware thread of a core
+      before the next core and every core of an L3 group before the next group.
+  relationships:
+    verified_by:
+    - case:harness_placement_preset_test::topology.compact_preset
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-001
+    - SG-HARN-TOPOLOGY-UC-002
+    - SG-HARN-TOPOLOGY-UC-003
+    - SG-HARN-TOPOLOGY-UC-004
+    - SG-HARN-TOPOLOGY-UC-005
+- id: SG-HARN-TOPOLOGY-015
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall place the instances of a benchmark handle under the preset that handle
+    names.
+  verification:
+    method: test
+    deciding: case:harness_placement_preset_test::topology.handle_preset
+    criteria: >-
+      A run of bmPresetL3 with four contexts and placement l3 records the sorted cpus 0, 12, 24 and
+      36, while a narrow host records 0 through contexts minus one.
+  relationships:
+    verified_by:
+    - case:harness_placement_preset_test::topology.handle_preset
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-001
+    - SG-HARN-TOPOLOGY-UC-002
+    - SG-HARN-TOPOLOGY-UC-003
+    - SG-HARN-TOPOLOGY-UC-004
+    - SG-HARN-TOPOLOGY-UC-005
+- id: SG-HARN-TOPOLOGY-015.2
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall place a run under the handle preset when the command line names one too.
+  verification:
+    method: test
+    deciding: case:harness_placement_preset_test::topology.handle_preset
+    criteria: >-
+      When a run under the handle preset is checked, the check reports it follows the handle preset when
+      the command line names one too.
+  relationships:
+    verified_by:
+    - case:harness_placement_preset_test::topology.handle_preset
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-TOPOLOGY-015.1
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall place every threaded run of the process under the preset the command line
+    names.
+  verification:
+    method: test
+    deciding: case:harness_placement_preset_test::topology.handle_preset
+    criteria: >-
+      When each threaded run is checked, the check reports it follows the preset the command line names.
+  relationships:
+    verified_by:
+    - case:harness_placement_preset_test::topology.handle_preset
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-TOPOLOGY-016
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall accept one preset name as the value of either placement option.
+  verification:
+    method: test
+    deciding: case:harness_cli_placement_test::topology.handle_wins
+    criteria: >-
+      When a preset name passed to either placement option is checked, the check reports it is accepted
+      and the run exits 0.
+  relationships:
+    verified_by:
+    - case:harness_cli_placement_test::topology.handle_wins
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-001
+    - SG-HARN-TOPOLOGY-UC-002
+    - SG-HARN-TOPOLOGY-UC-003
+    - SG-HARN-TOPOLOGY-UC-004
+    - SG-HARN-TOPOLOGY-UC-005
+- id: SG-HARN-TOPOLOGY-016.1
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print one line naming the value and exit with status 2 for a preset name
+    it does not provide.
+  verification:
+    method: test
+    deciding: case:harness_cli_placement_test::topology.option_refusal
+    criteria: >-
+      When an unknown preset name is checked, the check reports it prints one line naming the value and
+      exits with status 2.
+  relationships:
+    verified_by:
+    - case:harness_cli_placement_test::topology.option_refusal
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-TOPOLOGY-017
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print one line and exit with status 2 for a value naming cpus, a cpu list,
+    or a range.
+  verification:
+    method: test
+    deciding: case:harness_cli_placement_test::topology.cpu_list_refusal
+    criteria: >-
+      When a cpu list or range value is checked, the check reports it prints one line and exits with
+      status 2.
+  relationships:
+    verified_by:
+    - case:harness_cli_placement_test::topology.cpu_list_refusal
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-001
+    - SG-HARN-TOPOLOGY-UC-002
+    - SG-HARN-TOPOLOGY-UC-003
+    - SG-HARN-TOPOLOGY-UC-004
+    - SG-HARN-TOPOLOGY-UC-005
+- id: SG-HARN-TOPOLOGY-018
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print one line and exit with status 2 before any context starts when a
+    preset cannot fill the run's context count.
+  verification:
+    method: test
+    deciding: case:harness_cli_placement_test::topology.fit_refusal
+    criteria: >-
+      When a preset that cannot fill the context count is checked, the check reports it prints one line
+      and exits with status 2 before any context starts.
+  relationships:
+    verified_by:
+    - case:harness_cli_placement_test::topology.fit_refusal
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-001
+    - SG-HARN-TOPOLOGY-UC-002
+    - SG-HARN-TOPOLOGY-UC-003
+    - SG-HARN-TOPOLOGY-UC-004
+    - SG-HARN-TOPOLOGY-UC-005
+- id: SG-HARN-TOPOLOGY-019
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall apply a preset to runs of more than one context, keeping one-context runs
+    at behavior shipped by feature 020.
+  verification:
+    method: test
+    deciding: case:harness_placement_preset_test::topology.single_context
+    criteria: >-
+      When a preset is checked, the check reports it applies to runs of more than one context and a
+      one-context run keeps feature 020 behavior.
+  relationships:
+    verified_by:
+    - case:harness_placement_preset_test::topology.single_context
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-001
+    - SG-HARN-TOPOLOGY-UC-002
+    - SG-HARN-TOPOLOGY-UC-003
+    - SG-HARN-TOPOLOGY-UC-004
+    - SG-HARN-TOPOLOGY-UC-005
+- id: SG-HARN-TOPOLOGY-020
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print one topology line per report when a preset is in effect, giving package,
+    L3 group, core, and hardware thread counts.
+  verification:
+    method: test
+    deciding: case:harness_placement_report_test::topology.console_line
+    criteria: >-
+      When a run with a preset is checked, the check reports it prints one topology line with package, L3
+      group, core, and hardware thread counts.
+  relationships:
+    verified_by:
+    - case:harness_placement_report_test::topology.console_line
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-001
+    - SG-HARN-TOPOLOGY-UC-002
+    - SG-HARN-TOPOLOGY-UC-003
+    - SG-HARN-TOPOLOGY-UC-004
+    - SG-HARN-TOPOLOGY-UC-005
+- id: SG-HARN-TOPOLOGY-021
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The harness shall disclose each context''s cpu and L3 group as cpu@group in the placement field, keeping
+    the disclosure line and NO_PIN unchanged.'
+  verification:
+    method: test
+    deciding: case:harness_placement_report_test::topology.disclosure
+    criteria: >-
+      When each context's cpu is checked, the check reports the context report shows cpu@group in the
+      placement field while NO_PIN stays unchanged.
+  relationships:
+    verified_by:
+    - case:harness_placement_report_test::topology.disclosure
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-001
+    - SG-HARN-TOPOLOGY-UC-002
+    - SG-HARN-TOPOLOGY-UC-003
+    - SG-HARN-TOPOLOGY-UC-004
+    - SG-HARN-TOPOLOGY-UC-005
+- id: SG-HARN-TOPOLOGY-022
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The harness shall print today''s bytes for a run with no preset: no topology line and NO_PIN
+    in every placement field.'
+  verification:
+    method: test
+    deciding: case:harness_placement_report_test::topology.no_preset_bytes
+    criteria: >-
+      When a run with no preset is checked, the check reports it prints no topology line and NO_PIN in
+      every placement field.
+  relationships:
+    verified_by:
+    - case:harness_placement_report_test::topology.no_preset_bytes
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-001
+    - SG-HARN-TOPOLOGY-UC-002
+    - SG-HARN-TOPOLOGY-UC-003
+    - SG-HARN-TOPOLOGY-UC-004
+    - SG-HARN-TOPOLOGY-UC-005
+- id: SG-HARN-TOPOLOGY-024
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall make the topology line and disclosure read no clock and add no sampling
+    action to any run.
+  verification:
+    method: test
+    deciding: case:time_source_gate::topology.no_sampling
+    criteria: Given the topology and report sources and a planted call for each clause, the time-source
+      gate confirms the clock scan finds no clock read and the sampling scan finds no sampling start,
+      and each planted call is reported.
+  relationships:
+    verified_by:
+    - case:time_source_gate::topology.no_sampling
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-001
+    - SG-HARN-TOPOLOGY-UC-002
+    - SG-HARN-TOPOLOGY-UC-003
+    - SG-HARN-TOPOLOGY-UC-004
+    - SG-HARN-TOPOLOGY-UC-005
+- id: SG-HARN-TOPOLOGY-036
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print layout counts and L3 memberships for a listing flag, exiting 0 without running a
+    benchmark or 2 for an unreadable layout.
+  verification:
+    method: test
+    deciding: case:harness_topology_test::topology.listing
+    criteria: >-
+      When the listing flag is checked, the check reports it prints layout counts and L3 memberships and
+      exits 0 without running a benchmark.
+  relationships:
+    verified_by:
+    - case:harness_topology_test::topology.listing
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-001
+    - SG-HARN-TOPOLOGY-UC-002
+    - SG-HARN-TOPOLOGY-UC-003
+    - SG-HARN-TOPOLOGY-UC-004
+    - SG-HARN-TOPOLOGY-UC-005
+- id: SG-HARN-TOPOLOGY-036.3
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall print layout counts and process mask it was built from on one line for a reader
+    to tell narrowed from full machines.
+  verification:
+    method: test
+    deciding: case:harness_cli_placement_test::topology.listing_flag
+    criteria: The listing line carries layout counts and the process mask the layout was built from for full
+      and narrowed layouts; a planted separate mask line fails.
+  relationships:
+    verified_by:
+    - case:harness_cli_placement_test::topology.listing_flag
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-TOPOLOGY-037
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The harness shall keep one fixed partition of each instance''s contexts into groups, starting and pacing
+    as one unit across passes and repetitions.'
+  verification:
+    method: test
+    criteria: >-
+      Each partition row holds nonempty groups with distinct names, and the group slots cover every
+      context position from 0 through count minus one without a repeat.
+    deciding: case:harness_group_partition_test::groups.coverage
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+    verified_by:
+    - case:harness_group_partition_test::groups.coverage
+- id: SG-HARN-TOPOLOGY-038
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall hold at least one context per group, with every instance context in exactly
+    one group.
+  verification:
+    method: test
+    criteria: The exact-cover case shows each context once and each group non-empty, and exits zero.
+    deciding: case:harness_group_partition_test::groups.coverage
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+    verified_by:
+    - case:harness_group_partition_test::groups.coverage
+- id: SG-HARN-TOPOLOGY-039
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The run shall name its partition from one source: the placement preset or the layout file
+    (R-2).'
+  verification:
+    method: test
+    criteria: The placement preset and the layout file name the same four groups of two contexts over
+      the same read.
+    deciding: case:harness_group_run_test::groups.sources_agree
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+    verified_by:
+    - case:harness_group_run_test::groups.sources_agree
+- id: SG-HARN-TOPOLOGY-040
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a run's source names no partition, the harness shall run its contexts as one ungrouped
+    set behind standing pair of rounds and carry none.
+  verification:
+    method: test
+    criteria: A run with no partition completes as one ungrouped set, and none of its context records
+      names a group.
+    deciding: case:harness_group_run_test::groups.ungrouped
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+    verified_by:
+    - case:harness_group_run_test::groups.ungrouped
+- id: SG-HARN-TOPOLOGY-041
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall add the group name and per-context group record to the public context-disclosure header,
+    bumping the SOVERSION values in the commit.
+  verification:
+    method: test
+    deciding: case:harness_group_report_test::topology.group_record
+    criteria: >-
+      When the context-disclosure header is checked, the check reports it carries a group name and a
+      per-context group record, with the SOVERSION bumped.
+  relationships:
+    verified_by:
+    - case:harness_group_report_test::topology.group_record
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+- id: SG-HARN-TOPOLOGY-042
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall group contexts by the topology unit a preset plan names, keeping ungrouped memory node
+    shape when the machine read lacks that unit.
+  verification:
+    method: test
+    criteria: >-
+      When a read with no memory unit is checked, the check reports it answered a node plan.
+    deciding: case:harness_group_partition_test::groups.node_plan
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+    verified_by:
+    - case:harness_group_partition_test::groups.node_plan
+- id: SG-HARN-TOPOLOGY-043
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall name no partition for the none preset or for a run with no preset and no
+    layout.
+  verification:
+    method: test
+    criteria: >-
+      Across the fourGroups, twoNodes, oneGroup, narrowMask and noL3 shapes, the none preset answers
+      an empty partition.
+    deciding: case:harness_group_partition_test::groups.none_preset
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+    verified_by:
+    - case:harness_group_partition_test::groups.none_preset
+- id: SG-HARN-TOPOLOGY-044
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall name a preset group unit-ordinal for the unit it groups, such as l3-0 or
+    node-1.
+  verification:
+    method: test
+    criteria: >-
+      When a preset group unit-ordinal is checked, the check reports the one-group L3 partition spelled
+      its name wrong.
+    deciding: case:harness_group_partition_test::groups.group_name
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+    verified_by:
+    - case:harness_group_partition_test::groups.group_name
+- id: SG-HARN-TOPOLOGY-045
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall leave the plan's cpu assignment and memory bind unchanged, keeping preset
+    placement byte-shaped as those specs fix it.
+  verification:
+    method: test
+    deciding: case:harness_group_partition_test::topology.group_plan
+    criteria: >-
+      For every table row, the plan's cpu, group and node lists and place count equal the values read
+      before the partition, so the partition read moves nothing.
+  relationships:
+    verified_by:
+    - case:harness_group_partition_test::topology.group_plan
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+- id: SG-HARN-TOPOLOGY-046
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall apply a partition only above one context, leaving a one-context instance
+    with no group and no threaded round in the standing shape.
+  verification:
+    method: test
+    criteria: >-
+      A one-context instance over the four-group shape ends MEASURED and discloses no group name on
+      any of its records.
+    deciding: case:harness_group_run_test::groups.single_context
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+    verified_by:
+    - case:harness_group_run_test::groups.single_context
+- id: SG-HARN-TOPOLOGY-047
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall add a `--group-layout` option taking a file path, present in help, guide, option table,
+    and suite check, with no environment source.
+  verification:
+    method: test
+    deciding: case:harness_group_cli_test::topology.group_option
+    criteria: >-
+      When the `--group-layout` option is checked, the check reports the help (--help), option table, and
+      example_drift suite check list --group-layout with a file path and no environment source.
+  relationships:
+    verified_by:
+    - case:harness_group_cli_test::topology.group_option
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+- id: SG-HARN-TOPOLOGY-048
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall read the layout file as a YAML mapping whose groups key holds entries with
+    optional name and slots.
+  verification:
+    method: test
+    criteria: >-
+      When the layout file is checked, the check reports it is a YAML mapping whose groups key holds
+      entries with optional name and slots.
+    deciding: case:harness_group_layout_test::groups.one_per_entry
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+    verified_by:
+    - case:harness_group_layout_test::groups.one_per_entry
+- id: SG-HARN-TOPOLOGY-049
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall require each slots member to name a zero-based context position, covering
+    every instance context exactly once.
+  verification:
+    method: test
+    criteria: >-
+      For every partition row, the sorted group slots equal the context positions 0 through count
+      minus one exactly once.
+    deciding: case:harness_group_partition_test::groups.coverage
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+    verified_by:
+    - case:harness_group_partition_test::groups.coverage
+- id: SG-HARN-TOPOLOGY-050
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall refuse a cpus key with one line on standard error and exit status 2, naming
+    the key, entry, and reason.
+  verification:
+    method: test
+    criteria: >-
+      When a cpus key is checked, the check reports it is refused with one line on standard error, exit
+      status 2, and the key, entry, and reason named.
+    deciding: case:harness_group_layout_test::groups.cpus_key
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+    verified_by:
+    - case:harness_group_layout_test::groups.cpus_key
+- id: SG-HARN-TOPOLOGY-051
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall require a name of 1 to 32 characters from letters, digits, dash, underscore,
+    and dot, unique across entries.
+  verification:
+    method: test
+    criteria: >-
+      When a group name is checked, the check reports it holds 1 to 32 letters, digits, dashes, underscores,
+      or dots and is unique.
+    deciding: case:harness_group_layout_test::groups.name_form
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+    verified_by:
+    - case:harness_group_layout_test::groups.name_form
+- id: SG-HARN-TOPOLOGY-052
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall read the file through the vendored yaml-cpp reader under source/, adding no dependency and keeping yaml-cpp out of public headers.
+  verification:
+    method: test
+    deciding: case:harness_group_layout_test::topology.group_reader
+    criteria: >-
+      When the layout file read through vendored yaml-cpp is checked, the check reports the layout reader
+      uses vendored yaml-cpp under source/, adds no public-header dependency, and no header under include/
+      names yaml-cpp.
+  relationships:
+    verified_by:
+    - case:harness_group_layout_test::topology.group_reader
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+- id: SG-HARN-TOPOLOGY-053
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall accept no other key, no nesting, and no second document, refusing any key
+    outside the grammar.
+  verification:
+    method: test
+    criteria: >-
+      A group entry with a nodes key, a root with a mode key, a nested name value, and a two-document
+      file each answer one refusal line naming the foreign key or the second document.
+    deciding: case:harness_group_layout_test::groups.refused
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+    verified_by:
+    - case:harness_group_layout_test::groups.refused
+- id: SG-HARN-TOPOLOGY-054
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall refuse one line on standard error with exit status 2 for each listed layout
+    fault before any instance runs.
+  verification:
+    method: test
+    criteria: >-
+      When each layout fault is checked, the check reports it yields one line on standard error and exit
+      status 2 before any instance runs.
+    deciding: case:harness_group_layout_test::groups.one_line
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+    verified_by:
+    - case:harness_group_layout_test::groups.one_line
+- id: SG-HARN-TOPOLOGY-055
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall refuse one line naming both with exit status 2 when a layout file accompanies
+    a partition-naming placement preset.
+  verification:
+    method: test
+    deciding: case:harness_group_layout_test::topology.group_file
+    criteria: >-
+      When a layout file with a partition-naming placement preset is checked, the check reports it prints
+      one line naming both and exits with status 2.
+  relationships:
+    verified_by:
+    - case:harness_group_layout_test::topology.group_file
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+- id: SG-HARN-TOPOLOGY-056
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall read the layout before any instance runs, stopping the batch with exit status 2 when its
+    slot count differs from context count.
+  verification:
+    method: test
+    deciding: case:harness_group_run_test::topology.group_read_before
+    criteria: >-
+      A file whose overlapping slots fail the grammar makes the attempt FAILED with the path and 'two
+      entries' in its reason, starts no body, and discloses no context.
+  relationships:
+    verified_by:
+    - case:harness_group_run_test::topology.group_read_before
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+- id: SG-HARN-TOPOLOGY-057
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall name the layout path and entry in every refusal line, and the preset value
+    in a pairing refusal.
+  verification:
+    method: test
+    criteria: >-
+      When a layout refusal is checked, the check reports every refusal line names the layout path and
+      entry, and a pairing refusal names the preset value.
+    deciding: case:harness_group_run_test::groups.layout_refusal
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+    verified_by:
+    - case:harness_group_run_test::groups.layout_refusal
+- id: SG-HARN-TOPOLOGY-058
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall give each group one start and one stop round carrying exactly its own contexts,
+    so a context arrives only there.
+  verification:
+    method: test
+    criteria: >-
+      A four-context run placed core over one L3 group ends MEASURED, and the four context disclosures
+      all name l3-0.
+    deciding: case:harness_group_run_test::groups.one_group_run
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+    verified_by:
+    - case:harness_group_run_test::groups.one_group_run
+- id: SG-HARN-TOPOLOGY-059
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall carry no round spanning contexts of two groups, splitting the two standing
+    rendezvous points by group rather than multiplying them.
+  verification:
+    method: test
+    deciding: case:harness_group_run_test::topology.group_rounds
+    criteria: >-
+      The four-group scenario over eight contexts ends MEASURED with two repetitions, and the eight
+      disclosures read l3-0, l3-0, l3-1, l3-1, l3-2, l3-2, l3-3, l3-3.
+  relationships:
+    verified_by:
+    - case:harness_group_run_test::topology.group_rounds
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+- id: SG-HARN-TOPOLOGY-060
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The harness shall keep the standing round rules for group rounds: fixed participants, no
+    measured-window round, no clock or timeout, stranded arrival a contract violation.'
+  verification:
+    method: test
+    deciding: case:harness_group_run_test::topology.group_round_rules
+    criteria: >-
+      The file-group scenario writes four groups west, east, north and south, and the eight context
+      disclosures read west, east, north, south, west, east, north, south.
+  relationships:
+    verified_by:
+    - case:harness_group_run_test::topology.group_round_rules
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+- id: SG-HARN-TOPOLOGY-061
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep the standing pair of rounds over every context of the instance for an ungrouped run,
+    byte-shaped as master runs it.
+  verification:
+    method: test
+    criteria: The ungrouped run keeps the standing two rounds over every context of the instance, and
+      the process exits zero.
+    deciding: case:harness_group_run_test::groups.ungrouped
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+    verified_by:
+    - case:harness_group_run_test::groups.ungrouped
+- id: SG-HARN-TOPOLOGY-062
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall publish context 0's fixture setup before measured work and run its teardown
+    after all bodies settle, for a multi-group partition.
+  verification:
+    method: test
+    criteria: >-
+      When context 0's fixture setup is checked, the check reports it is published before measured work
+      and its teardown runs after all bodies settle.
+    deciding: case:harness_group_run_test::groups.setup_failure
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+    verified_by:
+    - case:harness_group_run_test::groups.setup_failure
+- id: SG-HARN-TOPOLOGY-063
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall meet the standing ledger fault before waiting on any group round when a
+    thread runner leaves a group member undispatched.
+  verification:
+    method: test
+    criteria: >-
+      The undispatched member makes the child end by SIGABRT, and its standard error carries a
+      [precondition] line naming the undispatched member.
+    deciding: case:harness_group_run_test::groups.stranded
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+    verified_by:
+    - case:harness_group_run_test::groups.stranded
+- id: SG-HARN-TOPOLOGY-064
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall name the group as the last console segment of the line for a grouped context, keeping the
+    standing segments in order.
+  verification:
+    method: test
+    deciding: case:harness_group_report_test::topology.group_segment
+    criteria: >-
+      When a grouped context console line is checked, the check reports it ends with the group name after
+      the standing segments.
+  relationships:
+    verified_by:
+    - case:harness_group_report_test::topology.group_segment
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+- id: SG-HARN-TOPOLOGY-065
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall carry a group key naming the console text in each per-context report record,
+    present only for a partitioned run.
+  verification:
+    method: test
+    criteria: >-
+      When a partitioned run's per-context report records are checked, the check reports each record
+      carries a group key naming the console text.
+    deciding: case:harness_group_report_test::groups.document_group
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+    verified_by:
+    - case:harness_group_report_test::groups.document_group
+- id: SG-HARN-TOPOLOGY-067
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The reader shall answer the group name for each context record it loads, treating a document
+    with no group key as naming no group.
+  verification:
+    method: test
+    criteria: >-
+      When a context record with no group key is checked, the check reports it loads with no group name.
+    deciding: case:harness_group_report_test::groups.no_key
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+    verified_by:
+    - case:harness_group_report_test::groups.no_key
+- id: SG-HARN-TOPOLOGY-069
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep an ungrouped run's console output byte-identical to master's, apart
+    from the schema stamp, with no group key.
+  verification:
+    method: test
+    criteria: >-
+      When an ungrouped run's console output is checked, the check reports it is byte-identical to master
+      apart from the schema stamp.
+    deciding: case:harness_group_report_test::groups.ungrouped_doc
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+    verified_by:
+    - case:harness_group_report_test::groups.ungrouped_doc
+- id: SG-HARN-TOPOLOGY-071
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep the standing grouped-run row shape, adding no group dimension to the merged row, divisor, per-context percentiles, or raw columns.
+  verification:
+    method: test
+    criteria: >-
+      A grouped result prints the same line count as the ungrouped one, every line outside the
+      contexts line stands byte for byte equal, and the two per-context percentile rows keep flat
+      labels without a group name.
+    deciding: case:harness_group_report_test::groups.row_shape_grouped
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+    verified_by:
+    - case:harness_group_report_test::groups.row_shape_grouped
+- id: SG-HARN-TOPOLOGY-072
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall build every test-exercised machine layout on a synthetic or installed-layout
+    seam, reading no host topology.
+  verification:
+    method: test
+    deciding: case:harness_group_run_test::topology.group_synthetic
+    criteria: The synthetic seam supplies the layout a test reads, the test reads no /sys file, and the
+      test exits zero.
+  relationships:
+    verified_by:
+    - case:harness_group_run_test::topology.group_synthetic
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-HARN-TOPOLOGY-UC-006
+    - SG-HARN-TOPOLOGY-UC-007
+    - SG-HARN-TOPOLOGY-UC-008
+    - SG-HARN-TOPOLOGY-UC-009
+    - SG-HARN-TOPOLOGY-UC-010
+    - SG-HARN-TOPOLOGY-UC-011
+- id: SG-HARN-TOPOLOGY-030
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep the signatures of the placement slot, policy, result, function, setter,
+    and record accessor.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.placement.signatures
+    criteria: >-
+      A consumer declaring the placement slot, policy, result, function, setter and record accessor
+      compiles, and the same consumer with a one-argument place function fails to compile.
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:rdct_product_cases::product.placement.signatures
+- id: SG-HARN-TOPOLOGY-029
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall make the example pick a preset that fills the host it runs on, so CI needs
+    no machine of a fixed shape.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.placement.host_fit_preset
+    criteria: >-
+      Every placement preset case line reads PASS, and the placement example runs on the host with a
+      contexts= line in its output.
+  relationships:
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+    verified_by:
+    - case:rdct_product_cases::product.placement.host_fit_preset
+- id: SG-HARN-TOPOLOGY-031
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall keep hwloc out of every public header and add no public type.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.headers.no_hwloc
+    criteria: >-
+      No public header under include/ contains hwloc or getopt_long, and a planted header including
+      hwloc.h is detected.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.headers.no_hwloc
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-TOPOLOGY-066
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall carry the optional group key of the context record in the report schema.
+  verification:
+    method: test
+    deciding: case:harness_json_schema_test::json.key_order
+    criteria: >-
+      The schema's top-level x-order field lists schemaVersion, speedgun, run, jitter, precheck,
+      graph, counterLimits, benchmarks and hunt in that sequence.
+  relationships:
+    verified_by:
+    - case:harness_json_schema_test::json.key_order
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-TOPOLOGY-066.2
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall write the group key where a context names one and read it back.
+  verification:
+    method: test
+    deciding: case:harness_json_load_test::json.context_group
+    criteria: >-
+      The written context record carries the text l3 group 0 under a group key, and the reader answers
+      the same group string after loading the document.
+  relationships:
+    verified_by:
+    - case:harness_json_load_test::json.context_group
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-TOPOLOGY-076
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The library shall carry doxygen preconditions, postconditions, and invariants on every added
+    public interface and pass the DBC gate with no finding.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.dbc.contract_pairing
+    criteria: >-
+      The paired gate target exits zero with 0 gaps, and a fixture documenting an invariant without
+      enforcing it exits nonzero naming documented-not-enforced.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.dbc.contract_pairing
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-TOPOLOGY-023
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep the noise warning condition and text and add no condition.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.topology.noise_warning
+    criteria: >-
+      The noise condition tests that the warning does not share one cpu and its spinning count does
+      not exceed the runnable cpu count, the printer keeps 'warning: spinning contexts
+      oversubscribed', and a planted extra condition is detected.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.topology.noise_warning
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-TOPOLOGY-072.1
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall build every test layout on a topology seam and run the suite on two cpus.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.topology.synthetic_tests
+    criteria: >-
+      When the fixture run, pinned field list, or seam-scanned sources are checked under taskset -c 0,1,
+      the check reports the named output and plants a bad fixture.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.topology.synthetic_tests
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-TOPOLOGY-036.1
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall exit zero without running a benchmark on a readable layout and exit two
+    with one line on an unreadable layout.
+  verification:
+    method: test
+    deciding: case:harness_group_cli_test::topology.group_option
+    criteria: >-
+      A readable group layout runs the benchmark row, while a missing path and a directory path each
+      exit 2 with one line and no row.
+  relationships:
+    verified_by:
+    - case:harness_group_cli_test::topology.group_option
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-TOPOLOGY-047.1
+  tier: microarchitecture
+  area: harness
+  component: topology
+  document: true
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall list the `--group-layout` row in the documentation option table.
+  verification:
+    method: test
+    deciding: case:foundation_docs::mainpage.option_table_complete
+    criteria: >-
+      The gate compares the option table's first column with every long option the entry function
+      declares and finds the sets equal, --group-layout included, beside the status 2 note.
+  relationships:
+    verified_by:
+    - case:foundation_docs::mainpage.option_table_complete
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-TOPOLOGY-066.1
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall carry the optional group key of the context record in the report schema.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.report.group_key
+    criteria: >-
+      The report schema lists group in the contexts item x-order and properties, keeps group out of
+      required, and a planted schema with group required is detected as not optional.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.report.group_key
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-TOPOLOGY-070
+  tier: microarchitecture
+  area: harness
+  component: topology
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The harness shall keep the standing rendezvous points of the jitter sampler,
+    hunt path, idle reads, and noise tracers.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.harness.rendezvous_seams
+    criteria: A seam set that names all four rendezvous points reports no finding,
+      and a set that drops one exits 1 and prints that name.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.harness.rendezvous_seams
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []

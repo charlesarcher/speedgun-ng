@@ -1,0 +1,25 @@
+rationale:
+- id: DR-REPORT-001
+  title: Pages built from marked example regions
+  rationale: The main page and guide pages build from checked-in sources, and their code samples come from marked example regions that targets compile and run. We rejected free-standing snippets and a style review left to authors. The drift gate compares each page block with its example region, the shape gate compares captured output with the sample, and the prose gate checks the page text.
+  enforced_by:
+    requirements:
+    - SG-BLK-DOC-001
+    - SG-PROG-DOC-001
+    - SG-DOC-MAINPAGE-001
+    - SG-DOC-MAINPAGE-002
+    - SG-DOC-MAINPAGE-003
+    - SG-DOC-MAINPAGE-004
+    - SG-DOC-MAINPAGE-005
+    - SG-DOC-MAINPAGE-006
+    - SG-DOC-MAINPAGE-007
+    - SG-DOC-MAINPAGE-008
+    - SG-DOC-MAINPAGE-009
+    - SG-DOC-MAINPAGE-010
+    - SG-DOC-MAINPAGE-011
+    - SG-DOC-MAINPAGE-012
+    - SG-DOC-MAINPAGE-013
+    - SG-DOC-MAINPAGE-014
+    - SG-DOC-MAINPAGE-015
+  citations:
+  - datamodel/requirements/

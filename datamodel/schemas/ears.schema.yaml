@@ -1,0 +1,108 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://speedgun-ng.example/schemas/ears.schema.json
+title: EARS requirement record
+x-ears-grammar: datamodel/requirements/ears-grammar.yaml
+description: A requirement record whose statement is one EARS sentence naming one
+  registered system. Structure and types are enforced here; the per-class clause template,
+  the single-obligation rule, the word caps and the word lists are enforced by check_ears.py
+  against the grammar table.
+type: object
+additionalProperties: false
+required:
+- id
+- tier
+- area
+- component
+- type
+- ears_pattern
+- statement
+- verification
+- relationships
+properties:
+  id:
+    type: string
+    pattern: ^SG-([A-Z0-9]+-)?[A-Z0-9]+-\d{3}(\.\d+)?$
+  tier:
+    enum:
+    - program
+    - architecture
+    - block
+    - microarchitecture
+  area:
+    type: string
+    minLength: 1
+  component:
+    type: string
+    minLength: 1
+  type:
+    enum:
+    - functional
+    - non_functional
+    - constraint
+    - interface
+  ears_pattern:
+    enum:
+    - ubiquitous
+    - state_driven
+    - event_driven
+    - optional_feature
+    - unwanted_behavior
+    - complex
+  statement:
+    type: string
+    minLength: 12
+    pattern: ^\s*(?:[Ww][Hh][Ee][Nn]|[Ww][Hh][Ii][Ll][Ee]|[Ww][Hh][Ee][Rr][Ee]|[Ii][Ff]|[Tt][Hh][Ee])\b
+    not:
+      anyOf:
+      - pattern: (?:[Ss][Hh][Aa][Ll][Ll])[\s\S]*(?:[Ss][Hh][Aa][Ll][Ll])
+      - pattern: \b(?:[Ss][Hh][Oo][Uu][Ll][Dd]|[Mm][Uu][Ss][Tt]|[Mm][Aa][Yy]|[Mm][Ii][Gg][Hh][Tt]|[Cc][Aa][Nn]|[Cc][Oo][Uu][Ll][Dd]|[Ww][Ii][Ll][Ll]|[Ww][Oo][Uu][Ll][Dd])\b
+      - pattern: \.\s+\S
+      - pattern: ;
+  verification:
+    type: object
+    additionalProperties: false
+    required:
+    - method
+    - criteria
+    - deciding
+    properties:
+      deciding:
+        type: string
+        pattern: '^case:[a-z0-9_]+::[a-z0-9_]+(\.[a-z0-9_]+)*$'
+      method:
+        enum:
+        - test
+        - script_gate
+      criteria:
+        type: string
+        minLength: 8
+  relationships:
+    type: object
+    additionalProperties: false
+    required:
+    - verified_by
+    properties:
+      verified_by:
+        type: array
+        minItems: 1
+        items:
+          type: string
+          pattern: '^case:'
+      satisfies:
+        type: array
+        items:
+          type: string
+          pattern: ^SG-
+      decomposes_to:
+        type: array
+        items:
+          type: string
+          pattern: ^SG-
+      derived_from:
+        type: array
+        items:
+          type: string
+      usecases:
+        type: array
+        items:
+          type: string

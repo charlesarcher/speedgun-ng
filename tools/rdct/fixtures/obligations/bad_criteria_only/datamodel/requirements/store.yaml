@@ -1,0 +1,25 @@
+metadata:
+  product: SG
+  category: scratch
+  version: 1.0.0
+  last_updated: '2026-12-16'
+requirements:
+- id: SG-SCRATCH-001
+  tier: microarchitecture
+  area: scratch
+  component: scratch
+  type: functional
+  ears_pattern: ubiquitous
+  statement: The harness shall read the counter.
+  verification:
+    method: test
+    criteria: The case reads the counter.
+    deciding: case:gate::one
+  relationships:
+    verified_by:
+    - case:gate::one
+    satisfies:
+    - SG-BLK-SCRATCH-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []

@@ -81,6 +81,9 @@
 
 #include "detail/group_shape_fixture.hpp"
 #include "detail/internal.hpp"
+#include "detail/rdct_case.hpp"
+
+static int rdctFailures = 0;
 
 namespace
 {
@@ -532,6 +535,9 @@ auto oneContext() -> void
 // preset stated and no layout stated.
 auto nonePreset() -> void
 {
+  sg::test::RdctCase cGroupsNonePreset(
+      "harness_group_partition_test", "groups.none_preset", rdctFailures);
+
   for (const auto* const shape :
        {"fourGroups", "twoNodes", "oneGroup", "narrowMask", "noL3"})
   {
@@ -601,9 +607,15 @@ auto nodeWithoutL3() -> void
 auto nodeWithoutMemory() -> void
 {
   const auto plan = planOf("fourGroups", sg::detail::Preset::NODE, 4);
-  check(plan.cpu.empty(), "a read with no memory unit answered a node plan");
-  check(plan.node.empty(), "a node plan named a node the read does not state");
-  check(plan.places == 0, "the place count of the nodeless plan named places");
+  {
+    sg::test::RdctCase cGroupsNodePlan(
+        "harness_group_partition_test", "groups.node_plan", rdctFailures);
+    check(plan.cpu.empty(), "a read with no memory unit answered a node plan");
+    check(plan.node.empty(),
+          "a node plan named a node the read does not state");
+    check(plan.places == 0,
+          "the place count of the nodeless plan named places");
+  }
 }
 
 // D-4, FR-008: beside a mask that excludes the read's first node, the
@@ -701,25 +713,31 @@ auto oneGroupAnswer() -> void
   const auto byGroup =
       sg::detail::groupPartition(sg::detail::Preset::CORE, core, 4);
   check(byGroup.size() == 1, "the one-group L3 partition named two groups");
-  check(byGroup[0].name == "l3-0",
-        "the one-group L3 partition spelled its name wrong");
-  check(byGroup[0].slots.size() == 4,
-        "the one-group L3 partition lost a position");
+  {
+    sg::test::RdctCase cGroupsGroupName(
+        "harness_group_partition_test", "groups.group_name", rdctFailures);
+    check(byGroup[0].name == "l3-0",
+          "the one-group L3 partition spelled its name wrong");
+    check(byGroup[0].slots.size() == 4,
+          "the one-group L3 partition lost a position");
 
-  const auto node = planOf("oneGroup", sg::detail::Preset::NODE, 8);
-  const auto byNode =
-      sg::detail::groupPartition(sg::detail::Preset::NODE, node, 8);
-  check(byNode.size() == 1, "the one-group node partition named two groups");
-  check(byNode[0].name == "node-0",
-        "the one-group node partition spelled its name wrong");
-  check(byNode[0].slots.size() == 8,
-        "the one-group node partition lost a position");
+    const auto node = planOf("oneGroup", sg::detail::Preset::NODE, 8);
+    const auto byNode =
+        sg::detail::groupPartition(sg::detail::Preset::NODE, node, 8);
+    check(byNode.size() == 1, "the one-group node partition named two groups");
+    check(byNode[0].name == "node-0",
+          "the one-group node partition spelled its name wrong");
+    check(byNode[0].slots.size() == 8,
+          "the one-group node partition lost a position");
+  }
 }
 
 }  // namespace
 
 auto main() -> int
 {
+  sg::test::RdctCase cGroupsCoverage(
+      "harness_group_partition_test", "groups.coverage", rdctFailures);
   sixPresets();
   slotSets();
   exactCover();
@@ -730,7 +748,11 @@ auto main() -> int
   nodeWithoutL3();
   nodeWithoutMemory();
   narrowMaskNames();
-  planUnchanged();
+  {
+    sg::test::RdctCase cTopologyGroupPlan(
+        "harness_group_partition_test", "topology.group_plan", rdctFailures);
+    planUnchanged();
+  }
   groupOfContextRead();
   oneGroupAnswer();
 

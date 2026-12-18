@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<testsuites><testsuite name="fixture" tests="1"><testcase name="alpha_test" status="run"><system-out>RDCT-CASE alpha_test::one BEGIN
+RDCT-CASE alpha_test::one PASS
+RDCT-CASE alpha_test::marker.only BEGIN
+RDCT-CASE alpha_test::marker.only PASS</system-out></testcase></testsuite></testsuites>

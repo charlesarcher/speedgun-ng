@@ -1,0 +1,16 @@
+metadata:
+  kind: master-snapshot
+  source: fixture
+records:
+- id: SG-SCRATCH-001
+  area: scratch
+  component: scratch
+  statement: The tool shall print one value. The child clause prints two values.
+- id: SG-SCRATCH-002
+  area: scratch
+  component: scratch
+  statement: The tool shall open one file. The tool shall close the file.
+- id: SG-SCRATCH-003
+  area: scratch
+  component: scratch
+  statement: The tool shall print one value. The tool shall close the window.
