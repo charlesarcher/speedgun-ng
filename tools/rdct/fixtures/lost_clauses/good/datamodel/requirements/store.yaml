@@ -1,0 +1,101 @@
+metadata:
+  product: SG
+  category: scratch
+  version: 1.0.0
+  last_updated: '2026-12-13'
+requirements:
+- id: SG-SCRATCH-001
+  tier: microarchitecture
+  area: scratch
+  component: scratch
+  type: functional
+  ears_pattern: ubiquitous
+  statement: The tool shall print one value.
+  verification:
+    method: test
+    criteria: The tool shall print one value.
+    deciding: case:scratch::one
+  relationships:
+    verified_by:
+    - case:scratch::one
+    satisfies:
+    - SG-BLK-SCRATCH-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-SCRATCH-001.1
+  tier: microarchitecture
+  area: scratch
+  component: scratch
+  type: functional
+  ears_pattern: ubiquitous
+  statement: The child clause prints two values.
+  verification:
+    method: test
+    criteria: The child clause prints two values.
+    deciding: case:scratch::one
+  relationships:
+    verified_by:
+    - case:scratch::one
+    satisfies:
+    - SG-BLK-SCRATCH-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-SCRATCH-002
+  tier: microarchitecture
+  area: scratch
+  component: scratch
+  type: functional
+  ears_pattern: ubiquitous
+  statement: The tool shall open one file.
+  verification:
+    method: test
+    criteria: The tool shall open one file.
+    deciding: case:scratch::one
+  relationships:
+    verified_by:
+    - case:scratch::one
+    satisfies:
+    - SG-BLK-SCRATCH-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-SCRATCH-003
+  tier: microarchitecture
+  area: scratch
+  component: scratch
+  type: functional
+  ears_pattern: ubiquitous
+  statement: The tool shall print one value.
+  verification:
+    method: test
+    criteria: The tool shall print one value.
+    deciding: case:scratch::one
+  relationships:
+    verified_by:
+    - case:scratch::one
+    satisfies:
+    - SG-BLK-SCRATCH-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-SCRATCH-009
+  tier: microarchitecture
+  area: scratch
+  component: scratch
+  type: functional
+  ears_pattern: ubiquitous
+  statement: The tool shall close the file.
+  verification:
+    method: test
+    criteria: The tool shall close the file.
+    deciding: case:scratch::one
+  relationships:
+    verified_by:
+    - case:scratch::one
+    satisfies:
+    - SG-BLK-SCRATCH-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []

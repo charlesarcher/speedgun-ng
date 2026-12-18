@@ -92,6 +92,7 @@
 #include <cstring>
 #include <fstream>
 #include <functional>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -108,6 +109,7 @@
 
 #include "detail/graph.hpp"
 #include "detail/internal.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/barrier.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters.hpp"
@@ -1738,7 +1740,87 @@ auto main(const int argc, char** argv) -> int
     fail("the scenario name is not one of this file's list");
   }
 
+  int rdctFailures = 0;
+  auto run = [&self](std::string_view name)
+  {
+    for (const auto& scenario : scenarios()) {
+      if (scenario.name == name) {
+        if (scenario.drive != nullptr) {
+          scenario.drive(self, scenario.name);
+        } else {
+          runOneChild(self, scenario.name);
+        }
+        return;
+      }
+    }
+    fail("the scenario name is not one of this file's list");
+  };
+  {
+    sg::test::RdctCase cGraphFanRules(
+        "harness_graph_gate_test", "graph.fan_rules", rdctFailures);
+    run("fanOutReleasesAll");
+    run("fanInStartsAfterLast");
+    run("diamondStartsAfterBoth");
+  }
+  {
+    sg::test::RdctCase cGraphHeldRounds(
+        "harness_graph_gate_test", "graph.held_rounds", rdctFailures);
+    run("heldContextArrivesBothRounds");
+  }
+  {
+    sg::test::RdctCase cGraphNoWindow(
+        "harness_graph_gate_test", "graph.no_window", rdctFailures);
+    run("gateOpensNoWindow");
+  }
+  {
+    sg::test::RdctCase cGraphPlacementUnchanged(
+        "harness_graph_gate_test", "graph.placement_unchanged", rdctFailures);
+    run("placementBytesUnchangedBesideGraph");
+  }
+  {
+    sg::test::RdctCase cGraphNoexceptItem(
+        "harness_graph_gate_test", "graph.noexcept_item", rdctFailures);
+    run("noexceptItemConceptHolds");
+  }
+  {
+    sg::test::RdctCase cGraphHeldReason(
+        "harness_graph_gate_test", "graph.held_reason", rdctFailures);
+    run("failedDependentsHoldWithReason");
+    run("twoFailuresNameTheirGater");
+  }
+  {
+    sg::test::RdctCase cGraphRunFailure(
+        "harness_graph_gate_test", "graph.run_failure", rdctFailures);
+    run("independentFinishAndStatusFollowsRunFailure");
+  }
+  {
+    sg::test::RdctCase cGraphTwoCpus(
+        "harness_graph_gate_test", "graph.two_cpus", rdctFailures);
+    run("suitePassesOnTwoCpus");
+  }
   for (const auto& scenario : scenarios()) {
+    const std::string_view mapped[] = {
+        "fanOutReleasesAll",
+        "fanInStartsAfterLast",
+        "diamondStartsAfterBoth",
+        "heldContextArrivesBothRounds",
+        "gateOpensNoWindow",
+        "placementBytesUnchangedBesideGraph",
+        "noexceptItemConceptHolds",
+        "failedDependentsHoldWithReason",
+        "twoFailuresNameTheirGater",
+        "independentFinishAndStatusFollowsRunFailure",
+        "suitePassesOnTwoCpus"};
+    bool handled = false;
+    for (const auto& name : mapped) {
+      if (scenario.name == name) {
+        handled = true;
+        break;
+      }
+    }
+    if (handled) {
+      continue;
+    }
     if (scenario.drive != nullptr) {
       scenario.drive(self, scenario.name);
     } else {

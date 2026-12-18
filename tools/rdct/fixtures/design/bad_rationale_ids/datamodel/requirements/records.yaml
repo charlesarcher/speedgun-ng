@@ -1,0 +1,84 @@
+metadata:
+  product: SG
+  category: test
+  version: 1.0.0
+  last_updated: '2026-12-08'
+requirements:
+- id: SG-HARN-TEST-001
+  verification:
+  area: harness
+- id: SG-HARN-TEST-002
+  verification:
+  area: harness
+- id: SG-HARN-TEST-003
+  verification:
+  area: harness
+- id: SG-HARN-TEST-004
+  verification:
+  area: harness
+- id: SG-HARN-TEST-005
+  verification:
+  area: harness
+- id: SG-HARN-TEST-006
+  verification:
+  area: harness
+- id: SG-HARN-TEST-007
+  verification:
+  area: harness
+- id: SG-HARN-TEST-008
+  verification:
+  area: harness
+- id: SG-HARN-TEST-009
+  verification:
+  area: harness
+- id: SG-HARN-TEST-010
+  verification:
+  area: harness
+- id: SG-HARN-TEST-011
+  verification:
+  area: harness
+- id: SG-HARN-TEST-012
+  verification:
+  area: harness
+- id: SG-HARN-TEST-013
+  verification:
+  area: harness
+- id: SG-HARN-TEST-014
+  verification:
+  area: harness
+- id: SG-HARN-TEST-015
+  verification:
+  area: harness
+- id: SG-HARN-TEST-016
+  verification:
+  area: harness
+- id: SG-HARN-TEST-017
+  verification:
+  area: harness
+- id: SG-HARN-TEST-018
+  verification:
+  area: harness
+- id: SG-HARN-TEST-019
+  verification:
+  area: harness
+- id: SG-HARN-TEST-020
+  verification:
+  area: harness
+- id: SG-HARN-TEST-021
+  verification:
+  area: harness
+- id: SG-HARN-TEST-022
+  verification:
+  area: harness
+- id: SG-HARN-TEST-023
+  verification:
+  area: harness
+- id: SG-HARN-TEST-024
+  verification:
+  area: harness
+- id: SG-HARN-TEST-025
+  verification:
+  area: harness
+- id: SG-HARN-TEST-026
+  verification:
+  area: harness

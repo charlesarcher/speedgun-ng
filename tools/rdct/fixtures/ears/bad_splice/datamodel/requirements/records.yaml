@@ -1,0 +1,4 @@
+requirements:
+  - id: SG-EARS-BAD-SPLICE-001
+    ears_pattern: ubiquitous
+    statement: "The library shall return one value and shall write one line."

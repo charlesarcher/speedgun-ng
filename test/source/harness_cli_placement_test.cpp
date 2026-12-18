@@ -70,16 +70,20 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include <sys/wait.h>
 #include <unistd.h>
 
 #include "detail/internal.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 
 namespace
 {
+
+int rdctFailures = 0;
 
 auto fail(const char* what) -> void
 {
@@ -368,6 +372,32 @@ auto setupFitRange() -> void
 auto setupTopoListing() -> void
 {
   installFourGroupShape();
+  (void)sg::registerBenchmark(&bmCliTopoListing, "bmCliTopoListing");
+}
+
+auto setupTopoListingNarrow() -> void
+{
+  sg::detail::MachineLayout installed;
+  installed.readable = true;
+  installed.packages = 1;
+  for (std::uint32_t core = 0; core < 2; ++core) {
+    sg::detail::LayoutCore layoutCore;
+    layoutCore.groupOrdinal = 0;
+    sg::detail::LayoutThread thread;
+    thread.cpuIndex = core;
+    thread.coreOrdinal = core;
+    thread.groupOrdinal = 0;
+    layoutCore.threads.push_back(
+        static_cast<std::uint32_t>(installed.threads.size()));
+    installed.threads.push_back(thread);
+    installed.mask.push_back(core);
+    installed.cores.push_back(layoutCore);
+  }
+  sg::detail::LayoutGroup layoutGroup;
+  layoutGroup.lowestCpu = 0;
+  layoutGroup.cores = {0, 1};
+  installed.groups.push_back(layoutGroup);
+  sg::detail::installTestLayout(installed);
   (void)sg::registerBenchmark(&bmCliTopoListing, "bmCliTopoListing");
 }
 
@@ -686,6 +716,20 @@ auto scenarioFitRange() -> int
   return 0;
 }
 
+auto listingLineHasMask(const std::string& output,
+                        const std::string& counts,
+                        const std::string& mask) -> bool
+{
+  std::istringstream stream {output};
+  std::string line;
+  while (std::getline(stream, line)) {
+    if (line.find(counts) != std::string::npos) {
+      return line.find(mask) != std::string::npos;
+    }
+  }
+  return false;
+}
+
 // FR-036: the listing block of data-model.md E-10, then exit 0.
 auto scenarioTopoListing() -> int
 {
@@ -697,13 +741,34 @@ auto scenarioTopoListing() -> int
   check(run.out.find("topology: packages=1 l3-groups=4 cores=24 threads=48")
             != std::string::npos,
         "the counts line answers the installed layout (FR-036, SC-12)");
-  check(run.out.find("mask=0-47") != std::string::npos,
-        "the counts line carries the mask it was built from (FR-036)");
+  check(
+      listingLineHasMask(run.out,
+                         "topology: packages=1 l3-groups=4 cores=24 threads=48",
+                         "mask=0-47"),
+      "the counts line carries the mask it was built from on the same line "
+      "(FR-036)");
+  check(!listingLineHasMask(
+            "topology: packages=1 l3-groups=4 cores=24 threads=48\nmask=0-47\n",
+            "topology: packages=1 l3-groups=4 cores=24 threads=48",
+            "mask=0-47"),
+        "a planted separate mask line is rejected (FR-036)");
   check(run.out.find("l3 0: 0-11") != std::string::npos
             && run.out.find("l3 3: 36-47") != std::string::npos,
         "one line per L3 group names its cpus inside the mask (FR-036)");
   check(run.out.find("bmCliTopoListing") == std::string::npos,
         "no benchmark ran (FR-036)");
+  const Captured narrowed =
+      runChild("topoListingNarrow",
+               {"--topology", "--filter", "^bmCliTopoListing$"},
+               &setupTopoListingNarrow);
+  check(narrowed.status == 0, "the narrowed listing exits 0 (FR-036)");
+  check(listingLineHasMask(narrowed.out,
+                           "topology: packages=1 l3-groups=1 cores=2 threads=2",
+                           "mask=0-1"),
+        "the narrowed counts line carries its narrowed mask on the same line "
+        "(FR-036)");
+  check(narrowed.out.find("bmCliTopoListing") == std::string::npos,
+        "no benchmark ran in the narrowed listing (FR-036)");
   return 0;
 }
 
@@ -934,6 +999,97 @@ auto main() -> int
       Scenario {"topoNodeNoMemory", &scenarioTopoNodeNoMemory},
       Scenario {"topoNodeStraddle", &scenarioTopoNodeStraddle}};
   for (const auto& scenario : scenarios) {
+    const std::string_view name {scenario.name};
+    if (name == "badName") {
+      sg::test::RdctCase cPlacementBadName("harness_cli_placement_test",
+                                           "topology.option_refusal",
+                                           rdctFailures);
+      check(scenario.run() == 0, scenario.name);
+      continue;
+    }
+    if (name == "cpuList") {
+      sg::test::RdctCase cPlacementCpuList("harness_cli_placement_test",
+                                           "topology.cpu_list_refusal",
+                                           rdctFailures);
+      check(scenario.run() == 0, scenario.name);
+      continue;
+    }
+    if (name == "fitStop") {
+      sg::test::RdctCase cPlacementFitStop(
+          "harness_cli_placement_test", "topology.fit_refusal", rdctFailures);
+      check(scenario.run() == 0, scenario.name);
+      continue;
+    }
+    if (name == "handleWins") {
+      sg::test::RdctCase cPlacementHandle(
+          "harness_cli_placement_test", "topology.handle_wins", rdctFailures);
+      check(scenario.run() == 0, scenario.name);
+      continue;
+    }
+    if (name == "handleBadName") {
+      sg::test::RdctCase cPlacementHandleBad("harness_cli_placement_test",
+                                             "topology.handle_refusal",
+                                             rdctFailures);
+      check(scenario.run() == 0, scenario.name);
+      continue;
+    }
+    if (name == "noneSkip") {
+      sg::test::RdctCase cPlacementNone(
+          "harness_cli_placement_test", "topology.none_skip", rdctFailures);
+      check(scenario.run() == 0, scenario.name);
+      continue;
+    }
+    if (name == "singleCtx") {
+      sg::test::RdctCase cPlacementSingle(
+          "harness_cli_placement_test", "topology.single_run", rdctFailures);
+      check(scenario.run() == 0, scenario.name);
+      continue;
+    }
+    if (name == "topoListing") {
+      sg::test::RdctCase cPlacementListing(
+          "harness_cli_placement_test", "topology.listing_flag", rdctFailures);
+      check(scenario.run() == 0, scenario.name);
+      continue;
+    }
+    if (name == "topoUnreadable") {
+      sg::test::RdctCase cPlacementUnreadable(
+          "harness_cli_placement_test", "topology.unreadable", rdctFailures);
+      sg::test::RdctCase cTopoUnreadable(
+          "harness_cli_placement_test", "cli.topo_unreadable", rdctFailures);
+      check(scenario.run() == 0, scenario.name);
+      continue;
+    }
+    if (name == "nodeName") {
+      sg::test::RdctCase cNodeName(
+          "harness_cli_placement_test", "cli.node_name", rdctFailures);
+      check(scenario.run() == 0, scenario.name);
+      continue;
+    }
+    if (name == "nodeHandle") {
+      sg::test::RdctCase cNodeHandle(
+          "harness_cli_placement_test", "cli.node_handle", rdctFailures);
+      check(scenario.run() == 0, scenario.name);
+      continue;
+    }
+    if (name == "nodeUnknown") {
+      sg::test::RdctCase cNodeUnknown(
+          "harness_cli_placement_test", "cli.node_unknown", rdctFailures);
+      check(scenario.run() == 0, scenario.name);
+      continue;
+    }
+    if (name == "topoNodes") {
+      sg::test::RdctCase cTopoNodes(
+          "harness_cli_placement_test", "cli.topo_nodes", rdctFailures);
+      check(scenario.run() == 0, scenario.name);
+      continue;
+    }
+    if (name == "topoNodeNoMemory") {
+      sg::test::RdctCase cTopoNoMemory(
+          "harness_cli_placement_test", "cli.topo_no_memory", rdctFailures);
+      check(scenario.run() == 0, scenario.name);
+      continue;
+    }
+
     check(scenario.run() == 0, scenario.name);
   }
 

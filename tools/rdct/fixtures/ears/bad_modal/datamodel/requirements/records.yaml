@@ -1,0 +1,4 @@
+requirements:
+  - id: SG-EARS-BAD-MODAL-001
+    ears_pattern: ubiquitous
+    statement: "The library should return one value."

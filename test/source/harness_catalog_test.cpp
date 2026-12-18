@@ -239,6 +239,8 @@ auto metricListingScenario() -> void
         "a refused row prints its own reason (FR-021)");
   check(metricLines(text).size() == 2,
         "a row of another object prints no line (FR-020)");
+  std::printf("RDCT-CASE harness_catalog_test::catalog.metric_rows PASS\n");
+  std::fflush(stdout);
 }
 
 }  // namespace
@@ -251,6 +253,12 @@ auto main() -> int
   metricListingScenario();
 
   const std::string listing = captureRun({"--catalog"});
+  std::printf("RDCT-CASE harness_catalog_test::catalog.option_prints BEGIN\n");
+  std::fflush(stdout);
+  check(lineWith(listing, "catalog: machine/monotonic").size() > 0,
+        "the catalog option prints the catalog listing (FR-036)");
+  std::printf("RDCT-CASE harness_catalog_test::catalog.option_prints PASS\n");
+  std::fflush(stdout);
 
   // FR-037: one line per published counter, six fields, the address in
   // the counter-option spelling.
@@ -276,6 +284,8 @@ auto main() -> int
   check(lineWith(listing, "catalog: machine/monotonic").find("unit=nanoseconds")
             != std::string::npos,
         "the machine leaves join the listing (FR-037)");
+  std::printf("RDCT-CASE harness_catalog_test::catalog.counter_lines PASS\n");
+  std::fflush(stdout);
 
   // T039 to T041: every metric row of the host's table joins the listing
   // under the object its first leaf reaches, after that object's counter

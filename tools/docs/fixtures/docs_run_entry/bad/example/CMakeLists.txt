@@ -1,0 +1,7 @@
+add_custom_target(run-examples)
+function(add_docs_example NAME)
+  add_custom_target("run_docs_${NAME}" COMMAND "docs_${NAME}" VERBATIM)
+  add_dependencies(run-examples "run_docs_${NAME}")
+endfunction()
+add_docs_example(one)
+add_executable(docs_snippets example/docs/one.cpp)

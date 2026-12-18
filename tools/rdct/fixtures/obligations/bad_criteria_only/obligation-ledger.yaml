@@ -1,0 +1,6 @@
+- master_id: SG-SCRATCH-001
+  unit: 0
+  text: The harness shall read the counter.
+  requirement: SG-SCRATCH-001
+  match: criteria-only
+  note: The statement or criteria of SG-SCRATCH-001 carries every clause noun.

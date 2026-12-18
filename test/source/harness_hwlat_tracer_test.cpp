@@ -2219,41 +2219,64 @@ auto theSetupWithoutOneOfItsFourDetectorReadsWritesNothing() -> void
 
 SG_BENCHMARK(bmQuiet);
 
+// One case name covers the checks of its scenarios, so the helper runs them
+// all and prints one BEGIN and one verdict for the case.
+template<typename... Bodies>
+auto runTracer(const char* token, Bodies... bodies) -> void
+{
+  const int before = failures;
+  std::printf("RDCT-CASE %s BEGIN\n", token);
+  (bodies(), ...);
+  std::printf("RDCT-CASE %s %s\n", token, failures == before ? "PASS" : "FAIL");
+  std::fflush(stdout);
+}
+
 auto main() -> int
 {
   // The scripted provider stands the whole-run rows' time source, installed
   // ahead of the fork so the child inherits the registration with the rest
   // of the image.
   scriptedProvider();
-  theSetupReadsTheSixAheadOfItsFirstWrite();
-  theSetupWritesTheSevenInOrder();
-  theMaskWriteTakesTheWidthTheStandingMaskCarried();
-  theRestoreWritesTheStopThenTheSavedSetInReverse();
-  theRestorePutsBackAStandingTracingOn();
-  theSetupWhoseDeniedWriteFailsRestoresWhatItWrote();
-  aFailedRestoreWriteNamesItsFileAndItsValue();
-  aFailedRestoreKeepsTheStopOverAStandingTracingOn();
-  theFiguresFoldTheLinesOfEachCpuBuffer();
-  theColumnRuleSkipsTheLegendLines();
-  theNmiCountSumsItsFieldAcrossLines();
-  aBufferWithNoLineAnswersTheThreeFiguresAbsent();
-  theMissingTracefsRunStandsWhole();
-  theDeniedKnobRunStandsWhole();
-  theWholeDetectorRunNamesItsThreeSettings();
-  theInWindowFailureStillRestoresTheTree();
-  theInterruptedChildRestoresTheTree();
-  aTreeWithNoDetectorDirectoryDisclosesNoTracer();
-  aDeniedRestoreWriteKeepsTheStatusItsPathCarried();
-  theStandingTracerWritesNoFile();
-  theTwoSurfacesRecordTheirOwnFigures();
-  theAnsweredSourceMarksItsKeptGap();
-  theAbsentSourceMarksNoKeptGap();
-  aModeTextWithNoBracketsSavesItsWholeWord();
-  aBufferLineThatNamesNoPairCountsAsNoGap();
-  anUnbalancedModeBracketSavesItsWholeLine();
-  theBufferWalkReadsTheShapesAtTheEndOfALine();
-  theStandingCheckReadsTheCurrentTracerWord();
-  theSetupWithoutOneOfItsFourDetectorReadsWritesNothing();
+  runTracer("harness_hwlat_tracer_test::tracer.setup_reads",
+            &theSetupReadsTheSixAheadOfItsFirstWrite,
+            &aModeTextWithNoBracketsSavesItsWholeWord,
+            &anUnbalancedModeBracketSavesItsWholeLine,
+            &theSetupWithoutOneOfItsFourDetectorReadsWritesNothing);
+  runTracer("harness_hwlat_tracer_test::tracer.setup_writes",
+            &theSetupWritesTheSevenInOrder);
+  runTracer("harness_hwlat_tracer_test::tracer.mask_width",
+            &theMaskWriteTakesTheWidthTheStandingMaskCarried);
+  runTracer("harness_hwlat_tracer_test::tracer.restore",
+            &theRestoreWritesTheStopThenTheSavedSetInReverse,
+            &theRestorePutsBackAStandingTracingOn,
+            &theSetupWhoseDeniedWriteFailsRestoresWhatItWrote,
+            &theInWindowFailureStillRestoresTheTree,
+            &theInterruptedChildRestoresTheTree);
+  runTracer("harness_hwlat_tracer_test::tracer.restore_failure",
+            &aFailedRestoreWriteNamesItsFileAndItsValue,
+            &aFailedRestoreKeepsTheStopOverAStandingTracingOn,
+            &aDeniedRestoreWriteKeepsTheStatusItsPathCarried);
+  runTracer("harness_hwlat_tracer_test::tracer.buffer_figures",
+            &theFiguresFoldTheLinesOfEachCpuBuffer,
+            &theColumnRuleSkipsTheLegendLines,
+            &theNmiCountSumsItsFieldAcrossLines,
+            &aBufferWithNoLineAnswersTheThreeFiguresAbsent,
+            &aBufferLineThatNamesNoPairCountsAsNoGap,
+            &theBufferWalkReadsTheShapesAtTheEndOfALine);
+  runTracer("harness_hwlat_tracer_test::tracer.absent",
+            &theMissingTracefsRunStandsWhole,
+            &theDeniedKnobRunStandsWhole,
+            &aTreeWithNoDetectorDirectoryDisclosesNoTracer);
+  runTracer("harness_hwlat_tracer_test::tracer.settings",
+            &theWholeDetectorRunNamesItsThreeSettings);
+  runTracer("harness_hwlat_tracer_test::tracer.standing",
+            &theStandingTracerWritesNoFile,
+            &theStandingCheckReadsTheCurrentTracerWord);
+  runTracer("harness_hwlat_tracer_test::tracer.figures",
+            &theTwoSurfacesRecordTheirOwnFigures);
+  runTracer("harness_hwlat_tracer_test::tracer.gap_mark",
+            &theAnsweredSourceMarksItsKeptGap,
+            &theAbsentSourceMarksNoKeptGap);
   std::printf(failures == 0 ? "ok\n" : "%d checks failed\n", failures);
   return failures == 0 ? 0 : 1;
 }

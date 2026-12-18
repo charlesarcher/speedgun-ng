@@ -1,0 +1,7 @@
+- master_id: SG-SCRATCH-001
+  unit: 0
+  text: The harness shall read the counter (D-7) and follow the rule (007 the requirement).
+  requirement: SG-SCRATCH-001
+  match: manual
+  note: Clause "The harness shall read the counter (D-7)" is stated by "The harness shall read the counter
+    and follow the rule". The clause nouns counter and rule stand in the target.

@@ -1,0 +1,21 @@
+requirements:
+- id: SG-SCRATCH-GOOD-001
+  lane_step: push
+  reason: The push lane step records a delivery action and leaves no lasting product behavior.
+  statement: The branch shall push once and prove the remote with git ls-remote.
+- id: SG-SCRATCH-GOOD-002
+  lane_step: push
+  reason: A forced update is a delivery action, not a lasting product behavior.
+  statement: The branch shall push once with --force-with-lease.
+- id: SG-SCRATCH-GOOD-003
+  lane_step: one_time_head
+  reason: A count at one reviewed head records that head and leaves no lasting product behavior.
+  statement: At the reviewed head `db4c6823`, the registry shall hold 1,873 records.
+- id: SG-SCRATCH-GOOD-004
+  lane_step: pr_text
+  reason: The pr_text lane step records the pull-request body text and leaves no lasting product behavior.
+  statement: The pull request shall name the reviewed head and the approval result.
+- id: SG-SCRATCH-GOOD-005
+  lane_step: rebase
+  reason: The rebase lane step records a delivery action and leaves no lasting product behavior.
+  statement: The branch shall rebase onto master once and record the resulting head.

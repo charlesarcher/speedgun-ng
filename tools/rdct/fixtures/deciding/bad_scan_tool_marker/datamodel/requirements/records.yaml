@@ -1,0 +1,15 @@
+metadata:
+  product: SG
+  category: test
+  version: 1.0.0
+  last_updated: '2026-12-16'
+requirements:
+- id: SG-TEST-SCAN-001
+  area: vendored
+  statement: The tool shall print the result.
+  verification:
+    method: test
+    deciding: case:scan_test::tool.marker
+  relationships:
+    verified_by:
+    - case:scan_test::tool.marker

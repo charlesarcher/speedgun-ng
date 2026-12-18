@@ -43,11 +43,14 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters.hpp"
 
 namespace
 {
+
+auto rdctFailures = int {0};
 
 auto fail(const char* what) -> void
 {
@@ -291,8 +294,16 @@ auto main(const int argc, char** argv) -> int
   }
 
   scriptedProvider(true);
-  processCpuScenario();
-  combinedScenario();
+  {
+    sg::test::RdctCase cCpuProcessLeaf(
+        "harness_cpu_leaf_test", "cpu.process_leaf", rdctFailures);
+    processCpuScenario();
+  }
+  {
+    sg::test::RdctCase cCpuProcessWithReal(
+        "harness_cpu_leaf_test", "cpu.process_with_real", rdctFailures);
+    combinedScenario();
+  }
 
   // The missing-leaf script belongs to its own process, so the parent
   // reads that scenario's wait status. A child that dies by a signal

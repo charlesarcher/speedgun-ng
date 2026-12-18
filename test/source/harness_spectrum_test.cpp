@@ -14,11 +14,15 @@
 // ============================================================================
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
+#include <new>
 #include <ranges>
+#include <tuple>
 #include <vector>
 
 #include "detail/json_fixture.hpp"
@@ -26,6 +30,79 @@
 
 using sg::test::check;
 using sg::test::sameValue;
+
+#if defined(__SANITIZE_THREAD__)
+#  define SG_TEST_HAS_TSAN 1
+#elif defined(__has_feature)
+#  if __has_feature(thread_sanitizer)
+#    define SG_TEST_HAS_TSAN 1
+#  else
+#    define SG_TEST_HAS_TSAN 0
+#  endif
+#else
+#  define SG_TEST_HAS_TSAN 0
+#endif
+
+#if !SG_TEST_HAS_TSAN
+#  if defined(__GNUC__) && !defined(__clang__)
+// The counters below pair malloc with free on purpose; GCC 16 names the
+// pairing a mismatch, so the diagnostic stands off inside the block.
+#    pragma GCC diagnostic push
+#    pragma GCC diagnostic ignored "-Wmismatched-new-delete"
+#  endif
+static std::atomic<std::uint64_t> allocationCount {0};
+static std::atomic<std::size_t> firstAllocationBytes {0};
+static std::atomic<std::size_t> totalAllocationBytes {0};
+
+auto operator new(std::size_t size) -> void*
+{
+  if (allocationCount.fetch_add(1) == 0) {
+    firstAllocationBytes.store(size);
+  }
+  totalAllocationBytes.fetch_add(size);
+  return std::malloc(size);
+}
+
+auto operator new[](std::size_t size) -> void*
+{
+  if (allocationCount.fetch_add(1) == 0) {
+    firstAllocationBytes.store(size);
+  }
+  totalAllocationBytes.fetch_add(size);
+  return std::malloc(size);
+}
+
+// The nothrow form stands outside the counters: libstdc++'s sort buffer
+// asks for it, and pairing it with the malloc above keeps one allocator
+// class on both sides of the pair under ASan.
+auto operator new(std::size_t size, const std::nothrow_t&) noexcept -> void*
+{
+  return std::malloc(size);
+}
+
+auto operator delete(void* pointer) noexcept -> void
+{
+  std::free(pointer);
+}
+
+auto operator delete(void* pointer, std::size_t) noexcept -> void
+{
+  std::free(pointer);
+}
+
+auto operator delete[](void* pointer) noexcept -> void
+{
+  std::free(pointer);
+}
+
+auto operator delete[](void* pointer, std::size_t) noexcept -> void
+{
+  std::free(pointer);
+}
+#  if defined(__GNUC__) && !defined(__clang__)
+#    pragma GCC diagnostic pop
+#  endif
+#endif
 
 namespace
 {
@@ -89,6 +166,32 @@ auto aPureToneNamesItsPeriod() -> void
     check(sameValue(head.powerRatio, 1.0),
           "the head carries the strongest power (FR-019)");
   }
+}
+
+// FR-017: one span of N bin powers is allocated before the loop and nothing
+// is allocated inside the loop. A constant zero span makes the observable
+// allocations deterministic: the N-bin power span, then the N/2-bin sorted
+// workspace after the loop.
+auto theTransformAllocatesOneSpanBeforeItsLoop() -> void
+{
+  constexpr std::uint64_t kPoints = 1024;
+  const std::vector<double> samples(kPoints, 0.0);
+#if !SG_TEST_HAS_TSAN
+  allocationCount.store(0);
+  firstAllocationBytes.store(0);
+  totalAllocationBytes.store(0);
+#endif
+  const auto answer = sg::detail::dftPeriods(samples, kStepNs);
+  check(answer.points == kPoints, "the transform reads every point (FR-018)");
+#if !SG_TEST_HAS_TSAN
+  check(firstAllocationBytes.load() == kPoints * sizeof(double),
+        "the transform allocates one span of N bins before its loop");
+  check(allocationCount.load() == 2
+            && totalAllocationBytes.load()
+                == (kPoints + kPoints / 2) * sizeof(double),
+        "the transform allocates one span of N bins before its loop and "
+        "nothing inside it");
+#endif
 }
 
 // FR-018: two tones rank strongest first, each with its power relative to
@@ -232,50 +335,50 @@ auto sixTonesKeepFiveEntries() -> void
   }
 }
 
-// The span that pins the median's domain: bins 1 through 64 carry one
-// cosine, bins 65 through 127 carry two, the DC bin carries the offset,
-// and bin 8 carries a quadrature tone at ten times the low level. The
-// median over bins 1 through N/2 reads the low level, so the tone stands
-// kept; the median over bins 0 through N/2 reads the high level, and the
-// tone stands dropped (FR-018, R-7).
+// The span that pins the median's domain: 251 points give 125 bins, an
+// odd count with no Nyquist bin, so adding bin 0 changes the median index.
+// Bins 1 through 63
+// carry one cosine, bin 8 carries a tone of power ten times that level,
+// and bins 64 through 125 carry sixteen times that level. The median over
+// bins 1 through N/2 is the tone's power, so three times it drops the
+// whole list; adding bin 0 shifts the median down to the low power, so
+// the tone and the high bins stand kept (FR-018, R-7).
 auto medianDomainSpan() -> std::vector<double>
 {
-  constexpr std::size_t kPoints = 256;
-  std::vector<double> samples(kPoints, 1.0);
+  constexpr std::size_t kPoints = 251;
+  constexpr std::uint64_t kToneBin = 8;
+  std::vector<double> samples(kPoints, 0.0);
   for (std::size_t n = 0; n < kPoints; ++n) {
     const double at = static_cast<double>(n);
-    for (std::uint64_t bin = 1; bin <= kPoints / 4; ++bin) {
-      samples[n] += std::cos(kTwoPi * static_cast<double>(bin) * at
-                             / static_cast<double>(kPoints));
-    }
-    for (std::uint64_t bin = kPoints / 4 + 1; bin < kPoints / 2; ++bin) {
-      samples[n] += 2.0
+    for (std::uint64_t bin = 1; bin <= kPoints / 2; ++bin) {
+      double amplitude = 4.0;
+      if (bin <= 63) {
+        amplitude = 1.0;
+      }
+      if (bin == kToneBin) {
+        amplitude = std::sqrt(10.0);
+      }
+      samples[n] += amplitude
           * std::cos(kTwoPi * static_cast<double>(bin) * at
                      / static_cast<double>(kPoints));
     }
-    samples[n] +=
-        3.0 * std::sin(kTwoPi * 8.0 * at / static_cast<double>(kPoints));
   }
   return samples;
 }
 
-// FR-018: the median stands over bins 1 through N/2, the DC bin out.
+// FR-018: the median stands over bins 1 through N/2, the DC bin out. The
+// span gives an empty list only when bin 0 stays out of the median.
 auto theMedianStandsOverBinsOneToHalf() -> void
 {
-  constexpr std::uint64_t kPoints = 256;
+  constexpr std::uint64_t kPoints = 251;
   const auto samples = medianDomainSpan();
   const auto answer = sg::detail::dftPeriods(samples, kStepNs);
 
-  check(!answer.periods.empty(),
-        "the median of bins 1 through N/2 keeps the planted tone (FR-018)");
-  if (!answer.periods.empty()) {
-    check(answer.periods.front().periodNs == binPeriodNs(kPoints, 8),
-          "the tone at ten times the median level stands first (FR-018)");
-  }
-  for (const auto& period : answer.periods) {
-    check(period.periodNs != binPeriodNs(kPoints, 1),
-          "the DC bin stands out of the list (FR-018, R-7)");
-  }
+  check(answer.points == kPoints,
+        "the median-domain window reads 251 points (FR-018)");
+  check(answer.periods.empty(),
+        "the median of bins 1 through N/2 drops the tone when bin 0 stands out "
+        "(FR-018)");
 }
 
 // FR-018: a bin whose power stands below three times the median of bins 1
@@ -299,6 +402,210 @@ auto aBinBelowTheThresholdStandsDropped() -> void
   check(answer.points == kPoints, "the transform reads the flat span (FR-018)");
   check(answer.periods.empty(),
         "a bin at twice the median level stands dropped (FR-018)");
+}
+
+// Exact double identity: -Werror=float-equal rules out `==`, and the
+// reference rows are copies of the answer rows, so the pair stands equal
+// or the order breaks.
+auto exactSame(const double left, const double right) -> bool
+{
+  return !(left < right) && !(right < left);
+}
+
+// FR-018: the reference order the one sort must answer. The transform once
+// ran two stable passes over the kept bins: the period pass first, the power
+// pass keeping the period order for a tie. Run over the returned rows, the
+// pair answers power descending, then period ascending, then the row order
+// the period carries.
+auto referenceTwoPassOrder(std::vector<sg::detail::SpectrumPeriod> rows)
+    -> std::vector<sg::detail::SpectrumPeriod>
+{
+  std::ranges::stable_sort(rows,
+                           std::less<> {},
+                           [](const sg::detail::SpectrumPeriod& item)
+                           { return item.periodNs; });
+  std::ranges::stable_sort(rows,
+                           std::greater<> {},
+                           [](const sg::detail::SpectrumPeriod& item)
+                           { return item.powerRatio; });
+  return rows;
+}
+
+// FR-018: the one sort in the transform answers the two stable passes over
+// every input shape the cases plant, and over the five tie shapes a crafted
+// span stands for: equal power with an equal period, equal power with a
+// different period, a different power with an equal period, and the two
+// underflow-band shapes at an amplitude of 1e-150.
+auto theOneSortAnswersTheTwoStablePassesOrder() -> void
+{
+  std::vector<std::vector<double>> inputs = {
+      planted(1024, {Plant {64, 1.0}}),
+      planted(1024, {Plant {32, 2.0}, Plant {64, 1.0}}),
+      planted(4096, {Plant {256, 1.0}}),
+      planted(4096,
+              {Plant {8, 6.0},
+               Plant {16, 5.0},
+               Plant {32, 4.0},
+               Plant {64, 3.0},
+               Plant {128, 2.0},
+               Plant {256, 1.0}}),
+      medianDomainSpan(),
+      std::vector<double>(1024, 0.0),
+      std::vector<double>(1024, 1000.0),
+      std::vector<double> {1000.0},
+  };
+  {
+    constexpr std::size_t kPoints = 256;
+    std::vector<double> flat(kPoints, 0.0);
+    for (std::size_t n = 0; n < kPoints; ++n) {
+      const double at = static_cast<double>(n);
+      for (std::uint64_t bin = 1; bin < kPoints / 2; ++bin) {
+        flat[n] += std::cos(kTwoPi * static_cast<double>(bin) * at
+                            / static_cast<double>(kPoints));
+      }
+      flat[n] += std::sin(kTwoPi * 8.0 * at / static_cast<double>(kPoints));
+    }
+    inputs.push_back(flat);
+  }
+  {
+    constexpr std::size_t kSpan = 70000;
+    constexpr std::uint64_t kPoints = 65536;
+    constexpr std::uint64_t kBin = 4096;
+    std::vector<double> longer;
+    longer.reserve(kSpan);
+    for (std::size_t n = 0; n < kSpan; ++n) {
+      longer.push_back(std::cos(kTwoPi * static_cast<double>(kBin * kStepNs)
+                                * static_cast<double>(n)
+                                / static_cast<double>(kPoints * kStepNs)));
+    }
+    inputs.push_back(std::move(longer));
+  }
+  // The crafted ties: a 20,000-point span at a 1,000 ns step puts bins 7997
+  // and 8000 on one period (2,500 ns), and bin 7900 on its own.
+  const auto tieEqualPeriod =
+      planted(20000, {Plant {7997, 1.0}, Plant {8000, 1.0}});
+  const auto tieEqualPower =
+      planted(20000, {Plant {7997, 1.0}, Plant {7900, 1.0}});
+  const auto tiePower = planted(20000, {Plant {7997, 2.0}, Plant {8000, 1.0}});
+  // The underflow-band ties: at an amplitude of 1e-150 the recurrence's
+  // squares land near the denormal floor, and two bins' powers round to one
+  // value, so the sort's tie branches stand under the coverage build. One
+  // shape plants the adjacent bins 100 and 101; the other plants the
+  // period-collision triple 7997, 8000, and 7900.
+  const auto tieUnderflowAdjacent =
+      planted(20000, {Plant {100, 1e-150}, Plant {101, 1e-150}});
+  const auto tieUnderflowCollision = planted(
+      20000,
+      {Plant {7997, 1e-150}, Plant {8000, 1e-150}, Plant {7900, 1e-150}});
+  inputs.insert(inputs.end(),
+                {tieEqualPeriod,
+                 tieEqualPower,
+                 tiePower,
+                 tieUnderflowAdjacent,
+                 tieUnderflowCollision});
+  for (const std::vector<double>& samples : inputs) {
+    const auto answer = sg::detail::dftPeriods(samples, kStepNs);
+    const auto reference = referenceTwoPassOrder(answer.periods);
+    for (std::size_t rank = 0; rank < reference.size(); ++rank) {
+      check(answer.periods[rank].periodNs == reference[rank].periodNs
+                && exactSame(answer.periods[rank].powerRatio,
+                             reference[rank].powerRatio),
+            "the one sort and the two stable passes answer one order");
+    }
+  }
+  // The crafted shapes stand, and the two near-equal-power rows keep their
+  // place at the head whatever rounding decides between them: one period
+  // for two rows, two periods on equal power, and the louder row first on
+  // the shared period.
+  const auto equal = sg::detail::dftPeriods(tieEqualPeriod, kStepNs);
+  check(equal.periods.size() >= 2
+            && equal.periods[0].periodNs == equal.periods[1].periodNs
+            && equal.periods[0].periodNs == binPeriodNs(20000, 7997)
+            && sameValue(equal.periods[0].powerRatio,
+                         equal.periods[1].powerRatio),
+        "the crafted equal-period tie stands two rows of one period");
+  const auto power = sg::detail::dftPeriods(tieEqualPower, kStepNs);
+  check(power.periods.size() >= 2
+            && ((power.periods[0].periodNs == binPeriodNs(20000, 7997)
+                 && power.periods[1].periodNs == binPeriodNs(20000, 7900))
+                || (power.periods[0].periodNs == binPeriodNs(20000, 7900)
+                    && power.periods[1].periodNs == binPeriodNs(20000, 7997)))
+            && power.periods[0].periodNs != power.periods[1].periodNs
+            && sameValue(power.periods[0].powerRatio,
+                         power.periods[1].powerRatio),
+        "the crafted equal-power tie stands two rows on two periods");
+  const auto mixed = sg::detail::dftPeriods(tiePower, kStepNs);
+  check(mixed.periods.size() >= 2
+            && mixed.periods[0].periodNs == mixed.periods[1].periodNs
+            && mixed.periods[0].powerRatio > mixed.periods[1].powerRatio,
+        "the crafted mixed tie ranks the louder row first on one period");
+  // The underflow-band ties: the two crafted shapes stand the sort's tie
+  // branches up under the coverage build, where the denormal-band squares
+  // round two bins' powers to one value. The answer keeps power descending
+  // on every build and stands row for row across two calls; where two
+  // adjacent rows carry one power exactly, the shorter period stands first;
+  // where power and period both stand equal the rows are indistinguishable
+  // in the answer, and the reference pass over the inputs fixes the
+  // position order the stable sorts keep.
+  const std::vector<std::vector<double>> underflow = {tieUnderflowAdjacent,
+                                                      tieUnderflowCollision};
+  for (const std::vector<double>& shape : underflow) {
+    const auto answer = sg::detail::dftPeriods(shape, kStepNs);
+    const auto again = sg::detail::dftPeriods(shape, kStepNs);
+    check(answer.periods.size() == again.periods.size(),
+          "the second call answers the same row count (FR-018)");
+    for (std::size_t rank = 0; rank < answer.periods.size(); ++rank) {
+      check(answer.periods[rank].periodNs == again.periods[rank].periodNs
+                && exactSame(answer.periods[rank].powerRatio,
+                             again.periods[rank].powerRatio),
+            "the second answer stands row for row like the first (FR-018)");
+    }
+    for (std::size_t rank = 0; rank + 1 < answer.periods.size(); ++rank) {
+      check(answer.periods[rank].powerRatio
+                >= answer.periods[rank + 1].powerRatio,
+            "the underflow tie answers power descending (FR-018)");
+      if (exactSame(answer.periods[rank].powerRatio,
+                    answer.periods[rank + 1].powerRatio))
+      {
+        check(
+            answer.periods[rank].periodNs <= answer.periods[rank + 1].periodNs,
+            "one power answers the shorter period first (FR-018)");
+      }
+    }
+  }
+  // The collision pair: bins 7997 and 8000 of a 20,000-point span name one
+  // period, and the two rows stand adjacent on that period with one ratio
+  // inside the house tolerance.
+  const auto collision = sg::detail::dftPeriods(tieUnderflowCollision, kStepNs);
+  check(collision.periods.size() >= 2
+            && collision.periods[0].periodNs == collision.periods[1].periodNs
+            && collision.periods[0].periodNs == binPeriodNs(20000, 7997)
+            && sameValue(collision.periods[0].powerRatio,
+                         collision.periods[1].powerRatio),
+        "the underflow collision pair stands two rows of one period");
+  // The composite key answers the tie space directly: hand-built rows stand
+  // up power descending, period ascending on one power, and position
+  // ascending on one power and period, on every build.
+  const std::vector<std::tuple<double, std::uint64_t>> tieRows = {
+      {2.0, 3000}, {5.0, 2500}, {2.0, 2500}, {1.0, 999}, {5.0, 2500}};
+  std::vector<std::size_t> tieOrder(tieRows.size());
+  for (std::size_t position = 0; position < tieRows.size(); ++position) {
+    tieOrder[position] = position;
+  }
+  std::ranges::sort(
+      tieOrder,
+      [&](std::size_t left, std::size_t right)
+      {
+        return sg::detail::spectrumCompositeKey(
+                   std::get<0>(tieRows[left]), std::get<1>(tieRows[left]), left)
+            < sg::detail::spectrumCompositeKey(std::get<0>(tieRows[right]),
+                                               std::get<1>(tieRows[right]),
+                                               right);
+      });
+  check((tieOrder == std::vector<std::size_t> {1, 4, 2, 0, 3}),
+        "the composite key answers power descending, the shorter period "
+        "first on one power, and the earlier position first on one power "
+        "and period (FR-018)");
 }
 
 // ---------------------------------------------------------------------------
@@ -418,22 +725,42 @@ auto theResampleStepStandsAtTheMedian() -> void
 
 }  // namespace
 
+// One case name covers the checks of its scenarios, so the helper runs them
+// all and prints one BEGIN and one verdict for the case.
+template<typename... Bodies>
+auto runSpectrum(const char* token, Bodies... bodies) -> void
+{
+  const int before = sg::test::failures;
+  std::printf("RDCT-CASE %s BEGIN\n", token);
+  (bodies(), ...);
+  std::printf("RDCT-CASE %s %s\n",
+              token,
+              sg::test::failures == before ? "PASS" : "FAIL");
+  std::fflush(stdout);
+}
+
 auto main() -> int
 {
-  aPureToneNamesItsPeriod();
-  twoTonesRankStrongestFirst();
-  aConstantSeriesAnswersAnEmptyList();
-  aNonzeroConstantAnswersAnEmptyList();
-  oneSampleAnswersAnEmptyList();
-  theCapReadsEveryPoint();
-  aLongerSeriesDisclosesTheSkippedCount();
-  sixTonesKeepFiveEntries();
-  theMedianStandsOverBinsOneToHalf();
-  aBinBelowTheThresholdStandsDropped();
-  theResampleAveragesEachBin();
-  anEmptyBinTakesThePreviousSample();
-  theTrailingOpenBinTakesItsOwnMean();
-  theResampleStepStandsAtTheMedian();
+  runSpectrum("harness_spectrum_test::spectrum.transform",
+              &aPureToneNamesItsPeriod,
+              &theTransformAllocatesOneSpanBeforeItsLoop);
+  runSpectrum("harness_spectrum_test::spectrum.periods",
+              &twoTonesRankStrongestFirst,
+              &aConstantSeriesAnswersAnEmptyList,
+              &aNonzeroConstantAnswersAnEmptyList,
+              &oneSampleAnswersAnEmptyList,
+              &theCapReadsEveryPoint,
+              &aLongerSeriesDisclosesTheSkippedCount,
+              &sixTonesKeepFiveEntries,
+              &theOneSortAnswersTheTwoStablePassesOrder);
+  runSpectrum("harness_spectrum_test::spectrum.median_domain",
+              &theMedianStandsOverBinsOneToHalf,
+              &aBinBelowTheThresholdStandsDropped);
+  runSpectrum("harness_spectrum_test::spectrum.resample",
+              &theResampleAveragesEachBin,
+              &anEmptyBinTakesThePreviousSample,
+              &theTrailingOpenBinTakesItsOwnMean,
+              &theResampleStepStandsAtTheMedian);
   std::printf(sg::test::failures == 0 ? "ok\n" : "%d checks failed\n",
               sg::test::failures);
   return sg::test::failures == 0 ? 0 : 1;

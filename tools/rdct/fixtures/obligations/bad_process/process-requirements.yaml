@@ -1,0 +1,5 @@
+requirements:
+- id: SG-SCRATCH-PROC-001
+  lane_step: one_time_head
+  reason: A tool statement at a head is a durable tool behavior, not a lane step.
+  statement: The tool shall print X at the final head.

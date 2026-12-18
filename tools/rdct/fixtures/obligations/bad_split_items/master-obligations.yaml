@@ -1,0 +1,8 @@
+metadata:
+  kind: master-snapshot
+  source: scratch fixture
+records:
+- id: SG-SCRATCH-001
+  area: scratch
+  component: scratch
+  statement: The tool shall print the alpha field and the beta field.

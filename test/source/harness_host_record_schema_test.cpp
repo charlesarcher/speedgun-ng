@@ -28,6 +28,7 @@
 #include "detail/host_record_check.hpp"
 #include "detail/internal.hpp"
 #include "detail/json_fixture.hpp"
+#include "detail/rdct_case.hpp"
 
 using sg::test::check;
 
@@ -673,15 +674,24 @@ auto theWrittenRecordPassesTheGuardAndReadsBack() -> void
 
 auto main() -> int
 {
-  thePinnedDocumentPassesTheGuard();
-  everyObjectRequiresItsOwnKeys();
-  everyObjectStandsClosed();
-  twoRootKeysOutOfOrderStandRefused();
-  everyKeyRefusesAValueOfAnotherKind();
-  oneRootKeyTwiceStandsRefused();
+  {
+    sg::test::RdctCase cPinned(
+        "harness_host_record_schema_test", "schema.pinned", sg::test::failures);
+    thePinnedDocumentPassesTheGuard();
+    everyObjectRequiresItsOwnKeys();
+    everyObjectStandsClosed();
+    twoRootKeysOutOfOrderStandRefused();
+    everyKeyRefusesAValueOfAnotherKind();
+    oneRootKeyTwiceStandsRefused();
+  }
   theUnansweredValuesStandNull();
-  theBytesRoundTripThroughTheFile();
-  theWrittenRecordPassesTheGuardAndReadsBack();
+  {
+    sg::test::RdctCase cRoundTrip("harness_host_record_schema_test",
+                                  "schema.round_trip",
+                                  sg::test::failures);
+    theBytesRoundTripThroughTheFile();
+    theWrittenRecordPassesTheGuardAndReadsBack();
+  }
   std::printf(sg::test::failures == 0 ? "ok\n" : "%d checks failed\n",
               sg::test::failures);
   return sg::test::failures == 0 ? 0 : 1;

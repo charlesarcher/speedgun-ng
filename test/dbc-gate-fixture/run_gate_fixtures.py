@@ -32,7 +32,7 @@ try:
     import yaml
 except ImportError as exc:  # pragma: no cover - environment guard
     sys.stderr.write(
-        "run_gate_fixtures.py requires PyYAML (install python3-yaml): "
+        "run_gate_fixtures.py needs the uv environment; run uv sync: "
         f"{exc}\n"
     )
     sys.exit(3)

@@ -1,0 +1,20 @@
+metadata:
+  kind: master-snapshot
+  source: fixture
+records:
+- id: SG-HARN-EXECUTION-356
+  area: harness
+  component: execution
+  statement: The pre-check shall print its block before the benchmark tables, one block per measured cpu, the field names the console probe block uses; the attribution deltas shall stand beside the gap figures in the block.
+- id: SG-HARN-EXECUTION-546
+  area: harness
+  component: execution
+  statement: 'Every test of the harness execution shall read fake files through the standing file-root seam, shall take its time from the standing fake provider and the scripted window reader, and shall name no cpu the host lacks. The standing fakes carry the shapes the harness execution needs: a path that stands a directory answers a refused open, and a lowered file-size limit answers a refused write.'
+- id: SG-HARN-REPORTING-185
+  area: harness
+  component: reporting
+  statement: The report shall disclose that a probe was running and on which cpus, the loop period and the threshold, the `droppedGaps` condition, the skipped groups, the affinity-mask change, and the statement that the split and the percentiles use only the kept gaps. The disclosure record of data-model.md E-09 is the canonical enumeration of this content, and the `not available` answer of the requirement and the cpuset limit of the requirement join the same record. The disclosure extends the block `NoiseWarning` and `printNoiseWarning` own today and replaces nothing (PC-6, D-8).
+- id: SG-HARN-TOPOLOGY-036
+  area: harness
+  component: topology
+  statement: 'A command-line listing flag shall print the layout the harness reads: the package, L3 group, core, and hardware thread counts, and the cpu membership of each L3 group. On a layout it reads it shall exit with status 0 and run no benchmark, the pattern of the standing list and catalog modes. On a layout it cannot read it shall print one line and exit with status 2, the status the requirement sets for an unreadable layout; the candidate of a status-0 exit over an unreadable layout was rejected, because it would print counts a reader cannot tell apart from a real machine. It shall print the process mask the layout was built from on the same line, so a reader can tell a narrowed process from a full machine. An unknown flag shall keep the standing unknown-option behavior (Clarifications Q-3, plan decision R-07).'

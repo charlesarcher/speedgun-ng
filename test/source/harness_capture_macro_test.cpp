@@ -29,11 +29,14 @@
 
 #include <unistd.h>
 
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters.hpp"
 
 namespace
 {
+
+int rdctFailures = 0;
 
 auto fail(const char* what) -> void
 {
@@ -232,19 +235,28 @@ auto scriptedProvider() -> void
 // nothing else.
 auto captureNameScenario() -> void
 {
-  SG_BENCHMARK_CAPTURE(addTwo, pair, 2, 2);
-
-  const std::string listed = captureRun({"--list"});
-  check(instanceRuns == 0, "list mode runs no benchmark function (FR-011)");
-  check(
-      namesUnder(listed, "addTwo") == std::vector<std::string> {"addTwo/pair"},
-      "one capture registers exactly one instance named fn/capture (FR-013)");
-  check(lineOf(listed, "addTwo/pair") == "addTwo/pair",
-        "the capture name is the name segment (FR-013)");
-  for (const char* const segment : {"addTwo/pair/2", "addTwo/2", "addTwo/2/2"})
   {
-    check(linesOf(listed, segment).empty(),
-          "the captured arguments draw no segment of their own (FR-013)");
+    sg::test::RdctCase cRegistrationCapture(
+        "harness_capture_macro_test", "registration.capture", rdctFailures);
+    sg::test::RdctCase cRegistrationCaptureName("harness_capture_macro_test",
+                                                "registration.capture_name",
+                                                rdctFailures);
+    SG_BENCHMARK_CAPTURE(addTwo, pair, 2, 2);
+
+    const std::string listed = captureRun({"--list"});
+    check(instanceRuns == 0, "list mode runs no benchmark function (FR-011)");
+    check(
+        namesUnder(listed, "addTwo")
+            == std::vector<std::string> {"addTwo/pair"},
+        "one capture registers exactly one instance named fn/capture (FR-013)");
+    check(lineOf(listed, "addTwo/pair") == "addTwo/pair",
+          "the capture name is the name segment (FR-013)");
+    for (const char* const segment :
+         {"addTwo/pair/2", "addTwo/2", "addTwo/2/2"})
+    {
+      check(linesOf(listed, segment).empty(),
+            "the captured arguments draw no segment of their own (FR-013)");
+    }
   }
 }
 

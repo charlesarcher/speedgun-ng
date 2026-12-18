@@ -1,0 +1,608 @@
+metadata:
+  product: SG
+  category: prose
+  version: 1.0.0
+  last_updated: '2026-12-06'
+requirements:
+- id: SG-FND-PROSE-001
+  tier: microarchitecture
+  area: foundation
+  component: prose
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall enforce the six Principle XI rule families, using token and pattern lists
+    drawn from machine-readable rule data.
+  verification:
+    method: script_gate
+    criteria: When the six Principle XI rule families are checked, the gate reads XI.1 and reports XI.2,
+      XI.3, and XI.4.
+    deciding: case:foundation_docs::prose.families
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PROSE-UC-001
+    - SG-FND-PROSE-UC-002
+    - SG-FND-PROSE-UC-003
+    verified_by:
+    - case:foundation_docs::prose.families
+- id: SG-FND-PROSE-002
+  tier: microarchitecture
+  area: foundation
+  component: prose
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall treat the en-dash (U+2013) as legal between numeric or alphanumeric values
+    and out of scope otherwise.
+  verification:
+    method: script_gate
+    criteria: When the en-dash (U+2013) is checked, the prose gate reports no finding for a P0-P3 range
+      line and the rule data names no 2013 reference.
+    deciding: case:foundation_docs::prose.endash
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PROSE-UC-001
+    - SG-FND-PROSE-UC-002
+    - SG-FND-PROSE-UC-003
+    verified_by:
+    - case:foundation_docs::prose.endash
+- id: SG-FND-PROSE-003
+  tier: microarchitecture
+  area: foundation
+  component: prose
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall match vocabulary rules against whole words only, leaving banned tokens inside
+    longer words unreported.
+  verification:
+    method: script_gate
+    criteria: A line holding the word justice yields no finding from the filler token just.
+    deciding: case:foundation_docs::prose.word_boundary
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PROSE-UC-001
+    - SG-FND-PROSE-UC-002
+    - SG-FND-PROSE-UC-003
+    verified_by:
+    - case:foundation_docs::prose.word_boundary
+- id: SG-FND-PROSE-004
+  tier: microarchitecture
+  area: foundation
+  component: prose
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall exempt fenced, inline, and indented code, blockquotes, URLs, paths, shell
+    lines, thematic breaks, table delimiters, and HTML comments from every prose rule.
+  verification:
+    method: script_gate
+    criteria: When exempt blocks are checked, the prose gate reports no finding for each exempt fence,
+      inline code, indented code, blockquote, URL, path, command, table shape, thematic break, or HTML
+      comment delimiter.
+    deciding: case:foundation_docs::prose.exemptions
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PROSE-UC-001
+    - SG-FND-PROSE-UC-002
+    - SG-FND-PROSE-UC-003
+    verified_by:
+    - case:foundation_docs::prose.exemptions
+- id: SG-FND-PROSE-005
+  tier: microarchitecture
+  area: foundation
+  component: prose
+  type: constraint
+  ears_pattern: event_driven
+  statement: When a line carries the documented exemption marker, the gate shall suppress reports and require a
+    non-empty reason, reporting marker when the reason is absent.
+  verification:
+    method: script_gate
+    criteria: A marker with a non-empty reason passes, and a marker without a reason reports MARKER.NO-REASON.
+    deciding: case:foundation_docs::prose.marker
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PROSE-UC-001
+    - SG-FND-PROSE-UC-002
+    - SG-FND-PROSE-UC-003
+    verified_by:
+    - case:foundation_docs::prose.marker
+- id: SG-FND-PROSE-006
+  tier: microarchitecture
+  area: foundation
+  component: prose
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall read Markdown for prose-check in repository root, memory, specification tree, and docs,
+    together with comments in tracked C/C++, CMake, and shell sources.
+  verification:
+    method: script_gate
+    criteria: The prose check reads tracked Markdown in the repository root, `.specify/memory/`, the
+      merged specification tree, and `docs/`, and comments in C, C++, CMake, and shell sources; the
+      scope case reads the prefixes and suffixes.
+    deciding: case:foundation_docs::prose.scope
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PROSE-UC-001
+    - SG-FND-PROSE-UC-002
+    - SG-FND-PROSE-UC-003
+    verified_by:
+    - case:foundation_docs::prose.scope
+- id: SG-FND-PROSE-006.1
+  tier: microarchitecture
+  area: foundation
+  component: prose
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall exclude generated paths, vendored paths, and checker-input corpora carrying deliberate
+    violations from the prose check, as named in an explicit exclusions list.
+  verification:
+    method: script_gate
+    criteria: The prose check reads an explicit exclusions list that holds the generated `docs/images/`
+      path and the prose fixture directory, and the scope case reads that list for the checker-input
+      corpora that carry deliberate violations.
+    deciding: case:foundation_docs::prose.scope
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PROSE-UC-001
+    - SG-FND-PROSE-UC-002
+    - SG-FND-PROSE-UC-003
+    verified_by:
+    - case:foundation_docs::prose.scope
+- id: SG-FND-PROSE-007
+  tier: microarchitecture
+  area: foundation
+  component: prose
+  type: constraint
+  ears_pattern: event_driven
+  statement: When the gate runs against a pull request, the gate shall report violations only on lines that pull request
+    adds or modifies, implementing prose-scope-clause Principle.
+  verification:
+    method: script_gate
+    criteria: The prose check carries parse_authorship and evaluates the commit range for added lines,
+      which implements the scope clause of Principle XI.1.
+    deciding: case:foundation_docs::prose.commit_scope
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PROSE-UC-001
+    - SG-FND-PROSE-UC-002
+    - SG-FND-PROSE-UC-003
+    verified_by:
+    - case:foundation_docs::prose.commit_scope
+- id: SG-FND-PROSE-008
+  tier: microarchitecture
+  area: foundation
+  component: prose
+  type: constraint
+  ears_pattern: optional_feature
+  statement: Where caller selects whole-file-mode, the gate shall report every violation in the named files for
+    prose-check, serving local and scheduled-tree-wide-sweeps and commit-message-template.
+  verification:
+    method: script_gate
+    criteria: >-
+      The prose check in whole-file mode on a named violating document reports the file and line 1
+      and exits 1, and on a clean document prints nothing and exits 0. The commit-message template
+      and the scheduled tree-wide sweep use this mode.
+    deciding: case:foundation_docs::prose.whole_file
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PROSE-UC-001
+    - SG-FND-PROSE-UC-002
+    - SG-FND-PROSE-UC-003
+    verified_by:
+    - case:foundation_docs::prose.whole_file
+- id: SG-FND-PROSE-009
+  tier: microarchitecture
+  area: foundation
+  component: prose
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The gate shall require every checked-range commit title to use the form Section: imperative
+    description, at most 50 characters without a trailing period.'
+  verification:
+    method: script_gate
+    criteria: When four commit fixtures in one range are checked, the gate reports exit 0 for the
+      50-character conforming title, CM.TITLE-FORMAT for a missing colon or trailing period, and
+      CM.TITLE-LENGTH for a 51-character title.
+    deciding: case:prose_gate_fixtures::commit.title_form
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PROSE-UC-001
+    - SG-FND-PROSE-UC-002
+    - SG-FND-PROSE-UC-003
+    verified_by:
+    - case:prose_gate_fixtures::commit.title_form
+    - case:foundation_docs::prose.title_form
+- id: SG-FND-PROSE-010
+  tier: microarchitecture
+  area: foundation
+  component: prose
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall take the section token from an editable configured list, so a new token is
+    a one-line data change.
+  verification:
+    method: script_gate
+    criteria: >-
+      A commit titled Scratch: rotate the tls material prints CM.SECTION-UNKNOWN under the default
+      section list and no such code after Scratch joins the rule data.
+    deciding: case:foundation_docs::prose.sections_data
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PROSE-UC-001
+    - SG-FND-PROSE-UC-002
+    - SG-FND-PROSE-UC-003
+    verified_by:
+    - case:foundation_docs::prose.sections_data
+- id: SG-FND-PROSE-011
+  tier: microarchitecture
+  area: foundation
+  component: prose
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall reject a commit whose title begins with a non-imperative or passive shape
+    named in the rule data.
+  verification:
+    method: script_gate
+    criteria: >-
+      A title beginning dbc: Added worker pool prints CM.NON-IMPERATIVE and a conforming title
+      test: keep the fixture commit small prints no code.
+    deciding: case:foundation_docs::prose.non_imperative
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PROSE-UC-001
+    - SG-FND-PROSE-UC-002
+    - SG-FND-PROSE-UC-003
+    verified_by:
+    - case:foundation_docs::prose.non_imperative
+- id: SG-FND-PROSE-012
+  tier: microarchitecture
+  area: foundation
+  component: prose
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall reject a commit whose title matches a member of the vague-message list in
+    the rule data.
+  verification:
+    method: script_gate
+    criteria: >-
+      The title wip prints CM.VAGUE-TITLE and a conforming title prints no code.
+    deciding: case:foundation_docs::prose.vague_titles
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PROSE-UC-001
+    - SG-FND-PROSE-UC-002
+    - SG-FND-PROSE-UC-003
+    verified_by:
+    - case:foundation_docs::prose.vague_titles
+- id: SG-FND-PROSE-013
+  tier: microarchitecture
+  area: foundation
+  component: prose
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall require a body after one blank line, wrapped at 72 columns, unless the commit
+    changes no more than five lines.
+  verification:
+    method: script_gate
+    criteria: When four commit fixtures in one range are checked, the gate reports CM.BODY-REQUIRED for
+      40 changed lines with no body, exit 0 for three changed lines with no body, CM.BODY-WRAP for a
+      73-column line, and exit 0 for a long line a marker explains.
+    deciding: case:prose_gate_fixtures::commit.body_wrap
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PROSE-UC-001
+    - SG-FND-PROSE-UC-002
+    - SG-FND-PROSE-UC-003
+    verified_by:
+    - case:prose_gate_fixtures::commit.body_wrap
+    - case:foundation_docs::prose.body_wrap
+- id: SG-FND-PROSE-014
+  tier: microarchitecture
+  area: foundation
+  component: prose
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall require an Approved-by footer on every commit.
+  verification:
+    method: script_gate
+    criteria: >-
+      A commit with no footer prints CM.FOOTER-APPROVAL and the same commit with an Approved-by
+      footer prints no code.
+    deciding: case:foundation_docs::prose.approval_footer
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PROSE-UC-001
+    - SG-FND-PROSE-UC-002
+    - SG-FND-PROSE-UC-003
+    verified_by:
+    - case:foundation_docs::prose.approval_footer
+- id: SG-FND-PROSE-015
+  tier: microarchitecture
+  area: foundation
+  component: prose
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall apply the prose rules to commit titles and bodies with the exemptions available
+    to a quoted line.
+  verification:
+    method: script_gate
+    criteria: When the prose rules are checked, the gate reads XI.1 and reports commit-title, commit-body,
+      and rules.
+    deciding: case:foundation_docs::prose.commit_rules_scope
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PROSE-UC-001
+    - SG-FND-PROSE-UC-002
+    - SG-FND-PROSE-UC-003
+    verified_by:
+    - case:foundation_docs::prose.commit_rules_scope
+- id: SG-FND-PROSE-016
+  tier: microarchitecture
+  area: foundation
+  component: prose
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall check every commit in a pull request's head range and every commit newly pushed
+    to the default branch.
+  verification:
+    method: script_gate
+    criteria: The gate builds commit records from a git range for the base and head.
+    deciding: case:foundation_docs::prose.commit_range
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PROSE-UC-001
+    - SG-FND-PROSE-UC-002
+    - SG-FND-PROSE-UC-003
+    verified_by:
+    - case:foundation_docs::prose.commit_range
+- id: SG-FND-PROSE-017
+  tier: microarchitecture
+  area: foundation
+  component: prose
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall report each violation with its source, stable rule identifier, offending token,
+    and rule family in a machine-parseable form.
+  verification:
+    method: script_gate
+    criteria: A finding carries the matcher id, matcher family, and matched text fields.
+    deciding: case:foundation_docs::prose.report_fields
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PROSE-UC-001
+    - SG-FND-PROSE-UC-002
+    - SG-FND-PROSE-UC-003
+    verified_by:
+    - case:foundation_docs::prose.report_fields
+- id: SG-FND-PROSE-018
+  tier: microarchitecture
+  area: foundation
+  component: prose
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall exit zero when it finds nothing and non-zero otherwise, so callers use it
+    as a binary check.
+  verification:
+    method: script_gate
+    criteria: >-
+      A prose gate run on a violating document exits 1 and the same run on a clean document exits
+      0.
+    deciding: case:foundation_docs::prose.exit_status
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PROSE-UC-001
+    - SG-FND-PROSE-UC-002
+    - SG-FND-PROSE-UC-003
+    verified_by:
+    - case:foundation_docs::prose.exit_status
+- id: SG-FND-PROSE-019
+  tier: microarchitecture
+  area: foundation
+  component: prose
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall run both checks locally from a clean checkout with existing tooling, documented in the
+    README alongside the quality gates, with one command.
+  verification:
+    method: script_gate
+    criteria: >-
+      The prose lint build file exists, invokes the prose gate script, and the building page shows
+      the local command with the --check all option.
+    deciding: case:foundation_gate::prose_local_command
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PROSE-UC-001
+    - SG-FND-PROSE-UC-002
+    - SG-FND-PROSE-UC-003
+    verified_by:
+    - case:foundation_gate::prose_local_command
+- id: SG-FND-PROSE-021
+  tier: microarchitecture
+  area: foundation
+  component: prose
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall add no external runtime dependency to the library and no dependency beyond
+    CI-installed tooling.
+  verification:
+    method: script_gate
+    criteria: The prose gate file imports under the standing interpreter, and every import name is a
+      standard-library module or PyYAML.
+    deciding: case:foundation_gate::prose_no_runtime_dependency
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PROSE-UC-001
+    - SG-FND-PROSE-UC-002
+    - SG-FND-PROSE-UC-003
+    verified_by:
+    - case:foundation_gate::prose_no_runtime_dependency
+- id: SG-FND-PROSE-022
+  tier: microarchitecture
+  area: foundation
+  component: prose
+  document: true
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The change shall amend the constitution's deferral resolutions, self-quotation markers, version,
+    lineage row, footer dates, and Principle VIII gate list naming the run check.
+  verification:
+    method: script_gate
+    criteria: The constitution carries prose-lint in its text, Principle XI, and the Principle VIII gate
+      list, its deferral resolutions, self-quotation markers, version, 2.5.0 lineage row, and footer
+      dates.
+    deciding: case:foundation_gate::prose_constitution_amendment
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PROSE-UC-001
+    - SG-FND-PROSE-UC-002
+    - SG-FND-PROSE-UC-003
+    verified_by:
+    - case:foundation_gate::prose_constitution_amendment
+- id: SG-FND-PROSE-023
+  tier: microarchitecture
+  area: foundation
+  component: prose
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall cover every rule family in both directions with its own fixtures, run inside
+    the gate itself.
+  verification:
+    method: script_gate
+    criteria: >-
+      The fixture rule data carries families XI.1 through XI.6 and the silent and violations
+      fixture documents both stand.
+    deciding: case:foundation_docs::prose.fixtures_both_directions
+  relationships:
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-FND-PROSE-UC-001
+    - SG-FND-PROSE-UC-002
+    - SG-FND-PROSE-UC-003
+    verified_by:
+    - case:foundation_docs::prose.fixtures_both_directions
+- id: SG-FND-PROSE-024
+  tier: microarchitecture
+  area: foundation
+  component: prose
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall reject a commit whose author or committer differs from the required identity.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.commit.identity
+    criteria: A commit with the required author and committer is accepted, and a record with a different committer exits 1 and names the committer role.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.commit.identity
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-FND-PROSE-025
+  tier: microarchitecture
+  area: foundation
+  component: prose
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall reject a commit whose footer block puts Approved-by before the Refs line.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.commit.footer
+    criteria: A footer block with Refs before Approved-by is accepted, and a swapped block exits 1 and prints the footer order finding.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.commit.footer
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []

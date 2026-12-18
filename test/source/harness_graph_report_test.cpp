@@ -85,6 +85,7 @@
 #include <filesystem>
 #include <fstream>
 #include <functional>
+#include <map>
 #include <optional>
 #include <sstream>
 #include <string>
@@ -104,6 +105,8 @@
 #ifndef SG_SCHEMA_PATH
 #  error "the test target states SG_SCHEMA_PATH"
 #endif
+
+#include "detail/rdct_case.hpp"
 
 namespace
 {
@@ -1412,10 +1415,62 @@ auto main(const int argc, char** argv) -> int
     }
     fail("the scenario name is not one of this file's list");
   }
-  for (const auto& scenario : scenarios()) {
-    check(runChild(scenario.name) == 0,
-          "the scenario's process ended with the success status");
+  int rdctFailures = 0;
+  auto run = [&rdctFailures](std::string_view name)
+  {
+    if (runChild(std::string(name)) != 0) {
+      std::fprintf(stderr,
+                   "HARNESS GRAPH REPORT TEST FAIL: the scenario's process "
+                   "ended with the success status\n");
+      ++rdctFailures;
+    }
+  };
+  {
+    sg::test::RdctCase cGraphConsole(
+        "harness_graph_report_test", "graph.console", rdctFailures);
+    run("consoleBlockBesideContextsLine");
+  }
+  {
+    sg::test::RdctCase cGraphBlockOnce(
+        "harness_graph_report_test", "graph.block_once", rdctFailures);
+    run("blockOncePerRun");
+  }
+  {
+    sg::test::RdctCase cGraphRecord(
+        "harness_graph_report_test", "graph.record", rdctFailures);
+    run("recordKeysOrderAndReadBack");
+  }
+  {
+    sg::test::RdctCase cGraphNodeOrder(
+        "harness_graph_report_test", "graph.node_order", rdctFailures);
+    run("nodeOrderAscendingSlots");
+  }
+  {
+    sg::test::RdctCase cGraphSchemaKeys(
+        "harness_graph_report_test", "graph.schema_keys", rdctFailures);
+    run("schemaCarriesGraphKeysAndOrder");
+  }
+  {
+    sg::test::RdctCase cGraphSchemaRefusals(
+        "harness_graph_report_test", "graph.schema_refusals", rdctFailures);
+    run("plantedGraphDocumentsFailTheSchema");
+  }
+  {
+    sg::test::RdctCase cGraphNoBytes(
+        "harness_graph_report_test", "graph.no_graph_bytes", rdctFailures);
+    run("noGraphBytesMatchMaster");
+  }
+  {
+    sg::test::RdctCase cGraphReportMember(
+        "harness_graph_report_test", "graph.report_member", rdctFailures);
+    run("reportDataGraphMemberRaisesAbi");
+  }
+  run("reasonNamesFailedNode");
+  {
+    sg::test::RdctCase cGraphNoTiming(
+        "harness_graph_report_test", "graph.no_timing", rdctFailures);
+    run("recordCarriesNoTiming");
   }
   std::printf("harness_graph_report_test: ok\n");
-  return 0;
+  return rdctFailures == 0 ? 0 : 1;
 }

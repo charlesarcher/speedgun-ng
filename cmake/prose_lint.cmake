@@ -18,7 +18,10 @@ default(PROSE_MODE range)
 default(PROSE_HEAD HEAD)
 default(PROSE_CHECK all)
 default(PROSE_RULES tools/prose/prose_rules.yaml)
-default(PYTHON_COMMAND python3)
+default(PYTHON_COMMAND "")
+if(NOT PYTHON_COMMAND)
+  message(FATAL_ERROR "run uv sync: PYTHON_COMMAND is unset")
+endif()
 
 set(gate_command
     "${PYTHON_COMMAND}" "${CMAKE_SOURCE_DIR}/tools/prose/prose_gate.py"

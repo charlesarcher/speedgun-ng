@@ -1,0 +1,6 @@
+- master_id: SG-SCRATCH-002
+  unit: 1
+  text: The tool shall close the file.
+  requirement: SG-SCRATCH-009
+  match: exact
+  note: stated by target

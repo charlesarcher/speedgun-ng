@@ -1,0 +1,10 @@
+metadata:
+  product: SG
+  category: test
+  version: 1.0.0
+  last_updated: '2026-12-13'
+requirements:
+- id: SG-TEST-BETA-001
+  verification:
+    criteria: "The check reports the exit status of the build at the checked file."
+  statement: "The build shall report the exit status of the check."

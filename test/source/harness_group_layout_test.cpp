@@ -51,6 +51,9 @@
 #include <unistd.h>
 
 #include "detail/internal.hpp"
+#include "detail/rdct_case.hpp"
+
+static int rdctFailures = 0;
 
 namespace
 {
@@ -218,11 +221,15 @@ auto run() -> int
 
   // One entry covering every context stands legal and names the run's one
   // group (FR-012, D-9).
-  checkPartition("one-group-every-context",
+  {
+    sg::test::RdctCase cGroupsOnePerEntry(
+        "harness_group_layout_test", "groups.one_per_entry", rdctFailures);
+    checkPartition("one-group-every-context",
                  "groups:\n"
                  "  - name: all\n"
                  "    slots: [0, 1, 2, 3]\n",
                  kFour, {{"all", {0, 1, 2, 3}}});
+  }
 
   // A slot list the file wrote out of order comes back ascending, and the
   // groups keep the document's order (FR-013, A-6).
@@ -383,33 +390,45 @@ auto run() -> int
 
   // Row 13, the key `cpus`: the line names the key, the entry and the reason
   // this release groups by slots (FR-014, D-6).
-  checkFault("cpus-key",
+  {
+    sg::test::RdctCase cGroupsCpusKey(
+        "harness_group_layout_test", "groups.cpus_key", rdctFailures);
+    checkFault("cpus-key",
              "groups:\n"
              "  - name: fast\n"
              "    cpus: [3]\n"
              "    slots: [0, 1]\n",
              kFour, {"entry 'fast'", "'cpus'", "slots"});
+  }
 
   // Row 14, a key outside the grammar, at an entry and at the root.
-  checkFault("foreign-entry-key",
+  {
+    sg::test::RdctCase cGroupsRefused(
+        "harness_group_layout_test", "groups.refused", rdctFailures);
+    checkFault("foreign-entry-key",
              "groups:\n"
              "  - name: fast\n"
              "    slots: [0, 1]\n"
              "    nodes: [0]\n",
              kFour, {"entry 'fast'", "'nodes'"});
+  }
   checkFault("foreign-root-key",
              "groups:\n  - name: all\n    slots: [0, 1]\nmode: fast\n",
              kTwo,
              {"'mode'"});
 
   // Row 15, a repeated group name: the line names the name.
-  checkFault("repeated-name",
+  {
+    sg::test::RdctCase cGroupsNameForm(
+        "harness_group_layout_test", "groups.name_form", rdctFailures);
+    checkFault("repeated-name",
              "groups:\n"
              "  - name: fast\n"
              "    slots: [0]\n"
              "  - name: fast\n"
              "    slots: [1]\n",
              kTwo, {"'fast'", "repeated"});
+  }
 
   // Row 16, a `name` outside the characters or the length: one letter past
   // the bound, a letter outside the set, and an entry that names nothing.
@@ -439,10 +458,14 @@ auto run() -> int
 
   // FR-017 bars a second document: the reader answers the path and its reason
   // before any entry reads.
-  checkFault("second-document",
-             "groups:\n  - slots: [0]\n---\ngroups:\n  - slots: [1]\n",
-             kTwo,
-             {"second document"});
+  {
+    sg::test::RdctCase cGroupsOneLine(
+        "harness_group_layout_test", "groups.one_line", rdctFailures);
+    checkFault("second-document",
+               "groups:\n  - slots: [0]\n---\ngroups:\n  - slots: [1]\n",
+               kTwo,
+               {"second document"});
+  }
 
   std::printf("harness_group_layout_test PASS\n");
   return 0;
@@ -453,7 +476,13 @@ auto run() -> int
 auto main() -> int
 {
   try {
-    return run();
+    {
+      sg::test::RdctCase cTopologyGroupReader(
+          "harness_group_layout_test", "topology.group_reader", rdctFailures);
+      sg::test::RdctCase cTopologyGroupFile(
+          "harness_group_layout_test", "topology.group_file", rdctFailures);
+      return run();
+    }
   } catch (...) {
     std::fprintf(stderr, "SPEEDGUN-NG TEST FAIL: unhandled exception\n");
     return 1;

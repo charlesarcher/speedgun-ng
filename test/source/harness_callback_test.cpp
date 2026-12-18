@@ -42,12 +42,15 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/barrier.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters.hpp"
 
 namespace
 {
+
+int rdctFailures = 0;
 
 auto fail(const char* what) -> void
 {
@@ -391,20 +394,25 @@ auto sameSequence(const std::vector<std::string>& got,
 // and each slot has to move exactly that far.
 auto pairPerRunScenario() -> void
 {
-  scriptedProvider();
+  {
+    sg::test::RdctCase cRegistrationCallbacks(
+        "harness_callback_test", "registration.callbacks", rdctFailures);
+    scriptedProvider();
 
-  const int setupsBefore = pairSetups;
-  const int teardownsBefore = pairTeardowns;
-  const std::string report =
-      captureRun({"--filter", "^bmCbPair$", "--iterations=1"});
-  const int runs = static_cast<int>(runRowsOf(report, "bmCbPair").size());
-  check(runs == 1,
+    const int setupsBefore = pairSetups;
+    const int teardownsBefore = pairTeardowns;
+    const std::string report =
+        captureRun({"--filter", "^bmCbPair$", "--iterations=1"});
+    const int runs = static_cast<int>(runRowsOf(report, "bmCbPair").size());
+    check(
+        runs == 1,
         "a fixed iteration count prints one measured row (FR-012, " "FR-013)");
-  check(pairBodies == runs, "the filtered run reached the body once");
-  check(pairSetups - setupsBefore == runs,
-        "the setup callback runs once per run (FR-018)");
-  check(pairTeardowns - teardownsBefore == runs,
-        "the teardown callback runs once per run (FR-018)");
+    check(pairBodies == runs, "the filtered run reached the body once");
+    check(pairSetups - setupsBefore == runs,
+          "the setup callback runs once per run (FR-018)");
+    check(pairTeardowns - teardownsBefore == runs,
+          "the teardown callback runs once per run (FR-018)");
+  }
 }
 
 // FR-018: the pair wraps the warm-up, calibration, and measured runs alike, so

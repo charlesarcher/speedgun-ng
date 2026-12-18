@@ -32,6 +32,13 @@
 # hit printed, and the same scratch root without the plant must exit 0.
 # The repository is never written.
 #
+# The topology and report scope reads the clause those two sources carry:
+# the topology line and the disclosure read no clock and add no sampling
+# action. It scans source/harness/topology.cpp and source/harness/report.cpp
+# for the clock terms above and for the sampling-start terms, and its
+# liveness probe plants one call of each in a scratch report source, so each
+# scan must report its own plant.
+#
 # Usage: time_source_gate.sh <repo-root>
 
 set -u
@@ -64,6 +71,24 @@ TERMS=(
 # The D-6 exception, and the only two terms it admits.
 EXEMPT_FILE='tools/dbc/overhead.cpp'
 EXEMPT_TERMS='<chrono> std::chrono::steady_clock'
+
+# The sampling-start list of SG-HARN-TOPOLOGY-024: a source that adds no
+# sampling action names none of these tokens. Each term matches as a
+# substring, the discipline of the clock list.
+SAMPLING_TERMS=(
+  'startSampling'
+  'simulationStart'
+  'recordSample'
+  'pushCounter'
+  'state.start('
+  'counters::start'
+)
+
+# The two sources the topology line and the disclosure reach.
+TOPOLOGY_FILES=(
+  'source/harness/report.cpp'
+  'source/harness/topology.cpp'
+)
 
 scan_root() {
   local root=$1
@@ -110,6 +135,152 @@ scan_root() {
 WORKDIR=$(mktemp -d)
 cleanup() { rm -rf "$WORKDIR"; }
 trap cleanup EXIT
+
+# The report scope: the same ban over the report sources alone. The
+# report writer is the one harness source that keeps a clock out of its
+# text, and this scope proves that claim on the real tree and on a
+# planted scratch report source.
+scan_report_scope() {
+  local root=$1
+  local status=0
+  local files=()
+  local term
+
+  while IFS= read -r file; do
+    files+=("$file")
+  done < <(
+    cd "$root" || return 2
+    find source/harness -maxdepth 1 -type f -name '*report*.cpp' 2>/dev/null | sort
+  )
+
+  if [ ${#files[@]} -eq 0 ]; then
+    echo "time_source_gate: the report scan found no files under $root" >&2
+    return 2
+  fi
+
+  for term in "${TERMS[@]}"; do
+    local hits
+    hits=$(cd "$root" && grep -FHn -- "$term" "${files[@]}" 2>/dev/null || true)
+    if [ -n "$hits" ]; then
+      echo "time_source_gate: banned time source '$term':"
+      printf '%s\n' "$hits"
+      status=1
+    fi
+  done
+  return $status
+}
+
+report_probe() {
+  local root="$WORKDIR/report-probe"
+  local out status
+
+  mkdir -p "$root/source/harness" || return 1
+  printf 'int report_probe() { return 0; }\n' >"$root/source/harness/json_report.cpp"
+  out=$(scan_report_scope "$root" 2>&1)
+  status=$?
+  if [ $status -ne 0 ]; then
+    echo "FAIL: the unplanted report scratch root reported $status" >&2
+    printf '%s\n' "$out" >&2
+    return 1
+  fi
+
+  printf 'void report_probe2() { (void)clock_gettime(0, 0); }\n' \
+    >>"$root/source/harness/json_report.cpp"
+  out=$(scan_report_scope "$root" 2>&1)
+  status=$?
+  if [ $status -ne 1 ] || ! printf '%s\n' "$out" | grep -q 'json_report.cpp:'; then
+    echo "FAIL: the planted report clock went unreported (status $status)" >&2
+    printf '%s\n' "$out" >&2
+    return 1
+  fi
+  echo "  planted the banned report clock, the report scope reported it"
+  return 0
+}
+
+# The topology and report scope: SG-HARN-TOPOLOGY-024 states that the
+# topology line and the disclosure read no clock and add no sampling
+# action. This scope reads both clauses over the two sources that carry
+# them, with the clock terms and the sampling-start terms.
+scan_topology_scope() {
+  local root=$1
+  local status=0
+  local files=()
+  local file term
+
+  for file in "${TOPOLOGY_FILES[@]}"; do
+    if [ ! -f "$root/$file" ]; then
+      echo "time_source_gate: the topology scan found no $file under $root" >&2
+      return 2
+    fi
+    files+=("$file")
+  done
+
+  for term in "${TERMS[@]}"; do
+    local hits
+    hits=$(cd "$root" && grep -FHn -- "$term" "${files[@]}" 2>/dev/null || true)
+    if [ -n "$hits" ]; then
+      echo "time_source_gate: banned time source '$term':"
+      printf '%s\n' "$hits"
+      status=1
+    fi
+  done
+
+  for term in "${SAMPLING_TERMS[@]}"; do
+    local hits
+    hits=$(cd "$root" && grep -FHn -- "$term" "${files[@]}" 2>/dev/null || true)
+    if [ -n "$hits" ]; then
+      echo "time_source_gate: banned sampling action '$term':"
+      printf '%s\n' "$hits"
+      status=1
+    fi
+  done
+
+  return $status
+}
+
+# The topology liveness probe plants one call of each clause in a scratch
+# report source: the clock scan must report its plant, and the sampling
+# scan must report its own.
+topology_probe() {
+  local root="$WORKDIR/topology-probe"
+  local out status
+
+  mkdir -p "$root/source/harness" || return 1
+  printf 'int report_probe() { return 0; }\n' >"$root/source/harness/report.cpp"
+  printf 'int topology_probe() { return 0; }\n' >"$root/source/harness/topology.cpp"
+  out=$(scan_topology_scope "$root" 2>&1)
+  status=$?
+  if [ $status -ne 0 ]; then
+    echo "FAIL: the unplanted topology scratch root reported $status" >&2
+    printf '%s\n' "$out" >&2
+    return 1
+  fi
+
+  printf 'void report_probe2() { (void)clock_gettime(0, 0); }\n' \
+    >>"$root/source/harness/report.cpp"
+  out=$(scan_topology_scope "$root" 2>&1)
+  status=$?
+  if [ $status -ne 1 ] || ! printf '%s\n' "$out" | grep -q 'report.cpp:'; then
+    echo "FAIL: the planted topology clock went unreported (status $status)" >&2
+    printf '%s\n' "$out" >&2
+    return 1
+  fi
+  echo "  planted the banned topology clock, the topology scope reported it"
+
+  printf 'int report_probe() { return 0; }\n' >"$root/source/harness/report.cpp"
+  printf 'void report_probe3() { state.start(0); }\n' \
+    >>"$root/source/harness/report.cpp"
+  out=$(scan_topology_scope "$root" 2>&1)
+  status=$?
+  if [ $status -ne 1 ] || ! printf '%s\n' "$out" | grep -q 'report.cpp:'; then
+    echo "FAIL: the planted sampling start went unreported (status $status)" >&2
+    printf '%s\n' "$out" >&2
+    return 1
+  fi
+  echo "  planted the banned sampling start, the topology scope reported it"
+  return 0
+}
+
 
 # Liveness probe: the same scan over a scratch root, unplanted and then
 # planted. A clean repository run proves nothing if the scan cannot see
@@ -166,11 +337,38 @@ if [ "${SG_TIME_GATE_PROBE:-}" != 1 ]; then
   if ! probe; then
     exit 1
   fi
+  if ! report_probe; then
+    exit 1
+  fi
+  if ! topology_probe; then
+    exit 1
+  fi
   echo
 fi
 
+printf 'RDCT-CASE time_source_gate::hunt.no_plan_time_source BEGIN\n'
+printf 'RDCT-CASE time_source_gate::registration.time_source BEGIN\n'
+printf 'RDCT-CASE time_source_gate::report_clean BEGIN\n'
+printf 'RDCT-CASE time_source_gate::topology.no_sampling BEGIN\n'
 if scan_root "$ROOT"; then
   echo "time_source_gate: clean"
-  exit 0
+  printf 'RDCT-CASE time_source_gate::hunt.no_plan_time_source PASS\n'
+  printf 'RDCT-CASE time_source_gate::registration.time_source PASS\n'
+else
+  printf 'RDCT-CASE time_source_gate::hunt.no_plan_time_source FAIL\n'
+  printf 'RDCT-CASE time_source_gate::registration.time_source FAIL\n'
+  exit 1
 fi
-exit 1
+if scan_report_scope "$ROOT"; then
+  printf 'RDCT-CASE time_source_gate::report_clean PASS\n'
+else
+  printf 'RDCT-CASE time_source_gate::report_clean FAIL\n'
+  exit 1
+fi
+if scan_topology_scope "$ROOT"; then
+  printf 'RDCT-CASE time_source_gate::topology.no_sampling PASS\n'
+else
+  printf 'RDCT-CASE time_source_gate::topology.no_sampling FAIL\n'
+  exit 1
+fi
+exit 0

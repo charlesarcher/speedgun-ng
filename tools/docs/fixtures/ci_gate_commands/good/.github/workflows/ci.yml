@@ -1,0 +1,20 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - run: cmake -P cmake/lint.cmake
+      - run: cmake -P cmake/spell.cmake
+      - run: python tools/docs/example_drift.py --docs README.md
+      - run: bash test/time_source_gate.sh .
+  prose-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - run: cmake -D PYTHON_COMMAND="$PWD/.venv/bin/python" -P cmake/prose_lint.cmake
+  static-analysis:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          clang-tidy --version
+          cppcheck --version

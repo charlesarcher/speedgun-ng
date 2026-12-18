@@ -44,6 +44,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <fstream>
 #include <optional>
 #include <sstream>
@@ -59,6 +60,7 @@
 #include "detail/internal.hpp"
 #include "detail/pass_fixture.hpp"
 #include "detail/pass_plan.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/barrier.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters.hpp"
@@ -1005,23 +1007,30 @@ auto scenarioByteIdentity(const std::string& fixturePath) -> void
 struct Scenario
 {
   const char* name;
+  const char* caseName;
   void (*body)();
 };
 
 constexpr std::array<Scenario, 13> kScenarios {{
-    Scenario {"two-pass-shape", &scenarioTwoPassShape},
-    Scenario {"spread-in-band", &scenarioSpreadInBand},
-    Scenario {"spread-boundary", &scenarioSpreadBoundary},
-    Scenario {"spread-warning", &scenarioSpreadWarning},
-    Scenario {"spread-zero-median", &scenarioSpreadZeroMedian},
-    Scenario {"spread-two-pass", &scenarioSpreadTwoPass},
-    Scenario {"spread-two-pass-none", &scenarioSpreadTwoPassNone},
-    Scenario {"multiplex-shape", &scenarioMultiplexShape},
-    Scenario {"forced-one-pass", &scenarioForcedMethodPrintsOnePass},
-    Scenario {"no-metric-column", &scenarioNoMetricColumnPrintsNothing},
-    Scenario {"auto-one-pass-quiet", &scenarioAutomaticOnePassPrintsNothing},
-    Scenario {"published-fields", &scenarioPublishedFields},
-    Scenario {"guard-shapes", &scenarioGuardShapesStandAroundTheDisclosure},
+    Scenario {"two-pass-shape", "", &scenarioTwoPassShape},
+    Scenario {"spread-in-band", "", &scenarioSpreadInBand},
+    Scenario {"spread-boundary", "", &scenarioSpreadBoundary},
+    Scenario {"spread-warning",
+              "harness_pass_report_test::passreport.spread_warning",
+              &scenarioSpreadWarning},
+    Scenario {"spread-zero-median", "", &scenarioSpreadZeroMedian},
+    Scenario {"spread-two-pass", "", &scenarioSpreadTwoPass},
+    Scenario {"spread-two-pass-none", "", &scenarioSpreadTwoPassNone},
+    Scenario {"multiplex-shape",
+              "harness_pass_report_test::passreport.multiplex_shape",
+              &scenarioMultiplexShape},
+    Scenario {"forced-one-pass", "", &scenarioForcedMethodPrintsOnePass},
+    Scenario {"no-metric-column", "", &scenarioNoMetricColumnPrintsNothing},
+    Scenario {"auto-one-pass-quiet",
+              "harness_pass_report_test::passreport.auto_one_pass_quiet",
+              &scenarioAutomaticOnePassPrintsNothing},
+    Scenario {"published-fields", "", &scenarioPublishedFields},
+    Scenario {"guard-shapes", "", &scenarioGuardShapesStandAroundTheDisclosure},
 }};
 
 // One scenario of the no-argument walk in a child of its own, so that a red
@@ -1096,13 +1105,21 @@ auto main(int argc, char** argv) -> int
   // markers are the expected verdicts, and naming them one by one is what tells
   // the implementer which of T047 to T050 is still missing.
   std::size_t failures = 0;
+  int caseFailures = 0;
   for (const auto& scenario : kScenarios) {
+    std::optional<sg::test::RdctCase> cScenario;
+    if (scenario.caseName[0] != '\0') {
+      cScenario.emplace("harness_pass_report_test",
+                        std::strchr(scenario.caseName, ':') + 2,
+                        caseFailures);
+    }
     const bool passed = runIsolated(scenario);
     std::printf("harness_pass_report_test %s: %s\n",
                 scenario.name,
                 passed ? "pass" : "FAIL");
     if (!passed) {
       ++failures;
+      ++caseFailures;
     }
   }
   std::printf("harness_pass_report_test: %zu scenarios, %zu fail\n",

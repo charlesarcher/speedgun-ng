@@ -1,0 +1,31 @@
+rationale:
+- id: DR-SIMULATION-001
+  title: A fixed immediate marker with a published tag
+  rationale: The trace-start marker is one inline assembly window with a published
+    32-bit tag and no memory barrier, guarded by a compile-time range assertion. We
+    rejected a runtime tag argument and a preprocessor macro wrapper. A runtime tag
+    cannot be a fixed immediate for a tracer to match, and a macro would push marker
+    spelling into caller code. The public constant keeps one tag for caller and tracer.
+  enforced_by:
+    requirements:
+    - SG-CNT-COLLECTION-072
+    - SG-CNT-COLLECTION-073
+    - SG-CNT-COLLECTION-076
+    - SG-CNT-COLLECTION-078
+    - SG-CNT-COLLECTION-087
+    - SG-CNT-COLLECTION-088
+  citations:
+  - datamodel/requirements/
+
+- id: DR-SIMULATION-004
+  title: Marker instruction shape
+  rationale: 'The marker child record states the exact two-instruction sequence: the move of the 32-bit
+    immediate into the designated callee-saved register view, then the one-byte no-operation carrying
+    the segment-override and address-size-override prefixes. The existing marker shape case disassembles
+    the emitted translation unit and asserts that one window, so the new record reuses the case as its
+    deciding evidence.'
+  enforced_by:
+    requirements:
+    - SG-CNT-COLLECTION-073.1
+  citations:
+  - datamodel/requirements/

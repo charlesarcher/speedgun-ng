@@ -27,6 +27,7 @@
 
 #include "detail/internal.hpp"
 #include "detail/json_fixture.hpp"
+#include "detail/rdct_case.hpp"
 
 using sg::test::check;
 
@@ -519,9 +520,14 @@ auto aTscRunPassesTheSchemaAtTheStampedMinor() -> void
 
 auto main() -> int
 {
-  aTscRunMatchesTheFixtureBytes();
+  {
+    sg::test::RdctCase cDefaultDocument("harness_jitter_bytes_test",
+                                        "jitter.default_document",
+                                        sg::test::failures);
+    aTscRunMatchesTheFixtureBytes();
+    theNewKeysStandAbsentFromTheDocument();
+  }
   eachMaskedSpanHoldsANumber();
-  theNewKeysStandAbsentFromTheDocument();
   theTimeBaseClauseRidesTheDisclosureUnchanged();
   theStandingConsoleLinesMatchTheRecordedBytes();
   aTscRunPassesTheSchemaAtTheStampedMinor();

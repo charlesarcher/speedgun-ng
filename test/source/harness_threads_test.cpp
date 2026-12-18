@@ -89,6 +89,7 @@
 
 #include "detail/gcov_flush.hpp"
 #include "detail/internal.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/barrier.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters.hpp"
@@ -2406,6 +2407,56 @@ auto main(const int argc, char** argv) -> int
   // Each scenario owns one provider script and one family, so each runs in a
   // re-exec of this binary; a failed check exits there and shows here.
   const std::string self = argc > 0 ? argv[0] : "harness_threads_test";
+  int rdctFailures = 0;
+  auto run = [&self](const char* name)
+  {
+    const int status =
+        std::system(("\"" + self + "\" " + name + " 2>/dev/null").c_str());
+    check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
+          "the scripted scenario passes");
+  };
+  {
+    sg::test::RdctCase cThreadsIndex(
+        "harness_threads_test", "threads.index_count", rdctFailures);
+    run("index-and-name");
+  }
+  {
+    sg::test::RdctCase cThreadsSelection(
+        "harness_threads_test", "threads.selection", rdctFailures);
+    run("range-expansion");
+    run("dense-range-expansion");
+  }
+  {
+    sg::test::RdctCase cThreadsOwnPlan(
+        "harness_threads_test", "threads.own_plan", rdctFailures);
+    run("own-plan-values");
+  }
+  {
+    sg::test::RdctCase cThreadsMerged(
+        "harness_threads_test", "threads.merged_row", rdctFailures);
+    run("merged-row");
+  }
+  {
+    sg::test::RdctCase cThreadsCustom(
+        "harness_threads_test", "threads.custom_runner", rdctFailures);
+    run("custom-runner");
+  }
+  {
+    sg::test::RdctCase cThreadsSetup(
+        "harness_threads_test", "threads.setup_once", rdctFailures);
+    run("setup-teardown");
+    run("fixture-pair");
+  }
+  {
+    sg::test::RdctCase cThreadsPauseRoom(
+        "harness_threads_test", "threads.pause_room", rdctFailures);
+    run("pause-overflow");
+  }
+  {
+    sg::test::RdctCase cThreadsFold(
+        "harness_threads_test", "threads.fold_disclosed", rdctFailures);
+    run("fold-disclosed");
+  }
   for (const auto& scenario : {
            "index-and-name",
            "merged-row",
@@ -2442,17 +2493,41 @@ auto main(const int argc, char** argv) -> int
            "interrupt-reps",
        })
   {
+    const std::string_view mapped[] = {"index-and-name",
+                                       "range-expansion",
+                                       "dense-range-expansion",
+                                       "own-plan-values",
+                                       "merged-row",
+                                       "custom-runner",
+                                       "setup-teardown",
+                                       "fixture-pair",
+                                       "pause-overflow",
+                                       "fold-disclosed"};
+    bool handled = false;
+    for (const auto& name : mapped) {
+      if (std::string_view(scenario) == name) {
+        handled = true;
+        break;
+      }
+    }
+    if (handled) {
+      continue;
+    }
     const int status =
         std::system(("\"" + self + "\" " + scenario + " 2>/dev/null").c_str());
     check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
           "the scripted scenario passes");
   }
 
-  for (const auto& breach : {"breach-threads-zero",
-                             "breach-thread-range-zero",
-                             "breach-dense-range-zero"})
   {
-    runBreach(self, breach, "[precondition]");
+    sg::test::RdctCase cThreadsCountBreach(
+        "harness_threads_test", "threads.count_breach", rdctFailures);
+    for (const auto& breach : {"breach-threads-zero",
+                               "breach-thread-range-zero",
+                               "breach-dense-range-zero"})
+    {
+      runBreach(self, breach, "[precondition]");
+    }
   }
 
   std::puts("harness_threads_test: ok");

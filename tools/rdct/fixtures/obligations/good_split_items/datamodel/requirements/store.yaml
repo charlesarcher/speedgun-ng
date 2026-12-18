@@ -1,0 +1,25 @@
+metadata:
+  product: SG
+  category: scratch
+  version: 1.0.0
+  last_updated: '2026-12-16'
+requirements:
+- id: SG-SCRATCH-001
+  tier: microarchitecture
+  area: scratch
+  component: scratch
+  type: functional
+  ears_pattern: ubiquitous
+  statement: The tool shall print the alpha field, the beta field, and the gamma field.
+  verification:
+    method: test
+    criteria: The scratch case observes the value.
+    deciding: case:gate::one
+  relationships:
+    verified_by:
+    - case:gate::one
+    satisfies:
+    - SG-BLK-SCRATCH-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []

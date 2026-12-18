@@ -9,7 +9,8 @@
   "additionalProperties": true,
   "properties": {
     "schemaVersion": {
-      "type": "string"
+      "type": "string",
+      "const": "1.17"
     },
     "speedgun": {
       "type": "object",

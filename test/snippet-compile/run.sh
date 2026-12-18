@@ -107,7 +107,7 @@ if compile_unit "${work}/probe.snippet" >/dev/null 2>&1; then
 fi
 echo "snippet-compile: planted probe rejected"
 
-emitted="$(python3 "${drift}" "${source_dir}" --emit-blocks "${work}/blocks")"
+emitted="$("${PYTHON:?run uv sync}" "${drift}" "${source_dir}" --emit-blocks "${work}/blocks")"
 echo "${emitted}"
 blocks="${work}/blocks"
 if [[ ! -d "${blocks}" ]]; then

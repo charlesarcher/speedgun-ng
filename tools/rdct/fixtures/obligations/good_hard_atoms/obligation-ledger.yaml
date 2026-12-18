@@ -1,0 +1,6 @@
+- master_id: SG-SCRATCH-001
+  unit: 0
+  text: The harness shall read the counter at `--alpha` with 42 value.
+  requirement: SG-SCRATCH-001
+  match: manual
+  note: Clause "The harness shall read the counter" is stated by "read the counter at --alpha with 42 value"; the counter noun and value stand in the target.

@@ -1,0 +1,6 @@
+- master_id: SG-SCRATCH-003
+  unit: 0
+  text: The tool shall print three values.
+  requirement: superseded
+  match: superseded
+  note: The scratch tool left the store.

@@ -1,0 +1,375 @@
+metadata:
+  product: SG
+  category: simdjson
+  version: 1.0.0
+  last_updated: '2026-12-14'
+requirements:
+- id: SG-VND-SIMDJSON-003
+  tier: microarchitecture
+  area: vendored
+  component: simdjson
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall verify by compile-time assertion that the vendored simdjson wrapper units pass the pinned
+    version, naming the expected version and mismatch.
+  verification:
+    method: test
+    criteria: The simdjson gate unit compiles against the vendored headers and fails against a planted
+      header that declares version 3.0.0, naming the expected 4.6.11 version.
+    deciding: case:vendored_cases::vendored.simdjson.gate_version
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.simdjson.gate_version
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-SIMDJSON-UC-001
+    - SG-VND-SIMDJSON-UC-002
+    - SG-VND-SIMDJSON-UC-003
+- id: SG-VND-SIMDJSON-004
+  tier: microarchitecture
+  area: vendored
+  component: simdjson
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The build shall never consult a system simdjson: `find_package(simdjson)`, `pkg_check_modules(simdjson)`,
+    and system fallback paths are prohibited anywhere in the build files.'
+  verification:
+    method: test
+    criteria: The simdjson purity scan exits zero with zero discovery calls, so no project build file
+      names find_package(simdjson) or pkg_check_modules(simdjson).
+    deciding: case:vendored_cases::vendored.simdjson.system
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.simdjson.system
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-SIMDJSON-UC-001
+    - SG-VND-SIMDJSON-UC-002
+    - SG-VND-SIMDJSON-UC-003
+- id: SG-VND-SIMDJSON-005
+  tier: microarchitecture
+  area: vendored
+  component: simdjson
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall keep the vendored simdjson license files in-tree and ship them with
+    source distributions.
+  verification:
+    method: test
+    criteria: The file external/simdjson/LICENSE is tracked by git and appears in the tree of git archive
+      HEAD external/simdjson/LICENSE, so a source archive carries the license.
+    deciding: case:vendored_cases::vendored.simdjson.license
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.simdjson.license
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-SIMDJSON-UC-001
+    - SG-VND-SIMDJSON-UC-002
+    - SG-VND-SIMDJSON-UC-003
+- id: SG-VND-SIMDJSON-006
+  tier: microarchitecture
+  area: vendored
+  component: simdjson
+  document: true
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall document the simdjson re-pin steps.
+  verification:
+    method: test
+    criteria: The building page section headed simdjson names the git checkout command for external/simdjson
+      and tells the maintainer to bump the version assertion in the gate file.
+    deciding: case:vendored_cases::vendored.simdjson.repin
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.simdjson.repin
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-SIMDJSON-UC-001
+    - SG-VND-SIMDJSON-UC-002
+    - SG-VND-SIMDJSON-UC-003
+- id: SG-VND-SIMDJSON-007
+  tier: microarchitecture
+  area: vendored
+  component: simdjson
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall compile simdjson into a static archive linked privately into speedgun-ng library, with the
+    wrapper unit referencing one symbol proven at object level.
+  verification:
+    method: test
+    criteria: 'The simdjson nm proof exits zero: defined simdjson symbols sit in libspeedgun-ng.a, the
+      gate member holds an undefined get_active_implementation, and a different member defines it.'
+    deciding: case:vendored_cases::vendored.simdjson.archive
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.simdjson.archive
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-SIMDJSON-UC-001
+    - SG-VND-SIMDJSON-UC-002
+    - SG-VND-SIMDJSON-UC-003
+- id: SG-VND-SIMDJSON-009
+  tier: microarchitecture
+  area: vendored
+  component: simdjson
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall initialize submodules in CI checkout steps and exclude the vendored simdjson path from
+    lint, cppcheck, and coverage.
+  verification:
+    method: test
+    criteria: The parsed CI workflow fetches submodules in every checkout step and
+      declares a lint or analysis job, the analysis preset excludes the external header
+      path, the coverage driver passes --no-external, every compiling vendored bracket
+      clears cppcheck before the tree, and the spell-check configuration skips the
+      external path. The case reports the parsed checkout values and each exclusion
+      marker.
+    deciding: case:vendored_cases::vendored.simdjson.ci_submodules
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.simdjson.ci_submodules
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-SIMDJSON-UC-001
+    - SG-VND-SIMDJSON-UC-002
+    - SG-VND-SIMDJSON-UC-003
+- id: SG-VND-SIMDJSON-010
+  tier: microarchitecture
+  area: vendored
+  component: simdjson
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall exclude the vendored archive from sanitizer instrumentation, the recorded
+    policy, documented with its rationale and consistent across every Linux job.
+  verification:
+    method: test
+    criteria: The simdjson vendored target flags under the sanitize build tree carry no
+      sanitizer or coverage flag when that tree exists, every preset a Linux job names
+      is committed and no job carries a sanitizer flag inline, the sanitize job names
+      ci-sanitize, and the specification records the rationale for the exclusion. The
+      case reports whether the sanitize tree exists and the vendored flag text.
+    deciding: case:vendored_cases::vendored.simdjson.sanitizer
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.simdjson.sanitizer
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-SIMDJSON-UC-001
+    - SG-VND-SIMDJSON-UC-002
+    - SG-VND-SIMDJSON-UC-003
+- id: SG-VND-SIMDJSON-011
+  tier: microarchitecture
+  area: vendored
+  component: simdjson
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall consume simdjson through add_subdirectory with EXCLUDE_FROM_ALL, switching
+    off developer mode and install, so only the archive builds.
+  verification:
+    method: test
+    criteria: The simdjson bracket consumes the tree through add_subdirectory with EXCLUDE_FROM_ALL, and
+      the build tree holds a static archive with no shared library or installed target. The case reports
+      the build directory contents and the static archive path.
+    deciding: case:vendored_cases::vendored.simdjson.bracket_options
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.simdjson.bracket_options
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-SIMDJSON-UC-001
+    - SG-VND-SIMDJSON-UC-002
+    - SG-VND-SIMDJSON-UC-003
+- id: SG-VND-SIMDJSON-012
+  tier: microarchitecture
+  area: vendored
+  component: simdjson
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall keep the simdjson submodule directory pristine.
+  verification:
+    method: test
+    criteria: The simdjson submodule worktree has an empty git status after the build, and the simdjson
+      build directory stands under the build tree rather than inside external/simdjson.
+    deciding: case:vendored_cases::vendored.simdjson.pristine
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.simdjson.pristine
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-SIMDJSON-UC-001
+    - SG-VND-SIMDJSON-UC-002
+    - SG-VND-SIMDJSON-UC-003
+- id: SG-VND-SIMDJSON-013
+  tier: microarchitecture
+  area: vendored
+  component: simdjson
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall keep simdjson headers out of public headers, including them only from
+    source translation units through the internal wrapper.
+  verification:
+    method: test
+    criteria: The simdjson purity scan exits zero, so no header under include/ mentions simdjson and the
+      public surface stays free of the vendored header.
+    deciding: case:vendored_cases::vendored.simdjson.public_headers
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.simdjson.public_headers
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-SIMDJSON-UC-001
+    - SG-VND-SIMDJSON-UC-002
+    - SG-VND-SIMDJSON-UC-003
+- id: SG-VND-SIMDJSON-014
+  tier: microarchitecture
+  area: vendored
+  component: simdjson
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The build shall install zero simdjson files: headers, archives, shared objects, CMake package
+    files, and config files.'
+  verification:
+    method: test
+    criteria: A scratch install through cmake --install of the built library lists no installed path
+      that contains simdjson, so no header, archive, shared object, package file, or config file is
+      installed.
+    deciding: case:vendored_cases::vendored.simdjson.install_zero
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.simdjson.install_zero
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-SIMDJSON-UC-001
+    - SG-VND-SIMDJSON-UC-002
+    - SG-VND-SIMDJSON-UC-003
+- id: SG-VND-SIMDJSON-015
+  tier: microarchitecture
+  area: vendored
+  component: simdjson
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall install CMake config and target files with zero simdjson references, and
+    a shared library with no simdjson link entry.
+  verification:
+    method: test
+    criteria: The installed CMake config and target files name no simdjson archive, and the installed
+      library carries no simdjson entry in its link interface text.
+    deciding: case:vendored_cases::vendored.simdjson.export_clean
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.simdjson.export_clean
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-SIMDJSON-UC-001
+    - SG-VND-SIMDJSON-UC-002
+    - SG-VND-SIMDJSON-UC-003
+- id: SG-VND-SIMDJSON-016
+  tier: microarchitecture
+  area: vendored
+  component: simdjson
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall export zero simdjson symbols from the shared library, compiling the vendored objects with
+    hidden visibility under CI audit.
+  verification:
+    method: test
+    criteria: A shared build of the library exports no defined dynamic symbol whose name contains simdjson,
+      and the CI audit reads that dynamic symbol table, so the hidden visibility settings reach the vendored
+      objects.
+    deciding: case:vendored_cases::vendored.simdjson.shared_symbols
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.simdjson.shared_symbols
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-SIMDJSON-UC-001
+    - SG-VND-SIMDJSON-UC-002
+    - SG-VND-SIMDJSON-UC-003
+- id: SG-VND-SIMDJSON-017
+  tier: microarchitecture
+  area: vendored
+  component: simdjson
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall prove simdjson privacy with a downstream consumer test that configures, builds,
+    and runs against the installed speedgun-ng.
+  verification:
+    method: test
+    criteria: The consumer project configures, builds, and runs against a scratch install of speedgun-ng
+      while system simdjson is present, and its build log names no simdjson path.
+    deciding: case:vendored_cases::vendored.simdjson.consumer
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.simdjson.consumer
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-SIMDJSON-UC-001
+    - SG-VND-SIMDJSON-UC-002
+    - SG-VND-SIMDJSON-UC-003
+- id: SG-VND-SIMDJSON-001
+  tier: microarchitecture
+  area: vendored
+  component: simdjson
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall carry the simdjson sources as a git submodule at external/simdjson,
+    recording the pinned commit.
+  verification:
+    method: test
+    criteria: The case runs git ls-tree HEAD external/simdjson and expects commit f5de14f09256982933af2849beb43778bd421ca7,
+      so a moved submodule entry fails.
+    deciding: case:vendored_cases::vendored.simdjson.pin
+  relationships:
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-SIMDJSON-UC-001
+    - SG-VND-SIMDJSON-UC-002
+    - SG-VND-SIMDJSON-UC-003
+    verified_by:
+    - case:vendored_cases::vendored.simdjson.pin

@@ -1,0 +1,16 @@
+@startuml
+!include ../../puml_lib/styles/style.puml
+' Source: datamodel/requirements/
+title harness flow
+component "Runner" as runner ' Code: source/harness/runner.cpp
+component "Registry" as registry ' Code: source/harness/registry.cpp
+component "Report" as report ' Code: source/harness/report.cpp
+component "Compare" as compare ' Code: source/harness/compare.cpp
+component "Graph" as graph ' Code: source/harness/graph.cpp
+component "Catalog" as catalog ' Code: source/harness/catalog.cpp
+runner --> registry
+registry --> report
+report --> compare
+compare --> graph
+graph --> catalog
+@enduml

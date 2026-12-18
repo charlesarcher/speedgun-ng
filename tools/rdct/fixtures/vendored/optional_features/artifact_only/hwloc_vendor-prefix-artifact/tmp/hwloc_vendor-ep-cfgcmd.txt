@@ -1,0 +1,1 @@
+cmd='configure --enable-embedded-mode --with-hwloc-symbol-prefix=sg_ --disable-libxml2 --disable-opencl --disable-cairo --disable-cuda --disable-levelzero --disable-nvml --disable-rsmi --disable-libudev --disable-pci --disable-gl --disable-plugin-dlopen --disable-plugin-ltdl'

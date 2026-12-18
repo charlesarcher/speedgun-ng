@@ -15,6 +15,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <fstream>
 #include <limits>
 #include <memory>
@@ -31,6 +32,7 @@
 #include "speedgun-ng/barrier.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters.hpp"
+#include "speedgun-ng/counters_fake.hpp"
 
 namespace
 {
@@ -73,7 +75,13 @@ constexpr std::string_view kCorePrefix {"armv8_"};
 // The device's own directory in the tree the kernel publishes. A PMU object's
 // catalog path is the device name, so the name of a line opens the files that
 // describe that device and no other (FR-033).
-constexpr std::string_view kDevicesRoot {"/sys/bus/event_source/devices/"};
+[[nodiscard]] auto devicesRoot() -> std::string
+{
+  if (const char* root = std::getenv("SG_PROBE_DEVICES_ROOT")) {
+    return root;
+  }
+  return "/sys/bus/event_source/devices/";
+}
 
 // The event the search opens, spelled the way a core device lists it under
 // `events/`. The kernel maps the name to its generic branch event, and the
@@ -192,7 +200,7 @@ struct ProbeTarget
 [[nodiscard]] auto probeTarget(const std::string_view device)
     -> std::optional<ProbeTarget>
 {
-  const auto root = std::string(kDevicesRoot) + std::string(device);
+  const auto root = devicesRoot() + std::string(device);
   const auto type = parseNumber(firstLine(root + "/type"));
   if (!type.has_value() || *type > std::numeric_limits<std::uint32_t>::max()) {
     return std::nullopt;
@@ -419,8 +427,16 @@ auto main(int argc, char** argv) -> int
   auto& counters = sg::counters::System::local();
   static_cast<void>(counters.registerProvider(
       std::make_unique<sg::counters::ClockProvider>()));
-  static_cast<void>(
-      counters.registerProvider(std::make_unique<sg::counters::PmuProvider>()));
+  if (std::getenv("SG_PROBE_SCRIPT") != nullptr) {
+    auto scripted = std::make_unique<sg::counters::FakeProvider>();
+    scripted->addObject("cpu", "pmu", "the probe script");
+    scripted->setProgrammableCounters("cpu", 3);
+    scripted->addCounter("cpu", "branch-instructions", "none", "scripted leaf");
+    static_cast<void>(counters.registerProvider(std::move(scripted)));
+  } else {
+    static_cast<void>(counters.registerProvider(
+        std::make_unique<sg::counters::PmuProvider>()));
+  }
   const auto status = sg::speedgunMain(argc, argv);
   if (!holdsWord(argc, argv, "--list")) {
     printDeviceLines();

@@ -1,0 +1,8 @@
+@startuml
+!include ../../puml_lib/styles/style.puml
+' Source: datamodel/requirements/
+title harness flow
+[Requirements] --> [Design]
+[Design] --> [Code]
+[Code] --> [Test]
+@enduml

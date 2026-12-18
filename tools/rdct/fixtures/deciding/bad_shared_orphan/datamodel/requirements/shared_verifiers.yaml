@@ -1,0 +1,5 @@
+shared:
+- case: case:alpha_test::extra
+  records:
+  - SG-TEST-ALPHA-001
+  justification: One assertion checks the shared registry path that both records govern, and it reads the same table entry, so this single assertion decides both records.

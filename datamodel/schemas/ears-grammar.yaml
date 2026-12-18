@@ -1,0 +1,181 @@
+# EARS grammar: the machine-readable definition of the notation.
+# This file is itself schema-checked: datamodel/schemas/ears-grammar.schema.yaml.
+# tools/rdct/check_ears.py loads it, proves every `pattern` compiles, and applies it.
+$schema: 'datamodel/schemas/ears-grammar.schema.yaml'
+title: 'EARS grammar table'
+source:
+  - role: 'author'
+    url: 'https://alistairmavin.com/ears/'
+    note: 'Alistair Mavin, EARS, Rolls-Royce PLC, first published at IEEE RE 2009. Patterns transcribed verbatim.'
+  - role: 'reference'
+    url: 'https://en.wikipedia.org/wiki/Easy_Approach_to_Requirements_Syntax'
+    note: 'Same ruleset and cardinality. Adds the limitation that more than three preconditions makes an unwieldy sentence.'
+  - role: 'variant-rejected'
+    url: 'https://myspec.dev/ears-syntax/'
+    note: 'Adds a "With <pre-condition>" keyword and limits the state clause to zero or one. Neither appears on the author page, so this grammar does not use them.'
+  - role: 'tutorial-rejected'
+    url: 'https://medium.com/paramtech/ears-the-easy-approach-to-requirements-syntax-b09597aae31d'
+    note: 'Its own examples use "should" and place "then" after "When". Kept as the case for machine enforcement over authoring guidance.'
+  - role: 'tooling-adopted'
+    url: 'https://github.com/dhruv-15-03/spec-kit-ears'
+    note: 'Spec Kit extension with author, lint and convert commands. Its five templates match this table. Adopted guardrail: flag a statement too ambiguous to rewrite as needs_clarification instead of guessing. Its .specify/ears file layout is not adopted.'
+
+# Verbatim from the author page. Clause order is fixed and temporal.
+generic_syntax: 'While <optional pre-condition>, when <optional trigger>, the <system name> shall <system response>'
+cardinality:
+  precondition: 'zero or many, at most three in practice'
+  trigger: 'zero or one'
+  system_name: 'exactly one'
+  system_response: 'one or many'
+
+# EARS allows one or many responses. Every rule under local_tightening is a
+# speedgun-ng rule, stricter than EARS, so that one record maps to one verifier.
+local_tightening:
+  rationale: 'One record, one obligation, one verifier. This is not an EARS rule.'
+  max_words: 25
+  max_shall: 1
+  max_chars: 240
+  single_sentence: true
+  forbidden_modalities:
+    - 'should'
+    - 'must'
+    - 'may'
+    - 'might'
+    - 'can'
+    - 'could'
+    - 'will'
+    - 'would'
+    - 'is able to'
+    - 'needs to'
+
+# JSON Schema pattern takes no flags, so keywords carry both cases as classes.
+classes:
+  ubiquitous:
+    canonical: 'The <system name> shall <system response>'
+    keyword: 'none'
+    min_keywords: 0
+    preface_clause: null
+    pattern: '^(?:[Tt][Hh][Ee])\s+(?:SYS)\s+(?:[Ss][Hh][Aa][Ll][Ll])\s+[^.;]{3,}\.?$'
+  state_driven:
+    canonical: 'While <precondition(s)>, the <system name> shall <system response>'
+    keyword: 'While'
+    min_keywords: 1
+    preface_clause: 'preconditions'
+    pattern: '^(?:[Ww][Hh][Ii][Ll][Ee])\s+[^,]{3,},\s+(?:[Tt][Hh][Ee])\s+(?:SYS)\s+(?:[Ss][Hh][Aa][Ll][Ll])\s+[^.;]{3,}\.?$'
+  event_driven:
+    canonical: 'When <trigger>, the <system name> shall <system response>'
+    keyword: 'When'
+    min_keywords: 1
+    preface_clause: 'trigger'
+    pattern: '^(?:[Ww][Hh][Ee][Nn])\s+[^,]{3,},\s+(?:[Tt][Hh][Ee])\s+(?:SYS)\s+(?:[Ss][Hh][Aa][Ll][Ll])\s+[^.;]{3,}\.?$'
+  optional_feature:
+    canonical: 'Where <feature is included>, the <system name> shall <system response>'
+    keyword: 'Where'
+    min_keywords: 1
+    preface_clause: 'preconditions'
+    pattern: '^(?:[Ww][Hh][Ee][Rr][Ee])\s+[^,]{3,},\s+(?:[Tt][Hh][Ee])\s+(?:SYS)\s+(?:[Ss][Hh][Aa][Ll][Ll])\s+[^.;]{3,}\.?$'
+  unwanted_behavior:
+    canonical: 'If <trigger>, then the <system name> shall <system response>'
+    keyword: 'If ... then'
+    min_keywords: 2
+    preface_clause: 'trigger'
+    pattern: '^(?:[Ii][Ff])\s+[^,]{3,},\s+(?:[Tt][Hh][Ee][Nn])\s+(?:[Tt][Hh][Ee])\s+(?:SYS)\s+(?:[Ss][Hh][Aa][Ll][Ll])\s+[^.;]{3,}\.?$'
+  complex:
+    canonical: 'While <precondition(s)>, When <trigger>, the <system name> shall <system response>'
+    keyword: 'two or more of While, When, Where, If then'
+    min_keywords: 2
+    preface_clause: 'preconditions and trigger'
+    pattern: '^(?:(?:[Ww][Hh][Ii][Ll][Ee])\s+[^,]+,\s*)?(?:(?:[Ww][Hh][Ee][Nn])\s+[^,]+,\s*)?(?:(?:[Ww][Hh][Ee][Rr][Ee])\s+[^,]+,\s*)?(?:(?:[Ii][Ff])\s+[^,]+,\s*(?:[Tt][Hh][Ee][Nn])\s+)?(?:[Tt][Hh][Ee])\s+(?:SYS)\s+(?:[Ss][Hh][Aa][Ll][Ll])\s+[^.;]{3,}\.?$'
+system_placeholder: '(?:SYS)'
+system_registry:
+  path: 'datamodel/requirements/systems.yaml'
+  rule: 'The statement must name exactly one registered system. The checker accepts any noun phrase until the registry exists.'
+vocabulary:
+  # The store writes `optional` and the old schema enum held both `unwanted` and
+  # `unwanted_behavior`. These aliases are read-only: new records use the class names above.
+  aliases:
+    optional: 'optional_feature'
+    unwanted: 'unwanted_behavior'
+  ambiguous_words:
+    - 'adequate'
+    - 'adequately'
+    - 'appropriate'
+    - 'as needed'
+    - 'as necessary'
+    - 'as required'
+    - 'best'
+    - 'cost-effective'
+    - 'easy'
+    - 'easily'
+    - 'efficient'
+    - 'efficiently'
+    - 'effective'
+    - 'enough'
+    - 'ensure'
+    - 'especially'
+    - 'fast'
+    - 'flexible'
+    - 'generally'
+    - 'good'
+    - 'gracefully'
+    - 'hopefully'
+    - 'immediately'
+    - 'large'
+    - 'light'
+    - 'lots'
+    - 'low'
+    - 'main'
+    - 'many'
+    - 'minimal'
+    - 'minor'
+    - 'moderate'
+    - 'nearly'
+    - 'normally'
+    - 'obvious'
+    - 'particularly'
+    - 'perhaps'
+    - 'possible'
+    - 'practically'
+    - 'promptly'
+    - 'quick'
+    - 'quickly'
+    - 'rapid'
+    - 'reasonable'
+    - 'reasonably'
+    - 'relatively'
+    - 'robust'
+    - 'satisfactorily'
+    - 'secure'
+    - 'significant'
+    - 'simple'
+    - 'slightly'
+    - 'slow'
+    - 'smooth'
+    - 'some'
+    - 'somewhat'
+    - 'soon'
+    - 'special'
+    - 'strong'
+    - 'suitable'
+    - 'sufficient'
+    - 'support'
+    - 'supports'
+    - 'typical'
+    - 'ultimate'
+    - 'usually'
+    - 'useful'
+    - 'user-friendly'
+    - 'utilize'
+    - 'various'
+    - 'very'
+  ambiguous_phrases:
+    - 'and/or'
+    - 'etc.'
+    - 'tbd'
+    - 'where applicable'
+    - 'if possible'
+    - 'in a timely manner'
+    - 'as applicable'
+    - 'works correctly'
+    - 'behaves properly'
+    - 'functions as expected'

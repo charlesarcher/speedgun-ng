@@ -708,18 +708,42 @@ auto main() -> int
     fail("a family with a fit still reports (FR-015, FR-023)");
   }
 
+  std::printf("RDCT-CASE harness_complexity_test::complexity.fit_rows BEGIN\n");
+  std::fflush(stdout);
   checkAutomatic(linesOf(report, "bmQuad"));
   checkOrder(linesOf(report, "bmQuad"));
+  std::printf("RDCT-CASE harness_complexity_test::complexity.fit_rows PASS\n");
+  std::fflush(stdout);
   checkFixedCurve(linesOf(report, "bmCubed"));
   checkFixedConstant(linesOf(report, "bmFlat"));
+  std::printf(
+      "RDCT-CASE harness_complexity_test::complexity.stated_size BEGIN\n");
+  std::fflush(stdout);
   checkStatedSize(linesOf(report, "bmSized"));
+  std::printf(
+      "RDCT-CASE harness_complexity_test::complexity.stated_size PASS\n");
+  std::fflush(stdout);
+  std::printf(
+      "RDCT-CASE harness_complexity_test::complexity.user_curve BEGIN\n");
+  std::fflush(stdout);
   checkUserCurve(linesOf(report, "bmUser"));
+  std::printf(
+      "RDCT-CASE harness_complexity_test::complexity.user_curve PASS\n");
+  std::fflush(stdout);
   checkLinearithmic(linesOf(report, "bmNlgN"));
+  std::printf(
+      "RDCT-CASE harness_complexity_test::complexity.least_squares BEGIN\n");
+  std::fflush(stdout);
   checkNoisy(linesOf(report, "bmNoisy"));
+  std::printf(
+      "RDCT-CASE harness_complexity_test::complexity.least_squares PASS\n");
+  std::fflush(stdout);
   checkZeroMeanUnreproduced(linesOf(report, "bmZeroSum"));
   checkZeroMeanReproduced(linesOf(report, "bmZeroValues"));
   checkAggregateQuantities(linesOf(report, "bmRepeating"));
 
+  std::printf("RDCT-CASE harness_complexity_test::complexity.guard BEGIN\n");
+  std::fflush(stdout);
   const std::vector<std::string> singleLines = linesOf(report, "bmSingle");
   check(fitRowOf(singleLines, "BIG_O", "time/iter").empty(),
         "a family of one instance holds no fit row (FR-023)");
@@ -757,6 +781,8 @@ auto main() -> int
         "a quantity missing from an instance holds no pair (spec Edge Cases)");
   check(fitRowOf(halfLines, "SKIPPED", "half").contains("every instance"),
         "the missing quantity states its reason (spec Edge Cases)");
+  std::printf("RDCT-CASE harness_complexity_test::complexity.guard PASS\n");
+  std::fflush(stdout);
 
   const std::vector<std::string> zeroCurveLines =
       linesOf(report, "bmZeroCurve");

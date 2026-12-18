@@ -1,0 +1,10 @@
+metadata:
+  product: SG
+  category: test
+  version: 1.0.0
+  last_updated: '2026-12-16'
+requirements:
+- id: SG-TEST-ALPHA-001
+  verification:
+    criteria: A tester reads the fixture source and sees the output value and.
+  statement: The harness shall report one fixture line.

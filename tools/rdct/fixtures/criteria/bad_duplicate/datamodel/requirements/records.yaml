@@ -1,0 +1,14 @@
+metadata:
+  product: SG
+  category: test
+  version: 1.0.0
+  last_updated: '2026-12-08'
+requirements:
+- id: SG-TEST-ALPHA-001
+  verification:
+    criteria: "A tester runs the fixture and sees exit status zero with one line of output."
+  statement: "The system shall run a benchmark and print a result."
+- id: SG-TEST-BETA-001
+  verification:
+    criteria: "A tester runs the fixture and sees exit status zero with one line of output."
+  statement: "The system shall stop a benchmark and print a summary."

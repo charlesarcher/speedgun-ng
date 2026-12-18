@@ -1,0 +1,466 @@
+metadata:
+  product: SG
+  category: yaml_cpp
+  version: 1.0.0
+  last_updated: '2026-12-14'
+requirements:
+- id: SG-VND-YAMLCPP-002
+  tier: microarchitecture
+  area: vendored
+  component: yaml_cpp
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall abort with a message naming the submodule init command when external/yaml-cpp
+    is empty.
+  verification:
+    method: test
+    criteria: A scratch configure with an empty external/yaml-cpp directory exits non-zero and prints
+      a CMake error that names git submodule update --init external/yaml-cpp.
+    deciding: case:vendored_cases::vendored.yaml_cpp.empty
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.yaml_cpp.empty
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-YAMLCPP-UC-001
+    - SG-VND-YAMLCPP-UC-002
+    - SG-VND-YAMLCPP-UC-003
+- id: SG-VND-YAMLCPP-003
+  tier: microarchitecture
+  area: vendored
+  component: yaml_cpp
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall fail with a readable diagnostic naming the expected yaml-cpp version and
+    the mismatch when the submodule revision declares another version.
+  verification:
+    method: test
+    criteria: A scratch configure whose copied yaml-cpp build file declares version 0.8.0 exits non-zero
+      with a message that names the expected 0.9.0 version and the mismatch.
+    deciding: case:vendored_cases::vendored.yaml_cpp.version_diagnostic
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.yaml_cpp.version_diagnostic
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-YAMLCPP-UC-001
+    - SG-VND-YAMLCPP-UC-002
+    - SG-VND-YAMLCPP-UC-003
+- id: SG-VND-YAMLCPP-004
+  tier: microarchitecture
+  area: vendored
+  component: yaml_cpp
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall never consult a system yaml-cpp through find_package, pkg_check_modules, or equivalent
+    fallback paths in build files.
+  verification:
+    method: test
+    criteria: The yaml-cpp purity scan exits zero with zero discovery calls, so no project build file
+      names find_package(yaml-cpp) or pkg_check_modules(yaml-cpp).
+    deciding: case:vendored_cases::vendored.yaml_cpp.system
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.yaml_cpp.system
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-YAMLCPP-UC-001
+    - SG-VND-YAMLCPP-UC-002
+    - SG-VND-YAMLCPP-UC-003
+- id: SG-VND-YAMLCPP-005
+  tier: microarchitecture
+  area: vendored
+  component: yaml_cpp
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall keep the vendored yaml-cpp license file in-tree and ship it with source
+    distributions.
+  verification:
+    method: test
+    criteria: The file external/yaml-cpp/LICENSE is tracked by git and appears in the tree of git archive
+      HEAD external/yaml-cpp/LICENSE, so a source archive carries the license.
+    deciding: case:vendored_cases::vendored.yaml_cpp.license
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.yaml_cpp.license
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-YAMLCPP-UC-001
+    - SG-VND-YAMLCPP-UC-002
+    - SG-VND-YAMLCPP-UC-003
+- id: SG-VND-YAMLCPP-006
+  tier: microarchitecture
+  area: vendored
+  component: yaml_cpp
+  document: true
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall document the yaml-cpp re-pin steps.
+  verification:
+    method: test
+    criteria: The building page section headed yaml-cpp names the git checkout command for external/yaml-cpp
+      and tells the maintainer to bump the expected-version constant. The case reports PASS only when
+      the section holds the checkout line and the bump line.
+    deciding: case:vendored_cases::vendored.yaml_cpp.repin
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.yaml_cpp.repin
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-YAMLCPP-UC-001
+    - SG-VND-YAMLCPP-UC-002
+    - SG-VND-YAMLCPP-UC-003
+- id: SG-VND-YAMLCPP-007
+  tier: microarchitecture
+  area: vendored
+  component: yaml_cpp
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall compile yaml-cpp into a static archive linked privately into speedgun-ng library, with the
+    wrapper unit referencing one symbol proven at object level.
+  verification:
+    method: test
+    criteria: 'The yaml-cpp nm proof exits zero: defined 4YAML symbols sit in libspeedgun-ng.a, the gate
+      member holds an undefined YAML::Load, and a different member defines it.'
+    deciding: case:vendored_cases::vendored.yaml_cpp.archive
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.yaml_cpp.archive
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-YAMLCPP-UC-001
+    - SG-VND-YAMLCPP-UC-002
+    - SG-VND-YAMLCPP-UC-003
+- id: SG-VND-YAMLCPP-009
+  tier: microarchitecture
+  area: vendored
+  component: yaml_cpp
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall initialize submodules in CI checkout steps and exclude the vendored yaml-cpp path from
+    lint, cppcheck, spell-check, and coverage.
+  verification:
+    method: test
+    criteria: Every checkout step in the parsed CI workflow fetches submodules and the
+      workflow declares a lint or analysis job; the analysis preset keeps the external
+      header filter, the coverage driver passes --no-external, each compiling vendored
+      bracket clears cppcheck before its tree, and the spell-check configuration skips
+      external/yaml-cpp. The case reports the parsed checkout values and each exclusion
+      marker.
+    deciding: case:vendored_cases::vendored.yaml_cpp.ci_submodules
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.yaml_cpp.ci_submodules
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-YAMLCPP-UC-001
+    - SG-VND-YAMLCPP-UC-002
+    - SG-VND-YAMLCPP-UC-003
+- id: SG-VND-YAMLCPP-011
+  tier: microarchitecture
+  area: vendored
+  component: yaml_cpp
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall consume yaml-cpp through add_subdirectory with EXCLUDE_FROM_ALL, switching off shared,
+    test, util, contrib, and install-to-export options.
+  verification:
+    method: test
+    criteria: The yaml-cpp bracket consumes the tree through add_subdirectory with EXCLUDE_FROM_ALL, and
+      the build tree holds a static archive with no shared, test, util, contrib, or install-to-export
+      target. The case reports the build directory contents and the static archive path.
+    deciding: case:vendored_cases::vendored.yaml_cpp.bracket_options
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.yaml_cpp.bracket_options
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-YAMLCPP-UC-001
+    - SG-VND-YAMLCPP-UC-002
+    - SG-VND-YAMLCPP-UC-003
+- id: SG-VND-YAMLCPP-012
+  tier: microarchitecture
+  area: vendored
+  component: yaml_cpp
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall suppress every remaining vendored install rule, so no vendored tree installs
+    into CMAKE_INSTALL_PREFIX or adds an exported target.
+  verification:
+    method: test
+    criteria: A scratch install of the built library lists no installed path that contains yaml, so no
+      vendored install rule reaches the install prefix or adds an exported target.
+    deciding: case:vendored_cases::vendored.yaml_cpp.install_rules
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.yaml_cpp.install_rules
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-YAMLCPP-UC-001
+    - SG-VND-YAMLCPP-UC-002
+    - SG-VND-YAMLCPP-UC-003
+- id: SG-VND-YAMLCPP-013
+  tier: microarchitecture
+  area: vendored
+  component: yaml_cpp
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall keep the yaml-cpp submodule directory pristine by configuring and building
+    it out of tree.
+  verification:
+    method: test
+    criteria: The yaml-cpp submodule worktree has an empty git status after the build, and the yaml-cpp
+      build directory stands under the build tree rather than inside external/yaml-cpp.
+    deciding: case:vendored_cases::vendored.yaml_cpp.pristine
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.yaml_cpp.pristine
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-YAMLCPP-UC-001
+    - SG-VND-YAMLCPP-UC-002
+    - SG-VND-YAMLCPP-UC-003
+- id: SG-VND-YAMLCPP-014
+  tier: microarchitecture
+  area: vendored
+  component: yaml_cpp
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall link yaml-cpp on Linux unconditionally.
+  verification:
+    method: test
+    criteria: Every test link command names libyaml-cpp, the generated export file names no yaml-cpp archive,
+      and replacing the archive token makes the link check fail.
+    deciding: case:vendored_cases::vendored.yaml_cpp.link
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.yaml_cpp.link
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-YAMLCPP-UC-001
+    - SG-VND-YAMLCPP-UC-002
+    - SG-VND-YAMLCPP-UC-003
+- id: SG-VND-YAMLCPP-015
+  tier: microarchitecture
+  area: vendored
+  component: yaml_cpp
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall keep yaml-cpp headers out of public headers, including them only from
+    source translation units through the internal wrapper.
+  verification:
+    method: test
+    criteria: The yaml-cpp purity scan exits zero, so no header under include/ mentions yaml-cpp and the
+      public surface stays free of the vendored header.
+    deciding: case:vendored_cases::vendored.yaml_cpp.public_headers
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.yaml_cpp.public_headers
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-YAMLCPP-UC-001
+    - SG-VND-YAMLCPP-UC-002
+    - SG-VND-YAMLCPP-UC-003
+- id: SG-VND-YAMLCPP-016
+  tier: microarchitecture
+  area: vendored
+  component: yaml_cpp
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The build shall install zero yaml-cpp files: headers, archives, shared objects, CMake package
+    files, config files, and pkg-config files.'
+  verification:
+    method: test
+    criteria: A scratch install through cmake --install of the built library lists no installed path
+      that contains yaml, so no header, archive, shared object, package file, config file, or pkg-config
+      file is installed.
+    deciding: case:vendored_cases::vendored.yaml_cpp.install_zero
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.yaml_cpp.install_zero
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-YAMLCPP-UC-001
+    - SG-VND-YAMLCPP-UC-002
+    - SG-VND-YAMLCPP-UC-003
+- id: SG-VND-YAMLCPP-017
+  tier: microarchitecture
+  area: vendored
+  component: yaml_cpp
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall install CMake config and target files with zero yaml-cpp references, and
+    a shared library with no yaml-cpp link entry.
+  verification:
+    method: test
+    criteria: The installed CMake config and target files name no yaml-cpp archive, and the installed
+      library carries no yaml-cpp entry in its link interface text.
+    deciding: case:vendored_cases::vendored.yaml_cpp.export_clean
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.yaml_cpp.export_clean
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-YAMLCPP-UC-001
+    - SG-VND-YAMLCPP-UC-002
+    - SG-VND-YAMLCPP-UC-003
+- id: SG-VND-YAMLCPP-018
+  tier: microarchitecture
+  area: vendored
+  component: yaml_cpp
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall export zero yaml-cpp symbols from the shared library, compiling the vendored objects with
+    hidden visibility under CI audit.
+  verification:
+    method: test
+    criteria: A shared build of the library exports no defined dynamic symbol whose name contains yaml
+      or YAML, and the CI audit reads that dynamic symbol table, so the hidden visibility settings reach
+      the vendored objects.
+    deciding: case:vendored_cases::vendored.yaml_cpp.shared_symbols
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.yaml_cpp.shared_symbols
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-YAMLCPP-UC-001
+    - SG-VND-YAMLCPP-UC-002
+    - SG-VND-YAMLCPP-UC-003
+- id: SG-VND-YAMLCPP-019
+  tier: microarchitecture
+  area: vendored
+  component: yaml_cpp
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall flag any exported symbol whose mangled name contains the namespace encoding
+    4YAML in the shared-build symbol audit.
+  verification:
+    method: test
+    criteria: The shared symbol audit searches the installed shared object for the 4YAML namespace encoding,
+      and a found occurrence fails the case.
+    deciding: case:vendored_cases::vendored.yaml_cpp.namespace_audit
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.yaml_cpp.namespace_audit
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-YAMLCPP-UC-001
+    - SG-VND-YAMLCPP-UC-002
+    - SG-VND-YAMLCPP-UC-003
+- id: SG-VND-YAMLCPP-020
+  tier: microarchitecture
+  area: vendored
+  component: yaml_cpp
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall prove yaml-cpp privacy with a downstream consumer test that configures, builds,
+    and runs against the installed speedgun-ng.
+  verification:
+    method: test
+    criteria: The consumer project configures, builds, and runs against a scratch install of speedgun-ng
+      while system yaml-cpp is present, and its build log names no yaml-cpp path.
+    deciding: case:vendored_cases::vendored.yaml_cpp.consumer
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.yaml_cpp.consumer
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-YAMLCPP-UC-001
+    - SG-VND-YAMLCPP-UC-002
+    - SG-VND-YAMLCPP-UC-003
+- id: SG-VND-YAMLCPP-020.1
+  tier: microarchitecture
+  area: vendored
+  component: yaml_cpp
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall resolve zero yaml-cpp through speedgun-ng when a consumer links the installed
+    library.
+  verification:
+    method: test
+    deciding: case:vendored_cases::vendored.yaml_cpp.no_resolution
+    criteria: The consumer configure and build logs name no yaml-cpp, hwloc, simdjson, HdrHistogram_c,
+      zlib, or quill path, so the installed library resolves zero vendored dependency.
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.yaml_cpp.no_resolution
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-VND-YAMLCPP-001
+  tier: microarchitecture
+  area: vendored
+  component: yaml_cpp
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall carry the yaml-cpp sources as a git submodule at external/yaml-cpp,
+    recording the pinned commit.
+  verification:
+    method: test
+    criteria: The case runs git ls-tree HEAD external/yaml-cpp and expects commit 56e3bb550c91fd7005566f19c079cb7a503223cf,
+      so a moved submodule entry fails.
+    deciding: case:vendored_cases::vendored.yaml_cpp.pin
+  relationships:
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-YAMLCPP-UC-001
+    - SG-VND-YAMLCPP-UC-002
+    - SG-VND-YAMLCPP-UC-003
+    verified_by:
+    - case:vendored_cases::vendored.yaml_cpp.pin

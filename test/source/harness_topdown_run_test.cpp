@@ -34,6 +34,32 @@
 // what CTest runs, so a scenario absent from it never runs.
 // ============================================================================
 
+// RDCT case declarations for the static gate:
+// RDCT-CASE
+// harness_topdown_run_test::tdrun.a_clamped_ask_states_the_deepest_level
+// RDCT-CASE harness_topdown_run_test::tdrun.a_node_whose_column_folded_a_gap
+// RDCT-CASE
+// harness_topdown_run_test::tdrun.an_unsupported_host_prints_one_line_and_keeps_the_status
+// RDCT-CASE
+// harness_topdown_run_test::tdrun.nodes_share_one_plan_with_the_metric_columns
+// RDCT-CASE
+// harness_topdown_run_test::tdrun.refused_rows_print_at_the_level_shown
+// RDCT-CASE
+// harness_topdown_run_test::tdrun.the_amd_block_prints_the_fifth_value_and_the_statement
+// RDCT-CASE
+// harness_topdown_run_test::tdrun.the_amd_five_values_answer_the_fixture_and_sum_to_hundred
+// RDCT-CASE
+// harness_topdown_run_test::tdrun.the_block_stands_after_the_result_tables
+// RDCT-CASE
+// harness_topdown_run_test::tdrun.the_block_states_the_level_the_passes_and_the_table
+// RDCT-CASE
+// harness_topdown_run_test::tdrun.the_deeper_tree_prints_its_indentation_and_its_gap
+// RDCT-CASE
+// harness_topdown_run_test::tdrun.the_four_level_one_names_print_with_their_vendor_names
+// RDCT-CASE
+// harness_topdown_run_test::tdrun.the_node_figure_stands_in_the_record
+// RDCT-CASE harness_topdown_run_test::tdrun.the_strip_changes_no_time_column
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -57,6 +83,7 @@
 
 #include "detail/internal.hpp"
 #include "detail/pass_fixture.hpp"
+#include "detail/rdct_case.hpp"
 #include "detail/topdown_fixture.hpp"
 #include "speedgun-ng/barrier.hpp"
 #include "speedgun-ng/benchmark.hpp"
@@ -65,6 +92,8 @@
 
 namespace
 {
+
+int rdctFailures = 0;
 
 using sg::counters::CpuIdentity;
 using sg::counters::detail::metricRows;
@@ -1219,10 +1248,10 @@ auto scenarioTheMetricColumnsKeepTheirBytes() -> int
       check(column < after.metrics.size(),
             "the top-down run reports a value for every metric column of the "
             "plain run (FR-023)");
-      check(sameBytes(after.metrics[column].value,
-                      before.metrics[column].value),
-            "a metric column folds the value the same column folds without the "
-            "option (FR-023)");
+      check(
+          sameBytes(after.metrics[column].value, before.metrics[column].value),
+          "a metric column folds the value the same column folds without the "
+          "option (FR-023)");
       check(after.metrics[column].availability
                 == before.metrics[column].availability,
             "a metric column keeps the availability the same column keeps "
@@ -1318,9 +1347,10 @@ auto scenarioANewSourceReadsItsLimitOnce() -> int
             && unasked.result.passCount == 0,
         "a run that collects nothing settles to `auto` and states no pass "
         "(FR-022)");
-  check(asked.result.metricMethod == sg::MetricMethod::PASSES,
-        "the source the node columns bring in publishes its limit through the "
-        "object fact alone, and that limit settles the run to `passes` (FR-022)");
+  check(
+      asked.result.metricMethod == sg::MetricMethod::PASSES,
+      "the source the node columns bring in publishes its limit through the "
+      "object fact alone, and that limit settles the run to `passes` (FR-022)");
   check(asked.result.passCount == kLevelOnePassCount,
         "one price for the new source splits the four level-1 columns at the "
         "limit it publishes (FR-022)");
@@ -1406,10 +1436,11 @@ auto scenarioTheNodeFigureStandsInTheRecord() -> int
   check(alone.nodes.size() == record.nodes.size(),
         "one record stands per run, whatever the repetition count (FR-032)");
   for (std::size_t node = 0; node < record.nodes.size(); ++node) {
-    check(alone.nodes[node].value.has_value()
-              && closeTo(*alone.nodes[node].value, *record.nodes[node].value),
-          "one node figure answers a run of two repetitions and a run of one, "
-          "so the record summarizes the repetitions the merge published (FR-030)");
+    check(
+        alone.nodes[node].value.has_value()
+            && closeTo(*alone.nodes[node].value, *record.nodes[node].value),
+        "one node figure answers a run of two repetitions and a run of one, so "
+        "the record summarizes the repetitions the merge published (FR-030)");
   }
   check(figures.result.rows.size() == kRecordRepetitions + 1,
         "the two repetitions stand one aggregate row beside their own rows "
@@ -1468,13 +1499,13 @@ auto scenarioTheStripKeepsEveryMetricViewAligned() -> int
            || after.metrics.size() == askedGrid.run.result.metricLabels.size())
               && afterValues.metrics.size() == before.metrics.size(),
           "every row that carries metric values carries one per metric label "
-          "of " "the run, with its percentiles on and off (FR-023)");
+          "of the run, with its percentiles on and off (FR-023)");
     check(after.metricStats.size() == before.metricStats.size(),
           "the row holds one statistic set per metric column of the run "
           "(FR-023)");
     check(after.percentiles.size() == before.percentiles.size(),
           "the percentile grid of the row holds the columns the row prints, "
-          "the " "node positions gone (FR-023, FR-024)");
+          "the node positions gone (FR-023, FR-024)");
     check(after.percentiles.empty() || after.percentiles.size() == expectedGrid,
           "the percentile grid stands two time slots beside the metric columns "
           "of the run (FR-024)");
@@ -1498,7 +1529,7 @@ auto scenarioTheStripKeepsEveryMetricViewAligned() -> int
       check(after.percentiles[column + 2].size()
                 == before.percentiles[column + 2].size(),
             "one metric column of the grid holds one value per percentile "
-            "point " "of the run (FR-024)");
+            "point of the run (FR-024)");
     }
   }
   check(askedGrid.run.result.contextPercentiles.empty()
@@ -1549,7 +1580,7 @@ auto scenarioTheStripChangesNoTimeColumn() -> int
           "the same row of the run without the option (FR-023)");
     check(after.percentiles.size() == before.percentiles.size()
               && asked.rowRaw[row].columns.size()
-                     == plain.rowRaw[row].columns.size(),
+                  == plain.rowRaw[row].columns.size(),
           "a run that reports no percentile leaves the grid and the retained "
           "chunk columns of the row empty in both arms (FR-024)");
     check(after.kind == before.kind, "the row keeps its kind (FR-024)");
@@ -1566,7 +1597,7 @@ auto scenarioTheStripChangesNoTimeColumn() -> int
           "(FR-024)");
     check(after.endpointSamples == before.endpointSamples,
           "the row discloses the endpoint samples the same row discloses "
-          "without " "the option (FR-024)");
+          "without the option (FR-024)");
     check(after.chunkCount == before.chunkCount
               && after.chunkIterations == before.chunkIterations,
           "the chunk pair of the row stands where it stood (FR-024)");
@@ -1584,7 +1615,7 @@ auto scenarioTheStripChangesNoTimeColumn() -> int
                              before.metrics[column].runningRatio)
                 && after.metrics[column].scaled == before.metrics[column].scaled
                 && after.metrics[column].availability
-                       == before.metrics[column].availability,
+                    == before.metrics[column].availability,
             "a metric column folds the bytes the same column folds without the "
             "option, the pass tag excepted (FR-023)");
     }
@@ -1642,7 +1673,7 @@ auto scenarioAnUnsupportedHostCollectsNothingAndStaysItself() -> int
       "the record states that the selection answered no tree (FR-040, FR-033)");
   check(record.nodes.empty() && record.refused.empty() && record.files.empty(),
         "a record that states no support carries no node, no refused row and "
-        "no " "file (FR-041, FR-033)");
+        "no file (FR-041, FR-033)");
   check(record.directory.empty() && record.reference.empty(),
         "no table stands behind a refusal (FR-015)");
   check(record.askedLevel == kLevelOne && record.level == 0,
@@ -1743,7 +1774,7 @@ auto scenarioTheBlockStandsAfterTheResultTables() -> int
     const auto header = lineAt(lines, headerPrefix);
     check(header.has_value(),
           "the report of a run with the option carries one top-down header "
-          "under " "its benchmark (FR-025)");
+          "under its benchmark (FR-025)");
     std::size_t lastRow = 0;
     bool anyRow = false;
     for (std::size_t index = 0; index < lines.size(); ++index) {
@@ -1823,7 +1854,7 @@ auto scenarioTheBlockStatesTheLevelThePassesAndTheTable() -> int
                 std::string {kIntelDirectory}.c_str());
   check(block.front() == header,
         "the header states the level shown, the passes the plan produced and "
-        "the " "table the rows came from (FR-026, FR-021, FR-015)");
+        "the table the rows came from (FR-026, FR-021, FR-015)");
   const auto reference = lineAt(block, "topdown: reference=");
   std::size_t fileLines = 0;
   for (const std::string& line : block) {
@@ -1832,8 +1863,8 @@ auto scenarioTheBlockStatesTheLevelThePassesAndTheTable() -> int
   }
   check(reference.has_value()
             && block[*reference]
-                   == std::string {kBlockTag} + " reference="
-                          + std::string {kPlantedReference}
+                == std::string {kBlockTag}
+                    + " reference=" + std::string {kPlantedReference}
             && fileLines == 1,
         "the block carries the reference the manifest states and one line per "
         "file that contributed a row (FR-015)");
@@ -1873,7 +1904,7 @@ auto scenarioTheFourLevelOneNamesPrintWithTheirVendorNames() -> int
     check(line.contains(kLevelOneNeutralNames[node])
               && line.contains(kLevelOneVendorNames[node]),
           "the node line carries the neutral name and the vendor name of the "
-          "row, " "in the order the table spells the rows (FR-027)");
+          "row, in the order the table spells the rows (FR-027)");
     check(line.contains(figureText(kLevelOnePercents[node])),
           "the node line carries its figure in percent (FR-027)");
   }
@@ -1907,7 +1938,7 @@ auto scenarioEachFigureEqualsWhatTheFixtureScripts() -> int
         + figureText(kLevelOnePercents[node]);
     check(block[node + 1] == expected,
           "one node line answers the figure the scripted leaves fold to, at "
-          "the " "two-decimal rounding the block prints (SC-03, FR-027)");
+          "the two-decimal rounding the block prints (SC-03, FR-027)");
   }
 
   std::puts("each-figure-equals-what-the-fixture-scripts: ok");
@@ -2015,7 +2046,7 @@ auto scenarioTheDeeperTreePrintsItsIndentationAndItsGap() -> int
                 + "    topdown.frontend_bound.bandwidth  "
                 + "tma_fetch_bandwidth  not available",
         "a node the leaves answer as a gap prints `not available` in place of "
-        "its " "figure (FR-030)");
+        "its figure (FR-030)");
 
   std::puts("the-deeper-tree-prints-its-indentation-and-its-gap: ok");
   return 0;
@@ -2069,7 +2100,7 @@ auto scenarioTheAmdBlockPrintsTheFifthValueAndTheStatement() -> int
   check(block.back().contains(sg::test::kNeutralSmtContention)
             && block.back().contains("100 percent"),
         "the block states that the four shared values add to less than 100 "
-        "percent " "without the fifth (FR-028)");
+        "percent without the fifth (FR-028)");
   double shared = 0.0;
   for (std::size_t node = 0; node < kValues.size(); ++node) {
     shared += kValues[node];
@@ -2291,8 +2322,9 @@ auto scenarioTheBareWordPrintsATreeAtStatusZero() -> int
     // The child prints a refusal line per row its host reaches no leaf of, and
     // a host that refuses the level rows prints no tree whatever the option
     // asks: the claim of this case stands where a tree stands (FR-016, FR-031).
-    skip("the host of the child refuses its own level rows, so no tree stands "
-         "here");
+    skip(
+        "the host of the child refuses its own level rows, so no tree stands "
+        "here");
   }
   if (!output.contains(header)) {
     // The block the option prints reaches a file the case reads, so a fault
@@ -2308,8 +2340,9 @@ auto scenarioTheBareWordPrintsATreeAtStatusZero() -> int
                  tail.c_str());
   }
   check(output.contains(header),
-        "the bare word prints a tree at the level it shows, which is one, and the "
-        "block of a run driven through the entry point reaches the console (FR-018, FR-025)");
+        "the bare word prints a tree at the level it shows, which is one, and "
+        "the block of a run driven through the entry point reaches the console "
+        "(FR-018, FR-025)");
   // The directory, the reference and the contributing files are the ones this
   // identity's record states, so the case reads its own run's source and no
   // constant. The loader fills all three for a production table, so the print
@@ -2335,7 +2368,7 @@ auto scenarioTheBareWordPrintsATreeAtStatusZero() -> int
         "states (FR-015)");
   check(fileLines == vendored.source.files.size() && fileLines > 0,
         "the block of a production run carries one line per contributing file "
-        "of " "its record (FR-015)");
+        "of its record (FR-015)");
 
   std::puts("the-bare-word-prints-a-tree-at-status-zero: ok");
   return 0;
@@ -2363,7 +2396,7 @@ auto scenarioTheRunStatesTheCoreWideScopeBeforeTheFirstMeasurement() -> int
         "both children state the reading their own call settled (FR-042)");
   check(withOption.probe == withoutOption.probe,
         "one reading stands for the process, so the option prints no reading "
-        "of " "its own (FR-042)");
+        "of its own (FR-042)");
 
   const std::vector<std::string> stated = scopeLines(withOption);
   if (withOption.probe == "none") {
@@ -2373,7 +2406,7 @@ auto scenarioTheRunStatesTheCoreWideScopeBeforeTheFirstMeasurement() -> int
   } else {
     check(stated.size() == 1,
           "the run states its scope once for the process, beside two "
-          "benchmarks " "(FR-042)");
+          "benchmarks (FR-042)");
     check(stated.size() == 1
               && stated.front()
                   == std::string {kScopeLinePrefix} + withOption.probe,
@@ -2480,11 +2513,11 @@ auto scenarioTheDeeperLevelsCollectEveryNodeAboveThem() -> int
         nodeLineOf(twoLines, 2, kLevelTwoNeutralNames[index]);
     check(!printed.empty(),
           "a level-2 line stands at the indentation of its level, below its "
-          "own " "parent (FR-026, FR-027)");
+          "own parent (FR-026, FR-027)");
     check(printed.find("  " + std::string(kLevelTwoVendorNames[index]) + "  ")
               != std::string::npos,
           "the deeper line carries the vendor name of its row as a field of "
-          "its " "own (FR-027)");
+          "its own (FR-027)");
   }
 
   const RunAccount three = runMeasured(
@@ -2627,13 +2660,12 @@ auto scenarioTheNodeAndItsMetricColumnAnswerOneFigure() -> int
   const std::string before = lineOf(printedLines(plain.result), benchmarkName);
   const std::string after = lineOf(printedLines(asked.result), benchmarkName);
   check(!before.empty() && !after.empty(), "each run prints its row");
-  check(fieldsOf(before, vendorName) == 1
-            && fieldsOf(after, vendorName) == 1,
+  check(fieldsOf(before, vendorName) == 1 && fieldsOf(after, vendorName) == 1,
         "the row of the asked run carries one field of the label, the node "
         "column adding no field of its own (FR-023)");
   check(!figureFieldOf(before, vendorName).empty()
             && figureFieldOf(after, vendorName)
-                   == figureFieldOf(before, vendorName),
+                == figureFieldOf(before, vendorName),
         "the kept column prints the figure it printed before the option stood "
         "(FR-023)");
 
@@ -2859,16 +2891,14 @@ auto scenarioAnUnsupportedHostPrintsOneLineAndKeepsTheStatus() -> int
     const std::vector<std::string> lines = linesOf(stated.out);
     checked(lines.size() == 1 && stated.err.empty(),
             std::string {"the refusal for "} + item.what
-                + " prints one message on standard output and nothing on the "
-                  "error stream (FR-040)");
+                + " prints one message on standard output and nothing on the error stream (FR-040)");
     const sg::counters::TopdownUnsupported refusal = refusalOf(options);
     checked(lines.front() == sg::detail::topdownRefusalLine(refusal),
             std::string {"the line printed for "} + item.what
                 + " is the line the command line composes for it (FR-040)");
     checked(lines.front() == refusal.message(),
             std::string {"the line printed for "} + item.what
-                + " is the library's own line, so one owner states the sentence "
-                  "(FR-040, spec D-14)");
+                + " is the library's own line, so one owner states the sentence (FR-040, spec D-14)");
     checked(lines.front().starts_with("topdown: ")
                 && lines.front().contains(item.vendor)
                 && lines.front().contains(item.identityText)
@@ -2889,10 +2919,8 @@ auto scenarioAnUnsupportedHostPrintsOneLineAndKeepsTheStatus() -> int
                   })
                   .out);
   check(zen3.front()
-            == "topdown: AuthenticAMD family 25 model 15: the selected table "
-               "'arch/x86/amdzen3/' holds no row of any top-down group",
-        "the console line of the AMD part with no top-down row stands as the "
-        "contract spells it (FR-040, SC-04)");
+            == "topdown: AuthenticAMD family 25 model 15: the selected table 'arch/x86/amdzen3/' holds no row of any top-down group",
+        "the console line of the AMD part with no top-down row stands as the contract spells it (FR-040, SC-04)");
 
   // The run beside the line: the option stands, the identity names a part with
   // no top-down row, and the run stays itself (FR-041).
@@ -2914,7 +2942,7 @@ auto scenarioAnUnsupportedHostPrintsOneLineAndKeepsTheStatus() -> int
   check(refusal.run.reads == plain.reads
             && refusal.run.result.metricLabels == plain.result.metricLabels,
         "the refusal and its line cost the run no column and no sampling "
-        "action " "of its own (FR-040, FR-009)");
+        "action of its own (FR-040, FR-009)");
 
   // Two arms print no line: a selection that answers a tree, and a run that
   // names no option at all (FR-040, FR-035).
@@ -2930,7 +2958,7 @@ auto scenarioAnUnsupportedHostPrintsOneLineAndKeepsTheStatus() -> int
       [&] { sg::detail::printTopdownRefusal(optionsFor(kRunRepetitions)); });
   check(unasked.out.empty() && unasked.err.empty(),
         "a run that names no option prints no refusal line, and its bytes "
-        "stand " "where they stood before this feature (FR-040, FR-035)");
+        "stand where they stood before this feature (FR-040, FR-035)");
 
   std::puts("an-unsupported-host-prints-one-line-and-keeps-the-status: ok");
   return 0;
@@ -2972,16 +3000,17 @@ auto scenarioRefusedRowsPrintAtTheLevelShown() -> int
   check(record.level == kLevelTwo,
         "the record shows the level two the run asked for (FR-020)");
   check(record.refused.size() == 8,
-        "the level-2 run carries the eight refused rows of its own level and of "
-        "the level above it, and the pair of level 3 stands out of the record "
-        "(FR-016)");
+        "the level-2 run carries the eight refused rows of its own level and "
+        "of the level above it, and the pair of level 3 stands out of the "
+        "record (FR-016)");
 
   const std::vector<std::string> block =
       blockLinesOf(printedLines(deep.result));
-  check(block.size() == std::size_t {1} + record.nodes.size()
-                            + record.refused.size(),
-        "the block prints its header, one line per node and one line per refused "
-        "row, so a refused row builds no node of its own (FR-016, FR-031)");
+  check(
+      block.size()
+          == std::size_t {1} + record.nodes.size() + record.refused.size(),
+      "the block prints its header, one line per node and one line per refused "
+      "row, so a refused row builds no node of its own (FR-016, FR-031)");
   for (const sg::TopdownRefusal& row : record.refused) {
     check(std::count(block.begin(), block.end(), refusedLine(record.level, row))
               == 1,
@@ -2994,11 +3023,11 @@ auto scenarioRefusedRowsPrintAtTheLevelShown() -> int
   }
   check(stated == record.refused.size(),
         "one refused line stands per refused row of the record, and no node "
-        "line " "carries the word (FR-031)");
+        "line carries the word (FR-031)");
   check(block[std::size_t {1} + record.nodes.size()]
             == refusedLine(kLevelTwo, record.refused.front()),
         "the first refused row of the block stands indented at the level two "
-        "the " "block shows (FR-031)");
+        "the block shows (FR-031)");
 
   // The same two rows under a block that shows level one: the indent belongs to
   // the level the block shows, so the same row prints with none beyond the tag
@@ -3030,7 +3059,7 @@ auto scenarioRefusedRowsPrintAtTheLevelShown() -> int
       blockLinesOf(printedLines(shallow));
   check(shownBlock.size() == 4,
         "the block that shows level one carries its header, its one node and "
-        "one " "line for each of the two refused rows (FR-031)");
+        "one line for each of the two refused rows (FR-031)");
   check(shownBlock[1]
             == std::string {kBlockTag} + "  "
                 + std::string {sg::test::kNeutralBackendBound}
@@ -3099,7 +3128,7 @@ auto scenarioAFigureThatIsNoNumberReachesNeitherSurface() -> int
     }
     check(!node->value.has_value(),
           "the record carries no figure for the node whose denominator "
-          "measured " "no delta");
+          "measured no delta");
     // `ABSENT` is the state the library already gives a denominator that is
     // not there: `hunt.cpp:273` states it for a column no window gave a rate,
     // and a node whose denominator measured no delta is that condition one
@@ -3166,9 +3195,8 @@ auto scenarioAFigureThatIsNoNumberReachesNeitherSurface() -> int
           "no line of the hand built block spells a figure that is no number");
   }
   for (const std::string_view name : starved) {
-    check(nodeLineOf(handLines, kLevelOne, name)
-              .find("not available")
-          != std::string::npos,
+    check(nodeLineOf(handLines, kLevelOne, name).find("not available")
+              != std::string::npos,
           "the hand built block prints the words that stand where a figure "
           "stands");
   }
@@ -3212,15 +3240,15 @@ auto scenarioAClampedAskStatesTheDeepestLevel() -> int
   const std::vector<std::string> lines =
       blockLinesOf(printedLines(clamped.result));
   check(lineOf(lines, std::string(kBlockTag) + " level=")
-            .find("level=" + std::to_string(kDeepestPlantedLevel) + " ")
-        != std::string::npos,
+                .find("level=" + std::to_string(kDeepestPlantedLevel) + " ")
+            != std::string::npos,
         "the header states the level the run answered, the level asked for "
         "absent (FR-020, FR-026)");
-  check(lineOf(lines, kClampLineTag)
-            == std::string {kClampLineTag}
-                + std::to_string(kDeepestPlantedLevel),
-        "the block states the deepest level the table holds in one line "
-        "(FR-020)");
+  check(
+      lineOf(lines, kClampLineTag)
+          == std::string {kClampLineTag} + std::to_string(kDeepestPlantedLevel),
+      "the block states the deepest level the table holds in one line "
+      "(FR-020)");
   std::puts("a-clamped-ask-states-the-deepest-level: ok");
   return 0;
 }
@@ -3275,10 +3303,10 @@ auto scenarioANodeWhoseColumnFoldedAGap() -> int
   const std::vector<std::string> lines =
       blockLinesOf(printedLines(gapped.result));
   check(nodeLineOf(lines, kLevelOne, kLevelOneNeutralNames[1])
-            .find("not available")
-        != std::string::npos,
-        "the block prints the words that stand where the gap's figure "
-        "stands (FR-030)");
+                .find("not available")
+            != std::string::npos,
+        "the block prints the words that stand where the gap's figure stands "
+        "(FR-030)");
   check(nodeLineOf(lines, kLevelOne, kLevelOneNeutralNames[0])
                 .find("not available")
             == std::string::npos,
@@ -3317,7 +3345,7 @@ auto scenarioAThreadedRunStripsItsContextViews() -> int
       percentilesOn(askedOptions(rows, kLevelOne, kRunRepetitions)));
 
   check(asked.run.result.contextPercentiles.size()
-            == plain.run.result.contextPercentiles.size()
+                == plain.run.result.contextPercentiles.size()
             && !asked.run.result.contextPercentiles.empty(),
         "the threaded run answers one percentile block per context, with the "
         "option standing and without it (FR-023)");
@@ -3325,12 +3353,12 @@ auto scenarioAThreadedRunStripsItsContextViews() -> int
   for (const auto& block : asked.run.result.contextPercentiles) {
     check(block.size() == expectedGrid,
           "one context block holds the two time slots beside the metric "
-          "columns " "the run reports, the node slots gone (FR-024)");
+          "columns the run reports, the node slots gone (FR-024)");
   }
   check(asked.contextRaw.size() == plain.contextRaw.size()
             && !asked.contextRaw.empty(),
         "the strip leaves the per-context ledgers of the rows where the run "
-        "left " "them (FR-023)");
+        "left them (FR-023)");
   for (std::size_t row = 0; row < asked.contextRaw.size(); ++row) {
     check(asked.contextRaw[row].size() == plain.contextRaw[row].size(),
           "one row keeps one ledger per context (specs/023 E-01)");
@@ -3390,12 +3418,11 @@ auto scenarioARowOfNoSlotForItsColumnAnswersNoFigure() -> int
         "one record node per node of the tree (FR-026)");
   check(record.nodes[0].value == 42.0
             && record.nodes[0].availability
-                   == sg::counters::Availability::COUNTABLE,
+                == sg::counters::Availability::COUNTABLE,
         "a node reads the value of the row that holds one for its column, "
         "beside an aggregate row that sampled none (FR-027)");
   check(!record.nodes[1].value.has_value()
-            && record.nodes[1].availability
-                   == sg::counters::Availability::GAP,
+            && record.nodes[1].availability == sg::counters::Availability::GAP,
         "a node whose column stands in no row of the run answers no figure and "
         "the gap state (FR-030)");
   check(result.metricLabels.empty() && result.rows[0].metricStats.empty()
@@ -3461,16 +3488,15 @@ auto scenarioTheCompanionOfAPlantedPairRunsItsPass() -> int
   }
   check(companion->passCount == kLevelOnePassCount,
         "the companion prices the four level-1 columns of the planted table "
-        "and " "carries no pass of the run it follows (FR-035, FR-036)");
+        "and carries no pass of the run it follows (FR-035, FR-036)");
   check(companion->record.supported
-            && companion->record.level
-                   == sg::detail::kTopdownCompanionLevel
+            && companion->record.level == sg::detail::kTopdownCompanionLevel
             && companion->record.nodes.size() == kLevelOneNodeColumns,
         "the carrier carries the record of the level-1 ask, which holds the "
         "four figures of the planted table (FR-033, FR-017)");
   check(companion->record.directory == kIntelDirectory,
         "the pass read the planted table, the one table the area ask of the "
-        "same " "run read (FR-033)");
+        "same run read (FR-033)");
 
   std::puts("the-companion-of-a-planted-pair-runs-its-pass: ok");
   return 0;
@@ -3479,69 +3505,121 @@ auto scenarioTheCompanionOfAPlantedPairRunsItsPass() -> int
 struct Scenario
 {
   const char* name;
+  const char* caseName;
   int (*run)();
 };
 
-constexpr std::array<Scenario, 29> kScenarios {{
-    Scenario {"nodes-share-one-plan-with-the-metric-columns",
-              &scenarioNodesShareOnePlanWithTheMetricColumns},
-    Scenario {"the-metric-columns-keep-their-bytes",
-              &scenarioTheMetricColumnsKeepTheirBytes},
-    Scenario {"a-refused-row-collects-no-column",
-              &scenarioARefusedRowCollectsNoColumn},
-    Scenario {"a-new-source-reads-its-limit-once",
-              &scenarioANewSourceReadsItsLimitOnce},
-    Scenario {"the-node-figure-stands-in-the-record",
-              &scenarioTheNodeFigureStandsInTheRecord},
-    Scenario {"the-strip-keeps-every-metric-view-aligned",
-              &scenarioTheStripKeepsEveryMetricViewAligned},
-    Scenario {"the-strip-changes-no-time-column",
-              &scenarioTheStripChangesNoTimeColumn},
-    Scenario {"an-unsupported-host-collects-nothing-and-stays-itself",
-              &scenarioAnUnsupportedHostCollectsNothingAndStaysItself},
-    Scenario {"the-block-stands-after-the-result-tables",
-              &scenarioTheBlockStandsAfterTheResultTables},
-    Scenario {"the-block-states-the-level-the-passes-and-the-table",
-              &scenarioTheBlockStatesTheLevelThePassesAndTheTable},
-    Scenario {"the-four-level-one-names-print-with-their-vendor-names",
-              &scenarioTheFourLevelOneNamesPrintWithTheirVendorNames},
-    Scenario {"each-figure-equals-what-the-fixture-scripts",
-              &scenarioEachFigureEqualsWhatTheFixtureScripts},
-    Scenario {"the-amd-block-prints-the-fifth-value-and-the-statement",
-              &scenarioTheAmdBlockPrintsTheFifthValueAndTheStatement},
-    Scenario {"a-run-with-no-metric-column-still-states-its-passes",
-              &scenarioARunWithNoMetricColumnStillStatesItsPasses},
-    Scenario {"the-bare-word-prints-a-tree-at-status-zero",
-              &scenarioTheBareWordPrintsATreeAtStatusZero},
-    Scenario {"the-deeper-tree-prints-its-indentation-and-its-gap",
-              &scenarioTheDeeperTreePrintsItsIndentationAndItsGap},
-    Scenario {"an-unsupported-record-prints-no-block",
-              &scenarioAnUnsupportedRecordPrintsNoBlock},
-    Scenario {"the-run-states-the-core-wide-scope-before-the-first-measurement",
-              &scenarioTheRunStatesTheCoreWideScopeBeforeTheFirstMeasurement},
-    Scenario {"the-deeper-levels-collect-every-node-above-them",
-              &scenarioTheDeeperLevelsCollectEveryNodeAboveThem},
-    Scenario {"the-node-and-its-metric-column-answer-one-figure",
-              &scenarioTheNodeAndItsMetricColumnAnswerOneFigure},
-    Scenario {"the-amd-five-values-answer-the-fixture-and-sum-to-hundred",
-              &scenarioTheAmdFiveValuesAnswerTheFixtureAndSumToHundred},
-    Scenario {"an-unsupported-host-prints-one-line-and-keeps-the-status",
-              &scenarioAnUnsupportedHostPrintsOneLineAndKeepsTheStatus},
-    Scenario {"refused-rows-print-at-the-level-shown",
-              &scenarioRefusedRowsPrintAtTheLevelShown},
-    Scenario {"a-figure-that-is-no-number-reaches-neither-surface",
-              &scenarioAFigureThatIsNoNumberReachesNeitherSurface},
-    Scenario {"a-clamped-ask-states-the-deepest-level",
-              &scenarioAClampedAskStatesTheDeepestLevel},
-    Scenario {"a-node-whose-column-folded-a-gap",
-              &scenarioANodeWhoseColumnFoldedAGap},
-    Scenario {"a-row-of-no-slot-for-its-column-answers-no-figure",
-              &scenarioARowOfNoSlotForItsColumnAnswersNoFigure},
-    Scenario {"a-threaded-run-strips-its-context-views",
-              &scenarioAThreadedRunStripsItsContextViews},
-    Scenario {"the-companion-of-a-planted-pair-runs-its-pass",
-              &scenarioTheCompanionOfAPlantedPairRunsItsPass},
-}};
+// clang-format off
+constexpr std::array<Scenario, 29>
+    kScenarios {
+        {
+            Scenario {"nodes-share-one-plan-with-the-metric-columns",
+                      "harness_topdown_run_test::tdrun.nodes_share_one_plan_"
+                      "with_the_" "metric_columns",
+                      &scenarioNodesShareOnePlanWithTheMetricColumns},
+            Scenario {"the-metric-columns-keep-their-bytes",
+                      "",
+                      &scenarioTheMetricColumnsKeepTheirBytes},
+            Scenario {"a-refused-row-collects-no-column",
+                      "",
+                      &scenarioARefusedRowCollectsNoColumn},
+            Scenario {"a-new-source-reads-its-limit-once",
+                      "",
+                      &scenarioANewSourceReadsItsLimitOnce},
+            Scenario {"the-node-figure-stands-in-the-record",
+                      "harness_topdown_run_test::tdrun.the_node_figure_stands_"
+                      "in_the_record",
+                      &scenarioTheNodeFigureStandsInTheRecord},
+            Scenario {"the-strip-keeps-every-metric-view-aligned",
+                      "",
+                      &scenarioTheStripKeepsEveryMetricViewAligned},
+            Scenario {"the-strip-changes-no-time-column",
+                      "harness_topdown_run_test::tdrun.the_strip_changes_no_"
+                      "time_column",
+                      &scenarioTheStripChangesNoTimeColumn},
+            Scenario {"an-unsupported-host-collects-nothing-and-stays-itself",
+                      "",
+                      &scenarioAnUnsupportedHostCollectsNothingAndStaysItself},
+            Scenario {"the-block-stands-after-the-result-tables",
+                      "harness_topdown_run_test::tdrun.the_block_stands_after_"
+                      "the_" "result_tables",
+                      &scenarioTheBlockStandsAfterTheResultTables},
+            Scenario {"the-block-states-the-level-the-passes-and-the-table",
+                      "harness_topdown_run_test::tdrun.the_block_states_the_"
+                      "level_the_" "passes_and_the_table",
+                      &scenarioTheBlockStatesTheLevelThePassesAndTheTable},
+            Scenario {"the-four-level-one-names-print-with-their-vendor-names",
+                      "harness_topdown_run_test::tdrun.the_four_level_one_"
+                      "names_print_" "with_their_vendor_names",
+                      &scenarioTheFourLevelOneNamesPrintWithTheirVendorNames},
+            Scenario {"each-figure-equals-what-the-fixture-scripts",
+                      "",
+                      &scenarioEachFigureEqualsWhatTheFixtureScripts},
+            Scenario {"the-amd-block-prints-the-fifth-value-and-the-statement",
+                      "harness_topdown_run_test::tdrun.the_amd_block_prints_"
+                      "the_fifth_" "value_and_the_statement",
+                      &scenarioTheAmdBlockPrintsTheFifthValueAndTheStatement},
+            Scenario {"a-run-with-no-metric-column-still-states-its-passes",
+                      "",
+                      &scenarioARunWithNoMetricColumnStillStatesItsPasses},
+            Scenario {"the-bare-word-prints-a-tree-at-status-zero",
+                      "",
+                      &scenarioTheBareWordPrintsATreeAtStatusZero},
+            Scenario {"the-deeper-tree-prints-its-indentation-and-its-gap",
+                      "harness_topdown_run_test::tdrun.the_deeper_tree_prints_"
+                      "its_" "indentation_and_its_gap",
+                      &scenarioTheDeeperTreePrintsItsIndentationAndItsGap},
+            Scenario {"an-unsupported-record-prints-no-block",
+                      "",
+                      &scenarioAnUnsupportedRecordPrintsNoBlock},
+            // RDCT-CASE harness_topdown_run_test::tdrun.scope_line
+            Scenario {
+                "the-run-states-the-core-wide-scope-before-the-first-"
+                "measurement",
+                "FR-042: tdrun.scope_line",
+                &scenarioTheRunStatesTheCoreWideScopeBeforeTheFirstMeasurement},
+            Scenario {"the-deeper-levels-collect-every-node-above-them",
+                      "",
+                      &scenarioTheDeeperLevelsCollectEveryNodeAboveThem},
+            Scenario {"the-node-and-its-metric-column-answer-one-figure",
+                      "",
+                      &scenarioTheNodeAndItsMetricColumnAnswerOneFigure},
+            Scenario {
+                "the-amd-five-values-answer-the-fixture-and-sum-to-hundred",
+                "harness_topdown_run_test::tdrun.the_amd_five_values_answer_"
+                "the_" "fixture_and_sum_to_hundred",
+                &scenarioTheAmdFiveValuesAnswerTheFixtureAndSumToHundred},
+            Scenario {
+                "an-unsupported-host-prints-one-line-and-keeps-the-status",
+                "harness_topdown_run_test::tdrun.an_unsupported_host_prints_"
+                "one_" "line_and_keeps_the_status",
+                &scenarioAnUnsupportedHostPrintsOneLineAndKeepsTheStatus},
+            Scenario {"refused-rows-print-at-the-level-shown",
+                      "harness_topdown_run_test::tdrun.refused_rows_print_at_"
+                      "the_level_shown",
+                      &scenarioRefusedRowsPrintAtTheLevelShown},
+            Scenario {"a-figure-that-is-no-number-reaches-neither-surface",
+                      "",
+                      &scenarioAFigureThatIsNoNumberReachesNeitherSurface},
+            Scenario {"a-clamped-ask-states-the-deepest-level",
+                      "harness_topdown_run_test::tdrun.a_clamped_ask_states_"
+                      "the_" "deepest_level",
+                      &scenarioAClampedAskStatesTheDeepestLevel},
+            Scenario {"a-node-whose-column-folded-a-gap",
+                      "harness_topdown_run_test::tdrun.a_node_whose_column_"
+                      "folded_a_gap",
+                      &scenarioANodeWhoseColumnFoldedAGap},
+            Scenario {"a-row-of-no-slot-for-its-column-answers-no-figure",
+                      "",
+                      &scenarioARowOfNoSlotForItsColumnAnswersNoFigure},
+            Scenario {"a-threaded-run-strips-its-context-views",
+                      "",
+                      &scenarioAThreadedRunStripsItsContextViews},
+            Scenario {"the-companion-of-a-planted-pair-runs-its-pass",
+                      "",
+                      &scenarioTheCompanionOfAPlantedPairRunsItsPass},
+        }};
+// clang-format on
 
 }  // namespace
 
@@ -3551,11 +3629,11 @@ auto main(int argc, char** argv) -> int
   // char*` only, the spelling `harness_pass_collect_test.cpp` uses: a
   // `std::string` built from a `std::string_view` whose length the optimizer
   // cannot bound trips GCC's `-Wrestrict` on the copy inside that constructor.
-  const std::string self =
+  static const std::string kSelf =
       argc > 0 && argv[0] != nullptr ? argv[0] : "harness_topdown_run_test";
   const std::string requested =
       argc > 1 && argv[1] != nullptr ? argv[1] : std::string();
-  selfPath = self.c_str();
+  selfPath = kSelf.c_str();
   for (const Scenario& scenario : kScenarios) {
     if (requested == scenario.name) {
       return scenario.run();
@@ -3579,11 +3657,25 @@ auto main(int argc, char** argv) -> int
   // vendors no table for answers its reason and leaves, and a host that
   // answers some of the scenarios runs the rest of the list before it reports
   // the skips it took.
+  // A skipped scenario without a case name backs no record: it is a
+  // host-dependent check the entry reports and leaves aside. A skipped
+  // scenario with a case name leaves that record undecided, so the entry
+  // answers the skip code; the cases it did run keep their verdict either way.
   std::size_t skipped = 0;
+  std::size_t caseSkips = 0;
   for (const Scenario& scenario : kScenarios) {
-    const std::string command = "\"" + self + "\" " + scenario.name;
+    std::optional<sg::test::RdctCase> cScenario;
+    if (scenario.caseName[0] != '\0') {
+      const char* const caseName = std::strchr(scenario.caseName, ':') + 2;
+      cScenario.emplace("harness_topdown_run_test", caseName, rdctFailures);
+    }
+    const std::string command = "\"" + kSelf + "\" " + scenario.name;
     const int status = std::system(command.c_str());
     if (WIFEXITED(status) && WEXITSTATUS(status) == kSkipStatus) {
+      if (cScenario) {
+        cScenario->skip("the host vendors no table for the identity");
+        ++caseSkips;
+      }
       std::fprintf(stderr,
                    "harness_topdown_run_test: the scenario '%s' skipped\n",
                    scenario.name);
@@ -3598,6 +3690,8 @@ auto main(int argc, char** argv) -> int
                  "harness_topdown_run_test: %zu of %zu scenarios skipped\n",
                  skipped,
                  kScenarios.size());
+  }
+  if (caseSkips > 0) {
     return kSkipStatus;
   }
 

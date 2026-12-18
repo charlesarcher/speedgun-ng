@@ -1,0 +1,12 @@
+- master_id: SG-SCRATCH-001
+  unit: 0
+  text: The tool shall print one value.
+  requirement: superseded
+  match: superseded
+  note: The scratch tool left the store.
+- master_id: SG-SCRATCH-002
+  unit: 0
+  text: The tool shall print two values.
+  requirement: superseded
+  match: superseded
+  note: The scratch tool left the store.

@@ -1,0 +1,8 @@
+metadata:
+  kind: master-snapshot
+  source: fixture
+records:
+- id: SG-SCRATCH-001
+  area: scratch
+  component: scratch
+  statement: The tool shall print one value. The candidate was rejected because it printed another value.

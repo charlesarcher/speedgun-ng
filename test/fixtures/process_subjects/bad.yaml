@@ -1,0 +1,100 @@
+requirements:
+- id: SG-SCRATCH-BAD-001
+  reason: The row records a lane figure for the branch allowance.
+  statement: The library shall return one value.
+- id: SG-SCRATCH-BAD-002
+  lane_step: push
+  reason: The row records a lane figure for the branch allowance.
+  statement: The branch shall push the file test/source/probe.cpp.
+- id: SG-SCRATCH-BAD-003
+  lane_step: push
+  reason: The row records a lane figure for the branch allowance.
+  statement: The branch shall push with --iterations=1.
+- id: SG-SCRATCH-BAD-004
+  lane_step: push
+  reason: The row records a lane figure for the branch allowance.
+  statement: The branch shall push and exit 0.
+- id: SG-SCRATCH-BAD-005
+  lane_step: push
+  reason: The row records a lane figure for the branch allowance.
+  statement: The branch shall push and print the result.
+- id: SG-SCRATCH-BAD-006
+  lane_step: push
+  reason: The branch shall push once with force-with-lease and prove the remote with git ls-remote.
+  statement: The branch shall push once with force-with-lease and prove the remote with git ls-remote.
+- id: SG-SCRATCH-BAD-007
+  lane_step: push
+  reason: The row records a lane figure for the branch allowance.
+  statement: The library shall push the branch.
+- id: SG-SCRATCH-BAD-008
+  lane_step: push
+  reason: The row records a lane figure for the branch allowance.
+  statement: The branch shall merge.
+- id: SG-SCRATCH-BAD-009
+  lane_step: push
+  reason: This row governs the lane step in which the branch pushes.
+  statement: The branch shall push once.
+- id: SG-SCRATCH-BAD-010
+  lane_step: push
+  reason: The row records a lane figure for the branch allowance.
+  statement: The branch shall push and run the checks.
+- id: SG-SCRATCH-BAD-011
+  lane_step: one_time_head
+  reason: A tool statement at a head is a durable tool behavior, not a lane step.
+  statement: The tool shall print X at the final head.
+- id: SG-SCRATCH-BAD-012
+  lane_step: one_time_head
+  reason: A row that only says shall names no head.
+  statement: The branch shall push once.
+- id: SG-SCRATCH-BAD-013
+  lane_step: one_time_head
+  reason: A head without a head-only fact records no one-time reading.
+  statement: At the final head, the suite shall pass.
+- id: SG-SCRATCH-BAD-014
+  lane_step: one_time_head
+  reason: A count without a pinned head records no one-time reading.
+  statement: The registry shall hold 1,873 records.
+- id: SG-SCRATCH-BAD-015
+  lane_step: one_time_head
+  reason: A submodule pin must stay true after the merge, so it is durable behavior.
+  statement: The tree shall pin the submodule commit `4f2a9c1d8e3b5a6c7d8e9f0a1b2c3d4e5f6a7b8c`.
+- id: SG-SCRATCH-BAD-016
+  lane_step: one_time_head
+  reason: The stated action is a tool behavior, not a lane step.
+  statement: The tool shall print X
+- id: SG-SCRATCH-BAD-017
+  lane_step: push
+  reason: The row states CI cache behavior, not a lane step.
+  statement: A pull-request run shall restore the cache and save nothing; a push to master shall save it.
+- id: SG-SCRATCH-BAD-018
+  lane_step: push
+  reason: The row states CI workflow concurrency policy, not a lane step.
+  statement: The workflow shall carry the `concurrency` key of D-11, so a new push to a pull-request ref cancels the older run and a master run is never canceled.
+- id: SG-SCRATCH-BAD-019
+  lane_step: pr_text
+  reason: The row states documentation behavior, not PR text.
+  statement: The counter setting description, its row in the README quick table, and the guide's counter section shall state the new acceptance and the standing hunter refusal in the same change; the README edit fits in place under the drift tool's page-line cap, and the drift reads stay clean.
+- id: SG-SCRATCH-BAD-020
+  lane_step: one_time_head
+  reason: The row states a lasting version move, not a fact tied to a specific head.
+  statement: Every pinned assertion of the current minor, and every comment that names the current minor, shall move to 1.14 in the same commit as the writer. The two later-minor plants stand at 1.13 today, the current minor, so they shall move to 1.15, one minor above the new current.
+- id: SG-SCRATCH-BAD-021
+  lane_step: rebase
+  reason: The row states schema behavior, not a rebase action.
+  statement: The closed schema objects shall gain every new key in `properties` and in `x-order` in the same commit; the schema minor takes `1.8`, the next free minor at the rebase (D-9, PC-6, hard rule 11).
+- id: SG-SCRATCH-BAD-022
+  lane_step: pr_text
+  reason: The row states coverage marker locations, not PR text.
+  statement: 'The six markers G-21 keeps shall stay: four in `dbc.hpp` on the abort path and two in `simulation/marker.cpp` on the comment-only `#else` branch.'
+- id: SG-SCRATCH-BAD-023
+  lane_step: pr_text
+  reason: The row states naming style behavior, not PR text.
+  statement: Local style shall still govern indentation, comment conventions, and file organisation.
+- id: SG-SCRATCH-BAD-024
+  lane_step: pr_text
+  reason: The row states naming deviation policy, not PR text.
+  statement: A spec, a plan, a local naming override, or a suppression comment shall not create a deviation.
+- id: SG-SCRATCH-BAD-025
+  lane_step: pr_text
+  reason: The row states comment content behavior, not PR text.
+  statement: Its declaration comment listing the package sets it handles shall drop the macOS package manager.

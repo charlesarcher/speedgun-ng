@@ -41,6 +41,9 @@
 //                                  (FR-019)
 // ============================================================================
 
+// RDCT case declarations for the static gate:
+// RDCT-CASE harness_topdown_option_test::tdopt.bad_level
+
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -57,6 +60,7 @@
 #include <unistd.h>
 
 #include "detail/options.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/benchmark.hpp"
 
 namespace
@@ -384,7 +388,11 @@ auto main(int argc, char** argv) -> int
   theBareWordAsksLevelOne();
   anAttachedLevelAsksThatLevel();
   aSpaceSeparateWordIsNoLevel();
-  aBadLevelAnswersOneLine();
+  {
+    sg::test::RdctCase rdctCase1(
+        "harness_topdown_option_test", "tdopt.bad_level", failures);
+    aBadLevelAnswersOneLine();
+  }
   aFileLineRefusesTheRow();
   noEnvironmentNameExists();
 

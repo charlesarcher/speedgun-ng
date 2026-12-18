@@ -1,0 +1,642 @@
+metadata:
+  product: SG
+  category: hwloc
+  version: 1.0.0
+  last_updated: '2026-12-14'
+requirements:
+- id: SG-VND-HWLOC-002
+  tier: microarchitecture
+  area: vendored
+  component: hwloc
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall abort with a message naming the submodule init command when the vendored
+    directory is empty.
+  verification:
+    method: test
+    criteria: A scratch configure with an empty external/hwloc directory exits non-zero and prints a CMake
+      error that names git submodule update --init and the missing vendored tree.
+    deciding: case:vendored_cases::vendored.hwloc.empty
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hwloc.empty
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HWLOC-UC-001
+    - SG-VND-HWLOC-UC-002
+    - SG-VND-HWLOC-UC-003
+    - SG-VND-HWLOC-UC-004
+- id: SG-VND-HWLOC-003
+  tier: microarchitecture
+  area: vendored
+  component: hwloc
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall verify by compile-time assertion that the vendored hwloc wrapper units pass the pinned
+    version, naming the expected version and mismatch.
+  verification:
+    method: test
+    criteria: The hwloc gate unit compiles against the staged hwloc headers and fails to compile against
+      a planted header that declares version 3.0.0, naming the expected 2.14.0 version.
+    deciding: case:vendored_cases::vendored.hwloc.gate_version
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hwloc.gate_version
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HWLOC-UC-001
+    - SG-VND-HWLOC-UC-002
+    - SG-VND-HWLOC-UC-003
+    - SG-VND-HWLOC-UC-004
+- id: SG-VND-HWLOC-004
+  tier: microarchitecture
+  area: vendored
+  component: hwloc
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The build shall never consult a system hwloc: `find_package(hwloc)`, `pkg_check_modules(hwloc)`,
+    and system fallback paths are prohibited anywhere in the build files.'
+  verification:
+    method: test
+    criteria: The hwloc purity scan exits zero with zero discovery calls, so no project build file names
+      find_package(hwloc) or pkg_check_modules(hwloc).
+    deciding: case:vendored_cases::vendored.hwloc.system
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hwloc.system
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HWLOC-UC-001
+    - SG-VND-HWLOC-UC-002
+    - SG-VND-HWLOC-UC-003
+    - SG-VND-HWLOC-UC-004
+- id: SG-VND-HWLOC-005
+  tier: microarchitecture
+  area: vendored
+  component: hwloc
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall keep the vendored hwloc COPYING license in-tree and ship it with source
+    distributions.
+  verification:
+    method: test
+    criteria: The file external/hwloc/COPYING is tracked by git and appears in the tree of git archive
+      HEAD external/hwloc/COPYING, so a source archive carries the license.
+    deciding: case:vendored_cases::vendored.hwloc.license
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hwloc.license
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HWLOC-UC-001
+    - SG-VND-HWLOC-UC-002
+    - SG-VND-HWLOC-UC-003
+    - SG-VND-HWLOC-UC-004
+- id: SG-VND-HWLOC-006
+  tier: microarchitecture
+  area: vendored
+  component: hwloc
+  document: true
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall document the hwloc re-pin steps.
+  verification:
+    method: test
+    criteria: The building page section headed hwloc names the git checkout command for external/hwloc
+      and tells the maintainer to bump the version assertion in the gate file.
+    deciding: case:vendored_cases::vendored.hwloc.repin
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hwloc.repin
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HWLOC-UC-001
+    - SG-VND-HWLOC-UC-002
+    - SG-VND-HWLOC-UC-003
+    - SG-VND-HWLOC-UC-004
+- id: SG-VND-HWLOC-007
+  tier: microarchitecture
+  area: vendored
+  component: hwloc
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall compile hwloc into a static archive linked privately into speedgun-ng library, with the
+    wrapper unit referencing hwloc_get_api_version proven at object level.
+  verification:
+    method: test
+    criteria: 'The hwloc nm proof exits zero: defined sg_hwloc symbols sit in libspeedgun-ng.a, the hwloc
+      gate member holds an undefined sg_hwloc_get_api_version, and a vendored member defines it, so the
+      link is proven at object level.'
+    deciding: case:vendored_cases::vendored.hwloc.archive
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hwloc.archive
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HWLOC-UC-001
+    - SG-VND-HWLOC-UC-002
+    - SG-VND-HWLOC-UC-003
+    - SG-VND-HWLOC-UC-004
+- id: SG-VND-HWLOC-009
+  tier: microarchitecture
+  area: vendored
+  component: hwloc
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall initialize submodules in CI checkout steps and exclude the vendored path from lint,
+    cppcheck, and coverage.
+  verification:
+    method: test
+    criteria: The parsed CI workflow sets submodules to true or recursive in every
+      checkout step and declares a lint or analysis job, the analysis preset keeps the
+      external header filter, the coverage driver passes --no-external, every compiling
+      vendored bracket clears cppcheck before the tree, and the spell-check
+      configuration skips the external path. The case reports the parsed checkout values
+      and each exclusion marker.
+    deciding: case:vendored_cases::vendored.hwloc.ci_submodules
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hwloc.ci_submodules
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HWLOC-UC-001
+    - SG-VND-HWLOC-UC-002
+    - SG-VND-HWLOC-UC-003
+    - SG-VND-HWLOC-UC-004
+- id: SG-VND-HWLOC-010
+  tier: microarchitecture
+  area: vendored
+  component: hwloc
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall exclude the hwloc archive from sanitizer instrumentation.
+  verification:
+    method: test
+    criteria: Each recorded hwloc vendor configure command under the build tree lacks the sanitizer flag,
+      while a planted command that carries it is reported as instrumented.
+    deciding: case:vendored_cases::vendored.hwloc.sanitizer
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hwloc.sanitizer
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HWLOC-UC-001
+    - SG-VND-HWLOC-UC-002
+    - SG-VND-HWLOC-UC-003
+    - SG-VND-HWLOC-UC-004
+- id: SG-VND-HWLOC-011
+  tier: microarchitecture
+  area: vendored
+  component: hwloc
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall deliver a documented, reusable CMake module importing an autotools submodule,
+    with the hwloc call site supplying inputs only.
+  verification:
+    method: test
+    criteria: The ingestion module stands under cmake/, the root build file adds that
+      directory to the module path and calls the module exactly once, its header
+      documents the input table, and the hwloc purity scan exits zero so the call site
+      holds inputs only.
+    deciding: case:vendored_cases::vendored.hwloc.module_delivery
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hwloc.module_delivery
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HWLOC-UC-001
+    - SG-VND-HWLOC-UC-002
+    - SG-VND-HWLOC-UC-003
+    - SG-VND-HWLOC-UC-004
+- id: SG-VND-HWLOC-012
+  tier: microarchitecture
+  area: vendored
+  component: hwloc
+  document: true
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The repository shall document module inputs: submodule path, configure invocation and arguments,
+    expected archive, and imported target name.'
+  verification:
+    method: test
+    criteria: The ingestion module header lists the submodule path, bootstrap mode, configure arguments,
+      expected archive, imported target name, and optional merge target in its input table. The case reports
+      PASS only when the module header lists all six input names.
+    deciding: case:vendored_cases::vendored.hwloc.module_inputs_documented
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hwloc.module_inputs_documented
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HWLOC-UC-001
+    - SG-VND-HWLOC-UC-002
+    - SG-VND-HWLOC-UC-003
+    - SG-VND-HWLOC-UC-004
+- id: SG-VND-HWLOC-013
+  tier: microarchitecture
+  area: vendored
+  component: hwloc
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall produce a first-class imported static-library target with correct build ordering
+    for its consumer, owning the dependency problem.
+  verification:
+    method: test
+    criteria: The hwloc nm proof exits zero and a hwloc_vendor prefix directory exists under the build
+      tree, so the imported target produced a built archive that its consumer used.
+    deciding: case:vendored_cases::vendored.hwloc.imported_target
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hwloc.imported_target
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HWLOC-UC-001
+    - SG-VND-HWLOC-UC-002
+    - SG-VND-HWLOC-UC-003
+    - SG-VND-HWLOC-UC-004
+- id: SG-VND-HWLOC-014
+  tier: microarchitecture
+  area: vendored
+  component: hwloc
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall bootstrap autotools in a copy of the sources under the build tree, keeping
+    the submodule pristine.
+  verification:
+    method: test
+    criteria: The hwloc submodule worktree has no git status entry after the build, and a hwloc_vendor
+      prefix copy that holds the configure script stands under the build tree.
+    deciding: case:vendored_cases::vendored.hwloc.bootstrap
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hwloc.bootstrap
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HWLOC-UC-001
+    - SG-VND-HWLOC-UC-002
+    - SG-VND-HWLOC-UC-003
+    - SG-VND-HWLOC-UC-004
+- id: SG-VND-HWLOC-015
+  tier: microarchitecture
+  area: vendored
+  component: hwloc
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall build out of tree, re-run configure only on input changes, declare BUILD_BYPRODUCTS,
+    and keep update steps off the network.
+  verification:
+    method: test
+    criteria: A dry-run build of the hwloc vendor target exits zero, the import module names
+      BUILD_BYPRODUCTS, CONFIGURE_HANDLED_BY_BUILD ON with the CMake 3.20 floor, an empty update
+      command, and DOWNLOAD_COMMAND, and the recorded configure command names no http URL.
+    deciding: case:vendored_cases::vendored.hwloc.build_byproducts
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hwloc.build_byproducts
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HWLOC-UC-001
+    - SG-VND-HWLOC-UC-002
+    - SG-VND-HWLOC-UC-003
+    - SG-VND-HWLOC-UC-004
+- id: SG-VND-HWLOC-016
+  tier: microarchitecture
+  area: vendored
+  component: hwloc
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall invalidate stamps on compiler, version, build type, sanitizer flags, and
+    configure-argument changes, so no stale archive survives.
+  verification:
+    method: test
+    criteria: The stamp function returns the same prefix for equal field sets and a different non-empty
+      prefix when compiler, compiler version, build type, sanitizer state, submodule SHA, or configure
+      arguments change.
+    deciding: case:vendored_cases::vendored.hwloc.stamp
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hwloc.stamp
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HWLOC-UC-001
+    - SG-VND-HWLOC-UC-002
+    - SG-VND-HWLOC-UC-003
+    - SG-VND-HWLOC-UC-004
+- id: SG-VND-HWLOC-017
+  tier: microarchitecture
+  area: vendored
+  component: hwloc
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall install hwloc into a private prefix under the build tree and propagate nothing
+    into CMAKE_INSTALL_PREFIX.
+  verification:
+    method: test
+    criteria: A scratch install exits zero and its manifest holds no hwloc path, a hwloc stage directory
+      exists under the build tree, and the configured install prefix stays outside that stage.
+    deciding: case:vendored_cases::vendored.hwloc.private_prefix
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hwloc.private_prefix
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HWLOC-UC-001
+    - SG-VND-HWLOC-UC-002
+    - SG-VND-HWLOC-UC-003
+    - SG-VND-HWLOC-UC-004
+- id: SG-VND-HWLOC-018
+  tier: microarchitecture
+  area: vendored
+  component: hwloc
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall fail early with a message naming the packages to install when a required
+    host tool is missing.
+  verification:
+    method: test
+    criteria: A scratch configure that hides autoconf, automake, and libtool from the program search exits
+      non-zero with a message that names the missing tools and the install command.
+    deciding: case:vendored_cases::vendored.hwloc.host_tools
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hwloc.host_tools
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HWLOC-UC-001
+    - SG-VND-HWLOC-UC-002
+    - SG-VND-HWLOC-UC-003
+    - SG-VND-HWLOC-UC-004
+- id: SG-VND-HWLOC-019
+  tier: microarchitecture
+  area: vendored
+  component: hwloc
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall keep platform-specific logic in per-platform blocks inside the module, so
+    a future port plugs in additively.
+  verification:
+    method: test
+    criteria: The ingestion module holds a WIN32 block, a UNIX or APPLE block, and one supported-platform
+      refusal, and a dry-run build of the hwloc vendor target succeeds.
+    deciding: case:vendored_cases::vendored.hwloc.platform_blocks
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hwloc.platform_blocks
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HWLOC-UC-001
+    - SG-VND-HWLOC-UC-002
+    - SG-VND-HWLOC-UC-003
+    - SG-VND-HWLOC-UC-004
+- id: SG-VND-HWLOC-020
+  tier: microarchitecture
+  area: vendored
+  component: hwloc
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall disable hwloc optional features for the pinned archive.
+  verification:
+    method: test
+    criteria: The recorded hwloc configure command carries --enable-embedded-mode, --with-hwloc-symbol-prefix=sg_,
+      and the disable switches for libxml2, opencl, cairo, cuda, and the other optional features.
+    deciding: case:vendored_cases::vendored.hwloc.optional_features
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hwloc.optional_features
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HWLOC-UC-001
+    - SG-VND-HWLOC-UC-002
+    - SG-VND-HWLOC-UC-003
+    - SG-VND-HWLOC-UC-004
+- id: SG-VND-HWLOC-021
+  tier: microarchitecture
+  area: vendored
+  component: hwloc
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall keep hwloc headers out of public headers, including them only from source
+    translation units through the internal wrapper.
+  verification:
+    method: test
+    criteria: The hwloc purity scan exits zero, so no header under include/ mentions hwloc and the public
+      surface stays free of the vendored header.
+    deciding: case:vendored_cases::vendored.hwloc.public_headers
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hwloc.public_headers
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HWLOC-UC-001
+    - SG-VND-HWLOC-UC-002
+    - SG-VND-HWLOC-UC-003
+    - SG-VND-HWLOC-UC-004
+- id: SG-VND-HWLOC-022
+  tier: microarchitecture
+  area: vendored
+  component: hwloc
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: 'The build shall install zero hwloc files: headers, archives, shared objects, CMake package
+    files, and config files.'
+  verification:
+    method: test
+    criteria: A scratch install through cmake --install of the built library lists no installed path
+      that contains hwloc, so no header, archive, shared object, package file, or config file is
+      installed.
+    deciding: case:vendored_cases::vendored.hwloc.install_clean
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hwloc.install_clean
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HWLOC-UC-001
+    - SG-VND-HWLOC-UC-002
+    - SG-VND-HWLOC-UC-003
+    - SG-VND-HWLOC-UC-004
+- id: SG-VND-HWLOC-023
+  tier: microarchitecture
+  area: vendored
+  component: hwloc
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall install CMake config and target files with zero hwloc references, and a shared
+    library with no hwloc link entry.
+  verification:
+    method: test
+    criteria: The installed CMake config and target files name no hwloc archive, and the installed library
+      carries no hwloc entry in its link interface text.
+    deciding: case:vendored_cases::vendored.hwloc.export_clean
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hwloc.export_clean
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HWLOC-UC-001
+    - SG-VND-HWLOC-UC-002
+    - SG-VND-HWLOC-UC-003
+    - SG-VND-HWLOC-UC-004
+- id: SG-VND-HWLOC-024
+  tier: microarchitecture
+  area: vendored
+  component: hwloc
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall export zero hwloc symbols from the shared library's dynamic symbol table,
+    audited in CI.
+  verification:
+    method: test
+    criteria: A shared build of the library exports no defined dynamic symbol whose name contains hwloc,
+      as the dynamic symbol audit command in the CI workflow requires.
+    deciding: case:vendored_cases::vendored.hwloc.shared_symbols
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hwloc.shared_symbols
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HWLOC-UC-001
+    - SG-VND-HWLOC-UC-002
+    - SG-VND-HWLOC-UC-003
+    - SG-VND-HWLOC-UC-004
+- id: SG-VND-HWLOC-025
+  tier: microarchitecture
+  area: vendored
+  component: hwloc
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall apply hwloc's symbol prefix through HWLOC_SET_SYMBOL_PREFIX, avoiding collisions
+    with a system hwloc in consumer processes.
+  verification:
+    method: test
+    criteria: The hwloc nm proof exits zero against the build tree, finding defined sg_hwloc symbols and
+      no global defined symbol whose name starts with the bare hwloc prefix in the library, the harness
+      archive, or the example executable.
+    deciding: case:vendored_cases::vendored.hwloc.symbol_prefix
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hwloc.symbol_prefix
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HWLOC-UC-001
+    - SG-VND-HWLOC-UC-002
+    - SG-VND-HWLOC-UC-003
+    - SG-VND-HWLOC-UC-004
+- id: SG-VND-HWLOC-026
+  tier: microarchitecture
+  area: vendored
+  component: hwloc
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall prove hwloc privacy with a downstream consumer test that configures, builds,
+    and runs against the installed speedgun-ng with hwloc present.
+  verification:
+    method: test
+    criteria: The consumer project configures and builds against a scratch install of speedgun-ng while
+      system hwloc is present, and the build log names no vendored hwloc path.
+    deciding: case:vendored_cases::vendored.hwloc.consumer
+  relationships:
+    verified_by:
+    - case:vendored_cases::vendored.hwloc.consumer
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HWLOC-UC-001
+    - SG-VND-HWLOC-UC-002
+    - SG-VND-HWLOC-UC-003
+    - SG-VND-HWLOC-UC-004
+- id: SG-VND-HWLOC-001
+  tier: microarchitecture
+  area: vendored
+  component: hwloc
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The repository shall carry the hwloc sources as a git submodule at external/hwloc, recording
+    the pinned submodule commit.
+  verification:
+    method: test
+    criteria: The case runs git ls-tree HEAD external/hwloc and expects commit b5660dff631a171a96a4b3abf5a170c9cf62d6ef,
+      so a moved submodule entry fails the case.
+    deciding: case:vendored_cases::vendored.hwloc.pin
+  relationships:
+    satisfies:
+    - SG-BLK-VND-001
+    decomposes_to: []
+    derived_from: []
+    usecases:
+    - SG-VND-HWLOC-UC-001
+    - SG-VND-HWLOC-UC-002
+    - SG-VND-HWLOC-UC-003
+    - SG-VND-HWLOC-UC-004
+    verified_by:
+    - case:vendored_cases::vendored.hwloc.pin

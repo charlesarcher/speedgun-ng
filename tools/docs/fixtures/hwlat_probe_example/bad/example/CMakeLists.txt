@@ -1,0 +1,1 @@
+add_docs_example(hwlat_probe)

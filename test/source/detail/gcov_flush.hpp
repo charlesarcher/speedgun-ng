@@ -15,7 +15,7 @@
 // symbol, its address compares null, and the handler stays out of the way.
 #pragma weak __gcov_dump
 extern "C" void
-__gcov_dump();  // NOLINT(readability-identifier-naming) library symbol
+__gcov_dump();  // NOLINT(readability-identifier-naming) V.2 library symbol
 
 namespace sg::test
 {

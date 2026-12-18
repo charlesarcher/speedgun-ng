@@ -1,0 +1,85 @@
+rationale:
+- id: DR-COUNTERS-001
+  title: Two-point recording over one provider window
+  rationale: A measured expression reads both ends of one provider window. The scope opens the window once, samples point zero and point one, and folds the two points through the expression tree. We rejected reopening the provider for each sample and folding raw text records. One window keeps the counter set constant across the interval, so a metric divides values the same provider enumerated. The fake provider can replay a script without a device, and the recorder keeps a fixed column stride.
+  enforced_by:
+    requirements:
+    - SG-CNT-COLLECTION-001
+    - SG-CNT-COLLECTION-001.1
+    - SG-CNT-COLLECTION-001.2
+    - SG-CNT-COLLECTION-001.3
+    - SG-CNT-COLLECTION-001.4
+    - SG-CNT-COLLECTION-001.5
+    - SG-CNT-COLLECTION-001.6
+    - SG-CNT-COLLECTION-002
+    - SG-CNT-COLLECTION-002.1
+    - SG-CNT-COLLECTION-002.2
+    - SG-CNT-COLLECTION-002.3
+    - SG-CNT-COLLECTION-003
+    - SG-CNT-COLLECTION-004
+    - SG-CNT-COLLECTION-004.1
+    - SG-CNT-COLLECTION-005
+    - SG-CNT-COLLECTION-006
+    - SG-CNT-COLLECTION-007
+    - SG-CNT-COLLECTION-008
+    - SG-CNT-COLLECTION-009
+    - SG-CNT-COLLECTION-009.1
+    - SG-BLK-CNT-001
+    - SG-PROG-CNT-001
+  citations:
+  - datamodel/requirements/
+
+- id: DR-COUNTERS-006
+  title: Availability, marker, disclosure, and upgrade details
+  rationale: The child records keep the detail the migration summarized. Availability separates the provider
+    description from the permission-aware probe, and the catalog never publishes the sampling gap. The
+    marker records keep the exact instruction shape, the reason a tracer needs no clobber, and the gate
+    window count. The disclosure records keep the catalog value, the gap value, the one-integer sink signature,
+    and the no-syscall fallback. The upgrade records keep the validation order, the provenance fields,
+    and the per-architecture digest.
+  enforced_by:
+    requirements:
+    - SG-CNT-COLLECTION-006.1
+    - SG-CNT-COLLECTION-040.1
+    - SG-CNT-COLLECTION-042.2
+    - SG-CNT-COLLECTION-043.1
+    - SG-CNT-COLLECTION-044.2
+    - SG-CNT-COLLECTION-044.3
+    - SG-CNT-COLLECTION-050.1
+    - SG-CNT-COLLECTION-059.2
+    - SG-CNT-COLLECTION-063.1
+    - SG-CNT-COLLECTION-071.2
+    - SG-CNT-COLLECTION-073.1
+    - SG-CNT-COLLECTION-083.3
+    - SG-CNT-COLLECTION-084.1
+    - SG-CNT-COLLECTION-085.1
+    - SG-CNT-COLLECTION-091.1
+  citations:
+  - datamodel/requirements/
+- id: DR-COUNTERS-007
+  title: Upgrade and disclosure details
+  rationale: The child records keep the detail the migration summarized. Availability separates the provider
+    description from the permission-aware probe, and the catalog never publishes the sampling gap. The
+    marker records keep the exact instruction shape, the reason a tracer needs no clobber, and the gate
+    window count. The disclosure records keep the catalog value, the gap value, the one-integer sink signature,
+    and the no-syscall fallback. The upgrade records keep the validation order, the provenance fields,
+    and the per-architecture digest.
+  enforced_by:
+    requirements:
+    - SG-CNT-COLLECTION-098.2
+    - SG-CNT-COLLECTION-098.3
+    - SG-CNT-COLLECTION-098.4
+    - SG-CNT-COLLECTION-100.1
+    - SG-CNT-COLLECTION-103.2
+    - SG-CNT-COLLECTION-103.3
+    - SG-CNT-COLLECTION-103.4
+    - SG-CNT-COLLECTION-103.5
+    - SG-CNT-COLLECTION-108.5
+    - SG-CNT-COLLECTION-108.6
+    - SG-CNT-COLLECTION-108.7
+    - SG-CNT-COLLECTION-118.3
+    - SG-CNT-COLLECTION-118.4
+    - SG-CNT-COLLECTION-118.5
+    - SG-CNT-COLLECTION-120.1
+  citations:
+  - datamodel/requirements/

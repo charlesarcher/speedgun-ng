@@ -48,12 +48,14 @@ if [[ ${rc} -ne 0 && -z "${short}" ]]; then
   exit 3
 fi
 
-echo "${out}" | grep -q 'lines\.\.\.\.\.\.\.: 100.0%' || {
+# lcov pads the metric name to a version-dependent width.
+# The pattern accepts any padding and still requires 100.0%.
+echo "${out}" | grep -Eq 'lines\.+: 100.0%' || {
   echo "coverage-gate: line coverage is not 100%" >&2
   exit 1
 }
 
-if echo "${out}" | grep -q 'branches\.\.\.\.: no data found'; then
+if echo "${out}" | grep -Eq 'branches\.+: no data found'; then
   echo "coverage-gate: no application branches (100% vacuously)"
   exit 0
 fi
@@ -107,7 +109,7 @@ fi
 # reports them reports the host.
 allowance=21
 br=$(echo "${out}" | grep -oE 'branches\.+:\s*[0-9.]+% \([0-9]+ of [0-9]+ branches\)' | head -1)
-if echo "${out}" | grep -q 'branches\.\.\.\.: 100.0%'; then
+if echo "${out}" | grep -Eq 'branches\.+: 100.0%'; then
   exit 0
 fi
 if [[ -z "${br}" ]]; then

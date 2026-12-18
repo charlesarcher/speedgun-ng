@@ -58,9 +58,12 @@
 
 #include "detail/gcov_flush.hpp"
 #include "detail/internal.hpp"
+#include "detail/rdct_case.hpp"
 
 namespace
 {
+
+auto failures = int {0};
 
 auto fail(const char* what) -> void
 {
@@ -752,15 +755,27 @@ auto main(const int argc, char** argv) -> int
       threeGroup.groups.push_back(layoutGroup);
     }
 
+    sg::test::RdctCase cPresetIdleGroup(
+        "harness_jitter_preset_test", "preset.idle_group", failures);
+    auto checkIdleGroup = [](const bool condition, const char* what) -> void
+    {
+      if (!condition) {
+        std::printf(
+            "RDCT-CASE harness_jitter_preset_test::preset.idle_group FAIL\n");
+        std::fflush(stdout);
+        fail(what);
+      }
+    };
     const auto mixed = sg::detail::resolveIdleCpus(
         threeGroup, std::vector<std::uint32_t> {0, 1, 2});
     const std::vector<std::uint32_t> freeCpus {3};
-    check(mixed.cpus == freeCpus,
-          "the touched group with cpus left yields its lowest free cpu "
-          "(FR-016)");
+    checkIdleGroup(mixed.cpus == freeCpus,
+                   "the touched group with cpus left yields its lowest free "
+                   "cpu " "(FR-016)");
     const std::vector<std::uint32_t> skippedBoth {0, 1};
-    check(mixed.skippedGroups == skippedBoth,
-          "the two covered groups stand in the skip record (FR-017, D-4)");
+    checkIdleGroup(
+        mixed.skippedGroups == skippedBoth,
+        "the two covered groups stand in the skip record " "(FR-017, D-4)");
   }
 
   // FR-018, D-9: a planned cpu the layout carries with an L3 group and

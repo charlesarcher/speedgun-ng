@@ -1,0 +1,30 @@
+metadata:
+  product: SG
+  category: test
+  version: 1.0.0
+  last_updated: '2026-12-08'
+requirements:
+- id: SG-TEST-FAN-001
+  verification:
+    deciding: 'case:alpha_test::one'
+  relationships:
+    verified_by:
+    - 'case:alpha_test::one'
+- id: SG-TEST-FAN-002
+  verification:
+    deciding: 'case:alpha_test::one'
+  relationships:
+    verified_by:
+    - 'case:alpha_test::one'
+- id: SG-TEST-FAN-003
+  verification:
+    deciding: 'case:alpha_test::one'
+  relationships:
+    verified_by:
+    - 'case:alpha_test::one'
+- id: SG-TEST-FAN-004
+  verification:
+    deciding: 'case:alpha_test::one'
+  relationships:
+    verified_by:
+    - 'case:alpha_test::one'

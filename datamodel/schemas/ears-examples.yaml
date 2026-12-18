@@ -1,0 +1,21 @@
+# Golden examples for the grammar. check_ears.py asserts every positive matches its
+# class and every negative does not, before it reads one requirement record. A typo
+# in the grammar therefore fails the gate instead of quietly flagging every record.
+$schema: 'datamodel/schemas/ears-examples.schema.yaml'
+positive:
+  - {class: 'ubiquitous', statement: 'The mobile phone shall have a mass of less than 150 grams', source: 'alistairmavin.com'}
+  - {class: 'event_driven', statement: 'When mute is selected, the laptop shall suppress all audio output', source: 'alistairmavin.com'}
+  - {class: 'state_driven', statement: 'While there is no card in the ATM, the ATM shall display insert card to begin', source: 'alistairmavin.com'}
+  - {class: 'optional_feature', statement: 'Where the car has a sunroof, the car shall have a sunroof control panel on the driver door', source: 'alistairmavin.com'}
+  - {class: 'unwanted_behavior', statement: 'If an invalid credit card number is entered, then the website shall display re-enter details', source: 'alistairmavin.com'}
+  - {class: 'complex', statement: 'While the aircraft is on ground, when reverse thrust is commanded, the engine control system shall enable reverse thrust', source: 'alistairmavin.com'}
+  - {class: 'ubiquitous', statement: 'The repository shall track no generated file', system_name: 'repository', source: 'speedgun-ng'}
+negative:
+  - {class: 'ubiquitous', statement: 'The system should be fast', why: 'weak modality and ambiguous word'}
+  - {class: 'ubiquitous', statement: 'The collector shall be fast and shall scale', why: 'two obligations'}
+  - {class: 'ubiquitous', statement: 'Every counter shall belong to one object', why: 'opens without the keyword'}
+  - {class: 'event_driven', statement: 'The collector shall read counters when the user asks', why: 'trigger clause is not in front'}
+  - {class: 'event_driven', statement: 'When the user asks the collector shall read counters', why: 'no comma closes the trigger'}
+  - {class: 'unwanted_behavior', statement: 'If the buffer fills, the probe shall log a gap', why: 'missing then'}
+  - {class: 'state_driven', statement: 'While the session is open, the collector shall read; the probe shall flush', why: 'semicolon splice'}
+  - {class: 'ubiquitous', statement: 'The scheduler shall run every job once', system_name: 'scheduler', why: 'unregistered system', expect: 'EARS-SYSTEM'}

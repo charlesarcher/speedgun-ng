@@ -1,0 +1,1 @@
+OBLIG-HARD-ATOM ('SG-SCRATCH-001', 0): the clause number 8 is not in the target statement or an alias

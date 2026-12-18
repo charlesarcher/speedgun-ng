@@ -46,6 +46,7 @@
 #include <unistd.h>
 
 #include "detail/internal.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/barrier.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters.hpp"
@@ -432,19 +433,43 @@ auto main(const int argc, char** argv) -> int
     return modeOutOfRange();
   }
 
+  int rdctFailures = 0;
   const std::string self = argv[0];
-  for (const auto& scenario : {
-           "unitCall",
-           "default",
-           "captured",
-           "testHook",
-           "outOfRange",
-       })
   {
-    const int status = std::system(("\"" + self + "\" " + scenario).c_str());
+    sg::test::RdctCase cUnitHandleScale(
+        "harness_time_unit_test", "unit.handle_scale", rdctFailures);
+    const int status = std::system(("\"" + self + "\" unitCall").c_str());
     // A signaled child carries no exit code: WEXITSTATUS of that wait status
     // reads zero, so the exit test stands only for a child that ran to
     // completion.
+    check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
+          "the scripted scenario passes (SC-005)");
+  }
+  {
+    sg::test::RdctCase cUnitLibraryDefault(
+        "harness_time_unit_test", "unit.library_default", rdctFailures);
+    const int status = std::system(("\"" + self + "\" default").c_str());
+    check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
+          "the scripted scenario passes (SC-005)");
+  }
+  {
+    sg::test::RdctCase cUnitCapturedDefault(
+        "harness_time_unit_test", "unit.captured_default", rdctFailures);
+    const int status = std::system(("\"" + self + "\" captured").c_str());
+    check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
+          "the scripted scenario passes (SC-005)");
+  }
+  {
+    sg::test::RdctCase cUnitTestHook(
+        "harness_time_unit_test", "unit.test_hook", rdctFailures);
+    const int status = std::system(("\"" + self + "\" testHook").c_str());
+    check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
+          "the scripted scenario passes (SC-005)");
+  }
+  {
+    sg::test::RdctCase cUnitOutOfRange(
+        "harness_time_unit_test", "unit.out_of_range", rdctFailures);
+    const int status = std::system(("\"" + self + "\" outOfRange").c_str());
     check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
           "the scripted scenario passes (SC-005)");
   }

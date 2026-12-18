@@ -70,6 +70,8 @@
 // compile-time one. It stands as the textual CTest entry
 // `pause_bound_removed` in test/CMakeLists.txt.
 
+#include "detail/rdct_case.hpp"
+
 namespace
 {
 
@@ -931,6 +933,42 @@ auto main(const int argc, char** argv) -> int
   }
 
   const std::string self = argv[0];
+  int rdctFailures = 0;
+  {
+    sg::test::RdctCase cPauseNoPause(
+        "harness_pause_test", "pause.no_pause_pair", rdctFailures);
+    const int status = std::system(("\"" + self + "\" exact").c_str());
+    check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
+          "the scripted scenario passes (SC-003)");
+  }
+  {
+    sg::test::RdctCase cPauseEvery(
+        "harness_pause_test", "pause.every_iteration", rdctFailures);
+    const int st = std::system(("\"" + self + "\" everyIteration").c_str());
+    check(WIFEXITED(st) && WEXITSTATUS(st) == 0,
+          "the every-iteration scenario passes");
+  }
+  {
+    sg::test::RdctCase cPauseHistory(
+        "harness_pause_test", "pause.room_history", rdctFailures);
+    const int st = std::system(("\"" + self + "\" historyOverCap").c_str());
+    check(WIFEXITED(st) && WEXITSTATUS(st) == 0,
+          "the pause-history scenario passes");
+  }
+  {
+    sg::test::RdctCase cPauseReserve(
+        "harness_pause_test", "pause.non_pause_reserve", rdctFailures);
+    const int st = std::system(("\"" + self + "\" nonPauseReserve").c_str());
+    check(WIFEXITED(st) && WEXITSTATUS(st) == 0,
+          "the non-pause reserve scenario passes");
+  }
+  {
+    sg::test::RdctCase cPauseScoped(
+        "harness_pause_test", "pause.scoped_guard", rdctFailures);
+    const int st = std::system(("\"" + self + "\" scoped").c_str());
+    check(WIFEXITED(st) && WEXITSTATUS(st) == 0,
+          "the scoped guard scenario passes");
+  }
   for (const auto& scenario : {
            "exact",
            "scoped",
@@ -946,6 +984,14 @@ auto main(const int argc, char** argv) -> int
            "rawAfterHistory",
        })
   {
+    if (std::string_view(scenario) == "exact"
+        || std::string_view(scenario) == "everyIteration"
+        || std::string_view(scenario) == "historyOverCap"
+        || std::string_view(scenario) == "nonPauseReserve"
+        || std::string_view(scenario) == "scoped")
+    {
+      continue;
+    }
     const int status = std::system(("\"" + self + "\" " + scenario).c_str());
     check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
           "the scripted scenario passes (SC-003)");
@@ -956,28 +1002,33 @@ auto main(const int argc, char** argv) -> int
   // exit 134, so the loop forks and execs directly, the pattern of
   // harness_manual_time_test.cpp's guard modes, and the parent reads the
   // signal from waitpid.
-  for (const auto& breach :
-       {"doublePause", "resumeFirst", "openAtExit", "callbackPause"})
   {
-    const pid_t pid = fork();
-    if (pid < 0) {
-      fail("cannot fork the breached child");
-    }
-    if (pid == 0) {
-      if (std::freopen("/dev/null", "w", stderr) == nullptr) {
+    sg::test::RdctCase cPauseBreach(
+        "harness_pause_test", "pause.mode_breaches", rdctFailures);
+    for (const auto& breach :
+         {"doublePause", "resumeFirst", "openAtExit", "callbackPause"})
+    {
+      const pid_t pid = fork();
+      if (pid < 0) {
+        fail("cannot fork the breached child");
+      }
+      if (pid == 0) {
+        if (std::freopen("/dev/null", "w", stderr) == nullptr) {
+          _exit(2);
+        }
+        char* const execArgv[] = {const_cast<char*>(self.c_str()),
+                                  const_cast<char*>(breach),
+                                  nullptr};
+        (void)execv(self.c_str(), execArgv);
         _exit(2);
       }
-      char* const execArgv[] = {
-          const_cast<char*>(self.c_str()), const_cast<char*>(breach), nullptr};
-      (void)execv(self.c_str(), execArgv);
-      _exit(2);
+      int status = 0;
+      if (waitpid(pid, &status, 0) < 0) {
+        fail("cannot wait for the breached child");
+      }
+      check(WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT,
+            "the breach ends the signaled child (FR-011, FR-014)");
     }
-    int status = 0;
-    if (waitpid(pid, &status, 0) < 0) {
-      fail("cannot wait for the breached child");
-    }
-    check(WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT,
-          "the breach ends the signaled child (FR-011, FR-014)");
   }
 
   std::puts("harness_pause_test: ok");

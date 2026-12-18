@@ -543,20 +543,39 @@ auto theGatePredicatesAnswerEachArm() -> void
 
 }  // namespace
 
+// One case name covers the checks of its scenarios, so the helper runs them
+// all and prints one BEGIN and one verdict for the case.
+template<typename... Bodies>
+auto runLatency(const char* token, Bodies... bodies) -> void
+{
+  const int before = failures;
+  std::printf("RDCT-CASE %s BEGIN\n", token);
+  (bodies(), ...);
+  std::printf("RDCT-CASE %s %s\n", token, failures == before ? "PASS" : "FAIL");
+  std::fflush(stdout);
+}
+
 auto main() -> int
 {
-  theRegisterRows();
-  theAbsentNodeRows();
-  theDirectoryNodeRows();
-  theShortNodeRows();
-  theDeniedNodeRows();
-  theReadOnlyRows();
-  theVendorGateRows();
-  theNmiRows();
-  theNmiFigureBesideItsDigits();
-  theNmiColumnFollowsTheHeader();
-  theStandingInterruptsRows();
-  theGatePredicatesAnswerEachArm();
+  runLatency("harness_latency_counters_test::latency.smi_register",
+             &theRegisterRows);
+  runLatency("harness_latency_counters_test::latency.absent_node",
+             &theAbsentNodeRows,
+             &theDirectoryNodeRows,
+             &theShortNodeRows,
+             &theDeniedNodeRows);
+  runLatency("harness_latency_counters_test::latency.read_only",
+             &theReadOnlyRows);
+  runLatency("harness_latency_counters_test::latency.vendor_gate",
+             &theVendorGateRows);
+  runLatency("harness_latency_counters_test::latency.nmi_column",
+             &theNmiRows,
+             &theNmiFigureBesideItsDigits,
+             &theNmiColumnFollowsTheHeader);
+  runLatency("harness_latency_counters_test::latency.standing_interrupts",
+             &theStandingInterruptsRows);
+  runLatency("harness_latency_counters_test::latency.gate_predicates",
+             &theGatePredicatesAnswerEachArm);
   std::printf(failures == 0 ? "ok\n" : "%d checks failed\n", failures);
   return failures == 0 ? 0 : 1;
 }

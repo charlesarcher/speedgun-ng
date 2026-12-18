@@ -1,0 +1,22 @@
+name: ci
+on: [push]
+jobs:
+  sanitize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - run: cmake --preset=ci-sanitize
+  tsan:
+    runs-on: ubuntu-latest
+    steps:
+      - run: cmake --preset=ci-tsan
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - run: cmake --preset=ci-coverage
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ok

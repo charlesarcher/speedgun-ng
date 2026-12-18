@@ -15,7 +15,10 @@
 
 #include "speedgun-ng/views.hpp"
 
+#include "detail/rdct_case.hpp"
 #include "escape.hpp"
+
+static int rdctFailures = 0;
 
 namespace
 {
@@ -337,43 +340,48 @@ auto run() -> int
   // stands out of every set (A-4).
   {
     auto const time = sg::viewSeries(multi, "bmViews/threads:2", "time");
-    check(time.has_value(), "resolver: time answers the value form");
-    check(time->values.size() == 4,
-          "resolver: time keeps the four countable rows");
-    check(sameDouble(time->values[0], 120.0 / 1000.0),
-          "resolver: time resolves row 0 in document order");
-    check(sameDouble(time->values[1], 145.0 / 1000.0),
-          "resolver: time resolves row 1 in document order");
-    check(sameDouble(time->values[2], 185.0 / 1000.0),
-          "resolver: time skips the GAP row in document order");
-    check(sameDouble(time->values[3], 240.0 / 1000.0),
-          "resolver: time resolves the last countable row");
+    {
+      sg::test::RdctCase cViewsColumnSelector(
+          "views_test", "views.column_selector", rdctFailures);
+      check(time.has_value(), "resolver: time answers the value form");
+      check(time->values.size() == 4,
+            "resolver: time keeps the four countable rows");
+      check(sameDouble(time->values[0], 120.0 / 1000.0),
+            "resolver: time resolves row 0 in document order");
+      check(sameDouble(time->values[1], 145.0 / 1000.0),
+            "resolver: time resolves row 1 in document order");
+      check(sameDouble(time->values[2], 185.0 / 1000.0),
+            "resolver: time skips the GAP row in document order");
+      check(sameDouble(time->values[3], 240.0 / 1000.0),
+            "resolver: time resolves the last countable row");
 
-    auto const cpu = sg::viewSeries(multi, "bmViews/threads:2", "cpu");
-    check(cpu.has_value(), "resolver: cpu answers the value form");
-    check(cpu->values.size() == 4,
-          "resolver: cpu keeps the four countable rows");
-    check(sameDouble(cpu->values[0], 118.0 / 1000.0),
-          "resolver: cpu resolves row 0 in document order");
-    check(sameDouble(cpu->values[1], 143.0 / 1000.0),
-          "resolver: cpu resolves row 1 in document order");
-    check(sameDouble(cpu->values[2], 182.0 / 1000.0),
-          "resolver: cpu skips the GAP row in document order");
-    check(sameDouble(cpu->values[3], 236.0 / 1000.0),
-          "resolver: cpu resolves the last countable row");
+      auto const cpu = sg::viewSeries(multi, "bmViews/threads:2", "cpu");
+      check(cpu.has_value(), "resolver: cpu answers the value form");
+      check(cpu->values.size() == 4,
+            "resolver: cpu keeps the four countable rows");
+      check(sameDouble(cpu->values[0], 118.0 / 1000.0),
+            "resolver: cpu resolves row 0 in document order");
+      check(sameDouble(cpu->values[1], 143.0 / 1000.0),
+            "resolver: cpu resolves row 1 in document order");
+      check(sameDouble(cpu->values[2], 182.0 / 1000.0),
+            "resolver: cpu skips the GAP row in document order");
+      check(sameDouble(cpu->values[3], 236.0 / 1000.0),
+            "resolver: cpu resolves the last countable row");
 
-    auto const ipc = sg::viewSeries(multi, "bmViews/threads:2", "ipc");
-    check(ipc.has_value(), "resolver: the metric label answers the value form");
-    check(ipc->values.size() == 4,
-          "resolver: ipc keeps the four countable rows");
-    check(sameDouble(ipc->values[0], 1.1),
-          "resolver: ipc resolves row 0 in document order");
-    check(sameDouble(ipc->values[1], 1.4),
-          "resolver: ipc resolves row 1 in document order");
-    check(sameDouble(ipc->values[2], 1.9),
-          "resolver: ipc counts the row the time column skips");
-    check(sameDouble(ipc->values[3], 3.2),
-          "resolver: ipc skips the GAP metric in document order");
+      auto const ipc = sg::viewSeries(multi, "bmViews/threads:2", "ipc");
+      check(ipc.has_value(),
+            "resolver: the metric label answers the value form");
+      check(ipc->values.size() == 4,
+            "resolver: ipc keeps the four countable rows");
+      check(sameDouble(ipc->values[0], 1.1),
+            "resolver: ipc resolves row 0 in document order");
+      check(sameDouble(ipc->values[1], 1.4),
+            "resolver: ipc resolves row 1 in document order");
+      check(sameDouble(ipc->values[2], 1.9),
+            "resolver: ipc counts the row the time column skips");
+      check(sameDouble(ipc->values[3], 3.2),
+            "resolver: ipc skips the GAP metric in document order");
+    }
   }
 
   // Row 2: the time columns scale by timeUnit with the unit named
@@ -561,8 +569,12 @@ auto run() -> int
     auto const widths = barWidths(*svg);
     check(widths.size() == 4, "histogram: every bar carries its width");
     check(widths[1] == 0, "histogram: the empty bin carries no bar");
-    check(widths[0] == 2 * widths[2] && widths[0] == 2 * widths[3],
-          "histogram: the bars stand proportional to the counts");
+    {
+      sg::test::RdctCase cViewsHistogramBars(
+          "views_test", "views.histogram_bars", rdctFailures);
+      check(widths[0] == 2 * widths[2] && widths[0] == 2 * widths[3],
+            "histogram: the bars stand proportional to the counts");
+    }
   }
 
   // Row 2: the bin count argument bounds the bars (FR-007): two bins
@@ -588,10 +600,18 @@ auto run() -> int
         sg::renderHistogram(report, "bmViewsSingle", "time", 4);
     check(!disclosed.has_value(),
           "histogram: the one-value series answers the error form");
-    check(disclosed.error().find("not available") != std::string::npos,
-          "histogram: the disclosure names not available");
-    check(disclosed.error().find("sample count 1") != std::string::npos,
-          "histogram: the disclosure names the sample count");
+    {
+      sg::test::RdctCase cViewsNotAvailable(
+          "views_test", "views.not_available", rdctFailures);
+      check(disclosed.error().find("not available") != std::string::npos,
+            "histogram: the disclosure names not available");
+    }
+    {
+      sg::test::RdctCase cViewsHistogramSample(
+          "views_test", "views.histogram_sample", rdctFailures);
+      check(disclosed.error().find("sample count 1") != std::string::npos,
+            "histogram: the disclosure names the sample count");
+    }
   }
 
   // Row 4: the all-unavailable disclosure (FR-008, D-6): every
@@ -681,10 +701,14 @@ auto run() -> int
               && svg->find("0.185 us") != std::string::npos
               && svg->find("0.24 us") != std::string::npos,
           "plot: the values print scaled with the unit named");
-    check(svg->find("0.12 us") < svg->find("0.145 us")
-              && svg->find("0.145 us") < svg->find("0.185 us")
-              && svg->find("0.185 us") < svg->find("0.24 us"),
-          "plot: the points stand in document order");
+    {
+      sg::test::RdctCase cViewsPlotOrder(
+          "views_test", "views.plot_order", rdctFailures);
+      check(svg->find("0.12 us") < svg->find("0.145 us")
+                && svg->find("0.145 us") < svg->find("0.185 us")
+                && svg->find("0.185 us") < svg->find("0.24 us"),
+            "plot: the points stand in document order");
+    }
     check(svg->find("time (us)") != std::string::npos,
           "plot: the column axis names the column and the unit");
     check(svg->find("row") != std::string::npos,
@@ -755,14 +779,18 @@ auto run() -> int
     auto const empty = sg::loadReport(scratch.string());
     check(empty.has_value(), "plot: the all-unavailable document loads");
     auto const disclosed = sg::renderPlot(*empty, "bmViewsPlotGap", "gap");
-    check(!disclosed.has_value(),
-          "plot: the empty series answers the error form");
-    check(disclosed.error().find("not available") != std::string::npos,
-          "plot: the disclosure names not available");
-    check(disclosed.error().find("gap") != std::string::npos,
-          "plot: the disclosure names the column");
-    check(disclosed.error().find("sample count 0") != std::string::npos,
-          "plot: the disclosure names the sample count of zero");
+    {
+      sg::test::RdctCase cViewsPlotEmpty(
+          "views_test", "views.plot_empty", rdctFailures);
+      check(!disclosed.has_value(),
+            "plot: the empty series answers the error form");
+      check(disclosed.error().find("not available") != std::string::npos,
+            "plot: the disclosure names not available");
+      check(disclosed.error().find("gap") != std::string::npos,
+            "plot: the disclosure names the column");
+      check(disclosed.error().find("sample count 0") != std::string::npos,
+            "plot: the disclosure names the sample count of zero");
+    }
     std::error_code ignored;
     std::filesystem::remove(scratch, ignored);
   }
@@ -813,23 +841,27 @@ auto run() -> int
     auto const text = sg::renderText(multi, "bmViews/threads:2", "time", 4);
     check(text.has_value(), "text: the time series answers the value form");
     auto const lines = textLines(*text);
-    check(
-        lines.size() == 9,
-        "text: the column, the four bin lines and the four value lines stand");
-    check(lines[0] == "time", "text: the view names its column");
-    check(lines[1].starts_with("0.12-0.15 us: 2"),
-          "text: the first bin names its range and count");
-    check(lines[2].starts_with("0.15-0.18 us: 0"),
-          "text: the empty bin names its zero count");
-    check(lines[3].starts_with("0.18-0.21 us: 1"),
-          "text: the third bin names its range and count");
-    check(lines[4].starts_with("0.21-0.24 us: 1"),
-          "text: the last bin stands closed on the maximum");
-    check(barLength(lines[1]) == 2 * barLength(lines[3])
-              && barLength(lines[3]) == barLength(lines[4])
-              && barLength(lines[1]) > 0,
-          "text: the character bars stand proportional to the counts");
-    check(barLength(lines[2]) == 0, "text: the empty bin carries no bar");
+    {
+      sg::test::RdctCase cViewsTextFigures(
+          "views_test", "views.text_figures", rdctFailures);
+      check(lines.size() == 9,
+            "text: the column, the four bin lines and the four value lines "
+            "stand");
+      check(lines[0] == "time", "text: the view names its column");
+      check(lines[1].starts_with("0.12-0.15 us: 2"),
+            "text: the first bin names its range and count");
+      check(lines[2].starts_with("0.15-0.18 us: 0"),
+            "text: the empty bin names its zero count");
+      check(lines[3].starts_with("0.18-0.21 us: 1"),
+            "text: the third bin names its range and count");
+      check(lines[4].starts_with("0.21-0.24 us: 1"),
+            "text: the last bin stands closed on the maximum");
+      check(barLength(lines[1]) == 2 * barLength(lines[3])
+                && barLength(lines[3]) == barLength(lines[4])
+                && barLength(lines[1]) > 0,
+            "text: the character bars stand proportional to the counts");
+      check(barLength(lines[2]) == 0, "text: the empty bin carries no bar");
+    }
   }
 
   // Row 2: the plot part carries one line per recorded value in row
@@ -957,10 +989,18 @@ auto run() -> int
               && page->find("<head>") != std::string::npos
               && page->find("<body>") != std::string::npos,
           "page: the html element carries its head and its body");
-    check(page->find("0.25.0") != std::string::npos,
-          "page: the speedgun version the document records stands");
-    check(page->find("1.8") != std::string::npos,
-          "page: the schemaVersion the document records stands");
+    {
+      sg::test::RdctCase cViewsPageIdentity(
+          "views_test", "views.page_identity", rdctFailures);
+      check(page->find("0.25.0") != std::string::npos,
+            "page: the speedgun version the document records stands");
+    }
+    {
+      sg::test::RdctCase cViewsSchemaVersion(
+          "views_test", "views.schema_version", rdctFailures);
+      check(page->find("1.8") != std::string::npos,
+            "page: the schemaVersion the document records stands");
+    }
     check(page->find("bmViews/threads:2") != std::string::npos,
           "page: the benchmark name stands");
     check(page->find("time") != std::string::npos, "page: the column stands");
@@ -993,8 +1033,12 @@ auto run() -> int
     auto const page = sg::renderPage(report, "bmViewsNoHeader", "time", 4);
     check(page.has_value(),
           "page: the no-header document answers the value form");
-    check(page->find("not available") != std::string::npos,
-          "page: the absent identity field renders the disclosure");
+    {
+      sg::test::RdctCase cViewsPageAbsent(
+          "views_test", "views.page_absent", rdctFailures);
+      check(page->find("not available") != std::string::npos,
+            "page: the absent identity field renders the disclosure");
+    }
     check(page->find("0.25.0") == std::string::npos,
           "page: the version the document does not carry stands nowhere");
   }

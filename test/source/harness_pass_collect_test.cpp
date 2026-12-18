@@ -63,6 +63,7 @@
 #include "detail/internal.hpp"
 #include "detail/json_report.hpp"
 #include "detail/pass_fixture.hpp"
+#include "detail/rdct_case.hpp"
 #include "speedgun-ng/barrier.hpp"
 #include "speedgun-ng/benchmark.hpp"
 #include "speedgun-ng/counters.hpp"
@@ -2717,7 +2718,76 @@ auto main(int argc, char** argv) -> int
     return 2;
   }
 
+  int rdctFailures = 0;
+  auto run = [&self](std::string_view name)
+  {
+    for (const auto& scenario : kScenarios) {
+      if (std::string_view(scenario.name) == name) {
+        const std::string command = "\"" + self + "\" " + scenario.name;
+        const int status = std::system(command.c_str());
+        check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
+              "the scenario of the in-main list passes");
+        return;
+      }
+    }
+    fail("the scenario name is not one of this file's list");
+  };
+  {
+    sg::test::RdctCase cPassExecute(
+        "harness_pass_collect_test", "pass.execute_per_pass", rdctFailures);
+    {
+      sg::test::RdctCase cPassMergeMeasured(
+          "harness_pass_collect_test", "pass.merge_measured", rdctFailures);
+      run("two-pass-run");
+    }
+  }
+  {
+    sg::test::RdctCase cPassSameContexts(
+        "harness_pass_collect_test", "pass.same_contexts", rdctFailures);
+    {
+      sg::test::RdctCase cPassThreadedOrder(
+          "harness_pass_collect_test", "pass.threaded_order", rdctFailures);
+      run("threaded-pass-order");
+    }
+  }
+  {
+    sg::test::RdctCase cPassWindowSpan(
+        "harness_pass_collect_test", "pass.window_span", rdctFailures);
+    run("window-lifetime");
+  }
+  {
+    sg::test::RdctCase cPassAutoOne(
+        "harness_pass_collect_test", "pass.auto_one_pass", rdctFailures);
+    run("selector-one-pass");
+  }
+  {
+    sg::test::RdctCase cPassNoLimit(
+        "harness_pass_collect_test", "pass.no_limit_host", rdctFailures);
+    run("no-limit-host");
+  }
+  {
+    sg::test::RdctCase cPassMultiplex("harness_pass_collect_test",
+                                      "pass.multiplex_single_plan",
+                                      rdctFailures);
+    run("multiplex-run");
+  }
   for (const auto& scenario : kScenarios) {
+    const std::string_view mapped[] = {"two-pass-run",
+                                       "threaded-pass-order",
+                                       "window-lifetime",
+                                       "selector-one-pass",
+                                       "no-limit-host",
+                                       "multiplex-run"};
+    bool handled = false;
+    for (const auto& name : mapped) {
+      if (scenario.name == name) {
+        handled = true;
+        break;
+      }
+    }
+    if (handled) {
+      continue;
+    }
     const std::string command = "\"" + self + "\" " + scenario.name;
     const int status = std::system(command.c_str());
     check(WIFEXITED(status) && WEXITSTATUS(status) == 0,

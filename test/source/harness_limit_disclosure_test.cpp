@@ -358,12 +358,12 @@ auto sumLeaves() -> sg::counters::Expression<sg::counters::Dim<0, 1>>
 // on every lane, including one whose kernel answers no figure at all (FR-040a,
 // FR-050). The object takes the host device name, so the entry point stands its
 // own provider refused for the run.
-auto registerScriptedDevice() -> bool
+auto registerScriptedDevice(std::size_t limit = kScriptedLimit) -> bool
 {
   auto provider = std::make_unique<sg::counters::FakeProvider>();
   auto& script = *provider;
   script.addObject(kDevice, "pmu", "the disclosure script");
-  script.setProgrammableCounters(kDevice, kScriptedLimit);
+  script.setProgrammableCounters(kDevice, limit);
   script.addCounter(kDevice, kFirstEvent, "none", "scripted leaf");
   script.addCounter(kDevice, kSecondEvent, "none", "scripted leaf");
   script.setPoints(kDevice, kFirstEvent, {0}, 1);
@@ -384,14 +384,15 @@ auto runChild(int argc, char** argv, const std::string& mode) -> int
   if (mode == "plain") {
     auto handle = sg::registerBenchmark(&bmPlain, "bmPlain");
     handle.iterations(1);
-  } else if (mode == "scripted") {
+  } else if (mode == "scripted" || mode == "probed") {
     // The clock provider stands first, the way the entry point stands it
     // (source/harness/cli.cpp:679), so the run reaches a time source behind a
     // scripted device that publishes none.
     const auto clock = sg::counters::System::local().registerProvider(
         std::make_unique<sg::counters::ClockProvider>());
     check(clock.has_value(), "the clock provider registers for the script");
-    check(registerScriptedDevice(), "the scripted device registers");
+    check(registerScriptedDevice(mode == "probed" ? 8 : kScriptedLimit),
+          "the scripted device registers");
     const auto object = sg::counters::System::local().object(kDevice);
     check(object.has_value(), "the scripted device resolves");
     if (!object.has_value()) {

@@ -1,0 +1,10 @@
+metadata:
+  product: SG
+  category: test
+  version: 1.0.0
+  last_updated: '2026-12-08'
+requirements:
+- id: SG-TEST-ALPHA-001
+  verification:
+    criteria: "The tester confirms SG-OTHER-THING-001 exits with status zero and prints a line."
+  statement: "The system shall run a benchmark and print a result."

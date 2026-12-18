@@ -1,0 +1,3 @@
+<?xml version="1.0"?>
+<testsuites><testsuite name="fixture" tests="2"><testcase name="alpha_test" status="run"><system-out></system-out></testcase><testcase name="beta_test" status="run"><system-out>RDCT-CASE beta_test::two BEGIN
+RDCT-CASE beta_test::two PASS</system-out></testcase></testsuite></testsuites>

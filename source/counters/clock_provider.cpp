@@ -8,6 +8,7 @@
 #include <string_view>
 #include <vector>
 
+#include "detail/clock_calls.hpp"
 #include "speedgun-ng/counters_clock.hpp"
 #include "speedgun-ng/counters_core.hpp"
 #include "speedgun-ng/counters_provider.hpp"
@@ -102,7 +103,8 @@ auto monotonicRawNs() noexcept -> std::uint64_t
   // LCOV_EXCL_BR_START : coverage exclusion (011 T007): `monotonicRawNs`
   // does not fail on Linux. glibc routes it through the vDSO and the kernel
   // clock is unconditional, so no test can make this arm run.
-  if (clock_gettime(CLOCK_MONOTONIC_RAW, &stamp) != 0) {  // LCOV_EXCL_BR_LINE
+  if (detail::clockRead()(CLOCK_MONOTONIC_RAW, &stamp) != 0)
+  {  // LCOV_EXCL_BR_LINE
     return 0;  // LCOV_EXCL_LINE
   }  // LCOV_EXCL_BR_STOP
   return static_cast<std::uint64_t>(stamp.tv_sec) * 1000000000ULL

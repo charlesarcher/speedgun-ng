@@ -1,0 +1,1 @@
+add_test(NAME report_shape_execution_graphs_sample COMMAND true)

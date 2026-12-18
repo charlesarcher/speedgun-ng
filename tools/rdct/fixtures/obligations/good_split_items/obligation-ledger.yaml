@@ -1,0 +1,18 @@
+- master_id: SG-SCRATCH-001
+  unit: 0
+  text: The tool shall print the alpha field
+  requirement: SG-SCRATCH-001
+  match: semantic
+  note: The statement or criteria of SG-SCRATCH-001 carries every clause noun.
+- master_id: SG-SCRATCH-001
+  unit: 1
+  text: The tool shall print the beta field
+  requirement: SG-SCRATCH-001
+  match: semantic
+  note: The statement or criteria of SG-SCRATCH-001 carries every clause noun.
+- master_id: SG-SCRATCH-001
+  unit: 2
+  text: The tool shall print the gamma field
+  requirement: SG-SCRATCH-001
+  match: semantic
+  note: The statement or criteria of SG-SCRATCH-001 carries every clause noun.

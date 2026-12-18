@@ -1,0 +1,3 @@
+SECTIONS = ("Host noise pre-check")
+PAGE_LINE_CAP = 1004
+SECTION_LINE_CAP = 26
