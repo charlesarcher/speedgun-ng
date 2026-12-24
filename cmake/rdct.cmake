@@ -90,6 +90,11 @@ if(PROJECT_IS_TOP_LEVEL)
     vendored_cases
     counters_gate_cases
     PROPERTIES LABELS quick TIMEOUT 600 ENVIRONMENT "RDCT_BUILD_DIR=${CMAKE_BINARY_DIR}")
+
+  # Evidence: rdct_deciding_static passed in 597.26 s on attempt 1 and hit
+  # the 600 s cap at 600.03 s on attempt 2 on the same code path. This
+  # per-test cap gives the check wall time; the group limit stays at 600.
+  set_tests_properties(rdct_deciding_static PROPERTIES TIMEOUT 900)
 endif()
 
 if(PROJECT_IS_TOP_LEVEL)
