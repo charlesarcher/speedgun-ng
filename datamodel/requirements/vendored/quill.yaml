@@ -2,7 +2,14 @@ metadata:
   product: SG
   category: quill
   version: 1.0.0
-  last_updated: '2026-12-14'
+  last_updated: '2026-12-24'
+  brief: >-
+    Pinned quill logging library and its build, version, and export gates.
+  detail: >-
+    Quill vendors quill as a submodule at external/quill, verifies the full
+    three-part version, rejects system fallback, and keeps its files and
+    symbols private to the product. It exists to give the harness a low-
+    overhead bundled logger with a controlled revision.
 requirements:
 - id: SG-VND-QUILL-002
   tier: microarchitecture

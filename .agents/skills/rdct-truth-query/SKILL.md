@@ -6,9 +6,10 @@ description: Query the speedgun-ng RDCT requirement and design registry through 
 # RDCT Truth Query
 
 The RDCT registry under `datamodel/` is the authority for requirement and design text.
+CMake builds the database first in every top-level operation and always builds it.
 The build creates `$RDCT_BUILD_DIR/generated/rdct/rdct.db`; `RDCT_BUILD_DIR` defaults to `build`.
-Query the database first.
-Read raw YAML only after a query names the file.
+The RDCT database is the query surface for every requirement lookup.
+Do not use raw YAML as a query surface.
 
 ## Resolve the CLI
 
@@ -43,11 +44,11 @@ The record-returning commands accept `--format json`; `validate`, `hierarchy`, a
 
 ## Anti-patterns
 
-Do not grep `datamodel/requirements/` before a query.
+Do not read or grep raw requirement YAML to answer a query.
 Do not hand-edit the database.
 Do not hand-edit the traceability matrix.
 Do not treat a stale database as truth.
 
 ## Deciding cases
 
-Each requirement names `verification.deciding`, a case in the form `case:<ctest>::<case>`. The case prints `RDCT-CASE <ctest>::<case> BEGIN` and `PASS` or `FAIL`. Run `.venv/bin/python tools/rdct/rdct verify-run --junit build/ctest-junit.xml` after CTest. A missing JUnit file, a skipped case, or a duplicate line fails the gate.
+Each requirement names a suite of test cases: `verification.deciding`, a case in the form `case:<ctest>::<case>`, and up to two supporting cases in `relationships.verified_by`. The case prints `RDCT-CASE <ctest>::<case> BEGIN` and `PASS` or `FAIL`. Run `.venv/bin/python tools/rdct/rdct verify-run --junit build/ctest-junit.xml` and `rdct coverage --require 100` after CTest. A missing JUnit file, a skipped case, or a duplicate line fails the gate.

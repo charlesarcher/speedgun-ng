@@ -2,6 +2,39 @@
 
 The RDCT registry holds the requirement and design records for `speedgun-ng`.
 The registry lives under `datamodel/`.
+
+## Single source of truth
+
+The datamodel under `datamodel/` is the single source of truth (SSOT) for
+requirements. A requirement is a structured EARS record present under
+`datamodel/requirements/`. Presence in the store defines a requirement. The
+schemas and gates validate every record. Requirements track no state: a
+requirement record carries no status, lifecycle, draft, proposal, approval,
+review, or completion field, and the store holds no approval or charter
+ledger. Proposal or draft requirement text lives outside `datamodel/` and is
+not a requirement. No spec, plan, task, use case, code comment, test,
+ticket, or document is the SSOT for requirements. Spec Kit may generate
+requirement text; every requirement MUST be recorded in this store before
+design, code, or tests cite it.
+
+The directory path `datamodel/requirements/<area>/<category>.yaml` assigns
+the area and category. Record `area` and `component` mirror the path.
+
+RDCT (Requirements, Design, Code, Test) runs every feature. Traceability
+runs from each requirement record to its use cases, design views, code
+paths, and tests. Every requirement names a suite of test cases: one deciding case and up
+to two supporting cases. `rdct_deciding`, `rdct verify-run`, and
+`rdct coverage --require 100` check the suite and its delivery.
+
+## Database first
+
+CMake builds the RDCT database first in every top-level operation and
+always builds it. The database under `$RDCT_BUILD_DIR/generated/rdct/` is
+the programmatic query surface. Read requirements and design with the RDCT
+commands (`rdct query`, `show`, `trace`, `tests`, `design`, `sql`). Raw
+requirement YAML is storage input and is not a query surface. Specification,
+design, implementation, and review start from the database.
+
 The build creates a SQLite database under the build directory. `RDCT_BUILD_DIR`
 names that directory and defaults to `build`, so the database is
 `$RDCT_BUILD_DIR/generated/rdct/rdct.db`.
@@ -42,11 +75,83 @@ Process obligations live in
 `specs/055-rdct-upgrade/process-requirements.yaml`. They are outside the
 product coverage count and are checked by `rdct_process.py`.
 
+## Requirements by category
+
+`tools/rdct/rdct_categories.py` reads the populated RDCT database and lists
+every requirement grouped by area and category.
+
+```bash
+.venv/bin/python tools/rdct/rdct_categories.py --format text
+.venv/bin/python tools/rdct/rdct_categories.py --format brief
+.venv/bin/python tools/rdct/rdct_categories.py --format rich
+.venv/bin/python tools/rdct/rdct_categories.py --format markdown
+.venv/bin/python tools/rdct/rdct_categories.py --format html
+.venv/bin/python tools/rdct/rdct_categories.py --format json
+.venv/bin/python tools/rdct/rdct_categories.py --format csv
+```
+
+The `brief` format prints the hierarchy and group briefs, then one
+indented `ID: statement` line per requirement under area and category
+headings. The `rich` format renders boxed requirement cards with ANSI
+styling for a terminal. Use `--color never` to disable styling or
+`--color always` to keep it when piping.
+
+Run the CMake report targets:
+
+```bash
+cmake --build build --target rdct-report
+```
+
+`rdct-report` builds every report style. Individual targets are also
+available:
+
+```bash
+cmake --build build --target rdct-report-text
+cmake --build build --target rdct-report-brief
+cmake --build build --target rdct-report-rich
+cmake --build build --target rdct-report-html
+cmake --build build --target rdct-report-json
+cmake --build build --target rdct-report-csv
+```
+
+`rdct-report` writes `build/generated/rdct/requirements-by-category.md`.
+The other targets write:
+
+- `rdct-report-text`: `requirements-by-category.txt`
+- `rdct-report-brief`: `requirements-by-category-brief.txt`
+- `rdct-report-rich`: `requirements-by-category-rich.ansi`
+- `rdct-report-html`: `requirements-by-category.html`
+- `rdct-report-json`: `requirements-by-category.json`
+- `rdct-report-csv`: `requirements-by-category.csv`
+
+Every report presents the requirement schema fields: tier, type, EARS
+pattern, statement, verification, relationships, document flag, and
+source file. The HTML report is self-contained, searchable, and dark
+themed.
+
 The traceability matrix is an artifact.
 
 ```bash
 .venv/bin/python tools/rdct/rdct matrix --format json
 ```
+
+## Taxonomy metadata
+
+`datamodel/requirements/taxonomy.yaml` carries the hierarchy metadata:
+the program, architecture, block, and microarchitecture levels and the
+eight areas, each with a `brief` and a `detail` description. Every
+category file under `datamodel/requirements/<area>/<category>.yaml`
+carries its own `brief` and `detail` in its `metadata` block.
+
+The database ingests the taxonomy into the `hierarchy_levels`, `areas`,
+and `categories` tables when `rdct_db` builds. `rdct validate` checks the
+taxonomy schema and requires a description for every hierarchy level,
+area, and category. All report formats carry the area and category
+descriptions; the text, rich, markdown, HTML, and JSON formats also carry
+the hierarchy descriptions, and the brief format prints the briefs for
+hierarchy levels, areas, and categories. The HTML report renders the
+hierarchy as cards and shows the area and category descriptions beside
+their tables.
 
 ## Deciding cases
 

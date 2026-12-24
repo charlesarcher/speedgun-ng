@@ -1,0 +1,128 @@
+metadata:
+  product: SG
+  category: taxonomy
+  version: 1.0.0
+  last_updated: '2026-12-24'
+  brief: >-
+    The four-level requirement hierarchy and the eight areas that organize
+    the requirement store.
+  detail: >-
+    This file is the taxonomy metadata for the RDCT requirement store. It
+    defines the program, architecture, block, and microarchitecture tiers
+    and gives each area a brief and detailed description. Category files
+    under datamodel/requirements/<area>/<category>.yaml carry their own
+    brief and detail in their metadata block. The database ingests these
+    descriptions into the hierarchy_levels, areas, and categories tables,
+    and every report uses them to explain the hierarchy and each group.
+hierarchy:
+- name: program
+  brief: The top-level product commitment that every other requirement refines.
+  detail: >-
+    The program tier states the product-level contract in one record: the
+    repository exposes a C++23 benchmark API that a consumer compiles, links,
+    and runs without a device. It names the end value of the product and
+    anchors the traceability ladder. Every architecture requirement satisfies
+    this root, and no component record replaces it.
+- name: architecture
+  brief: Cross-cutting commitments that divide the product into blocks and shared seams.
+  detail: >-
+    The architecture tier turns the program commitment into one requirement
+    per block direction: foundation, vendored, counters, harness, hunter, docs,
+    and rdct. Each record allocates responsibility and names the seam that lets
+    tests replace hardware. Block requirements satisfy architecture records,
+    so a block cannot change the architecture it implements without a visible
+    traceability link.
+- name: block
+  brief: One functional responsibility for each product block, decomposed into component requirements.
+  detail: >-
+    The block tier holds one functional requirement for each of the seven
+    blocks: foundation, vendored, counters, harness, hunter, docs, and rdct.
+    A block record states that the repository provides that block's component
+    requirements and satisfies its architecture record. Top-level
+    microarchitecture records name the block in their satisfies list, and
+    decomposition children name their parent record, which keeps coverage
+    auditable at the block boundary.
+- name: microarchitecture
+  brief: Component-level requirements grouped by area and category, each satisfying its block or a parent component record.
+  detail: >-
+    The microarchitecture tier holds the concrete, testable rules for the
+    components inside each block. Records live under
+    datamodel/requirements/<area>/<category>.yaml, keep one clause per record,
+    and satisfy one block requirement or a parent microarchitecture record.
+    Categories group related component features so readers and reports
+    navigate the store by domain. Split records keep the parent ID with a
+    dotted suffix.
+areas:
+  counters:
+    brief: Hardware counter discovery, collection, metric expressions, and probe features.
+    detail: >-
+      The counters area groups every requirement for reading and presenting
+      hardware performance counters: the countable-object tree, canonical paths,
+      aliases, and catalogs (collection); metric table ingestion, expression
+      parsing, composition, and refusal (metrics); and the stand-alone PMU
+      capability probe (probe). It exists because counter access spans device
+      discovery, platform providers, and metric semantics that must stay
+      consistent across devices and test seams.
+  docs:
+    brief: Documentation page content and repository cleanup rules.
+    detail: >-
+      The docs area owns the requirements for the generated documentation pages
+      (main_page) and for keeping the tracked tree free of scratch and
+      host-record artifacts (cleanup). It keeps reader-facing documentation and
+      repository hygiene explicit and testable instead of treating them as
+      incidental prose.
+  foundation:
+    brief: Shared contracts, naming, platform policy, and prose-gate infrastructure.
+    detail: >-
+      The foundation area holds the cross-cutting services every other block
+      builds on: Design By Contract primitives and violation responses
+      (contracts), naming rules and hard-gate enforcement (naming),
+      supported-platform and toolchain policy (platform), and the prose lint
+      rules (prose). These features sit below counters, harness, and tooling so
+      their contracts do not depend on a benchmark run.
+  harness:
+    brief: Benchmark runtime for execution, reporting, topology, registration, comparison, and graphs.
+    detail: >-
+      The harness area owns the core benchmark runtime that consumers call. It
+      covers the execution engine and wait arms (execution), registration
+      families and argument expansion (registration), measurement chunking and
+      output passes (reporting), host topology discovery (topology), comparison
+      and CPU identity handling (comparison), and execution-graph support
+      (graph). It exists to keep the benchmark lifecycle, output, and hardware
+      model in one place.
+  hunter:
+    brief: The event hunter for selecting, running, and budgeting PMU event families.
+    detail: >-
+      The hunter area describes the feature that searches the counters catalog
+      for usable PMU event groups on the current host. Its core covers
+      selection, admission, seed ordering, and staged runs (core); budgets
+      covers CI cache, preset, and build-budget rules that keep the search
+      affordable (budgets). It depends on counters and harness but is grouped
+      separately because its behavior is a tool-driven exploration workflow.
+  program:
+    brief: The program, architecture, and block ladder that frames every component requirement.
+    detail: >-
+      The program area is the only source of the upper hierarchy tiers: the
+      single product record (product), the seven architecture records that
+      divide responsibilities and seams (architecture), and the seven block
+      records that each block's component requirements satisfy (blocks). It
+      exists so traceability has one unambiguous ladder from the product
+      commitment down to component records.
+  rdct:
+    brief: The requirements, design, code, and test process and its query tooling.
+    detail: >-
+      The rdct area owns the repository's requirements process itself: the
+      store rules, schemas, database build and queries, deciding-case checks,
+      hierarchy and coverage gates, and the prose and automation around them
+      (requirements). It exists so the SSOT, traceability, and verification
+      machinery are themselves governed by requirements.
+  vendored:
+    brief: Pinned vendored third-party libraries and their build, version, and license gates.
+    detail: >-
+      The vendored area groups the five pinned source trees: HdrHistogram_c and
+      zlib (hdrhistogram), hwloc, quill, simdjson, and yaml-cpp. Each category
+      states that the source is a git submodule at a recorded commit, that the
+      build verifies the pinned version, that system fallback lookups are
+      forbidden, and that license and install/export boundaries stay clean. It
+      exists because these libraries are compiled into the product but must not
+      leak into the public interface or depend on the host.

@@ -2,7 +2,16 @@ metadata:
   product: SG
   category: blocks
   version: 1.0.0
-  last_updated: '2026-12-06'
+  last_updated: '2026-12-24'
+  brief: >-
+    One block requirement for each of the seven product blocks.
+  detail: >-
+    Blocks contains the seven block-tier records for foundation, vendored,
+    counters, harness, hunter, docs, and rdct. Each states that the
+    repository provides that block's component requirements, satisfies its
+    matching architecture record, and is the parent of the block's top-level
+    microarchitecture records. It gives the middle rung of the traceability
+    ladder.
 requirements:
 - id: SG-BLK-FND-001
   tier: block

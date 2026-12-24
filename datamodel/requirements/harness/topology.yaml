@@ -2,7 +2,16 @@ metadata:
   product: SG
   category: topology
   version: 1.0.0
-  last_updated: '2026-12-06'
+  last_updated: '2026-12-24'
+  brief: >-
+    Host layout discovery: packages, cache groups, cores, and hardware
+    threads.
+  detail: >-
+    Topology defines the host layout model the harness reads once per
+    process: packages, L3 cache groups, cores, and hardware threads with
+    each thread's core and L3 group, kept in a harness-private record with
+    no public types. It exists to make placement and affinity decisions from
+    one cached host description.
 requirements:
 - id: SG-HARN-TOPOLOGY-001
   tier: microarchitecture

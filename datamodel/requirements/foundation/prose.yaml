@@ -2,7 +2,16 @@ metadata:
   product: SG
   category: prose
   version: 1.0.0
-  last_updated: '2026-12-06'
+  last_updated: '2026-12-24'
+  brief: >-
+    The prose gate's rule families and exemptions.
+  detail: >-
+    Prose defines the repository prose and commit-message gate: the six
+    Principle XI rule families driven by machine-readable rule data,
+    treatment of en-dashes, whole-word vocabulary matching, and exemptions
+    for code, blockquotes, URLs, paths, shell lines, thematic breaks,
+    tables, and HTML comments. It exists so documentation and commit prose
+    follow the constitution automatically.
 requirements:
 - id: SG-FND-PROSE-001
   tier: microarchitecture

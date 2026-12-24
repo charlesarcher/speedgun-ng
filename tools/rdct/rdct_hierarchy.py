@@ -65,9 +65,6 @@ def errors(test_orphan: bool = False) -> list[str]:
         for tid in sorted(tests):
             if tid not in used:
                 out.append(f"TEST-ORPHAN {tid}: test verifies no requirement")
-    for ledger in ("charter_ledger.yaml", "approval_ledger.yaml"):
-        if not (c.REQUIREMENTS / ledger).exists():
-            out.append(f"LEDGER-MISSING {ledger}: absent")
     roots_path = c.REQUIREMENTS / "roots.yaml"
     if roots_path.exists():
         data = c.load_yaml(roots_path) or {}
@@ -75,7 +72,7 @@ def errors(test_orphan: bool = False) -> list[str]:
         actual = set()
         for path in c.REQUIREMENTS.rglob("*.yaml"):
             rel = path.relative_to(c.ROOT).as_posix()
-            if path.name in {"roots.yaml", "test_inventory.yaml", "charter_ledger.yaml", "approval_ledger.yaml"}:
+            if path.name in {"roots.yaml", "test_inventory.yaml"}:
                 continue
             if "baseline" in path.parts:
                 continue

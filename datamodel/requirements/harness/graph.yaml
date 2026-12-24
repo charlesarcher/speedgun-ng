@@ -2,7 +2,14 @@ metadata:
   product: SG
   category: graph
   version: 1.0.0
-  last_updated: '2026-12-06'
+  last_updated: '2026-12-24'
+  brief: >-
+    The execution-graph output option and its argument and help behavior.
+  detail: >-
+    Graph covers the graph option row: its optional kind argument, absence
+    of environment-variable reads, help-line output, and the graph data it
+    emits for a run. It exists to expose execution structure as a first-
+    class report option.
 requirements:
 - id: SG-HARN-GRAPH-001
   tier: microarchitecture

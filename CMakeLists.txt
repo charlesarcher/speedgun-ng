@@ -1144,5 +1144,5 @@ endif()
 
 include(cmake/python.cmake)
 include(cmake/dbc_gate.cmake)
-include(cmake/rdct.cmake)
 include(cmake/dev_mode.cmake)
+include(cmake/rdct.cmake)

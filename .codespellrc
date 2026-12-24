@@ -60,4 +60,8 @@ skip = */.git,*/build,*/build-*,*/build-tidy,*/build-shared,*/prefix,*/node_modu
 # CI privilege regex in test/rdct_migrated_cases.py; it is the tool's own
 # name, in the same class as "sudo", and no text change removes it.
 ignore-words-list = unparseable,strat,sur,analogue,ba,copyable,deque,stdio,behaviour,judgement,licence,serialisation,organisation,onother,nowns,compilability,unexpect,cancelled,stoll,nam,ro,warmup,doas
+# <thead> and </thead> are the standard HTML table head tags emitted by
+# tools/rdct/rdct_categories.py. Matching only those tags keeps the
+# misspelling of "thread" flagged everywhere else.
+ignore-regex = <thead>|</thead>
 quiet-level = 2

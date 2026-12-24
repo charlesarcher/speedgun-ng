@@ -692,13 +692,13 @@ def prose_constitution_amendment(g: Gate) -> None:
                       "Open deferrals, binding until a spec lands them:\n- prose-lint deferral\n", 1)),
         ("self-quotation-markers",
          text.replace("<!-- prose-lint: allow reason=", "<!-- prose-lint: note reason=")),
-        ("version", text.replace("**Version**: 3.1.0", "**Version**: 0.0.0", 1)),
+        ("version", text.replace("**Version**: 3.4.0", "**Version**: 0.0.0", 1)),
         ("lineage-row",
          text.replace("| 2.5.0 | 2026-09-18 | prose-lint gate: XI.6 machine check, "
                       "commit-template lint, deferrals closed |",
                       "| 2.5.0 | 2026-09-18 | other |", 1)),
         ("footer-dates",
-         text.replace("**Last Amended**: 2026-12-09", "**Last Amended**: 2026-12-XX", 1)),
+         text.replace("**Last Amended**: 2026-12-24", "**Last Amended**: 2026-12-XX", 1)),
         ("run-check", text.replace(viii, viii.replace("prose-lint", "prose-check"))),
     )
     for label, planted in plants:

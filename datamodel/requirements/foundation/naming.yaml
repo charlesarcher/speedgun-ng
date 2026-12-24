@@ -2,7 +2,17 @@ metadata:
   product: SG
   category: naming
   version: 1.0.0
-  last_updated: '2026-12-06'
+  last_updated: '2026-12-24'
+  brief: >-
+    Naming rules, macro-collision checks, and constitution amendment
+    mechanics.
+  detail: >-
+    Naming captures the requirements for applying the constitution's naming
+    rules to files, enumerators, constants, and locals, detecting token
+    collisions with macros in any translation unit, and amending the
+    constitution through its governance procedure with version, rationale,
+    Sync Impact Report, lineage, and date. It exists because consistent
+    naming and controlled amendments keep a large C++ tree readable.
 requirements:
 - id: SG-FND-NAMING-005
   tier: microarchitecture

@@ -2,7 +2,16 @@ metadata:
   product: SG
   category: main_page
   version: 1.0.0
-  last_updated: '2026-12-06'
+  last_updated: '2026-12-24'
+  brief: >-
+    The content contract for the main reader page.
+  detail: >-
+    Main page lists what a reader must find on the generated landing page:
+    an opening part on what speedgun does, the supported platform and C++23
+    and CMake requirements, getting-started configure, build, and install
+    commands, the find_package call and link line, and the reader-facing
+    explanation of counters, metrics, contracts, and features. It makes
+    documentation acceptance testable.
 requirements:
 - id: SG-DOC-MAINPAGE-001
   tier: microarchitecture
@@ -1440,65 +1449,3 @@ requirements:
     usecases: []
     verified_by:
     - case:foundation_docs::mainpage.example_counters_time
-- id: SG-HARN-EXECUTION-298
-  tier: microarchitecture
-  area: harness
-  component: execution
-  type: constraint
-  ears_pattern: event_driven
-  statement: When the option table moves to its new file, the reader shall read every option row.
-  verification:
-    method: test
-    deciding: case:rdct_product_cases::product.drift.option_row_move
-    criteria: Given one option table with two rows, the tools/docs/example_drift.py drift table reader reads both rows, and after
-      one row leaves the moved table it reads only the row that remains.
-  relationships:
-    verified_by:
-    - case:rdct_product_cases::product.drift.option_row_move
-    satisfies:
-    - SG-BLK-HARN-001
-    decomposes_to: []
-    derived_from: []
-    usecases: []
-- id: SG-HARN-EXECUTION-292
-  tier: microarchitecture
-  area: harness
-  component: execution
-  type: constraint
-  ears_pattern: ubiquitous
-  statement: The reader shall find every option table row on the guide page with its name, argument
-    kind, environment name, and help text.
-  verification:
-    method: test
-    deciding: case:harness_cli_table_test::table.guide_page_rows
-    criteria: The docs/pages/harness.md guide page rows equal the option table rows by name, argument kind, environment name,
-      and help text in both directions.
-  relationships:
-    verified_by:
-    - case:harness_cli_table_test::table.guide_page_rows
-    satisfies:
-    - SG-BLK-HARN-001
-    decomposes_to: []
-    derived_from: []
-    usecases: []
-- id: SG-HARN-EXECUTION-297
-  tier: microarchitecture
-  area: harness
-  component: execution
-  type: constraint
-  ears_pattern: ubiquitous
-  statement: The reader shall find the source precedence order on the guide page for command line,
-    option file, environment, and default.
-  verification:
-    method: test
-    deciding: case:harness_cli_table_test::table.guide_page_precedence
-    criteria: The guide page states that the command line precedes the option file, the environment,
-      and the default.
-  relationships:
-    verified_by:
-    - case:harness_cli_table_test::table.guide_page_precedence
-    satisfies:
-    - SG-BLK-HARN-001
-    decomposes_to: []
-    derived_from: []
-    usecases: []

@@ -87,7 +87,9 @@
 
 ### Requirement links
 
-Requirement text lives in `datamodel/requirements/`.
+Requirement text lives in `datamodel/requirements/`, the single source of truth (SSOT) for requirements.
+Every requirement is a structured EARS record in that store.
+Build and refresh the RDCT database with `rdct build`. Query requirements with `rdct query`, `rdct show`, and `rdct trace`. Do not read raw requirement YAML as a query surface.
 Do not add FR bullets to this spec.
 Link each user story and acceptance scenario to the programmatic record IDs.
 

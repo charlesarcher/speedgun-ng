@@ -1,4 +1,76 @@
 <!--
+Sync Impact Report (3.4.0, MINOR): Principle III, Principle VIII, and
+Principle IX make the RDCT database the first build step and the
+programmatic requirement query surface.
+
+The database builds from `datamodel/` with `rdct_db` through CMake as the
+first step of every top-level CMake operation on speedgun and is always built. Requirements
+and design are read through RDCT database commands. Raw requirement YAML
+is storage input and is not a query surface. Specification begins with a
+fresh database and programmatic queries. Validation and tests run against
+the database, and requirement processing uses programs, schemas, and gates.
+
+Every requirement names one deciding test case and up to two supporting
+cases. The store records the suite, `test_inventory.yaml` declares each
+case, `rdct_deciding` proves each case exists, and `rdct verify-run` and
+`rdct coverage --require 100` check the CTest JUnit report for delivery.
+
+The amendment adds one database rule and one verification rule. It removes
+no gate and weakens none. The version moves MINOR under Governance:
+materially expanded guidance.
+
+The insertion shifts every line below line 1. A citation naming a line
+number in this file needs re-anchoring; search for the named token.
+-->
+
+<!--
+Sync Impact Report (3.3.0, MINOR): Principle III and Principle IX define
+a requirement by presence in the datamodel, state that requirements carry
+no state, and assign area and category by directory path.
+
+A requirement is a structured EARS record present under
+`datamodel/requirements/`. Presence in the store defines a requirement.
+Requirement records carry no status, lifecycle, draft, proposal, approval,
+review, or completion field. The store holds no approval or charter
+ledger. Proposal or draft requirement text lives outside `datamodel/` and
+is not a requirement. The directory path
+`datamodel/requirements/<area>/<category>.yaml` assigns the area and
+category; record `area` and `component` mirror the path. Spec Kit may
+generate requirement text; every requirement MUST be recorded in the store
+before design, code, or tests cite it.
+
+The amendment also removes the approval and charter ledgers and the review
+state field from the traceability matrix. The requirement schema and
+validator reject state fields and check the directory path. The version
+moves MINOR under Governance: materially expanded guidance.
+
+The insertion shifts every line below line 1. A citation naming a line
+number in this file needs re-anchoring; search for the named token.
+-->
+
+<!--
+Sync Impact Report (3.2.0, MINOR): Principle III and Principle IX name
+the datamodel as the single source of truth for requirements.
+
+The datamodel under `datamodel/` is the single source of truth (SSOT)
+for requirements. A requirement becomes authoritative when it is a
+structured EARS record under `datamodel/requirements/` that the schemas
+and gates validate. No spec, plan, task, use case, code comment, test,
+ticket, or document is the SSOT for requirements. Spec Kit may generate
+requirement text. Every generated requirement enters the store before
+design, code, or tests cite it. RDCT (Requirements, Design, Code, Test)
+runs every feature, and traceability follows each stage to the SSOT
+requirement records.
+
+The amendment expands Principle III and Principle IX. It adds no gate
+and weakens none. The version moves MINOR under Governance: materially
+expanded guidance.
+
+The insertion shifts every line below line 1. A citation naming a line
+number in this file needs re-anchoring; search for the named token.
+-->
+
+<!--
 Sync Impact Report (3.1.0, MINOR): Additional Constraints gains the
 Python toolchain rule, and Principle VIII gains its hard gate.
 
@@ -578,14 +650,44 @@ early, communicate intent, narrow the testing surface.
   narrow the surface those gates cover, which is what makes the combination
   achievable.
 
-### III. R-D-C-T Design Process
+### III. R-D-C-T (RDCT) Process
 
-Every non-trivial feature follows Requirements, Design, Code, Test, and
-Traceability. Spec Kit (IX) is the mandatory vehicle; each stage produces its
-artifact in the canonical location given there. The programmatic requirement
-registry is the authority for requirement text. The spec carries context and
-links. A merged spec stays immutable.
+Every non-trivial feature follows RDCT (Requirements, Design, Code, Test)
+with traceability back to the SSOT requirement records. Spec Kit (IX) is
+the mandatory vehicle; each stage produces its artifact in the canonical
+location given there.
 
+- **Single source of truth:** `datamodel/` is the single source of truth
+  (SSOT) for requirements. A requirement is a structured, programmatic EARS
+  record present under `datamodel/requirements/`, validated by the schemas
+  and gates. Presence in the store defines a requirement. Requirements
+  track no state: a requirement record carries no status, lifecycle, draft,
+  proposal, approval, review, or completion field. The store holds no
+  approval or charter ledger. Proposal or draft requirement text lives
+  outside `datamodel/` and is not a requirement. The directory path
+  `datamodel/requirements/<area>/<category>.yaml` assigns the area and
+  category; record `area` and `component` mirror the path. No spec, plan,
+  task, use case, code comment, test, ticket, or document is the SSOT for
+  requirements. Spec Kit may generate requirement text; every requirement
+  MUST be recorded in the store before design, code, or tests cite it. The
+  programmatic requirement registry is the authority for requirement text.
+  The spec carries context and links. A merged spec stays immutable.
+- **Database first:** The RDCT database built from `datamodel/` with
+  `rdct_db` through CMake is the first step of every top-level CMake operation
+  on speedgun and is always built. Requirements and design are read through RDCT
+  database commands (`rdct query`, `show`, `trace`, `tests`, `design`,
+  `sql`). Raw requirement YAML is storage input and is not a query surface.
+  Specification, design, implementation, and review begin with a fresh
+  database and programmatic queries. Requirement processing uses programs,
+  schemas, and gates; an LLM estimate or probability has no authority over
+  a requirement.
+- **Verification suite:** Every requirement names one deciding test case
+  and up to two supporting cases in `relationships.verified_by`. The store
+  records the suite, `test_inventory.yaml` declares each case, and
+  `rdct_deciding` proves the deciding case exists in code and inventory.
+  `rdct verify-run` and `rdct coverage --require 100` read the CTest JUnit
+  report and prove the delivery of every requirement. RDCT test cases
+  decide every requirement.
 - **Requirements:** EARS form, "when <trigger>, the <component> shall
   <response>", with the standard variations for ubiquitous, state-driven,
   optional behavior, plus user stories. Every story testable and traceable
@@ -609,7 +711,8 @@ links. A merged spec stays immutable.
   test, simulation, or RTL requirement names test IDs. An inspection,
   analysis, demonstration, or measurement requirement names an existing
   artifact. The requirement record lists its use cases, design views, and
-  tests.
+  tests. Traceability runs from each SSOT requirement record to its
+  design, code, and test artifacts.
 - **TDD mode:** a permitted execution mode of R-D-C-T: tests written and
   observed failing (red) before the implementation that turns them green,
   then the pair refactored. A test passing before its implementation exists
@@ -864,12 +967,16 @@ Every change passes all of the following; each is hard.
   untraceable silent paths.
 - Build and test results are recorded so regressions over time are visible,
   with a pass/fail verdict per change.
-- RDCT-clean: `rdct-gate` runs the requirement and design validators, the
-  deciding-verifier check, the run check against the CTest JUnit report, the
-  mutation-audit record check, and the database freshness check. The EARS
-  form and the verification criteria are zero tolerance: a finding fails the
-  gate. The traceability matrix is an artifact and does not gate. The gate
-  does not re-run the general test suite.
+- RDCT-clean: `rdct_db` builds the RDCT database from `datamodel/` as the
+  first build step, and the database is always built. `rdct-gate` runs the
+  requirement and design validators, the deciding-verifier check, the run
+  check against the CTest JUnit report, the mutation-audit record check,
+  and the database freshness check. Every requirement names a deciding case
+  and optional supporting cases, and `rdct verify-run` plus
+  `rdct coverage --require 100` check delivery from the CTest JUnit report.
+  The EARS form and the verification criteria are zero tolerance: a finding
+  fails the gate. The traceability matrix is an artifact and does not gate.
+  The gate does not re-run the general test suite.
 - Weakening a gate configuration silently is forbidden. Any exception is a
   P2 (I) with written justification; changing the gate set itself requires a
   constitution amendment.
@@ -877,15 +984,30 @@ Every change passes all of the following; each is hard.
 ### IX. Spec-Driven Development (NON-NEGOTIABLE)
 
 Development is spec-driven with Spec Kit; for all non-trivial work the
-workflow runs before code is written. It executes R-DCUT (III):
+workflow runs before code is written. It executes RDCT (III):
 
-- Requirements: `/speckit.specify` → `specs/NNN-feature-name/spec.md`
+- Requirements: `/speckit.specify` drafts the feature and records every
+  requirement in `datamodel/requirements/`; `specs/NNN-feature-name/spec.md`
 - Design: `/speckit.plan` → `specs/NNN-feature-name/plan.md`
 - Tasks: `/speckit.tasks` → `specs/NNN-feature-name/tasks.md`
 - Code and Unit Test: `/speckit.implement` → `include/` + `source/`, `test/`
 
-- `spec.md` MUST contain the feature's EARS requirements and user stories
-  (III) with scope, constraints, acceptance criteria.
+- The first step of the workflow builds and queries the RDCT database.
+  Run `cmake --build build --target rdct_db` or `rdct build`, then query
+  with `rdct query`, `rdct show`, `rdct trace`, and `rdct tests`. Do not
+  read raw requirement YAML as a query surface.
+- ALL requirements MUST be recorded in `datamodel/requirements/` as
+  structured, programmatic EARS records. A requirement exists only as a
+  record present in the store. Spec Kit may generate requirement text;
+  every requirement MUST enter the datamodel store before design, code, or
+  tests cite it.
+- Requirement records carry no state. No status, lifecycle, draft,
+  proposal, approval, review, or completion field is recorded. The
+  directory path `datamodel/requirements/<area>/<category>.yaml` assigns
+  the area and category.
+- `spec.md` MUST contain the feature's user stories, scope, constraints,
+  and acceptance criteria (III), and MUST link each user story and
+  acceptance scenario to its requirement record IDs.
 - `plan.md` MUST contain the UML design, logical and physical views, with the
   test plan (III).
 - `tasks.md` MUST decompose the implementation into independently verifiable
@@ -902,10 +1024,13 @@ workflow runs before code is written. It executes R-DCUT (III):
 - A feature going through the workflow MUST produce all four artifacts; a
   missing artifact is a failed feature.
 - Specs live under `specs/NNN-feature-name/`: the directory records intent,
-  decisions, and acceptance context. The programmatic requirement registry
-  under `datamodel/requirements/` is the authority for requirement text.
-  Merged specs stay immutable. New or modified specs link to the registry
-  and emit no FR bullets.
+  decisions, and acceptance context. The datamodel under `datamodel/` is the
+  single source of truth (SSOT) for requirements. A requirement is a record
+  present in the store. No spec, plan, task, code comment, test, ticket, or
+  document is the SSOT for requirements. The programmatic requirement
+  registry under `datamodel/requirements/` is the authority for requirement
+  text. Merged specs stay immutable. New or modified specs link to the
+  registry and emit no FR bullets.
 - `/speckit.clarify` serves ambiguous specs, `/speckit.analyze` cross-artifact
   consistency, where valuable.
 - **Scope:** bug fixes and trivial changes (typo, format, build fix) may
@@ -1302,6 +1427,9 @@ conflicts, the constitution wins.
 
 | Version | Date | Change |
 | ------- | ---- | ------ |
+| 3.4.0 | 2026-12-24 | Principle III, Principle VIII, and Principle IX make the RDCT database the first CMake build step and the programmatic requirement query surface, forbid raw YAML queries, require a verification suite of one deciding case and supporting cases per requirement, and check delivery through rdct verify-run and coverage |
+| 3.3.0 | 2026-12-24 | Principle III and Principle IX define a requirement by presence in the datamodel, state that requirements carry no state and hold no approval or charter ledger, assign area and category by directory path, and remove the review state field from the traceability matrix; schema, validator, and store enforce the rules |
+| 3.2.0 | 2026-12-24 | Principle III and Principle IX name `datamodel/` as the single source of truth (SSOT) for requirements, require every requirement in structured EARS form in the store before design, code, or tests cite it, permit Spec Kit generation as a draft step, and record RDCT with traceability to the SSOT records; no other artifact is the SSOT |
 | 3.1.0 | 2026-12-09 | Additional Constraints gains the Python toolchain rule: every Python tool runs from the uv-managed `.venv` when developer mode, tests, docs, or the RDCT gate are on, `pyproject.toml` and `uv.lock` carry PyYAML, jsonschema, and the dev tools, CMake resolves `RDCT_PYTHON` from the cache or `.venv/bin/python`, and a missing environment fails with "run uv sync"; Principle VIII gains the `uv sync --locked` gate; specs/056-python-toolchain-uv |
 | 3.0.0 | 2026-12-09 | Principle III becomes R-D-C-T; the registry becomes the authority; rdct-gate lands; design rulings record the CE rule; specs/055-rdct-upgrade |
 | 2.20.0 | 2026-10-14 | IV.1 gains the run obligation: a main-page snippet comes from an example CI builds and runs, so a block the page quotes printed the rows its result sentence names; Principle VIII's page-drift-clean gate names `example_run` and `example_run_fixtures` beside `snippet_compile` and `report_shape`; specs/019-harness-user-counters-and-statistics FR-033, FR-036, research D-14 |
@@ -1330,4 +1458,4 @@ conflicts, the constitution wins.
 | 2.0.0 | 2026-09-06 | redefinition on DBC, R-DCUT, coverage, CI gates |
 | 1.0.0 | 2026-09-06 | initial ratification from repository conventions |
 
-**Version**: 3.1.0 | **Ratified**: 2026-09-06 | **Last Amended**: 2026-12-09
+**Version**: 3.4.0 | **Ratified**: 2026-09-06 | **Last Amended**: 2026-12-24

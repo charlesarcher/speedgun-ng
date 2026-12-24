@@ -2,7 +2,15 @@ metadata:
   product: SG
   category: comparison
   version: 1.0.0
-  last_updated: '2026-12-06'
+  last_updated: '2026-12-24'
+  brief: >-
+    CPU identity handling and comparison-run rules.
+  detail: >-
+    Comparison covers how the harness identifies the host CPU, decodes CPUID
+    identity words, reads test-installed identities through the seam, and
+    merges no vendored table row when a scripted CPU identity matches no
+    row. It exists so baseline comparisons are only made against tables that
+    truly describe the running CPU.
 requirements:
 - id: SG-HARN-COMPARISON-001
   tier: microarchitecture

@@ -49,7 +49,7 @@ exercise a tool call it in a scratch build directory.
 # RDCT-CASE rdct_store_gate::store_feature_records
 # RDCT-CASE rdct_store_gate::store_usecase_location
 # RDCT-CASE rdct_store_gate::design_view_location
-# RDCT-CASE rdct_store_gate::approval_four_answers
+# RDCT-CASE rdct_store_gate::store_no_state
 # RDCT-CASE rdct_store_gate::coverage_tool_failure
 # RDCT-CASE rdct_store_gate::coverage_branch_allowance
 # RDCT-CASE rdct_store_gate::coverage_gap_line
@@ -330,7 +330,61 @@ def database_build(g: Gate) -> None:
         g.check((scratch / "generated/rdct/rdct.db").is_file(), "rdct build writes the database file")
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
-    g.check("add_custom_target(rdct_db ALL" in g.read("cmake/rdct.cmake"), "the default build carries rdct_db")
+    cmake = g.read("cmake/rdct.cmake")
+    g.check("add_custom_target(rdct_db ALL" in cmake, "the default build carries rdct_db")
+    g.check("foreach(_rdct_target speedgun-ng_speedgun-ng speedgun-ng_harness" in cmake,
+            "the library targets depend on the database build")
+    g.check("add_dependencies(${_rdct_target} rdct_db)" in cmake,
+            "the target loop wires rdct_db as a dependency")
+    top = g.read("CMakeLists.txt")
+    rdct_at = top.find("include(cmake/rdct.cmake)")
+    g.check(rdct_at >= 0, "CMakeLists.txt includes cmake/rdct.cmake")
+    for earlier in ("include(cmake/dbc_gate.cmake)", "include(cmake/dev_mode.cmake)"):
+        at = top.find(earlier)
+        g.check(0 <= at < rdct_at, f"CMakeLists.txt includes {earlier} before cmake/rdct.cmake")
+    if (g.binary / "CMakeCache.txt").is_file():
+        graph = g.binary / "CMakeFiles" / "Makefile2"
+        ninja = g.binary / "build.ninja"
+        edges = ""
+        if graph.is_file():
+            edges = graph.read_text(encoding="utf-8", errors="replace")
+        elif ninja.is_file():
+            edges = ninja.read_text(encoding="utf-8", errors="replace")
+        g.check(bool(edges), "the build directory holds a generated build graph")
+        for target in ("speedgun-ng_speedgun-ng", "speedgun-ng_harness", "dbc-gate"):
+            depends = False
+            for line in edges.splitlines():
+                if line.startswith(f"CMakeFiles/{target}.dir/all:") and "CMakeFiles/rdct_db.dir/all" in line:
+                    depends = True
+                if line.startswith("build ") and ":" in line:
+                    left, right = line.split(":", 1)
+                    if target in left and "rdct_db" in right:
+                        depends = True
+            g.check(depends, f"the generated build graph makes {target} depend on rdct_db")
+    g.check("add_test(NAME rdct_freshness" in cmake, "the CTest suite runs the freshness check")
+    g.check("add_test(NAME rdct_deciding_static" in cmake, "the CTest suite runs rdct_deciding")
+    ci = g.read(".github/workflows/ci.yml")
+    for step in ("rdct build", "rdct freshness", "rdct query --q harness",
+                 "rdct verify-run --junit", "rdct coverage --require 100"):
+        g.check(step in ci, f"CI runs {step}")
+    root = g.read("AGENTS.md")
+    start = root.find("## RDCT query")
+    end = root.find("\n## ", start + 1) if start >= 0 else -1
+    section = root[start:end] if start >= 0 and end > start else ""
+    g.check("built first in every top-level CMake operation and is always built." in section,
+            "the root AGENTS file states the database builds first")
+    g.check("Read requirements and design from the RDCT database through these commands." in section,
+            "the root AGENTS file routes reads through the database")
+    g.check("Do not use raw requirement or design YAML as a query surface." in section,
+            "the root AGENTS file forbids raw YAML queries")
+    skill = g.read(".agents/skills/rdct-truth-query/SKILL.md")
+    g.check("Do not use raw YAML as a query surface." in skill,
+            "the skill forbids raw YAML queries")
+    for tmpl in (".specify/templates/spec-template.md", ".specify/templates/plan-template.md",
+                 ".specify/templates/tasks-template.md"):
+        text = g.read(tmpl)
+        g.check("rdct query" in text and "Do not read raw requirement YAML as a query surface." in text,
+                f"{tmpl} requires database queries")
 
 
 @case
@@ -346,11 +400,21 @@ def database_tables(g: Gate) -> None:
         connection = sqlite3.connect(path)
         names = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         count = connection.execute("SELECT COUNT(*) FROM requirements").fetchone()[0]
+        taxonomy_counts = {
+            table: connection.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+            for table in ("hierarchy_levels", "areas", "categories")
+            if table in names
+        }
         connection.close()
-        for table in ("requirements", "use_cases", "design_views", "design_rationale", "test_cases"):
+        for table in (
+            "requirements", "use_cases", "design_views", "design_rationale",
+            "test_cases", "hierarchy_levels", "areas", "categories",
+        ):
             g.check(table in names, f"the database holds {table}")
         g.check(not any("baseline" in name for name in names), "the database holds no baseline table")
         g.check(count > 0, "the database holds requirement rows")
+        for table in ("hierarchy_levels", "areas", "categories"):
+            g.check(taxonomy_counts.get(table, 0) > 0, f"the database holds {table} rows")
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
 
@@ -494,12 +558,12 @@ def cli_subcommands(g: Gate) -> None:
 
 
 def _agent_skill_ok(text: str) -> bool:
-    first = "Query the database first."
-    raw = "Read raw YAML only after a query names the file."
+    first = "The RDCT database is the query surface for every requirement lookup."
+    raw = "Do not use raw YAML as a query surface."
     return ("rdct query" in text and "YAML" in text
             and first in text and raw in text
             and text.find(first) < text.find(raw)
-            and "Do not grep `datamodel/requirements/` before a query." in text)
+            and "Do not read or grep raw requirement YAML to answer a query." in text)
 
 
 def _root_agents_ok(text: str) -> bool:
@@ -508,7 +572,8 @@ def _root_agents_ok(text: str) -> bool:
     section = text[start:end] if start >= 0 and end > start else ""
     return ("## RDCT query (IX)" in text
             and "rdct query" in section
-            and "Query the database before reading raw requirement or design YAML." in section
+            and "Read requirements and design from the RDCT database through these commands." in section
+            and "Do not use raw requirement or design YAML as a query surface." in section
             and "database" in section.lower())
 
 
@@ -536,6 +601,10 @@ def docs_root_agents(g: Gate) -> None:
     g.check("rdct query" in text, "the root AGENTS file names the query command")
     g.check(_root_agents_ok(text),
             "the root AGENTS RDCT section names the database and its query-first rule")
+    g.check("single source of truth (SSOT) for requirements" in text,
+            "the root AGENTS file names the datamodel SSOT")
+    g.check("Requirements track no state" in text,
+            "the root AGENTS file states that requirements track no state")
     planted = g.root / "test/fixtures/rdct_docs/agents_missing_database.md"
     g.check(planted.is_file(), "the planted missing-database AGENTS fixture exists")
     if planted.is_file():
@@ -548,6 +617,7 @@ def docs_child_agents(g: Gate) -> None:
     for rel in ("datamodel/requirements/AGENTS.md", "datamodel/views/AGENTS.md",
                 "datamodel/design_rationale/AGENTS.md", "test/AGENTS.md", "tools/rdct/AGENTS.md"):
         g.check((g.root / rel).is_file(), f"{rel} exists")
+
 
 
 @case
@@ -696,7 +766,7 @@ def matrix_fields(g: Gate) -> None:
     rows = rt.rows()
     g.check(bool(rows), "the matrix holds rows")
     wanted = {"id", "usecases", "design_views", "design_rationale", "code_paths",
-              "verification_method", "verified_by", "review_state"}
+              "verification_method", "verified_by"}
     missing = [row.get("id") for row in rows if not wanted <= set(row)]
     g.check(not missing, f"each matrix row carries the report fields: {missing[:3]}")
     views = c.all_views()
@@ -711,8 +781,6 @@ def matrix_fields(g: Gate) -> None:
     try:
         (scratch / "datamodel/requirements").mkdir(parents=True)
         (scratch / "datamodel/views/probe").mkdir(parents=True)
-        (scratch / "datamodel/requirements/approval_ledger.yaml").write_text(
-            "approval:\n- requirement: SG-SCRATCH-001\n  decision: approved\n", encoding="utf-8")
         (scratch / "datamodel/views/probe/probe.puml").write_text(
             "' Code: source/probe/probe.cpp\n", encoding="utf-8")
         record = {"id": "SG-SCRATCH-001", "type": "functional", "ears_pattern": "ubiquitous",
@@ -733,9 +801,9 @@ def matrix_fields(g: Gate) -> None:
             g.check(wanted <= set(row), f"the fixture row carries the report fields: {sorted(wanted - set(row))}")
             g.check(row["code_paths"] == "source/probe/probe.cpp",
                     f"the fixture row carries its view code path: {row['code_paths']}")
-            g.check(row["review_state"] == "approved", f"the fixture row carries its review state: {row['review_state']}")
-            broken = {key: value for key, value in row.items() if key != "review_state"}
-            g.check(not wanted <= set(broken), "a fixture row without review_state fails the field check")
+            broken = {key: value for key, value in row.items() if key != "verification_method"}
+            g.check(not wanted <= set(broken),
+                    "a fixture row without verification_method fails the field check")
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
 
@@ -1083,6 +1151,60 @@ def docs_constitution(g: Gate) -> None:
     text = g.read(".specify/memory/constitution.md")
     g.check("rdct-gate" in text, "the constitution names rdct-gate")
     g.check("registry is the authority" in text, "the constitution names the registry authority")
+    flat = re.sub(r"\s+", " ", text)
+    g.check("is the single source of truth (SSOT) for requirements" in flat,
+            "the constitution names the datamodel as the SSOT for requirements")
+    g.check("No spec, plan, task, use case, code comment, test, ticket, or document is the SSOT for requirements" in flat,
+            "the constitution forbids another SSOT for requirements")
+    g.check("ALL requirements MUST be recorded in `datamodel/requirements/` as structured, programmatic EARS records" in flat,
+            "the constitution requires every requirement in the datamodel store")
+    g.check("Spec Kit may generate requirement text" in flat,
+            "the constitution allows Spec Kit requirement generation")
+    g.check("Presence in the store defines a requirement" in flat,
+            "the constitution defines a requirement by presence in the store")
+    g.check("Requirements track no state" in flat,
+            "the constitution states that requirements track no state")
+    g.check("The store holds no approval or charter ledger" in flat,
+            "the constitution forbids requirement state ledgers")
+    g.check("assigns the area and category" in flat,
+            "the constitution assigns area and category by directory path")
+    g.check("record `area` and `component` mirror the path" in flat,
+            "the constitution makes record fields mirror the path")
+    g.check("RDCT (Requirements, Design, Code, Test)" in flat,
+            "the constitution names RDCT as the process")
+    g.check("The RDCT database built from `datamodel/` with `rdct_db` through CMake is the first step of every top-level CMake operation on speedgun and is always built" in flat,
+            "the constitution makes the RDCT database the first build step")
+    g.check("Requirements and design are read through RDCT database commands" in flat,
+            "the constitution routes requirement reads through the database")
+    g.check("Raw requirement YAML is storage input and is not a query surface" in flat,
+            "the constitution forbids raw YAML queries")
+    g.check("Every requirement names one deciding test case and up to two supporting cases" in flat,
+            "the constitution requires a test suite per requirement")
+    g.check("`rdct verify-run` and `rdct coverage --require 100` read the CTest JUnit report" in flat,
+            "the constitution checks delivery through the CTest run")
+    for rel in ("datamodel/requirements/AGENTS.md", "datamodel/views/AGENTS.md",
+                "datamodel/design_rationale/AGENTS.md", "docs/pages/rdct.md"):
+        exists = (g.root / rel).is_file()
+        g.check(exists, f"{rel} exists")
+        if not exists:
+            continue
+        g.check("single source of truth (SSOT) for requirements"
+                in re.sub(r"\s+", " ", g.read(rel)),
+                f"{rel} names the requirements store as the SSOT")
+    agents = g.read("datamodel/requirements/AGENTS.md")
+    g.check("structured EARS record" in agents,
+            "the requirements AGENTS file names structured EARS records")
+    g.check("Requirements track no state" in agents,
+            "the requirements AGENTS file states that requirements track no state")
+    g.check("Presence in the store defines a requirement" in agents,
+            "the requirements AGENTS file defines a requirement by presence")
+    rdct_page = g.read("docs/pages/rdct.md")
+    g.check("RDCT (Requirements, Design, Code, Test)" in rdct_page,
+            "the RDCT page names the RDCT process")
+    g.check("Requirements track no state" in rdct_page,
+            "the RDCT page states that requirements track no state")
+    g.check("Presence in the store defines a requirement" in rdct_page,
+            "the RDCT page defines a requirement by presence")
 
 
 @case
@@ -1144,16 +1266,76 @@ def design_view_location(g: Gate) -> None:
 
 
 @case
-def approval_four_answers(g: Gate) -> None:
+def store_no_state(g: Gate) -> None:
     import rdct_common as c
+    import rdct_validate as rv
+    from jsonschema.validators import Draft202012Validator
 
-    data = c.load_yaml(g.root / "datamodel/requirements/approval_ledger.yaml") or {}
-    entries = data.get("approval") or []
-    g.check(bool(entries), "the approval ledger holds entries")
-    for entry in entries:
-        for key in ("scope", "decidable", "sourced", "cited"):
-            g.check(entry.get(key) == "pass", f"{entry.get('requirement')} holds {key} pass")
-        g.check(entry.get("decision") == "approved", f"{entry.get('requirement')} is approved")
+    records = c.all_requirements()
+    g.check(bool(records), "the store holds requirement records")
+    state_keys = set(rv.STATE_FIELDS)
+    found = [(rec.get("id"), key) for rec in records for key in state_keys if key in rec]
+    g.check(not found, f"no requirement carries a state field: {found[:3]}")
+    g.check(not (c.REQUIREMENTS / "approval_ledger.yaml").exists(), "the store holds no approval ledger")
+    g.check(not (c.REQUIREMENTS / "charter_ledger.yaml").exists(), "the store holds no charter ledger")
+    bad_paths = []
+    for rec in records:
+        rel = str(rec.get("_file", ""))
+        prefix = "datamodel/requirements/"
+        if not rel.startswith(prefix):
+            continue
+        parts = rel[len(prefix):].split("/")
+        if len(parts) < 2:
+            continue
+        area, category = parts[-2], Path(parts[-1]).stem
+        if rec.get("area") != area or rec.get("component") != category:
+            bad_paths.append((rec.get("id"), rec.get("area"), rec.get("component"), area, category))
+    g.check(not bad_paths, f"the directory path assigns area and category: {bad_paths[:3]}")
+    bad_categories = []
+    for path in sorted(c.REQUIREMENTS.rglob("*.yaml")):
+        data = c.load_yaml(path)
+        if isinstance(data, dict) and "requirements" in data and "metadata" in data:
+            if (data.get("metadata") or {}).get("category") != path.stem:
+                bad_categories.append(path.relative_to(c.ROOT).as_posix())
+    g.check(not bad_categories, f"each metadata category matches its directory file name: {bad_categories[:3]}")
+    schema = json.loads(g.read("datamodel/schemas/requirement.schema.json"))
+    data = json.loads(json.dumps({"metadata": {"product": "SG", "category": "scratch", "version": "1.0.0", "last_updated": "2026-12-24"}, "requirements": [{
+        "id": "SG-SCRATCH-001", "tier": "block", "area": "scratch", "component": "scratch",
+        "type": "functional", "ears_pattern": "ubiquitous",
+        "statement": "The repository shall hold one scratch record.",
+        "verification": {"method": "test", "criteria": "The scratch record exists.",
+                         "deciding": "case:scratch::one"},
+        "relationships": {"verified_by": ["case:scratch::one"]},
+        "status": "approved",
+    }]}))
+    errors = list(Draft202012Validator(schema).iter_errors(data))
+    g.check(any("status" in error.message for error in errors),
+            f"the schema rejects a status field: {[e.message for e in errors][:2]}")
+    record = data["requirements"][0]
+    saved_records, saved_tests = rv.c.all_requirements, rv.c.all_tests
+    rv.c.all_requirements, rv.c.all_tests = (lambda: [record]), (lambda: [])
+    try:
+        findings = rv.errors()
+    finally:
+        rv.c.all_requirements, rv.c.all_tests = saved_records, saved_tests
+    g.check(any(line.startswith("REQ-STATE") for line in findings),
+            f"the validator reports REQ-STATE: {findings[-3:]}")
+    path_record = {key: value for key, value in record.items() if key != "status"}
+    for rel, area, component, token in (
+        ("datamodel/requirements/docs/execution.yaml", "harness", "execution", "area"),
+        ("datamodel/requirements/harness/wrong.yaml", "harness", "execution", "component"),
+    ):
+        probe = dict(path_record)
+        probe["_file"] = rel
+        probe["area"] = area
+        probe["component"] = component
+        rv.c.all_requirements, rv.c.all_tests = (lambda probe=probe: [probe]), (lambda: [])
+        try:
+            found = rv.errors()
+        finally:
+            rv.c.all_requirements, rv.c.all_tests = saved_records, saved_tests
+        g.check(any(line.startswith("REQ-PATH") and token in line for line in found),
+                f"the validator reports REQ-PATH for {token}: {found[-3:]}")
 
 
 @case
@@ -1536,6 +1718,61 @@ def deciding_named(g: Gate) -> None:
             f"the static check reports the missing deciding case: {found[:3]}")
     g.check(not any("SG-SCRATCH-001" in line and line.startswith("DECIDING-MISSING") for line in found),
             "the static check accepts the named deciding case")
+    import rdct_common as c
+
+    records = c.all_requirements()
+    g.check(bool(records), "the store holds requirement records")
+    tests = {t["id"]: t for t in c.all_tests()}
+    bad = []
+    for rec in records:
+        rid = rec.get("id")
+        deciding = (rec.get("verification") or {}).get("deciding")
+        verified = (rec.get("relationships") or {}).get("verified_by") or []
+        if not deciding or not str(deciding).startswith("case:"):
+            bad.append((rid, "deciding"))
+            continue
+        if not verified or verified[0] != deciding:
+            bad.append((rid, "order"))
+            continue
+        if len(verified) > 3:
+            bad.append((rid, "size"))
+            continue
+        for item in verified:
+            if not str(item).startswith("case:") or "::" not in str(item):
+                bad.append((rid, "form", item))
+                break
+            ctest, case = str(item)[len("case:"):].split("::", 1)
+            entry = tests.get(ctest)
+            if entry is None or case not in (entry.get("cases") or []):
+                bad.append((rid, "inventory", item))
+                break
+    g.check(not bad, f"every requirement carries a valid test suite: {bad[:3]}")
+    import rdct_validate as rv
+
+    def suite_record(rid: str, suite: list[str]) -> dict:
+        return {
+            "id": rid, "tier": "block", "area": "scratch", "component": "scratch",
+            "type": "functional", "ears_pattern": "ubiquitous",
+            "statement": "The repository shall hold one scratch record.",
+            "verification": {"method": "test", "criteria": "The scratch record exists.",
+                             "deciding": "case:gate::one"},
+            "relationships": {"verified_by": suite},
+        }
+
+    saved_records, saved_tests = rv.c.all_requirements, rv.c.all_tests
+    for rid, suite, what in (
+        ("SG-SCRATCH-003", ["case:gate::two", "case:gate::one"], "the deciding case second"),
+        ("SG-SCRATCH-004", ["case:gate::one", "case:gate::two", "case:gate::three",
+                            "case:gate::four"], "four cases"),
+    ):
+        probe = suite_record(rid, suite)
+        rv.c.all_requirements, rv.c.all_tests = (lambda probe=probe: [probe]), (lambda: [])
+        try:
+            found = rv.errors()
+        finally:
+            rv.c.all_requirements, rv.c.all_tests = saved_records, saved_tests
+        g.check(any(line.startswith("REQ-SUITE") and rid in line for line in found),
+                f"the validator reports REQ-SUITE for {what}: {found[-3:]}")
 
 
 @case

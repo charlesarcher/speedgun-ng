@@ -2,7 +2,15 @@ metadata:
   product: SG
   category: hwloc
   version: 1.0.0
-  last_updated: '2026-12-14'
+  last_updated: '2026-12-24'
+  brief: >-
+    Pinned hwloc topology library and its build and privacy gates.
+  detail: >-
+    hwloc vendors hwloc as a submodule at external/hwloc, verifies its
+    pinned version, refuses system find_package and pkg-config fallback, and
+    keeps its symbols and install files out of the public product. It exists
+    to provide host topology discovery without depending on the host's
+    hwloc.
 requirements:
 - id: SG-VND-HWLOC-002
   tier: microarchitecture
