@@ -2,7 +2,16 @@ metadata:
   product: SG
   category: probe
   version: 1.0.0
-  last_updated: '2026-12-06'
+  last_updated: '2026-12-24'
+  brief: >-
+    The stand-alone PMU group probe and its open and search cost
+    measurements.
+  detail: >-
+    Probe describes the stand-alone program under specification 041 that
+    tests whether a PMU event group can be opened, enabled, read, and closed
+    on a host, and reports the cost of its linear search as sizes opened,
+    opens, enables, reads, closes, and wall time. It exists to characterize
+    device support without tying the measurement to the harness.
 requirements:
 - id: SG-CNT-PROBE-002
   tier: microarchitecture

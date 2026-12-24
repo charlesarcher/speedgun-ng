@@ -56,6 +56,27 @@ def _gate_run(argv: list[str], cwd: Path, env: dict | None = None):
                           env=env)
 
 
+def _current_branch(root: Path) -> str:
+    """The pull request branch under test.
+
+    The workflow names the pull request head branch in GITHUB_HEAD_REF.
+    Outside that workflow, the checked-out branch names it. A detached
+    checkout with neither falls back to the local branch whose tip is
+    HEAD.
+    """
+    head_ref = os.environ.get("GITHUB_HEAD_REF", "").strip()
+    if head_ref:
+        return head_ref
+    name = subprocess.run(["git", "-C", str(root), "symbolic-ref", "--short", "-q", "HEAD"],
+                          capture_output=True, text=True).stdout.strip()
+    if name:
+        return name
+    tips = subprocess.run(["git", "-C", str(root), "for-each-ref", "--points-at", "HEAD",
+                           "--format=%(refname:short)", "refs/heads"],
+                          capture_output=True, text=True).stdout.split()
+    return tips[0] if tips else ""
+
+
 def _branch_commit(root: Path, prefer_env: bool = True) -> str:
     """The pushed branch commit the identity and push cases describe.
 
@@ -76,7 +97,7 @@ def _branch_commit(root: Path, prefer_env: bool = True) -> str:
         return head
     env_candidate = os.environ.get("GITHUB_HEAD_SHA", "") if prefer_env else ""
     for candidate in (env_candidate,
-                      "refs/remotes/origin/feat/rdct-upgrade"):
+                      "refs/remotes/origin/" + _current_branch(root)):
         if not candidate:
             continue
         found = subprocess.run(["git", "-C", str(root), "rev-parse", "--verify",
@@ -2760,7 +2781,7 @@ def check_push_remote_hash(root: Path, remote_repo: Path | None = None) -> list[
             return []
     remote_source = remote_repo or root
     remote = subprocess.run(
-        ["git", "ls-remote", str(remote_source), "refs/heads/feat/rdct-upgrade"],
+        ["git", "ls-remote", str(remote_source), "refs/heads/" + _current_branch(root)],
         capture_output=True, text=True)
     if remote.returncode != 0:
         return [f"the remote read hash cannot be read: {remote.stderr.strip()}"]
@@ -6424,7 +6445,7 @@ def migrated_exec_push_remote_hash(g: Gate) -> None:
                                capture_output=True, text=True)
         g.check(clone.returncode == 0, f"the real remote clone succeeds: {clone.stderr[:200]}")
         subprocess.run(["git", "-C", str(remote), "update-ref",
-                        "refs/heads/feat/rdct-upgrade", other], check=True)
+                        "refs/heads/" + _current_branch(g.root), other], check=True)
         bad = check_push_remote_hash(g.root, remote)
     g.check(any(local in line and other in line and "differs" in line for line in bad),
             f"the differing remote hash prints both values: {bad[:3]}")

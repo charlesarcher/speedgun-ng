@@ -2,7 +2,16 @@ metadata:
   product: SG
   category: contracts
   version: 1.0.0
-  last_updated: '2026-12-06'
+  last_updated: '2026-12-24'
+  brief: >-
+    Design By Contract primitives and violation-response records.
+  detail: >-
+    Contracts defines precondition, postcondition, invariant, and in-body
+    assertion primitives (REQUIRE, ENSURE, INVARIANT, SG_ASSERT), the
+    violation record carrying kind-file-line-message and predicate text,
+    named return-value captures, and the guards that keep contract checks
+    visible in every build. It exists to put the constitution's Design By
+    Contract principle into enforced code.
 requirements:
 - id: SG-FND-CONTRACTS-001
   tier: microarchitecture

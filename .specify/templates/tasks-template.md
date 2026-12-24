@@ -21,6 +21,7 @@ description: "Task list template for feature implementation"
 - Name `Files`, the requirement ID, `RED`, and `Verify` for each task
 - `Verify:` names `case:<ctest>::<case>` and the observable the case asserts
 - Name requirement records by `SG-` ID. Do not point at `specs/` for requirement content.
+- Build and refresh the RDCT database with `rdct build`. Query requirements with `rdct query`, `rdct show`, and `rdct trace`. Do not read raw requirement YAML as a query surface.
 
 ## Path Conventions
 

@@ -7,7 +7,7 @@ additional features. CMake build system, BSD 3-Clause license.
 
 [`.specify/memory/constitution.md`](.specify/memory/constitution.md) is
 the highest authority: standard-first coding with the P0–P3 priority model
-(I), Design By Contract (II), R-DCUT (III), documentation (IV), style (V),
+(I), Design By Contract (II), RDCT (III), documentation (IV), style (V),
 coverage (VI), performance discipline (VII), hard CI gates (VIII),
 spec-driven development (IX), anti-slop code discipline (X), discourse and
 prose standards (XI). Where this file, a spec, a plan, a task, a tooling
@@ -33,13 +33,27 @@ Optional: `clarify` (de-risk an ambiguous spec, before `plan` if used),
 quality), `constitution` (amend), `taskstoissues`, `converge` (reconcile
 artifacts with the codebase when resuming).
 
+The datamodel under `datamodel/` is the single source of truth (SSOT) for
+requirements. A requirement is a structured EARS record present under
+`datamodel/requirements/`; presence in the store defines a requirement.
+Requirements track no state: a requirement record carries no status,
+lifecycle, draft, proposal, approval, review, or completion field. Spec Kit
+may generate requirement text; every requirement MUST be recorded under
+`datamodel/requirements/` as a structured EARS record. No spec, plan, task,
+code comment, test, ticket, or document is the SSOT for requirements. The
+directory path under `datamodel/requirements/` assigns the area and
+category.
+
 Bug fixes and trivial changes (typos, formatting, build fixes) may bypass
 the workflow. Changes touching public API, behavior, or build
 configuration may not.
 
 ## RDCT query (IX)
 
-The requirement and design registry lives under `datamodel/`. A build-time SQLite database gives agents a fast query surface.
+The requirement and design registry lives under `datamodel/`. The datamodel
+is the single source of truth (SSOT) for requirements. The RDCT database is
+built first in every top-level CMake operation and is always built. The
+database is the programmatic requirement query surface.
 
 ```bash
 cmake --build build --target rdct_db
@@ -50,9 +64,9 @@ cmake --build build --target rdct_db
 .venv/bin/python tools/rdct/rdct design <ID>
 ```
 
-Query the database before reading raw requirement or design YAML. Check freshness with `.venv/bin/python tools/rdct/rdct freshness` in a new session. Do not hand-edit the database or the generated matrix.
+Read requirements and design from the RDCT database through these commands. Do not use raw requirement or design YAML as a query surface. Check freshness with `.venv/bin/python tools/rdct/rdct freshness` in a new session. Do not hand-edit the database or the generated matrix.
 
-Each requirement names one deciding case in `verification.deciding` (`case:<ctest>::<case>`) and prints `RDCT-CASE` lines from that case. `rdct verify-run --junit build/ctest-junit.xml` checks the run. A record with no deciding case is not in the product registry.
+Each requirement names a suite of test cases: one deciding case in `verification.deciding` (`case:<ctest>::<case>`) and up to two supporting cases in `relationships.verified_by`. The case prints `RDCT-CASE` lines. `rdct verify-run --junit build/ctest-junit.xml` and `rdct coverage --require 100` check the run and delivery. A record with no deciding case is not in the product registry.
 
 ## Build, test, verify
 

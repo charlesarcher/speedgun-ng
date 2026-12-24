@@ -2,7 +2,18 @@ metadata:
   product: SG
   category: yaml_cpp
   version: 1.0.0
-  last_updated: '2026-12-14'
+  last_updated: '2026-12-24'
+  brief: >-
+    Pinned yaml-cpp parser and its build, license, install, and consumer
+    gates.
+  detail: >-
+    yaml_cpp vendors yaml-cpp as a submodule at external/yaml-cpp, verifies
+    the pinned commit and version, forbids system find_package and
+    pkg_check_modules fallback, keeps the submodule worktree pristine with
+    out-of-tree builds, excludes it from lint, spell, and coverage checks,
+    verifies hidden visibility in shared builds, and proves a downstream
+    consumer sees no yaml-cpp path. It exists to parse YAML configuration
+    without leaking the dependency.
 requirements:
 - id: SG-VND-YAMLCPP-002
   tier: microarchitecture

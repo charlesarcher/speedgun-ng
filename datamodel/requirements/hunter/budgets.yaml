@@ -2,7 +2,15 @@ metadata:
   product: SG
   category: budgets
   version: 1.0.0
-  last_updated: '2026-12-06'
+  last_updated: '2026-12-24'
+  brief: >-
+    CI cache, preset, and build-budget rules for the hunter workflow.
+  detail: >-
+    Budgets collects the repository's cost controls: build cache location
+    and restore and save rules, prepush configure and test presets, and
+    other CI and build budgets that keep the hunter's exploration
+    affordable. It sits with hunter because the search workflow is the most
+    expensive path.
 requirements:
 - id: SG-HUNT-BUDGETS-030
   tier: microarchitecture

@@ -13,7 +13,9 @@
         "product",
         "category",
         "version",
-        "last_updated"
+        "last_updated",
+        "brief",
+        "detail"
       ],
       "properties": {
         "product": {
@@ -27,6 +29,14 @@
         },
         "last_updated": {
           "type": "string"
+        },
+        "brief": {
+          "type": "string",
+          "minLength": 1
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1
         }
       }
     },
@@ -34,6 +44,7 @@
       "type": "array",
       "items": {
         "type": "object",
+        "description": "A requirement is a record present in this store. Requirement records carry no state field.",
         "required": [
           "id",
           "tier",
@@ -44,6 +55,25 @@
           "statement",
           "verification"
         ],
+        "not": {
+          "anyOf": [
+            {"required": ["status"]},
+            {"required": ["state"]},
+            {"required": ["lifecycle"]},
+            {"required": ["stage"]},
+            {"required": ["approval"]},
+            {"required": ["review"]},
+            {"required": ["approved"]},
+            {"required": ["decision"]},
+            {"required": ["draft"]},
+            {"required": ["proposed"]},
+            {"required": ["approval_state"]},
+            {"required": ["review_state"]},
+            {"required": ["completion"]},
+            {"required": ["completed"]},
+            {"required": ["proposal"]}
+          ]
+        },
         "properties": {
           "id": {
             "type": "string",

@@ -2,7 +2,15 @@ metadata:
   product: SG
   category: simdjson
   version: 1.0.0
-  last_updated: '2026-12-14'
+  last_updated: '2026-12-24'
+  brief: >-
+    Pinned simdjson parser and its build, license, and privacy gates.
+  detail: >-
+    simdjson vendors simdjson as a submodule at external/simdjson, verifies
+    its pinned version, forbids system fallback, carries its license files
+    into source distributions, and keeps its headers and symbols out of the
+    public surface. It exists for fast JSON report parsing without a host
+    dependency.
 requirements:
 - id: SG-VND-SIMDJSON-003
   tier: microarchitecture

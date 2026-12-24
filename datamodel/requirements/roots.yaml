@@ -21,6 +21,7 @@ roots:
 - datamodel/requirements/program/product.yaml
 - datamodel/requirements/rdct/requirements.yaml
 - datamodel/requirements/systems.yaml
+- datamodel/requirements/taxonomy.yaml
 - datamodel/requirements/usecases/cnt_collection.yaml
 - datamodel/requirements/usecases/cnt_metrics.yaml
 - datamodel/requirements/usecases/cnt_probe.yaml

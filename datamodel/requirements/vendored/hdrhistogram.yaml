@@ -2,7 +2,16 @@ metadata:
   product: SG
   category: hdrhistogram
   version: 1.0.0
-  last_updated: '2026-12-14'
+  last_updated: '2026-12-24'
+  brief: >-
+    Pinned HdrHistogram_c and zlib sources and their build and license
+    gates.
+  detail: >-
+    HdrHistogram_c vendors HdrHistogram_c and its zlib dependency as git
+    submodules at external/hdrhistogram_c and external/zlib, pins and
+    verifies versions, rejects system fallback, keeps licenses in-tree, and
+    installs no vendored files. It exists because percentile and histogram
+    reporting needs a stable, offline-buildable dependency.
 requirements:
 - id: SG-VND-HDRHISTOGRAM-003
   tier: microarchitecture

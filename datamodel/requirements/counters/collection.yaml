@@ -2,7 +2,17 @@ metadata:
   product: SG
   category: collection
   version: 1.0.0
-  last_updated: '2026-12-06'
+  last_updated: '2026-12-24'
+  brief: >-
+    The countable-object tree, canonical paths, aliases, kinds, and counter
+    catalogs.
+  detail: >-
+    Collection defines how the library models countable objects as a rooted
+    tree: each object has a canonical path, kind, description, parent link,
+    optional platform alias, and a catalog of named counters. It also covers
+    resolving aliases and selecting objects by kind or attribute. The tree
+    gives every counter a stable address so metrics and probes refer to the
+    same object across platforms.
 requirements:
 - id: SG-CNT-COLLECTION-001
   tier: microarchitecture

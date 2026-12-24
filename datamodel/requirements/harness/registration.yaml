@@ -2,7 +2,15 @@ metadata:
   product: SG
   category: registration
   version: 1.0.0
-  last_updated: '2026-12-06'
+  last_updated: '2026-12-24'
+  brief: >-
+    Benchmark registration families, argument expansion, labels, and naming.
+  detail: >-
+    Registration describes the lowerCamelCase family API (arg, args, range,
+    rangeMultiplier, ranges, denseRange, argsProduct, apply, argName,
+    argNames), its expansion semantics, label lists, and the registration
+    seam for tests. It exists so benchmark declarations stay expressive and
+    deterministic.
 requirements:
 - id: SG-HARN-REGISTRATION-001
   tier: microarchitecture

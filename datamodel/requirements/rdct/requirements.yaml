@@ -1,8 +1,17 @@
 metadata:
   product: SG
-  category: rdct
+  category: requirements
   version: 1.0.0
-  last_updated: '2026-12-06'
+  last_updated: '2026-12-24'
+  brief: >-
+    The requirements store, database, query tools, and verification gates.
+  detail: >-
+    Requirements covers the RDCT process itself: storing requirements under
+    datamodel/requirements/, schemas, database build and query commands,
+    deciding cases and coverage, hierarchy and baseline gates, use-case and
+    design links, and the prose and inventory machinery. It exists so the
+    SSOT and its traceability tooling are governed instead of trusted
+    informally.
 requirements:
 - id: SG-RDCT-REQ-001
   tier: microarchitecture
@@ -158,8 +167,9 @@ requirements:
     the default build.
   verification:
     method: test
-    criteria: The rdct_db build target creates the database file build/generated/rdct/rdct.db and that
-      file holds every stored requirement.
+    criteria: The rdct_db target is the first build dependency of library and developer targets,
+      creates the database file build/generated/rdct/rdct.db and holds every stored requirement, and CI
+      and the workflow docs require a fresh database query surface.
     deciding: case:rdct_store_gate::database_build
   relationships:
     verified_by:
@@ -377,12 +387,10 @@ requirements:
   tier: microarchitecture
   type: constraint
   ears_pattern: ubiquitous
-  statement: The gate shall report requirements, use cases, design views, code paths, tests, and review
-    state in the traceability matrix.
+  statement: The gate shall report requirements, use cases, design views, code paths, tests, and methods in the traceability matrix.
   verification:
     method: test
-    criteria: Each matrix entry records the requirement identifier alongside its use cases, design views,
-      rationale, code paths, method, verifier, and review state.
+    criteria: Each matrix entry records the requirement identifier alongside its use cases, design views, rationale, code paths, verification method, and verifier.
     deciding: case:rdct_store_gate::matrix_fields
   relationships:
     verified_by:
@@ -563,7 +571,7 @@ requirements:
   statement: The repository shall define RDCT and registry authority in the constitution.
   verification:
     method: script_gate
-    criteria: The constitution file text names rdct-gate and calls the registry the authority.
+    criteria: The constitution file text names rdct-gate and calls the registry the authority; the child AGENTS files and the RDCT page name the datamodel SSOT and the state-free requirement rule.
     deciding: case:rdct_store_gate::docs_constitution
   relationships:
     verified_by:
@@ -663,15 +671,14 @@ requirements:
   tier: microarchitecture
   type: constraint
   ears_pattern: ubiquitous
-  statement: The repository shall require a four-answer review before a requirement reaches approved,
-    implemented, or verified.
+  statement: The repository shall reject a requirement record that carries a status, lifecycle, approval, or review field.
   verification:
     method: script_gate
-    criteria: Every approval entry carries scope, decidable, sourced, and cited fields set to pass.
-    deciding: case:rdct_store_gate::approval_four_answers
+    criteria: The requirement schema and validator reject status, lifecycle, approval, and review fields on a requirement record, and the store holds no requirement state ledger.
+    deciding: case:rdct_store_gate::store_no_state
   relationships:
     verified_by:
-    - case:rdct_store_gate::approval_four_answers
+    - case:rdct_store_gate::store_no_state
     satisfies:
     - SG-BLK-RDCT-001
   area: rdct
@@ -717,7 +724,7 @@ requirements:
   statement: The repository shall name a verifier for every requirement without exemptions.
   verification:
     method: script_gate
-    criteria: The static check reports a missing deciding case for a record that omits it.
+    criteria: The static check reports a missing deciding case for a record that omits it, and every stored requirement names a deciding case first in verified_by, with every case present in the test inventory.
     deciding: case:rdct_store_gate::deciding_named
   relationships:
     satisfies:

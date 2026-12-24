@@ -16,6 +16,56 @@ add_custom_target(rdct_db ALL
   VERBATIM
 )
 
+# The database build is the first step of every top-level operation. Every
+# library and every developer target waits for rdct_db, and test and example
+# binaries link a library, so the database exists before they build.
+# Optional targets exist only in some configurations, so they keep the
+# guard. Every required developer target must exist; a missing one stops
+# the configure step.
+foreach(_rdct_target coverage docs dbc_standalone_test)
+  if(TARGET ${_rdct_target})
+    add_dependencies(${_rdct_target} rdct_db)
+  endif()
+endforeach()
+foreach(_rdct_target speedgun-ng_speedgun-ng speedgun-ng_harness dbc-gate
+    validate format-check format-fix spell-check spell-fix prose-lint
+    prose-lint-fixtures)
+  if(NOT TARGET ${_rdct_target})
+    message(FATAL_ERROR "required target ${_rdct_target} is absent; it must depend on rdct_db")
+  endif()
+  add_dependencies(${_rdct_target} rdct_db)
+endforeach()
+
+set(RDCT_REPORT_DIR "${CMAKE_BINARY_DIR}/generated/rdct")
+
+function(rdct_report_target target format output)
+  add_custom_target(${target}
+    COMMAND ${CMAKE_COMMAND} -E env RDCT_BUILD_DIR=${CMAKE_BINARY_DIR}
+      ${RDCT_PYTHON} "${CMAKE_SOURCE_DIR}/tools/rdct/rdct_categories.py"
+      --format ${format} --out "${RDCT_REPORT_DIR}/${output}" ${ARGN}
+    DEPENDS rdct_db
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    BYPRODUCTS "${RDCT_REPORT_DIR}/${output}"
+    COMMENT "List requirements by category as ${format} from the RDCT database"
+    VERBATIM
+  )
+endfunction()
+
+rdct_report_target(rdct-report markdown requirements-by-category.md)
+rdct_report_target(rdct-report-text text requirements-by-category.txt)
+rdct_report_target(rdct-report-brief brief requirements-by-category-brief.txt)
+rdct_report_target(rdct-report-rich rich requirements-by-category-rich.ansi --color always)
+rdct_report_target(rdct-report-html html requirements-by-category.html)
+rdct_report_target(rdct-report-json json requirements-by-category.json)
+rdct_report_target(rdct-report-csv csv requirements-by-category.csv)
+add_dependencies(rdct-report
+  rdct-report-text
+  rdct-report-brief
+  rdct-report-rich
+  rdct-report-html
+  rdct-report-json
+  rdct-report-csv)
+
 if(PROJECT_IS_TOP_LEVEL)
   add_test(NAME rdct_schema COMMAND ${RDCT_PYTHON} "${CMAKE_SOURCE_DIR}/tools/rdct/rdct_baseline.py" --check --filter REQ-SCHEMA)
   add_test(NAME rdct_ears COMMAND ${RDCT_PYTHON} "${CMAKE_SOURCE_DIR}/tools/rdct/rdct_baseline.py" --check --filter REQ-EARS)
@@ -27,6 +77,7 @@ if(PROJECT_IS_TOP_LEVEL)
   add_test(NAME rdct_freshness COMMAND ${RDCT_PYTHON} "${CMAKE_SOURCE_DIR}/tools/rdct/rdct" freshness)
   set_tests_properties(rdct_freshness PROPERTIES DEPENDS rdct_matrix)
   add_test(NAME rdct_query COMMAND bash -c "${RDCT_PYTHON} \"${CMAKE_SOURCE_DIR}/tools/rdct/rdct\" query --q harness | grep -q \"SG-\"")
+  add_test(NAME rdct_categories COMMAND bash -c "for f in text brief markdown json csv; do \"${RDCT_PYTHON}\" \"${CMAKE_SOURCE_DIR}/tools/rdct/rdct_categories.py\" --format \"$f\" | grep -q 'SG-' || exit 1; done; html=$(\"${RDCT_PYTHON}\" \"${CMAKE_SOURCE_DIR}/tools/rdct/rdct_categories.py\" --format html); printf '%s' \"$html\" | grep -q 'SG-' && printf '%s' \"$html\" | grep -q 'Requirement hierarchy' && \"${RDCT_PYTHON}\" \"${CMAKE_SOURCE_DIR}/tools/rdct/rdct_categories.py\" --format rich --color never | grep -q 'Requirements by category'")
   add_test(NAME rdct_matrix COMMAND ${RDCT_PYTHON} "${CMAKE_SOURCE_DIR}/tools/rdct/rdct" matrix --format json)
   add_test(NAME rdct_prose COMMAND ${RDCT_PYTHON} "${CMAKE_SOURCE_DIR}/tools/rdct/rdct_baseline.py" --check --filter PROSE-)
   add_test(NAME rdct_cli_design COMMAND ${RDCT_PYTHON} "${CMAKE_SOURCE_DIR}/tools/rdct/rdct" design view:datamodel/views/harness/harness-flow.puml)
@@ -68,6 +119,7 @@ if(PROJECT_IS_TOP_LEVEL)
     rdct_baseline
     rdct_freshness
     rdct_query
+    rdct_categories
     rdct_matrix
     rdct_prose
     rdct_cli_design
@@ -95,6 +147,12 @@ if(PROJECT_IS_TOP_LEVEL)
   # the 600 s cap at 600.03 s on attempt 2 on the same code path. This
   # per-test cap gives the check wall time; the group limit stays at 600.
   set_tests_properties(rdct_deciding_static PROPERTIES TIMEOUT 900)
+
+  # Evidence: rdct_product_cases passed in 582.43 s in coverage on 6cadaba2
+  # and hit the 600 s cap in coverage on d1a8ac2d (600.02 s) and on
+  # 8c08f1d1 (600.05 s). This per-test cap gives the check wall time; the
+  # group limit stays at 600.
+  set_tests_properties(rdct_product_cases PROPERTIES TIMEOUT 900)
 endif()
 
 if(PROJECT_IS_TOP_LEVEL)

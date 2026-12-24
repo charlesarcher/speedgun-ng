@@ -2,7 +2,14 @@ metadata:
   product: SG
   category: product
   version: 1.0.0
-  last_updated: '2026-12-06'
+  last_updated: '2026-12-24'
+  brief: >-
+    The single program-tier product commitment.
+  detail: >-
+    Product holds the one program record: the repository exposes a C++23
+    benchmark API that a consumer compiles, links, and runs without a
+    device. Every architecture requirement ultimately satisfies it, and it
+    is the root of the requirement hierarchy.
 requirements:
 - id: SG-PROG-PROD-001
   tier: program

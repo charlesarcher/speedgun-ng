@@ -2,7 +2,18 @@ metadata:
   product: SG
   category: cleanup
   version: 1.0.0
-  last_updated: '2026-12-06'
+  last_updated: '2026-12-24'
+  brief: >-
+    Repository hygiene rules for scratch captures, host-record files, and
+    placeholder files.
+  detail: >-
+    Cleanup states the tracked-tree rules that keep test scratch and
+    captured host records out of the repository: no tracked
+    harness_host_record_roots/ files, no root host-record schema or stdout
+    and stderr capture files, scratch captures written in the working
+    directory and left untracked, and no gitkeep placeholders beside real
+    files. It exists so generated evidence cannot drift into version
+    control.
 requirements:
 - id: SG-DOC-CLEANUP-001
   tier: microarchitecture

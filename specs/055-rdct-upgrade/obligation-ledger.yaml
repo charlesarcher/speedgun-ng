@@ -37208,9 +37208,9 @@
 - master_id: SG-RDCT-REQ-024
   unit: 2
   text: tests, and review state.
-  requirement: SG-RDCT-REQ-024
-  match: exact
-  note: The statement of SG-RDCT-REQ-024 carries the clause text.
+  requirement: superseded
+  match: superseded
+  note: Constitution amendment 3.3.0 removed requirement state and review state from the matrix.
 - master_id: SG-RDCT-REQ-025
   unit: 0
   text: The traceability matrix shall not gate the build.
@@ -37327,16 +37327,16 @@
     registry: repository
 - master_id: SG-RDCT-REQ-041
   unit: 0
-  text: The repository shall require a four-answer review before a requirement reaches approved, implemented
-  requirement: SG-RDCT-REQ-041
-  match: exact
-  note: The statement of SG-RDCT-REQ-041 carries the clause text.
+  text: "The repository shall require a four-answer review before a requirement reaches approved, implemented, or verified."
+  requirement: superseded
+  match: superseded
+  note: Constitution amendment 3.3.0 defines requirements without state and retires the four-answer approval review rule for requirement records.
 - master_id: SG-RDCT-REQ-041
   unit: 1
-  text: verified.
-  requirement: SG-RDCT-REQ-041
-  match: exact
-  note: The statement of SG-RDCT-REQ-041 carries the clause text.
+  text: "Every approval entry carries scope, decidable, sourced, and cited fields set to pass."
+  requirement: superseded
+  match: superseded
+  note: Constitution amendment 3.3.0 removes approval state from requirement records, so the old approval-ledger criteria no longer describe a requirement.
 - master_id: SG-RDCT-REQ-042
   unit: 0
   text: The store shall report requirement coverage over every record.

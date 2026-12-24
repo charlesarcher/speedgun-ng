@@ -129,8 +129,12 @@ Given that feature description, do this:
        - Prioritize clarifications by impact: scope > security/privacy > user experience > technical details
     4. Fill User Scenarios & Testing section
        If no clear user flow: ERROR "Cannot determine user scenarios"
-    5. Generate Functional Requirements
-       Each requirement must be testable
+    5. Generate Requirement Records
+       Build the RDCT database with rdct build and query it with rdct query before drafting requirements; do not read raw requirement YAML
+       Draft EARS requirement text from the feature description
+       Record every requirement in datamodel/requirements/ as a structured EARS record; the datamodel is the SSOT for requirements
+       Each requirement must be testable and name a verifier
+       Link each user story and acceptance scenario to its record IDs
        Use reasonable defaults for unspecified details (document assumptions in Assumptions section)
     6. Define Success Criteria
        Create measurable, technology-agnostic outcomes

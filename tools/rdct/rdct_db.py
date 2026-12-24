@@ -23,6 +23,9 @@ CREATE TABLE IF NOT EXISTS test_cases (id TEXT PRIMARY KEY, kind TEXT, path TEXT
 CREATE TABLE IF NOT EXISTS edges (src_id TEXT, relation TEXT, dst_id TEXT, evidence TEXT);
 CREATE TABLE IF NOT EXISTS amendments (id TEXT PRIMARY KEY, supersedes TEXT, change_type TEXT, rationale TEXT, effective_date TEXT, record_json TEXT);
 CREATE TABLE IF NOT EXISTS record_resolutions (source_document TEXT, source_original_id TEXT, resolution_type TEXT, rationale TEXT, new_id TEXT, PRIMARY KEY (source_document, source_original_id));
+CREATE TABLE IF NOT EXISTS hierarchy_levels (id TEXT PRIMARY KEY, rank INTEGER, brief TEXT, detail TEXT);
+CREATE TABLE IF NOT EXISTS areas (id TEXT PRIMARY KEY, brief TEXT, detail TEXT);
+CREATE TABLE IF NOT EXISTS categories (id TEXT PRIMARY KEY, area TEXT, category TEXT, brief TEXT, detail TEXT);
 """
 
 
@@ -47,7 +50,7 @@ def build() -> Path:
     c.BUILD_DB.parent.mkdir(parents=True, exist_ok=True)
     con = sqlite3.connect(c.BUILD_DB)
     cur = con.cursor()
-    for table in ("requirements", "use_cases", "design_views", "design_rationale", "code_artifacts", "test_cases", "edges", "amendments", "record_resolutions", "baseline_errors", "rdct_meta"):
+    for table in ("requirements", "use_cases", "design_views", "design_rationale", "code_artifacts", "test_cases", "edges", "amendments", "record_resolutions", "hierarchy_levels", "areas", "categories", "baseline_errors", "rdct_meta"):
         cur.execute(f"DROP TABLE IF EXISTS {table}")
     for fts in ("requirements_fts", "usecases_fts", "design_fts", "rationale_fts"):
         try:
@@ -55,7 +58,7 @@ def build() -> Path:
         except sqlite3.OperationalError:
             pass
     cur.executescript(SCHEMA)
-    for table in ("requirements", "use_cases", "design_views", "design_rationale", "code_artifacts", "test_cases", "edges", "amendments", "record_resolutions"):
+    for table in ("requirements", "use_cases", "design_views", "design_rationale", "code_artifacts", "test_cases", "edges", "amendments", "record_resolutions", "hierarchy_levels", "areas", "categories"):
         cur.execute(f"DELETE FROM {table}")
     for fts in ("requirements_fts", "usecases_fts", "design_fts", "rationale_fts"):
         try:
@@ -139,6 +142,28 @@ def build() -> Path:
             cur.execute("INSERT OR REPLACE INTO record_resolutions VALUES (?,?,?,?,?)", (
                 row.get("source_document"), row.get("source_original_id"), row.get("resolution_type"),
                 row.get("rationale"), row.get("new_id")))
+    taxonomy_path = c.REQUIREMENTS / "taxonomy.yaml"
+    if taxonomy_path.is_file():
+        taxonomy = c.load_yaml(taxonomy_path) or {}
+        for rank, level in enumerate(taxonomy.get("hierarchy") or [], start=1):
+            if not isinstance(level, dict) or not level.get("name"):
+                continue
+            cur.execute("INSERT OR REPLACE INTO hierarchy_levels VALUES (?,?,?,?)", (
+                level.get("name"), rank, level.get("brief"), level.get("detail")))
+        for name, info in sorted((taxonomy.get("areas") or {}).items()):
+            if not isinstance(info, dict):
+                info = {}
+            cur.execute("INSERT OR REPLACE INTO areas VALUES (?,?,?)", (
+                name, info.get("brief"), info.get("detail")))
+    for path in sorted(c.REQUIREMENTS.rglob("*.yaml")):
+        data = c.load_yaml(path) or {}
+        if not isinstance(data, dict) or "requirements" not in data:
+            continue
+        meta = data.get("metadata") or {}
+        area = path.parent.name
+        category = path.stem
+        cur.execute("INSERT OR REPLACE INTO categories VALUES (?,?,?,?,?)", (
+            f"{area}/{category}", area, category, meta.get("brief"), meta.get("detail")))
     con.commit()
     con.execute("VACUUM")
     con.commit()

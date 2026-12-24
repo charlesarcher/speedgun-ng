@@ -2510,6 +2510,13 @@ tests:
   sources:
   - cmake/rdct.cmake
   cases: []
+- id: rdct_categories
+  kind: ctest
+  path: cmake/rdct.cmake
+  sources:
+  - cmake/rdct.cmake
+  - tools/rdct/rdct_categories.py
+  cases: []
 - id: rdct_matrix
   kind: ctest
   path: cmake/rdct.cmake
@@ -3009,7 +3016,7 @@ tests:
   - test/rdct_store_gate.py
   - AGENTS.md
   cases:
-  - approval_four_answers
+  - store_no_state
   - baseline_no_pin
   - baseline_zero_tolerance
   - cli_subcommands

@@ -106,6 +106,7 @@ directories captured above]
 ## Registry Links
 
 Requirement content lives in `datamodel/requirements/` and is named by `SG-` IDs.
+Build and refresh the RDCT database with `rdct build`. Query requirements with `rdct query`, `rdct show`, and `rdct trace`. Do not read raw requirement YAML as a query surface.
 Design links use `datamodel/design_rationale/` and `datamodel/views/`.
 The plan does not point at `specs/` for requirement content.
 

@@ -3,6 +3,11 @@ metadata:
   category: scratch
   version: 1.0.0
   last_updated: '2026-12-16'
+  brief: >-
+    A scratch category fixture.
+  detail: >-
+    A scratch category fixture used to check schema validation of document
+    records.
 requirements:
 - id: SG-SCRATCH-001
   tier: microarchitecture

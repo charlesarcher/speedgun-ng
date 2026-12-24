@@ -2,7 +2,15 @@ metadata:
   product: SG
   category: platform
   version: 1.0.0
-  last_updated: '2026-12-06'
+  last_updated: '2026-12-24'
+  brief: >-
+    Supported-platform policy and Linux-only release gates.
+  detail: >-
+    Platform records the repository's platform decision: Linux is the
+    supported platform, the constitution names Linux alone, release presets
+    target Linux only, unsupported-platform tasks retire, and the hard-gate
+    list reflects that scope. It exists so build and test promises match
+    what the project actually supports.
 requirements:
 - id: SG-FND-PLATFORM-001
   tier: microarchitecture

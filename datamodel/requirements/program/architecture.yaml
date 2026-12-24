@@ -2,7 +2,18 @@ metadata:
   product: SG
   category: architecture
   version: 1.0.0
-  last_updated: '2026-12-06'
+  last_updated: '2026-12-24'
+  brief: >-
+    Seven architecture requirements that allocate block responsibilities and
+    test seams.
+  detail: >-
+    Architecture holds one requirement per block direction: counters resolve
+    device limits through a test seam, docs build offline from checked-in
+    sources, foundation exposes platform, math, and DBC headers without the
+    harness, harness runs through an execution seam, hunter drives its
+    search without a device, rdct owns the database and process, and
+    vendored compiles pinned sources offline. Each satisfies the product
+    requirement and is satisfied by its block.
 requirements:
 - id: SG-PROG-FND-001
   tier: architecture

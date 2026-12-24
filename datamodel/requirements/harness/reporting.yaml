@@ -2,7 +2,14 @@ metadata:
   product: SG
   category: reporting
   version: 1.0.0
-  last_updated: '2026-12-06'
+  last_updated: '2026-12-24'
+  brief: >-
+    Measurement chunking, statistics, and report output passes.
+  detail: >-
+    Reporting covers raw boundary points per column, chunk differences,
+    iteration normalization, sample and aggregate presentation, CPU and user
+    counters, and the separate output passes of a run. It exists so
+    measurements are computed and printed in one predictable pipeline.
 requirements:
 - id: SG-HARN-REPORTING-001
   tier: microarchitecture

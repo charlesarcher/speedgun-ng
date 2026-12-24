@@ -16,16 +16,6 @@ import rdct_common as c
 CODE_LINE = re.compile(r"' Code:\s*(\S+)")
 
 
-def approval_states(root: Path | None = None) -> dict[str, str]:
-    root = Path(root).resolve() if root else c.ROOT
-    path = root / "datamodel" / "requirements" / "approval_ledger.yaml"
-    if not path.is_file():
-        return {}
-    data = c.load_yaml(path) or {}
-    return {row.get("requirement"): row.get("decision") or "unreviewed"
-            for row in data.get("approval") or [] if row.get("requirement")}
-
-
 def code_lines(view: dict, root: Path | None = None) -> list[str]:
     root = Path(root).resolve() if root else c.ROOT
     path = root / str(view.get("source", ""))
@@ -38,7 +28,6 @@ def rows(root: Path | None = None) -> list[dict]:
     tests = {t["id"]: t for t in c.all_tests()}
     views = c.all_views()
     rationale = c.all_rationale()
-    states = approval_states(root)
     def exists(tid: str) -> bool:
         if tid.startswith("case:"):
             rest = tid[len("case:"):]
@@ -71,7 +60,6 @@ def rows(root: Path | None = None) -> list[dict]:
             "code_paths": ";".join(code_paths),
             "verification_method": (rec.get("verification") or {}).get("method", ""),
             "verified_by": ";".join(verified),
-            "review_state": states.get(rid, "unreviewed"),
             "test_exists": ";".join(str(exists(tid)) for tid in verified),
         })
     return out

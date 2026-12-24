@@ -2,7 +2,17 @@ metadata:
   product: SG
   category: core
   version: 1.0.0
-  last_updated: '2026-12-06'
+  last_updated: '2026-12-24'
+  brief: >-
+    Event selection, admission, ordering, and staged runs for the hunter.
+  detail: >-
+    Hunter core defines the event-hunting feature: building EventCatalog's
+    event list from the counters catalog, user lists, and catalog address
+    globs; dropping duplicate addresses while keeping first positions;
+    catalog scan order and seed shuffling; admitting events by core PMU
+    device for -hunt=all; and the staged workflow that searches for usable
+    event groups. It exists to explore hardware events without hard-coding a
+    per-host list.
 requirements:
 - id: SG-HUNT-CORE-001
   tier: microarchitecture

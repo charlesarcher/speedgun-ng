@@ -2,7 +2,18 @@ metadata:
   product: SG
   category: metrics
   version: 1.0.0
-  last_updated: '2026-12-06'
+  last_updated: '2026-12-24'
+  brief: >-
+    Metric definition loading, expression parsing, composition, and refusal
+    rules.
+  detail: >-
+    Metrics covers vendored architecture metric tables and the expression
+    language the library evaluates: decimal, hexadecimal, exponent, dotted,
+    privilege, at-form, operator, parenthesis, and unary-minus forms; the
+    min, max, d_ratio, has_event, and source_count functions; conditional
+    expressions, hash constants, metric references, cycle detection, and
+    typed composition. It exists so a metric is validated and expanded at
+    load instead of being interpreted unpredictably at run time.
 requirements:
 - id: SG-CNT-METRICS-001
   tier: microarchitecture

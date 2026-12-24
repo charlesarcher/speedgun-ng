@@ -11564,3 +11564,31 @@
     acceptance process rows SG-HARN-COMPARISON-032 and SG-HARN-COMPARISON-037
     govern the lane run; no record pins the 84-marker snapshot or a host raw
     run.
+- master_id: SG-RDCT-REQ-041
+  unit: 0
+  text: "The repository shall require a four-answer review before a requirement reaches approved, implemented, or verified."
+  reason: >-
+    Constitution amendment 3.3.0 defines requirements without state and retires
+    the four-answer approval review rule for requirement records.
+  ruling: >-
+    Case rdct_store_gate::store_no_state decides the state-free rule in
+    SG-RDCT-REQ-041.
+- master_id: SG-RDCT-REQ-041
+  unit: 1
+  text: "Every approval entry carries scope, decidable, sourced, and cited fields set to pass."
+  reason: >-
+    Constitution amendment 3.3.0 removes approval state from requirement
+    records, so the old approval-ledger criteria no longer describe a
+    requirement.
+  ruling: >-
+    Case rdct_store_gate::store_no_state decides the state-field rejection
+    criteria in SG-RDCT-REQ-041.
+- master_id: SG-RDCT-REQ-024
+  unit: 2
+  text: "tests, and review state."
+  reason: >-
+    Constitution amendment 3.3.0 removes requirement state and review, so the
+    matrix no longer reports review state.
+  ruling: >-
+    Case rdct_store_gate::matrix_fields decides the revised traceability matrix
+    fields of SG-RDCT-REQ-024.
