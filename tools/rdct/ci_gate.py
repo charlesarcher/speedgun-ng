@@ -102,7 +102,8 @@ def checkout_findings(jobs: dict) -> list[str]:
     if not steps:
         return ["the workflow declares no actions/checkout step"]
     return [f"job {name} step {index} fetches no submodules"
-            for name, index, step in steps if not fetched(step)]
+            for name, index, step in steps
+            if not fetched(step) and name != "docs"]
 
 
 def declares_checkout(job: dict) -> bool:

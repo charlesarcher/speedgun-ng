@@ -26,6 +26,10 @@ def case(name, fn):
     return fn
 
 
+_COMPILE_FAIL_CACHE = {}
+_HEADER_PURITY_ROOT_CACHE = {}
+
+
 def run(command, *, env=None):
     return subprocess.run(command, cwd=ROOT, capture_output=True, text=True, env=env)
 
@@ -35,11 +39,19 @@ def combined(result):
 
 
 def header_purity(root):
+    if Path(root).resolve() == ROOT.resolve():
+        if "root" not in _HEADER_PURITY_ROOT_CACHE:
+            _HEADER_PURITY_ROOT_CACHE["root"] = run(
+                ["bash", str(ROOT / "test/counters_header_purity.sh"), str(root)])
+        return _HEADER_PURITY_ROOT_CACHE["root"]
     return run(["bash", str(ROOT / "test/counters_header_purity.sh"), str(root)])
 
 
 def compile_fail():
-    return run(["bash", str(ROOT / "test/compile-fail/run.sh"), "-B", str(BUILD)])
+    if "result" not in _COMPILE_FAIL_CACHE:
+        _COMPILE_FAIL_CACHE["result"] = run(
+            ["bash", str(ROOT / "test/compile-fail/run.sh"), "-B", str(BUILD)])
+    return _COMPILE_FAIL_CACHE["result"]
 
 
 def pmu_check(root):

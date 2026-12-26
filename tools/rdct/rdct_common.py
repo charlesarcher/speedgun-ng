@@ -78,10 +78,21 @@ def area_for_spec(name: str) -> str:
     return AREA_BY_SPEC.get(spec_number(name), "HARN")
 
 
+_YAML_CACHE: dict[tuple[str, int, int], Any] = {}
+
+
 def load_yaml(path: Path) -> Any:
     import yaml
+    path = Path(path)
+    stat = path.stat()
+    key = (str(path.resolve()), stat.st_mtime_ns, stat.st_size)
+    if key in _YAML_CACHE:
+        return _YAML_CACHE[key]
+    loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
     with path.open(encoding="utf-8") as handle:
-        return yaml.safe_load(handle)
+        data = yaml.load(handle, Loader=loader)
+    _YAML_CACHE[key] = data
+    return data
 
 
 class NoAliasDumper:
@@ -157,7 +168,28 @@ def contains_ambiguous(statement: str) -> list[str]:
     return found
 
 
+_REQUIREMENT_CACHE: tuple[tuple, list[dict[str, Any]]] | None = None
+_USECASE_CACHE: tuple[tuple, list[dict[str, Any]]] | None = None
+
+
+def _yaml_signature(base: Path, pattern: str = "*.yaml") -> tuple:
+    if not base.exists():
+        return ()
+    parts = []
+    for path in sorted(base.rglob(pattern)):
+        try:
+            stat = path.stat()
+        except OSError:
+            continue
+        parts.append((str(path), stat.st_mtime_ns, stat.st_size))
+    return tuple(parts)
+
+
 def all_requirements() -> list[dict[str, Any]]:
+    global _REQUIREMENT_CACHE
+    signature = (str(REQUIREMENTS), _yaml_signature(REQUIREMENTS))
+    if _REQUIREMENT_CACHE is not None and _REQUIREMENT_CACHE[0] == signature:
+        return _REQUIREMENT_CACHE[1]
     records = []
     for path, data in iter_yaml(REQUIREMENTS):
         if not isinstance(data, dict) or "metadata" not in data:
@@ -168,10 +200,15 @@ def all_requirements() -> list[dict[str, Any]]:
             rec = dict(rec)
             rec["_file"] = path.relative_to(ROOT).as_posix()
             records.append(rec)
+    _REQUIREMENT_CACHE = (signature, records)
     return records
 
 
 def all_usecases() -> list[dict[str, Any]]:
+    global _USECASE_CACHE
+    signature = (str(REQUIREMENTS), _yaml_signature(REQUIREMENTS))
+    if _USECASE_CACHE is not None and _USECASE_CACHE[0] == signature:
+        return _USECASE_CACHE[1]
     records = []
     for path, data in iter_yaml(REQUIREMENTS):
         if not isinstance(data, dict) or "metadata" not in data:
@@ -182,6 +219,7 @@ def all_usecases() -> list[dict[str, Any]]:
             rec = dict(rec)
             rec["_file"] = path.relative_to(ROOT).as_posix()
             records.append(rec)
+    _USECASE_CACHE = (signature, records)
     return records
 
 
@@ -220,7 +258,15 @@ def all_tests() -> list[dict[str, Any]]:
     return tests
 
 
+_VIEW_CACHE: tuple[tuple, list[dict[str, Any]]] | None = None
+_RATIONALE_CACHE: tuple[tuple, list[dict[str, Any]]] | None = None
+
+
 def all_views() -> list[dict[str, Any]]:
+    global _VIEW_CACHE
+    signature = (str(VIEWS), _yaml_signature(VIEWS, "diagrams.yaml"))
+    if _VIEW_CACHE is not None and _VIEW_CACHE[0] == signature:
+        return _VIEW_CACHE[1]
     records = []
     for path in sorted(VIEWS.rglob("diagrams.yaml")):
         data = load_yaml(path) or {}
@@ -228,10 +274,15 @@ def all_views() -> list[dict[str, Any]]:
             view = dict(view)
             view["_file"] = path.relative_to(ROOT).as_posix()
             records.append(view)
+    _VIEW_CACHE = (signature, records)
     return records
 
 
 def all_rationale() -> list[dict[str, Any]]:
+    global _RATIONALE_CACHE
+    signature = (str(RATIONALE), _yaml_signature(RATIONALE))
+    if _RATIONALE_CACHE is not None and _RATIONALE_CACHE[0] == signature:
+        return _RATIONALE_CACHE[1]
     records = []
     for path, data in iter_yaml(RATIONALE):
         if not isinstance(data, dict):
@@ -240,6 +291,7 @@ def all_rationale() -> list[dict[str, Any]]:
             rec = dict(rec)
             rec["_file"] = path.relative_to(ROOT).as_posix()
             records.append(rec)
+    _RATIONALE_CACHE = (signature, records)
     return records
 
 

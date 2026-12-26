@@ -38,6 +38,8 @@ import re
 import subprocess
 import sys
 import tempfile
+import uuid
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -202,7 +204,8 @@ def reroute(argv: list[str]) -> tuple[list[str], Path | None]:
     """
     if not any(word.startswith("--json=") for word in argv):
         return argv, None
-    target = Path(tempfile.gettempdir()) / f"sg028_console_{os.getpid()}.json"
+    target = (Path(tempfile.gettempdir())
+              / f"sg028_console_{os.getpid()}_{uuid.uuid4().hex}.json")
     out = [f"--json={target}" if word.startswith("--json=") else word
            for word in argv]
     return out, target
@@ -345,9 +348,11 @@ def main() -> int:
     records, broken_records = read_console(console)
     total = len(rows) + broken + broken_records
     passed = 0
-    for case, argv, want_status, want_fragment in rows:
-        status, faults, text, keys, doc, banner = run_row(binary, argv,
-                                                          prefixes)
+    with ThreadPoolExecutor(max_workers=min(4, os.cpu_count() or 2)) as pool:
+        answers = list(pool.map(
+            lambda row: run_row(binary, row[1], prefixes), rows))
+    for (case, argv, want_status, want_fragment), answer in zip(rows, answers):
+        status, faults, text, keys, doc, banner = answer
         want = ("" if want_fragment == "-"
                 else mask(strip_program(want_fragment, prefixes, binary.name)))
         problems = []

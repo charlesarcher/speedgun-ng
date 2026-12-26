@@ -34,13 +34,11 @@ def requirements_dir(root: Path) -> Path:
 
 
 def iter_yaml(path: Path):
-    import yaml
     if not path.exists():
         return
     for item in sorted(path.rglob("*.yaml")):
         try:
-            with item.open(encoding="utf-8") as handle:
-                yield item, yaml.safe_load(handle)
+            yield item, c.load_yaml(item)
         except Exception:
             continue
 
@@ -163,6 +161,30 @@ def _code_only(text: str, suffix: str) -> str:
 
 
 _CODE_CACHE: dict[tuple[str, int, int], str | None] = {}
+_TEXT_CACHE: dict[tuple[str, int, int], str] = {}
+_AST_CACHE: dict[tuple[str, int, int], object] = {}
+
+
+def _file_text(path: Path) -> str:
+    stat = path.stat()
+    key = (str(path.resolve()), stat.st_mtime_ns, stat.st_size)
+    text = _TEXT_CACHE.get(key)
+    if text is None:
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        _TEXT_CACHE[key] = text
+    return text
+
+
+def _parse_tree(path: Path):
+    import ast
+
+    stat = path.stat()
+    key = (str(path.resolve()), stat.st_mtime_ns, stat.st_size)
+    tree = _AST_CACHE.get(key)
+    if tree is None:
+        tree = ast.parse(_file_text(path))
+        _AST_CACHE[key] = tree
+    return tree
 
 
 def _source_code(path: Path) -> str | None:
@@ -174,7 +196,7 @@ def _source_code(path: Path) -> str | None:
     key = (str(path), stat.st_mtime_ns, stat.st_size)
     if key not in _CODE_CACHE:
         try:
-            text = _code_only(path.read_text(encoding="utf-8", errors="ignore"), path.suffix)
+            text = _code_only(_file_text(path), path.suffix)
         except OSError:
             text = None
         if text is not None and path.suffix in {".cpp", ".cc", ".cxx", ".hpp", ".h"}:
@@ -505,6 +527,10 @@ def source_imports(tree) -> dict[str, str]:
     """Bind each imported name to its dotted module path."""
     import ast
 
+    key = id(tree)
+    cached = _IMPORTS_CACHE.get(key)
+    if cached is not None:
+        return cached
     binds: dict[str, str] = {}
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
@@ -513,6 +539,7 @@ def source_imports(tree) -> dict[str, str]:
         elif isinstance(node, ast.ImportFrom) and node.module:
             for alias in node.names:
                 binds[alias.asname or alias.name] = node.module + "." + alias.name
+    _IMPORTS_CACHE[key] = binds
     return binds
 
 
@@ -531,33 +558,48 @@ def module_runs_behavior(root: Path, dotted: str) -> bool:
     return top not in sys.stdlib_module_names
 
 
+_FUNCTIONS_CACHE: dict[int, dict[str, list]] = {}
+_IMPORTS_CACHE: dict[int, dict[str, str]] = {}
+_CASE_BODIES_CACHE: dict[tuple[int, str], list] = {}
+_MARKER_BODIES_CACHE: dict[tuple[int, str, str], list] = {}
+
+
 def source_functions(tree) -> dict[str, list]:
     import ast
 
-    found: dict[str, list] = {}
+    key = id(tree)
+    found = _FUNCTIONS_CACHE.get(key)
+    if found is not None:
+        return found
+    found = {}
     for node in ast.walk(tree):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             found.setdefault(node.name, []).append(node)
+    _FUNCTIONS_CACHE[key] = found
     return found
 
 
-def case_bodies(tree, case: str) -> list:
-    """The expression or function bodies registered for one case name."""
+_CASE_INDEX_CACHE: dict[int, tuple[list, dict[str, list]]] = {}
+
+
+def _case_index(tree):
     import ast
 
-    bodies: list = []
+    key = id(tree)
+    cached = _CASE_INDEX_CACHE.get(key)
+    if cached is not None:
+        return cached
     functions = source_functions(tree)
+    entries: list = []
 
-    def token_matches(token: str) -> bool:
-        return (token.rsplit("::", 1)[-1] == case
-                or token.split(".")[-1] == case)
-
-    def add_callable(arg) -> None:
+    def callable_bodies(arg) -> list:
+        out: list = []
         if isinstance(arg, ast.Lambda):
-            bodies.append(arg.body)
+            out.append(arg.body)
         elif isinstance(arg, ast.Name) and arg.id in functions:
             for func in functions[arg.id]:
-                bodies.extend(func.body)
+                out.extend(func.body)
+        return out
 
     for node in ast.walk(tree):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -566,8 +608,8 @@ def case_bodies(tree, case: str) -> list:
                         and dec.func.id in {"case", "check"} and dec.args):
                     continue
                 token = dec.args[0].value if isinstance(dec.args[0], ast.Constant) else None
-                if isinstance(token, str) and token_matches(token):
-                    bodies.extend(node.body)
+                if isinstance(token, str):
+                    entries.append(([token], list(node.body)))
         if not isinstance(node, ast.Call):
             continue
         func_name = node.func.id if isinstance(node.func, ast.Name) else None
@@ -575,27 +617,47 @@ def case_bodies(tree, case: str) -> list:
                 and isinstance(node.args[0], ast.Constant)
                 and isinstance(node.args[0].value, str)):
             direct = node.args[0].value
-            if token_matches(direct):
-                if len(node.args) >= 2:
-                    arg = node.args[1]
-                    if isinstance(arg, ast.Lambda):
-                        bodies.append(arg.body)
-                    elif isinstance(arg, ast.Name) and arg.id in functions:
-                        bodies.extend(func.body for func in functions[arg.id])
+            bodies: list = []
+            if len(node.args) >= 2:
+                bodies.extend(callable_bodies(node.args[1]))
+            entries.append(([direct], bodies))
         for keyword in node.keywords:
             if keyword.arg != "rdct":
                 continue
-            values = list(keyword.value.elts) if isinstance(keyword.value, (ast.Tuple, ast.List)) else [keyword.value]
+            value = keyword.value
+            values = list(value.elts) if isinstance(value, (ast.Tuple, ast.List)) else [value]
             tokens = [item.value for item in values
                       if isinstance(item, ast.Constant) and isinstance(item.value, str)]
-            if not any(token_matches(token) for token in tokens):
-                continue
+            bodies = []
             for arg in node.args:
-                add_callable(arg)
+                bodies.extend(callable_bodies(arg))
             if func_name:
                 for func in functions.get(func_name, []):
                     bodies.extend(func.body)
+            entries.append((tokens, bodies))
+    cached = (entries, functions)
+    _CASE_INDEX_CACHE[key] = cached
+    return cached
+
+
+def case_bodies(tree, case: str) -> list:
+    """The expression or function bodies registered for one case name."""
+    key = (id(tree), case)
+    cached = _CASE_BODIES_CACHE.get(key)
+    if cached is not None:
+        return cached
+    entries, functions = _case_index(tree)
+
+    def token_matches(token: str) -> bool:
+        return (token.rsplit("::", 1)[-1] == case
+                or token.split(".")[-1] == case)
+
+    bodies: list = []
+    for tokens, item_bodies in entries:
+        if any(token_matches(token) for token in tokens):
+            bodies.extend(item_bodies)
     bodies.extend(func.body for func in functions.get(case, []))
+    _CASE_BODIES_CACHE[key] = bodies
     return bodies
 
 
@@ -1724,21 +1786,46 @@ def case_checks_real_and_planted(bodies: list, tree) -> bool:
     return shape_ok or helper_ok or inmemory_ok
 
 
-def marker_bodies(tree, entry_name: str, case: str) -> list:
-    """The body of a Python function that prints one RDCT-CASE marker."""
+_MARKER_INDEX_CACHE: dict[int, tuple[list, list[str]]] = {}
+
+
+def _marker_index(tree):
     import ast
 
-    token = f"RDCT-CASE {entry_name}::{case}"
-    bodies: list = []
+    key = id(tree)
+    cached = _MARKER_INDEX_CACHE.get(key)
+    if cached is not None:
+        return cached
+    functions: list = []
     for node in ast.walk(tree):
         if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             continue
-        if any(isinstance(sub, ast.Constant) and isinstance(sub.value, str)
-               and token in sub.value for sub in ast.walk(node)):
-            bodies.extend(node.body)
-    if not bodies and any(isinstance(sub, ast.Constant) and isinstance(sub.value, str)
-                          and token in sub.value for sub in ast.walk(tree)):
+        values = [sub.value for sub in ast.walk(node)
+                  if isinstance(sub, ast.Constant) and isinstance(sub.value, str)]
+        if values:
+            functions.append((node.body, values))
+    tree_values = [sub.value for sub in ast.walk(tree)
+                   if isinstance(sub, ast.Constant) and isinstance(sub.value, str)]
+    cached = (functions, tree_values)
+    _MARKER_INDEX_CACHE[key] = cached
+    return cached
+
+
+def marker_bodies(tree, entry_name: str, case: str) -> list:
+    """The body of a Python function that prints one RDCT-CASE marker."""
+    key = (id(tree), entry_name, case)
+    cached = _MARKER_BODIES_CACHE.get(key)
+    if cached is not None:
+        return cached
+    token = f"RDCT-CASE {entry_name}::{case}"
+    functions, tree_values = _marker_index(tree)
+    bodies: list = []
+    for node_body, values in functions:
+        if any(token in value for value in values):
+            bodies.extend(node_body)
+    if not bodies and any(token in value for value in tree_values):
         bodies.extend(tree.body)
+    _MARKER_BODIES_CACHE[key] = bodies
     return bodies
 
 
@@ -1763,7 +1850,7 @@ def scan_findings(root: Path, recs: list[dict], entries: dict[str, dict]) -> lis
             if path.suffix != ".py" or not path.is_file():
                 continue
             python_sources.append(rel)
-            tree = ast.parse(path.read_text(encoding="utf-8", errors="ignore"))
+            tree = _parse_tree(path)
             found = case_bodies(tree, case)
             if not found:
                 found = marker_bodies(tree, entry_name, case)

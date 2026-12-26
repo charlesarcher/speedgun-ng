@@ -73,15 +73,19 @@ def main(argv=None) -> int:
     data = rows()
     out = c.ROOT / args.out
     out.parent.mkdir(parents=True, exist_ok=True)
-    if args.format == "json":
-        path = out.with_suffix(".json")
-        path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    else:
-        path = out.with_suffix(".csv")
-        with path.open("w", newline="", encoding="utf-8") as handle:
-            writer = csv.DictWriter(handle, fieldnames=list(data[0]) if data else [])
-            writer.writeheader()
-            writer.writerows(data)
+    path = out.with_suffix(".json" if args.format == "json" else ".csv")
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    try:
+        if args.format == "json":
+            tmp.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        else:
+            with tmp.open("w", newline="", encoding="utf-8") as handle:
+                writer = csv.DictWriter(handle, fieldnames=list(data[0]) if data else [])
+                writer.writeheader()
+                writer.writerows(data)
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)
     print(path)
     return 0
 
