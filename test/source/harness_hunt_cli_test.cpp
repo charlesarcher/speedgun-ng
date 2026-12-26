@@ -34,12 +34,14 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <future>
 #include <memory>
 #include <optional>
 #include <sstream>
 #include <string>
 #include <string_view>
 #include <system_error>
+#include <thread>
 #include <vector>
 
 #include <sched.h>
@@ -3964,17 +3966,49 @@ auto main(const int argc, char** argv) -> int
   if (!mode.empty()) {
     fail("the scenario name is not one of this file's list");
   }
+
   // Each scenario scripts a provider of its own and the counters system takes
   // these object paths once per process, so the walk re-executes this binary
   // once per entry, the pattern of `harness_pass_collect_test.cpp`.
-  for (const auto& scenario : list) {
+  struct ScenarioAnswer
+  {
+    int status = 0;
     std::string output;
-    const int status = childRun(self, std::string(scenario.name), {}, output);
+  };
+
+  std::vector<ScenarioAnswer> answers(list.size());
+  std::atomic<std::size_t> nextScenario {0};
+  constexpr std::size_t kScenarioWorkers = 4;
+  std::vector<std::thread> workers;
+  workers.reserve(kScenarioWorkers);
+  for (std::size_t worker = 0; worker < kScenarioWorkers; ++worker) {
+    workers.emplace_back(
+        [&list, &answers, &nextScenario, &self]()
+        {
+          while (true) {
+            const std::size_t index = nextScenario.fetch_add(1);
+            if (index >= list.size()) {
+              return;
+            }
+            const auto& scenario = list[index];
+            answers[index].status = childRun(
+                self, std::string(scenario.name), {}, answers[index].output);
+          }
+        });
+  }
+  for (auto& worker : workers) {
+    worker.join();
+  }
+  for (std::size_t index = 0; index < list.size(); ++index) {
+    const auto& scenario = list[index];
+    const ScenarioAnswer& answer = answers[index];
+    const std::string& output = answer.output;
+    const int status = answer.status;
     if (output.find(": ok") == std::string::npos) {
       // Name the scenario, the wait status and the path the walk re-execed:
-      // a child the walk could not start (a relink of this binary between two
-      // scenarios answers 127 with "No such file or directory") must read as
-      // that, and never as a scenario whose checks disagree.
+      // a child the walk could not start (a relink of this binary between
+      // two scenarios answers 127 with "No such file or directory") must read
+      // as that, and never as a scenario whose checks disagree.
       std::fprintf(stderr,
                    "%s: status %d from \"%s\":\n%s\n",
                    std::string(scenario.name).c_str(),

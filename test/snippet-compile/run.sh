@@ -88,11 +88,18 @@ printf '%s\n' '#include <cstdint>' '#include <vector>' \
 
 compile_unit() {
   local unit="$1"
-  cat "${prelude}" "${unit}" >"${work}/unit.cpp"
+  local src
+  src="$(mktemp "${work}/unit.XXXXXX.cpp")"
+  cat "${prelude}" "${unit}" >"${src}"
+  local runner=("${cxx}")
+  if command -v ccache >/dev/null 2>&1 && [[ "${CCACHE_DISABLE:-0}" != "1" ]]; then
+    runner=(ccache "${cxx}")
+  fi
   local output
-  output="$("${cxx}" -std=c++23 -fsyntax-only "${includes[@]}" \
-    "${work}/unit.cpp" 2>&1)"
+  output="$("${runner[@]}" -std=c++23 -fsyntax-only "${includes[@]}" \
+    "${src}" 2>&1)"
   local status="$?"
+  rm -f "${src}"
   if [[ "${status}" -ne 0 ]]; then
     printf '%s\n' "${output}" | sed -e 's/^/    /'
   fi
@@ -123,14 +130,33 @@ if [[ ! "${emitted}" =~ emitted\ ${count}\ cpp\ snippet\ of\ ([0-9]+)\ cpp\ fenc
 fi
 
 status=0
+outdir="${work}/out"
+mkdir -p "${outdir}"
+running=0
 for snippet in "${blocks}"/*.snippet; do
   name="$(basename "${snippet}")"
-  if compile_unit "${snippet}" >/dev/null 2>&1; then
+  (
+    if compile_unit "${snippet}" >"${outdir}/${name}.log" 2>&1; then
+      printf '0\n' >"${outdir}/${name}.status"
+    else
+      printf '1\n' >"${outdir}/${name}.status"
+    fi
+  ) &
+  running=$((running + 1))
+  if [[ "${running}" -ge 4 ]]; then
+    wait -n || true
+    running=$((running - 1))
+  fi
+done
+wait || true
+for snippet in "${blocks}"/*.snippet; do
+  name="$(basename "${snippet}")"
+  if [[ "$(cat "${outdir}/${name}.status" 2>/dev/null)" == "0" ]]; then
     echo "snippet-compile: pass ${name}"
   else
     echo "snippet-compile: finding: ${name} does not compile over the" \
       "canonical prelude" >&2
-    compile_unit "${snippet}" >&2 || true
+    cat "${outdir}/${name}.log" >&2 || true
     status=1
   fi
 done

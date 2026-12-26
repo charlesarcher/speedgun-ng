@@ -203,55 +203,23 @@ def iter_sources(root: Path) -> list[Path]:
     return files
 
 
+_BLANK_TOKEN = re.compile(
+    r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|'
+    r"(?<![A-Za-z0-9_'])\'(?:\\.|[^'\\])*\'",
+    re.S,
+)
+
+
 def blank_comments_and_strings(text: str) -> str:
-    """Replace comments and quoted strings with spaces; keep newlines."""
-    out: list[str] = []
-    i = 0
-    n = len(text)
-    while i < n:
-        if text.startswith("//", i):
-            j = text.find("\n", i)
-            if j < 0:
-                out.append(" " * (n - i))
-                break
-            out.append(" " * (j - i))
-            i = j
-            continue
-        if text.startswith("/*", i):
-            j = text.find("*/", i + 2)
-            if j < 0:
-                out.append("".join("\n" if c == "\n" else " " for c in text[i:]))
-                break
-            chunk = text[i : j + 2]
-            out.append("".join("\n" if c == "\n" else " " for c in chunk))
-            i = j + 2
-            continue
-        if text[i] == "'" and out and (out[-1].isalnum() or out[-1] in "_'"):
-            # A digit separator inside a numeric literal, not the opening
-            # quote of a character literal: blanking it would hide every
-            # declaration that follows it in the file.
-            out.append(text[i])
-            i += 1
-            continue
-        if text[i] in "\"'":
-            quote = text[i]
-            out.append(" ")
-            i += 1
-            while i < n:
-                if text[i] == "\\":
-                    out.append("  " if i + 1 < n else " ")
-                    i += 2
-                    continue
-                if text[i] == quote:
-                    out.append(" ")
-                    i += 1
-                    break
-                out.append("\n" if text[i] == "\n" else " ")
-                i += 1
-            continue
-        out.append(text[i])
-        i += 1
-    return "".join(out)
+    """Replace comments and quoted strings with spaces; keep newlines.
+
+    The single-quote alternative keeps a digit separator inside a numeric
+    literal, because its preceding character is a digit.
+    """
+    def blank(match: re.Match[str]) -> str:
+        return "".join("\n" if char == "\n" else " " for char in match.group(0))
+
+    return _BLANK_TOKEN.sub(blank, text)
 
 
 def blank_preprocessor(text: str) -> str:
@@ -656,10 +624,11 @@ def scan_tree(roots: list[Path], macro_to_kind: dict[str, str]) -> Scan:
 def innermost(
     regions: list[Region], path: Path, offset: int
 ) -> Region | None:
+    resolved = path.resolve()
     containing = [
         region
         for region in regions
-        if region.file.resolve() == path.resolve()
+        if region.file.resolve() == resolved
         and region.start <= offset < region.end
     ]
     if not containing:
@@ -668,14 +637,31 @@ def innermost(
 
 
 def kinds_by_region(scan: Scan) -> dict[str, set[str]]:
+    resolved: dict[Path, Path] = {}
+
+    def canonical(path: Path) -> Path:
+        value = resolved.get(path)
+        if value is None:
+            value = path.resolve()
+            resolved[path] = value
+        return value
+
+    by_file: dict[Path, list[Region]] = {}
+    for region in scan.regions:
+        by_file.setdefault(canonical(region.file), []).append(region)
     collected: dict[str, set[str]] = {}
     for path, offset, kind in scan.invocations:
-        region = innermost(scan.regions, path, offset)
-        if region is None:
+        candidates = by_file.get(canonical(path), ())
+        containing = [
+            region
+            for region in candidates
+            if region.start <= offset < region.end
+        ]
+        if not containing:
             continue
+        region = min(containing, key=lambda region: region.end - region.start)
         collected.setdefault(region.qualified, set()).add(kind)
     return collected
-
 
 def class_names(scan: Scan) -> set[str]:
     return {region.qualified for region in scan.regions if region.kind == "class"}

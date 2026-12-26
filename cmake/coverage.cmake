@@ -153,3 +153,24 @@ add_custom_target(
     COMMENT "Generating coverage report (100% line and branch required)"
     VERBATIM
 )
+
+# The sharded coverage lane runs tests in several jobs.  Each job captures
+# its own trace, and the report job merges those traces before the same
+# extract, list, gate and HTML steps the single-job target runs.
+add_custom_target(
+    coverage-trace
+    COMMAND ${COVERAGE_TRACE_COMMAND}
+    COMMENT "Capturing one coverage trace shard"
+    VERBATIM
+)
+
+add_custom_target(
+    coverage-report
+    COMMAND ${COVERAGE_EXTRACT_COMMAND}
+    COMMAND ${LCOV_EXECUTABLE} --branch-coverage
+            --list "${PROJECT_BINARY_DIR}/coverage.info"
+    COMMAND ${COVERAGE_SUMMARY_COMMAND}
+    COMMAND ${COVERAGE_HTML_COMMAND}
+    COMMENT "Merging coverage trace and generating coverage report"
+    VERBATIM
+)

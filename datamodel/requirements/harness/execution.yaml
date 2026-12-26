@@ -14591,11 +14591,11 @@ requirements:
   component: execution
   type: constraint
   ears_pattern: ubiquitous
-  statement: The gate shall reject workflow jobs whose ctest parallelism differs from the runner cpu count, except filtered no-flag runs and coverage -j 1 or RESOURCE_LOCK.
+  statement: The gate shall reject job ctest parallelism outside runner cpu count, except filtered no-flag runs and coverage under per-test GCOV_PREFIX.
   verification:
     method: script_gate
     deciding: case:rdct_migrated_cases::migrated.ci.ctest_parallel
-    criteria: An unfiltered job that runs ctest with the runner cpu count, a filtered invocation with no `-j` or with the runner cpu count, and the coverage job with `-j 1` or a `RESOURCE_LOCK` are accepted; an unfiltered job with two threads, a filtered invocation with `-j 2`, or a coverage job with `-j 2` exits 1 and names that job.
+    criteria: An unfiltered job that runs ctest with the runner cpu count, a filtered invocation with no `-j` or with the runner cpu count, and the coverage job with `-j 1`, a `RESOURCE_LOCK`, or the runner cpu count are accepted; an unfiltered job with two threads, a filtered invocation with `-j 2`, or a coverage job with `-j 2` exits 1 and names that job.
   relationships:
     verified_by:
     - case:rdct_migrated_cases::migrated.ci.ctest_parallel
@@ -15067,7 +15067,7 @@ requirements:
   component: execution
   type: constraint
   ears_pattern: ubiquitous
-  statement: The build shall pin no compiler and add no toolchain source or gcov logic.
+  statement: The build shall pin no compiler and add no toolchain source, while coverage test environments assign per-test GCOV_PREFIX paths.
   verification:
     method: script_gate
     deciding: case:rdct_migrated_cases::migrated.build.no_pin

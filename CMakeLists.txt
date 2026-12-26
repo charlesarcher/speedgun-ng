@@ -1144,5 +1144,7 @@ endif()
 
 include(cmake/python.cmake)
 include(cmake/dbc_gate.cmake)
+include(test/gcov_prefix.cmake)
 include(cmake/dev_mode.cmake)
 include(cmake/rdct.cmake)
+sg_assign_gcov_prefixes()

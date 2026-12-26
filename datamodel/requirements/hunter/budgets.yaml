@@ -192,11 +192,11 @@ requirements:
   component: budgets
   type: constraint
   ears_pattern: ubiquitous
-  statement: The gate shall run the coverage job's instrumented suite under the unlocked `gcda` merge limit with `-j 1` or a `RESOURCE_LOCK` over fork-exec entries (D-8).
+  statement: The gate shall run the coverage suite with per-test GCOV_PREFIX directories under runner cpu count, `-j 1`, or `RESOURCE_LOCK` (D-8).
   verification:
     method: test
     deciding: case:rdct_product_cases::product.ci.coverage_parallel
-    criteria: When the coverage CI job reads its workflow, the case finds `ctest -j 1` or `RESOURCE_LOCK` in the coverage test step. A workflow with `ctest -j 8` yields a failed assertion.
+    criteria: When the coverage CI job reads its workflow, the case finds per-test GCOV_PREFIX merging in the coverage job with `ctest -j "$(nproc)"`, or `ctest -j 1` or `RESOURCE_LOCK`. A workflow with `ctest -j 8` yields a failed assertion.
   relationships:
     verified_by:
     - case:rdct_product_cases::product.ci.coverage_parallel
@@ -489,7 +489,7 @@ requirements:
   component: budgets
   type: constraint
   ears_pattern: ubiquitous
-  statement: The build shall store no analyzer result in a CI cache.
+  statement: The build shall keep analyzer results out of any cache naming the analyzer.
   verification:
     method: script_gate
     deciding: case:rdct_migrated_cases::migrated.hunt.cache_scope
@@ -945,13 +945,13 @@ requirements:
   component: budgets
   type: constraint
   ears_pattern: event_driven
-  statement: When the `docs` job runs, the gate shall require `static-analysis` in
-    its `needs` list.
+  statement: When the `docs-deploy` job runs, the gate shall require `static-analysis`
+    in its `needs` list.
   verification:
     method: script_gate
     deciding: case:rdct_migrated_cases::migrated.hunt.docs_needs
-    criteria: A docs job whose needs list names static-analysis reports no finding,
-      and a docs job without it exits 1 and prints the missing job.
+    criteria: A docs-deploy job whose needs list names static-analysis reports no
+      finding, and a docs-deploy job without it exits 1 and prints the missing job.
   relationships:
     verified_by:
     - case:rdct_migrated_cases::migrated.hunt.docs_needs

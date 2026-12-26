@@ -28,10 +28,17 @@ from __future__ import annotations
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+
+def _ccache(compiler: str) -> list[str]:
+    if shutil.which("ccache") and os.environ.get("CCACHE_DISABLE") != "1":
+        return ["ccache", compiler]
+    return [compiler]
 
 ENTRY = "rdct_program_gate"
 CASES: list = []
@@ -49,7 +56,10 @@ class Gate:
         self.failures = 0
 
     def read(self, rel: str) -> str:
-        return (self.root / rel).read_text(encoding="utf-8")
+        cache = self.__dict__.setdefault("_read_cache", {})
+        if rel not in cache:
+            cache[rel] = (self.root / rel).read_text(encoding="utf-8")
+        return cache[rel]
 
     def check(self, ok: bool, what: str) -> None:
         if not ok:
@@ -66,7 +76,7 @@ def compile_probe(g: Gate, source: str, label: str, extra_includes: tuple[str, .
         path = Path(tmp) / "probe.cpp"
         path.write_text(source, encoding="utf-8")
         result = subprocess.run(
-            [compiler, "-std=c++23", "-fsyntax-only", *includes, str(path)],
+            [*_ccache(compiler), "-std=c++23", "-fsyntax-only", *includes, str(path)],
             capture_output=True,
             text=True,
         )
@@ -94,8 +104,9 @@ def run_probe(g: Gate, source: str, label: str) -> None:
         binary = Path(tmp) / "probe"
         path.write_text(source, encoding="utf-8")
         build = subprocess.run(
-            [compiler, "-std=c++23", *flags, *link_flags, *includes, str(path), f"-L{g.binary}",
-             "-lspeedgun-ng", "-ldl", "-lpthread", "-lm", "-lrt", "-o", str(binary)],
+            [*_ccache(compiler), "-std=c++23", *flags, *link_flags, *includes, str(path),
+             f"-L{g.binary}", "-lspeedgun-ng", "-ldl", "-lpthread", "-lm", "-lrt",
+             "-o", str(binary)],
             capture_output=True, text=True,
         )
         if build.returncode != 0:

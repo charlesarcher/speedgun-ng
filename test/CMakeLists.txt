@@ -33,8 +33,17 @@ cmake_host_system_information(
 
 # ---- DBC facility tests (feature 001) ----
 
+add_library(dbc_test_headers INTERFACE)
+target_include_directories(dbc_test_headers INTERFACE ${CMAKE_SOURCE_DIR}/include)
+add_library(speedgun-ng::dbc_headers ALIAS dbc_test_headers)
+
 add_executable(dbc_test source/dbc_test.cpp)
-target_link_libraries(dbc_test PRIVATE speedgun-ng::speedgun-ng)
+# dbc_test includes only the public dbc.hpp and the header-only test
+# helper; it reaches no symbol in the library.  Linking the header-only
+# interface target keeps a semantics-matrix cell from compiling the
+# library four times to test the header's contract macros.
+target_link_libraries(dbc_test PRIVATE speedgun-ng::dbc_headers)
+target_compile_definitions(dbc_test PRIVATE SG_CONTRACTS_SEMANTIC=${_dbc_semantic})
 target_compile_features(dbc_test PRIVATE cxx_std_23)
 add_test(NAME dbc_test COMMAND dbc_test)
 
@@ -488,6 +497,9 @@ add_executable(counters_clock_push_test source/counters_clock_push_test.cpp)
 target_link_libraries(counters_clock_push_test PRIVATE speedgun-ng::speedgun-ng)
 target_compile_features(counters_clock_push_test PRIVATE cxx_std_23)
 add_test(NAME counters_clock_push_test COMMAND counters_clock_push_test)
+# The clock window ratio reads host scheduling: a sibling entry on the same
+# cpu stretches wall time past twice the thread CPU.
+set_tests_properties(counters_clock_push_test PROPERTIES RUN_SERIAL TRUE)
 
 # Out-of-tree provider extension from public headers only (T039;
 # FR-011, FR-012, FR-047): the giraffe counts honks through a mini
@@ -2642,4 +2654,5 @@ endforeach()
 
 # ---- End-of-file commands ----
 
+sg_assign_gcov_prefixes()
 add_folders(Test)
