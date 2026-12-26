@@ -15841,3 +15841,61 @@ requirements:
     decomposes_to: []
     derived_from: []
     usecases: []
+- id: SG-HARN-EXECUTION-731
+  tier: microarchitecture
+  area: harness
+  component: execution
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall run each CTest entry once across four GCOV_PREFIX shards and merge the profiles into one trace.
+  verification:
+    method: test
+    deciding: case:rdct_migrated_cases::migrated.ci.coverage_shards
+    criteria: Each shard runs its entries once with one GCOV_PREFIX per entry and merges its profiles; the report job merges the four profile trees, captures one trace, runs the strict extract and gate, and merges all four JUnit files with no missing shard, duplicate case, or ignore-errors option.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.ci.coverage_shards
+    - case:rdct_migrated_cases::migrated.ci.merge_junit
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-EXECUTION-732
+  tier: microarchitecture
+  area: harness
+  component: execution
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall reuse a coverage shard result only when every input and recorded tool version is unchanged.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.ci.coverage_cache
+    criteria: The restore key includes every required repository, workflow, documentation, requirement, validation, toolchain, and top-level input plus the recorded compiler, lcov, uv, and Python version files, changes its hash on a datamodel, specs, or workflow edit, and a missing required pattern exits 1 and names it.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.ci.coverage_cache
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-EXECUTION-733
+  tier: microarchitecture
+  area: harness
+  component: execution
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall run build, install, and CTest cases for the shared build tree in a serial phase before the parallel cases.
+  verification:
+    method: test
+    deciding: case:rdct_migrated_cases::migrated.product.exclusive_schedule
+    criteria: The check exits 0 when every build, install, and CTest case stands in the serial phase and the tsan linker stands in the parallel phase; a shared phase or missing tree lock exits 1 and names the fault.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.product.exclusive_schedule
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []

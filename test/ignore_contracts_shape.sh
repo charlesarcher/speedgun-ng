@@ -240,57 +240,96 @@ fi
 
 steps=0
 failures=0
+RESULTS="$WORKDIR/results"
+mkdir -p "$RESULTS"
 
-# One compile, one line. The last argument names what the step must
-# answer: pass for a clean compile, and unused-function for the planted
-# copy at the ignore semantic, where the compiler must report the planted
-# helper by name.
 run_step() {
-  local cxx=$1 label=$2 source=$3 semantic=$4 expect=$5
-  local object="$WORKDIR/${label//\//_}-${cxx##*/}-$semantic.o"
-  local err="$WORKDIR/stderr.txt"
-  local start=$SECONDS rc elapsed verdict
-
-  "$cxx" "${FLAGS[@]}" "${DEFINES[@]}" "${INCLUDES[@]}" \
-    "-DSG_CONTRACTS_SEMANTIC=$semantic" -c "$source" -o "$object" 2>"$err"
-  rc=$?
-  elapsed=$(( SECONDS - start ))
-  steps=$(( steps + 1 ))
-
-  verdict=failed
-  if [ "$expect" = pass ]; then
-    [ "$rc" -eq 0 ] && verdict=ok
-  elif [ "$rc" -ne 0 ] && grep -q "unused-function" "$err" &&
-    grep -q "$PROBE_HELPER" "$err"; then
-    verdict=ok
-  fi
-
-  echo "step: $cxx $label semantic=$semantic exit=$rc ${elapsed}s verdict=$verdict"
-  [ "$verdict" = ok ] && return 0
-
-  failures=$(( failures + 1 ))
-  if [ "$expect" = unused-function ]; then
-    echo "        the planted probe did not bite: the ignore-semantic" \
-      "compile must report $PROBE_HELPER as an unused function" >&2
-  fi
-  sed 's/^/        /' "$err"
-  return 0
+  local cxx=$1 label=$2 source=$3 semantic=$4 expect=$5 group=$6 index=$7
+  local result="$RESULTS/step-$index"
+  mkdir -p "$result"
+  (
+    local object="$WORKDIR/${label//\//_}-${cxx##*/}-$semantic-$index.o"
+    local err="$result/stderr.txt"
+    local start=$SECONDS rc elapsed verdict runner
+    runner=("$cxx")
+    if command -v ccache >/dev/null 2>&1 && [ "${CCACHE_DISABLE:-0}" != "1" ]; then
+      runner=(ccache "$cxx")
+    fi
+    "${runner[@]}" "${FLAGS[@]}" "${DEFINES[@]}" "${INCLUDES[@]}" \
+      "-DSG_CONTRACTS_SEMANTIC=$semantic" -c "$source" -o "$object" 2>"$err"
+    rc=$?
+    elapsed=$(( SECONDS - start ))
+    verdict=failed
+    if [ "$expect" = pass ]; then
+      [ "$rc" -eq 0 ] && verdict=ok
+    elif [ "$rc" -ne 0 ] && grep -q "unused-function" "$err" &&
+      grep -q "$PROBE_HELPER" "$err"; then
+      verdict=ok
+    fi
+    printf '%s\n' "$rc" > "$result/rc"
+    printf '%s\n' "$elapsed" > "$result/elapsed"
+    printf '%s\n' "$verdict" > "$result/verdict"
+    printf '%s\n' "$cxx" > "$result/cxx"
+    printf '%s\n' "$label" > "$result/label"
+    printf '%s\n' "$semantic" > "$result/semantic"
+    printf '%s\n' "$expect" > "$result/expect"
+    printf '%s\n' "$group" > "$result/group"
+  ) &
 }
 
+index=0
+TASK_GROUPS=()
 for cxx in "${COMPILERS[@]}"; do
   for semantic in 0 2; do
-    pair_start=$SECONDS
+    group="${cxx}|${semantic}"
+    TASK_GROUPS+=("$group")
     for unit in "${UNITS[@]}"; do
-      run_step "$cxx" "$unit" "$ROOT/$unit" "$semantic" pass
+      run_step "$cxx" "$unit" "$ROOT/$unit" "$semantic" pass "$group" "$index"
+      index=$(( index + 1 ))
     done
     if [ "$semantic" -eq 0 ]; then
       run_step "$cxx" "probe/noise_tracer.cpp" "$PROBE_COPY" "$semantic" \
-        unused-function
+        unused-function "$group" "$index"
     else
-      run_step "$cxx" "probe/noise_tracer.cpp" "$PROBE_COPY" "$semantic" pass
+      run_step "$cxx" "probe/noise_tracer.cpp" "$PROBE_COPY" "$semantic" pass \
+        "$group" "$index"
     fi
-    echo "time: $cxx semantic=$semantic $(( SECONDS - pair_start ))s"
+    index=$(( index + 1 ))
   done
+done
+
+wait
+
+for group in "${TASK_GROUPS[@]}"; do
+  cxx=${group%%|*}
+  semantic=${group##*|}
+  pair_time=0
+  for ((i=0; i<index; i++)); do
+    result="$RESULTS/step-$i"
+    task_group=$(<"$result/group")
+    [ "$task_group" = "$group" ] || continue
+    task_cxx=$(<"$result/cxx")
+    label=$(<"$result/label")
+    task_semantic=$(<"$result/semantic")
+    expect=$(<"$result/expect")
+    rc=$(<"$result/rc")
+    elapsed=$(<"$result/elapsed")
+    verdict=$(<"$result/verdict")
+    steps=$(( steps + 1 ))
+    if [ "$elapsed" -gt "$pair_time" ]; then
+      pair_time=$elapsed
+    fi
+    echo "step: $task_cxx $label semantic=$task_semantic exit=$rc ${elapsed}s verdict=$verdict"
+    if [ "$verdict" != ok ]; then
+      failures=$(( failures + 1 ))
+      if [ "$expect" = unused-function ]; then
+        echo "        the planted probe did not bite: the ignore-semantic" \
+          "compile must report $PROBE_HELPER as an unused function" >&2
+      fi
+      sed 's/^/        /' "$result/stderr.txt"
+    fi
+  done
+  echo "time: $cxx semantic=$semantic ${pair_time}s"
 done
 
 echo

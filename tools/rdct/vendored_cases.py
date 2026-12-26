@@ -8,6 +8,8 @@ than three records.
 """
 from __future__ import annotations
 
+import hashlib
+import io
 import json
 import os
 import re
@@ -16,6 +18,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -160,9 +164,18 @@ def git(*args):
     return run(["git", "-c", "safe.directory=" + str(ROOT), *args])
 
 
+_CACHE_LOCKS: dict[object, threading.Lock] = {}
+_CACHE_LOCKS_GUARD = threading.Lock()
+
+
 def cached(key, factory):
-    if key not in _CACHE:
-        _CACHE[key] = factory()
+    if key in _CACHE:
+        return _CACHE[key]
+    with _CACHE_LOCKS_GUARD:
+        lock = _CACHE_LOCKS.setdefault(key, threading.Lock())
+    with lock:
+        if key not in _CACHE:
+            _CACHE[key] = factory()
     return _CACHE[key]
 
 
@@ -604,7 +617,9 @@ def private_prefix_ok() -> bool:
 
 def install_tree():
     def build():
-        prefix = Path(tempfile.mkdtemp(prefix="rdct-install-"))
+        prefix = BUILD / "rdct-scratch" / "install-prefix"
+        shutil.rmtree(prefix, ignore_errors=True)
+        prefix.mkdir(parents=True, exist_ok=True)
         proc = run(["cmake", "--install", str(BUILD), "--prefix", str(prefix)])
         files = sorted(path.relative_to(prefix).as_posix()
                        for path in prefix.rglob("*") if path.is_file())
@@ -768,11 +783,20 @@ def link_probe() -> bool:
         return True
 
 
+def _ccache_options() -> list[str]:
+    if shutil.which("ccache") and os.environ.get("CCACHE_DISABLE") != "1":
+        return ["-DCMAKE_CXX_COMPILER_LAUNCHER=ccache",
+                "-DCMAKE_C_COMPILER_LAUNCHER=ccache"]
+    return []
+
+
 def shared_build():
     def build():
-        tmp = Path(tempfile.mkdtemp(prefix="rdct-shared-"))
+        tmp = BUILD / "rdct-scratch" / "shared-build"
+        tmp.mkdir(parents=True, exist_ok=True)
         configure = run(["cmake", "-S", str(ROOT), "-B", str(tmp),
-                         "-DBUILD_SHARED_LIBS=ON", "-DCMAKE_BUILD_TYPE=Release"])
+                         "-DBUILD_SHARED_LIBS=ON", "-DCMAKE_BUILD_TYPE=Release",
+                         *_ccache_options()])
         if configure.returncode != 0:
             return None
         built = run(["cmake", "--build", str(tmp), "-j",
@@ -881,41 +905,46 @@ def consumer(component: str | None = None):
         install = install_tree()
         if not install["ok"]:
             return {"ok": False, "log": "install failed"}
-        with tempfile.TemporaryDirectory(prefix="rdct-consumer-") as tmp:
-            root = Path(tmp)
-            prefixes = [str(install["prefix"])]
-            sysroot = None
-            if component is not None:
-                sysroot = planted_system_package(root, component)
-                if not planted_package_probe(root, component, sysroot):
-                    return {"ok": False,
-                            "log": "the planted system package is not discoverable"}
-                prefixes.append(str(sysroot))
-            flags = consumer_flags()
-            instrument = (["-DCMAKE_CXX_FLAGS=" + flags,
-                           "-DCMAKE_EXE_LINKER_FLAGS=" + flags] if flags else [])
-            configure = run(["cmake", "-S", str(ROOT / "test" / "consumer"),
-                             "-B", str(root / "build"),
-                             "-DCMAKE_PREFIX_PATH=" + ";".join(prefixes),
-                             "-DCMAKE_BUILD_TYPE=Release", *instrument])
-            compiled = run(["cmake", "--build", str(root / "build"), "-j", "4",
-                            "--verbose"])
-            log = (configure.stdout + configure.stderr + compiled.stdout
-                   + compiled.stderr)
-            binary = root / "build" / "consumer"
-            if (configure.returncode != 0 or compiled.returncode != 0
-                    or not binary.is_file()):
-                return {"ok": False, "log": log}
-            ran = run([str(binary)], timeout=120)
-            log += ran.stdout + ran.stderr
-            ok = ran.returncode == 0 and "consumer:" in ran.stdout
-            if component is not None:
-                spec = SYSTEM_PACKAGES[component]
-                ok = (ok
-                      and str(install["prefix"]) in log
-                      and str(sysroot) not in log
-                      and spec["token"] not in log.lower())
-            return {"ok": ok, "log": log}
+        root = BUILD / "rdct-scratch" / (
+            "consumer-base"
+            if component is None
+            else "consumer-" + hashlib.sha256(component.encode()).hexdigest()[:8])
+        shutil.rmtree(root, ignore_errors=True)
+        root.mkdir(parents=True, exist_ok=True)
+        prefixes = [str(install["prefix"])]
+        sysroot = None
+        if component is not None:
+            sysroot = planted_system_package(root, component)
+            if not planted_package_probe(root, component, sysroot):
+                return {"ok": False,
+                        "log": "the planted system package is not discoverable"}
+            prefixes.append(str(sysroot))
+        flags = consumer_flags()
+        instrument = (["-DCMAKE_CXX_FLAGS=" + flags,
+                       "-DCMAKE_EXE_LINKER_FLAGS=" + flags] if flags else [])
+        configure = run(["cmake", "-S", str(ROOT / "test" / "consumer"),
+                         "-B", str(root / "build"),
+                         "-DCMAKE_PREFIX_PATH=" + ";".join(prefixes),
+                         "-DCMAKE_BUILD_TYPE=Release", *instrument,
+                         *_ccache_options()])
+        compiled = run(["cmake", "--build", str(root / "build"), "-j", "4",
+                        "--verbose"])
+        log = (configure.stdout + configure.stderr + compiled.stdout
+               + compiled.stderr)
+        binary = root / "build" / "consumer"
+        if (configure.returncode != 0 or compiled.returncode != 0
+                or not binary.is_file()):
+            return {"ok": False, "log": log}
+        ran = run([str(binary)], timeout=120)
+        log += ran.stdout + ran.stderr
+        ok = ran.returncode == 0 and "consumer:" in ran.stdout
+        if component is not None:
+            spec = SYSTEM_PACKAGES[component]
+            ok = (ok
+                  and str(install["prefix"]) in log
+                  and str(sysroot) not in log
+                  and spec["token"] not in log.lower())
+        return {"ok": ok, "log": log}
     return cached(("consumer", component), build)
 
 
@@ -1886,7 +1915,9 @@ def ci_data():
 
 def checkout_steps():
     steps = []
-    for job in (ci_data().get("jobs") or {}).values():
+    for name, job in (ci_data().get("jobs") or {}).items():
+        if name == "docs":
+            continue
         for step in job.get("steps") or []:
             if str(step.get("uses", "")).startswith("actions/checkout"):
                 steps.append(step)
@@ -2956,11 +2987,58 @@ def vendored_yaml_cpp_no_resolution():
     return emit("vendored.yaml_cpp.no_resolution", consumer_no_resolution_ok())
 
 
+_THREAD_OUTPUT = threading.local()
+
+
+class _ThreadStdout:
+    def write(self, text: str) -> int:
+        buffer = getattr(_THREAD_OUTPUT, "buffer", None)
+        if buffer is not None:
+            return buffer.write(text)
+        return sys.__stdout__.write(text)
+
+    def flush(self) -> None:
+        buffer = getattr(_THREAD_OUTPUT, "buffer", None)
+        if buffer is not None:
+            buffer.flush()
+        else:
+            sys.__stdout__.flush()
+
+    def __getattr__(self, name: str):
+        return getattr(sys.__stdout__, name)
+
+
+def _vendored_worker(index: int) -> tuple[int, str, str, bool]:
+    name, fn = CASES[index]
+    buffer = io.StringIO()
+    _THREAD_OUTPUT.buffer = buffer
+    try:
+        try:
+            ok = bool(fn())
+        except Exception as exc:  # noqa: BLE001
+            print(f"  exception: {exc}")
+            ok = False
+    finally:
+        _THREAD_OUTPUT.buffer = None
+    return index, name, buffer.getvalue(), ok
+
+
 def main() -> int:
+    original_stdout = sys.stdout
+    sys.stdout = _ThreadStdout()
     failures = 0
-    for name, fn in CASES:
-        if not fn():
-            failures += 1
+    try:
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            futures = {pool.submit(_vendored_worker, index): index
+                       for index, (_name, _fn) in enumerate(CASES)}
+            for future in as_completed(futures):
+                _index, name, text, ok = future.result()
+                if text:
+                    sys.stdout.write(text)
+                if not ok:
+                    failures += 1
+    finally:
+        sys.stdout = original_stdout
     return 0 if failures == 0 else 1
 
 

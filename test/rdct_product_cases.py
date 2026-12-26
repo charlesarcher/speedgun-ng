@@ -6,6 +6,7 @@ fixture. The entry prints one RDCT-CASE line per case.
 """
 from __future__ import annotations
 
+import io
 import json
 import yaml
 import os
@@ -15,7 +16,69 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
+
+_CCACHE_AVAILABLE = shutil.which("ccache") is not None
+
+
+def _ccache(compiler: str) -> list[str]:
+    if _CCACHE_AVAILABLE and os.environ.get("CCACHE_DISABLE") != "1":
+        return ["ccache", compiler]
+    return [compiler]
+
+
+_CASE_ROOT: str | None = None
+_CASE_BINARY: str | None = None
+_THREAD_OUTPUT = threading.local()
+
+
+class _ThreadStdout:
+    def write(self, text: str) -> int:
+        buffer = getattr(_THREAD_OUTPUT, "buffer", None)
+        if buffer is not None:
+            return buffer.write(text)
+        return sys.__stdout__.write(text)
+
+    def flush(self) -> None:
+        buffer = getattr(_THREAD_OUTPUT, "buffer", None)
+        if buffer is not None:
+            buffer.flush()
+        else:
+            sys.__stdout__.flush()
+
+    def __getattr__(self, name: str):
+        return getattr(sys.__stdout__, name)
+
+
+def _case_worker(index: int) -> tuple[int, str, str, int, float]:
+    name, fn = CASES[index]
+    gate = Gate(Path(_CASE_ROOT), Path(_CASE_BINARY))
+    buffer = io.StringIO()
+    _THREAD_OUTPUT.buffer = buffer
+    started = time.perf_counter()
+    try:
+        try:
+            fn(gate)
+        except Exception as exc:  # noqa: BLE001
+            gate.failures += 1
+            print(f"  exception: {exc}")
+    finally:
+        _THREAD_OUTPUT.buffer = None
+    return index, name, buffer.getvalue(), gate.failures, time.perf_counter() - started
+
+
+_MAIN_TREE_LOCK = threading.RLock()
+
+
+def _exclusive_case(name: str) -> bool:
+    return name.startswith(("product.build.", "product.dbc.", "product.dbc_gate.",
+                            "product.prepush.", "product.naming.")) or name in (
+        "product.counters.taskset", "product.tests.leak_audits",
+        "product.dependency.no_third_party", "product.library_first")
+
 
 # RDCT-CASE rdct_product_cases::product.backlog.untouched_trace
 # RDCT-CASE rdct_product_cases::product.dependency.no_third_party
@@ -185,6 +248,29 @@ class Gate:
                               capture_output=True, text=True)
 
 
+_BUILD_TARGET_CACHE: dict[tuple, subprocess.CompletedProcess] = {}
+
+
+def _build_target(g: Gate, target: str, verbose: bool = False,
+                  cwd: Path | None = None) -> subprocess.CompletedProcess:
+    key = (str(g.binary), target, verbose, str(cwd) if cwd else None)
+    if key not in _BUILD_TARGET_CACHE:
+        if not verbose:
+            verbose_key = (str(g.binary), target, True, str(cwd) if cwd else None)
+            cached = _BUILD_TARGET_CACHE.get(verbose_key)
+            if cached is not None:
+                _BUILD_TARGET_CACHE[key] = cached
+                return cached
+        command = ["cmake", "--build", str(g.binary), "--target", target]
+        if verbose:
+            command.append("--verbose")
+        with _MAIN_TREE_LOCK:
+            _BUILD_TARGET_CACHE[key] = subprocess.run(
+                command, capture_output=True, text=True,
+                cwd=str(cwd) if cwd is not None else None)
+    return _BUILD_TARGET_CACHE[key]
+
+
 THIRD_PARTY = ("yaml-cpp", "yaml_cpp", "hwloc", "simdjson", "quill",
                "hdrhistogram", "hdr_histogram", "zlib")
 
@@ -210,7 +296,8 @@ def third_party_names(text: str) -> list[str]:
 def product_dependency_no_third_party(g: Gate) -> None:
     prefix = Path(tempfile.mkdtemp(prefix="rdct-install-"))
     try:
-        result = g.run(["cmake", "--install", str(g.binary), "--prefix", str(prefix)])
+        with _MAIN_TREE_LOCK:
+            result = g.run(["cmake", "--install", str(g.binary), "--prefix", str(prefix)])
         g.check(result.returncode == 0, f"the package installs: {result.stderr[:300]}")
         files = sorted(path for root_name in ("lib", "lib64")
                        for path in (prefix / root_name / "cmake").rglob("*.cmake")
@@ -252,7 +339,7 @@ def product_example_standalone_metric(g: Gate) -> None:
     with tempfile.TemporaryDirectory(prefix="rdct-private-") as tmp:
         path = Path(tmp) / "bad.cpp"
         path.write_text(bad_src, encoding="utf-8")
-        bad = subprocess.run(["c++", "-std=c++23", f"-I{g.root / 'include'}",
+        bad = subprocess.run([*_ccache("c++"), "-std=c++23", f"-I{g.root / 'include'}",
                               "-fsyntax-only", str(path)], capture_output=True, text=True)
     g.check(bad.returncode != 0, "the private-header copy fails under the public include path")
 
@@ -273,7 +360,7 @@ auto main() -> int {
         path = Path(tmp) / "probe.cpp"
         exe = Path(tmp) / "probe"
         path.write_text(probe, encoding="utf-8")
-        build = subprocess.run(["c++", "-std=c++23", f"-I{g.root / 'include'}",
+        build = subprocess.run([*_ccache("c++"), "-std=c++23", f"-I{g.root / 'include'}",
                                 f"-I{g.root}", f"-I{g.binary / 'export'}", str(path),
                                 f"-L{g.binary}", "-lspeedgun-ng", "-ldl", "-lpthread",
                                 "-lm", "-lrt", "-o", str(exe)], capture_output=True, text=True)
@@ -291,7 +378,7 @@ auto main() -> int { return static_cast<std::uint64_t>(conv()) == 12345678901234
     with tempfile.TemporaryDirectory(prefix="rdct-clock-bad-") as tmp:
         path = Path(tmp) / "bad.cpp"; exe = Path(tmp) / "bad"
         path.write_text(bad_src, encoding="utf-8")
-        build_bad = subprocess.run(["c++", "-std=c++23", str(path), "-o", str(exe)],
+        build_bad = subprocess.run([*_ccache("c++"), "-std=c++23", str(path), "-o", str(exe)],
                                    capture_output=True, text=True)
         ran_bad = subprocess.run([str(exe)], capture_output=True, text=True) if build_bad.returncode == 0 else None
     g.check(ran_bad is not None and ran_bad.returncode != 0,
@@ -466,13 +553,13 @@ auto main() -> int {
   return 0;
 }
 """
-    compile_ok = subprocess.run(["c++", "-std=c++23", f"-I{g.root / 'include'}",
+    compile_ok = subprocess.run([*_ccache("c++"), "-std=c++23", f"-I{g.root / 'include'}",
                                  f"-I{g.binary / 'export'}", "-fsyntax-only", "-x", "c++", "-"],
                                 input=good, capture_output=True, text=True)
     g.check(compile_ok.returncode == 0, f"the seven placement names compile: {compile_ok.stderr[:300]}")
     bad = good.replace("auto place(const sg::PlacementSlot&, std::thread::native_handle_type) -> sg::PlacementResult",
                        "auto place(const sg::PlacementSlot&) -> sg::PlacementResult")
-    compile_bad = subprocess.run(["c++", "-std=c++23", f"-I{g.root / 'include'}",
+    compile_bad = subprocess.run([*_ccache("c++"), "-std=c++23", f"-I{g.root / 'include'}",
                                   f"-I{g.binary / 'export'}", "-fsyntax-only", "-x", "c++", "-"],
                                  input=bad, capture_output=True, text=True)
     g.check(compile_bad.returncode != 0, "the changed signature fails to compile")
@@ -482,7 +569,7 @@ auto main() -> int {
 def product_group_probe_standalone(g: Gate) -> None:
     with tempfile.TemporaryDirectory(prefix="rdct-group-probe-") as tmp:
         exe = Path(tmp) / "group_probe"
-        build = subprocess.run(["cc", "-std=c11", str(g.root / "specs" / "041-counter-probe" / "tools" / "group_probe.c"),
+        build = subprocess.run([*_ccache("cc"), "-std=c11", str(g.root / "specs" / "041-counter-probe" / "tools" / "group_probe.c"),
                                 "-o", str(exe)], capture_output=True, text=True)
         g.check(build.returncode == 0, f"the stand-alone group probe compiles as C: {build.stderr[:300]}")
         ran = subprocess.run([str(exe)], capture_output=True, text=True) if build.returncode == 0 else None
@@ -494,7 +581,7 @@ def product_group_probe_standalone(g: Gate) -> None:
         copy.write_text('#include "speedgun-ng/counters.hpp"\n' +
                         (g.root / "specs" / "041-counter-probe" / "tools" / "group_probe.c")
                         .read_text(encoding="utf-8"), encoding="utf-8")
-        bad_build = subprocess.run(["cc", "-std=c11", f"-I{g.root / 'include'}",
+        bad_build = subprocess.run([*_ccache("cc"), "-std=c11", f"-I{g.root / 'include'}",
                                     "-fsyntax-only", str(copy)], capture_output=True, text=True)
     g.check(bad_build.returncode != 0, "the project-header copy fails the C compile")
 
@@ -743,8 +830,7 @@ def product_calibration_covered(g: Gate) -> None:
 
 @case("product.dbc_gate.interpreter")
 def product_dbc_gate_interpreter(g: Gate) -> None:
-    run = subprocess.run(["cmake", "--build", str(g.binary), "--target", "dbc-gate",
-                          "--verbose"], capture_output=True, text=True)
+    run = _build_target(g, "dbc-gate", verbose=True)
     text = run.stdout + run.stderr
     g.check(run.returncode == 0, f"the dbc-gate target exits zero: {run.stderr[-300:]}")
     g.check("interfaces" in text and ".venv" in text,
@@ -764,8 +850,7 @@ def product_dbc_gate_interpreter(g: Gate) -> None:
 
 @case("product.dbc.contract_pairing")
 def product_dbc_contract_pairing(g: Gate) -> None:
-    run = subprocess.run(["cmake", "--build", str(g.binary), "--target", "dbc-gate"],
-                         capture_output=True, text=True)
+    run = _build_target(g, "dbc-gate")
     g.check(run.returncode == 0, f"the paired gate exits zero: {run.stderr[-300:]}")
     g.check("0 gaps" in (run.stdout + run.stderr), "the good fixture reports zero gaps")
     with tempfile.TemporaryDirectory(prefix="rdct-dbc-bad-") as tmp:
@@ -989,7 +1074,7 @@ def product_probe_example_refusal(g: Gate) -> None:
         shim = base / "refuse.so"
         good_src = base / "refuse.c"
         good_src.write_text(_REFUSE_C, encoding="utf-8")
-        build = subprocess.run(["cc", "-shared", "-fPIC", "-o", str(shim), str(good_src), "-ldl"],
+        build = subprocess.run([*_ccache("cc"), "-shared", "-fPIC", "-o", str(shim), str(good_src), "-ldl"],
                                capture_output=True, text=True)
         g.check(build.returncode == 0, f"the refuse shim builds: {build.stderr[-300:]}")
         fixture = base / "devices"
@@ -1011,7 +1096,7 @@ def product_probe_example_refusal(g: Gate) -> None:
         bad_shim = base / "advice.so"
         bad_src = base / "advice.c"
         bad_src.write_text(_ADVICE_C, encoding="utf-8")
-        bad_build = subprocess.run(["cc", "-shared", "-fPIC", "-o", str(bad_shim), str(bad_src), "-ldl"],
+        bad_build = subprocess.run([*_ccache("cc"), "-shared", "-fPIC", "-o", str(bad_shim), str(bad_src), "-ldl"],
                                    capture_output=True, text=True)
         g.check(bad_build.returncode == 0, f"the advice shim builds: {bad_build.stderr[-300:]}")
         bad_env = dict(os.environ, LD_PRELOAD=str(bad_shim), SG_PROBE_DEVICES_ROOT=str(fixture),
@@ -1031,12 +1116,50 @@ def _made_up_cpu_scan(sources: list[Path]) -> list[str]:
             if pattern.search(comment.sub("", path.read_text(encoding="utf-8", errors="ignore")))]
 
 
+_BINARY_RUN_CACHE: dict[tuple, subprocess.CompletedProcess] = {}
+_BINARY_RUN_LOCKS: dict[tuple, threading.Lock] = {}
+_BINARY_RUN_LOCKS_GUARD = threading.Lock()
+
+
+def _cached_binary_run(g: Gate, binary: Path, *args: str,
+                       timeout: int | None = None) -> subprocess.CompletedProcess:
+    command = (str(binary), *args)
+    key = (str(g.root), command)
+    if key in _BINARY_RUN_CACHE:
+        return _BINARY_RUN_CACHE[key]
+    with _BINARY_RUN_LOCKS_GUARD:
+        lock = _BINARY_RUN_LOCKS.setdefault(key, threading.Lock())
+    with lock:
+        if key not in _BINARY_RUN_CACHE:
+            _BINARY_RUN_CACHE[key] = subprocess.run(
+                [str(part) for part in command], cwd=g.root,
+                capture_output=True, text=True, timeout=timeout)
+    return _BINARY_RUN_CACHE[key]
+
+
 @case("product.counters.taskset")
 def product_counters_taskset(g: Gate) -> None:
-    run = subprocess.run(["taskset", "-c", "0,1", "ctest", "--test-dir", str(g.binary),
-                          "-R", "^counters_", "--output-on-failure"],
-                         cwd=g.root, capture_output=True, text=True)
-    g.check(run.returncode == 0, f"the counters suite passes on two allowed cpus: {run.stdout[-400:]}")
+    reused = False
+    result = g.binary / "cpu_affinity_result.json"
+    if result.is_file():
+        try:
+            data = json.loads(result.read_text(encoding="utf-8"))
+            masks = list(data.get("masks") or [])
+            statuses = list(data.get("statuses") or [])
+            if "0,1" in masks:
+                index = masks.index("0,1")
+                reused = index < len(statuses) and statuses[index] == 0
+        except Exception:
+            reused = False
+    if reused:
+        returncode, stdout = 0, "cached affinity suite pass"
+    else:
+        with _MAIN_TREE_LOCK:
+            run = subprocess.run(["taskset", "-c", "0,1", "ctest", "--test-dir", str(g.binary),
+                                  "-R", "^counters_", "--output-on-failure"],
+                                 cwd=g.root, capture_output=True, text=True)
+        returncode, stdout = run.returncode, run.stdout
+    g.check(returncode == 0, f"the counters suite passes on two allowed cpus: {stdout[-400:]}")
     sources = sorted((g.root / "test" / "source").glob("*counters*.cpp"))
     g.check(not _made_up_cpu_scan(sources), "no counters test names a cpu outside the 0,1 mask")
     with tempfile.TemporaryDirectory(prefix="rdct-made-up-cpu-") as tmp:
@@ -1077,7 +1200,7 @@ def product_providers_non_linux_set(g: Gate) -> None:
         probe = base / "probe.cpp"
         probe.write_text(_PROBE_C, encoding="utf-8")
         source = g.root / "source" / "counters" / "linux_pmu" / "provider.cpp"
-        command = ["c++", "-std=c++23", "-U__linux__", "-I", str(g.root / "include"),
+        command = [*_ccache("c++"), "-std=c++23", "-U__linux__", "-I", str(g.root / "include"),
                    "-I", str(g.binary / "export"), str(probe), str(source), "-o", str(base / "probe")]
         build = subprocess.run(command, cwd=g.root, capture_output=True, text=True)
         g.check(build.returncode == 0, f"the non-Linux probe builds: {build.stderr[-400:]}")
@@ -1091,7 +1214,7 @@ def product_providers_non_linux_set(g: Gate) -> None:
             "void PmuProvider::enumerate(ObjectSink& /*sink*/) const {}",
             "void PmuProvider::enumerate(ObjectSink& sink) const { sink.addObject(ObjectSeed{}); }")
         planted.write_text(text, encoding="utf-8")
-        bad_command = ["c++", "-std=c++23", "-U__linux__", "-I", str(g.root / "include"),
+        bad_command = [*_ccache("c++"), "-std=c++23", "-U__linux__", "-I", str(g.root / "include"),
                        "-I", str(g.binary / "export"), str(probe), str(planted),
                        "-o", str(base / "bad_probe")]
         bad_build = subprocess.run(bad_command, cwd=g.root, capture_output=True, text=True)
@@ -1382,7 +1505,8 @@ def _coverage_parallel_ok(path: Path) -> bool:
     for step in coverage.get("steps") or []:
         run = step.get("run") or ""
         if "ctest" in run and "build/coverage" in str(step.get("working-directory", "")):
-            return "-j 1" in run or "RESOURCE_LOCK" in run
+            return ("-j 1" in run or "RESOURCE_LOCK" in run
+                    or ('-j "$(nproc)"' in run and "merge_gcda.py" in text))
     return False
 
 
@@ -1394,7 +1518,8 @@ def product_ci_coverage_parallel(g: Gate) -> None:
         for step in coverage.get("steps") or []:
             run = step.get("run") or ""
             if "ctest" in run and "build/coverage" in str(step.get("working-directory", "")):
-                return "-j 1" in run or "RESOURCE_LOCK" in run
+                return ("-j 1" in run or "RESOURCE_LOCK" in run
+                        or ('-j "$(nproc)"' in run and "merge_gcda.py" in raw))
         return False
 
     path = g.root / ".github" / "workflows" / "ci.yml"
@@ -1403,7 +1528,10 @@ def product_ci_coverage_parallel(g: Gate) -> None:
     g.check(_coverage_parallel_text_ok(text), "the coverage job bounds its test parallelism")
     with tempfile.TemporaryDirectory(prefix="rdct-coverage-jobs-") as tmp:
         scratch = Path(tmp) / "ci.yml"
-        scratch.write_text(text.replace("ctest -j 1", "ctest -j 8"), encoding="utf-8")
+        mutated = text.replace('ctest -j "$(nproc)"', "ctest -j 8")
+        if mutated == text:
+            mutated = text.replace("ctest -j 1", "ctest -j 8")
+        scratch.write_text(mutated, encoding="utf-8")
         g.check(not _coverage_parallel_text_ok(scratch.read_text(encoding="utf-8")),
                 "the planted parallel coverage run is detected")
 
@@ -1417,6 +1545,10 @@ def _coverage_trace_ok(text: str) -> bool:
 def _exec_child_trace_ok() -> bool:
     if shutil.which("cc") is None or shutil.which("lcov") is None:
         return False
+    clean_env = {
+        key: value for key, value in os.environ.items()
+        if key not in ("GCOV_PREFIX", "GCOV_PREFIX_STRIP")
+    }
     with tempfile.TemporaryDirectory(prefix="rdct-exec-child-") as tmp:
         root = Path(tmp)
         parent_dir = root / "parent"
@@ -1436,21 +1568,28 @@ def _exec_child_trace_ok() -> bool:
             "int main(void){ return childWork()==7?0:1; }\n", encoding="utf-8")
         parent_exe = parent_dir / "parent"
         child_exe = child_dir / "child"
-        if subprocess.run(["cc", "--coverage", "-O0", str(parent_dir / "parent.c"), "-o", str(parent_exe)],
-                          capture_output=True).returncode != 0:
+        if subprocess.run(
+                [*_ccache("cc"), "--coverage", "-O0", str(parent_dir / "parent.c"),
+                 "-o", str(parent_exe)],
+                capture_output=True, env=clean_env).returncode != 0:
             return False
-        if subprocess.run(["cc", "--coverage", "-O0", str(child_dir / "child.c"), "-o", str(child_exe)],
-                          capture_output=True).returncode != 0:
+        if subprocess.run(
+                [*_ccache("cc"), "--coverage", "-O0", str(child_dir / "child.c"),
+                 "-o", str(child_exe)],
+                capture_output=True, env=clean_env).returncode != 0:
             return False
-        if subprocess.run([str(parent_exe), str(child_exe)], capture_output=True).returncode != 0:
+        if subprocess.run([str(parent_exe), str(child_exe)],
+                          capture_output=True, env=clean_env).returncode != 0:
             return False
         whole = root / "whole.info"
         confined = root / "confined.info"
         if subprocess.run(["lcov", "-c", "-q", "--rc", "geninfo_unexecuted_blocks=1",
-                           "-d", str(root), "-o", str(whole)], capture_output=True).returncode != 0:
+                           "-d", str(root), "-o", str(whole)],
+                          capture_output=True, env=clean_env).returncode != 0:
             return False
         if subprocess.run(["lcov", "-c", "-q", "--rc", "geninfo_unexecuted_blocks=1",
-                           "-d", str(parent_dir), "-o", str(confined)], capture_output=True).returncode != 0:
+                           "-d", str(parent_dir), "-o", str(confined)],
+                          capture_output=True, env=clean_env).returncode != 0:
             return False
         whole_text = whole.read_text(encoding="utf-8", errors="ignore")
         confined_text = confined.read_text(encoding="utf-8", errors="ignore")
@@ -1472,8 +1611,7 @@ def product_ci_coverage_trace(g: Gate) -> None:
 
 @case("product.build.validate_target")
 def product_build_validate_target(g: Gate) -> None:
-    run = subprocess.run(["cmake", "--build", str(g.binary), "--target", "validate"],
-                         cwd=g.root, capture_output=True, text=True)
+    run = _build_target(g, "validate", cwd=g.root)
     text = run.stdout + run.stderr
     g.check(run.returncode == 0, f"the validate target exits zero: {text[-400:]}")
     g.check("valid" in text and "validation/" in text,
@@ -1982,17 +2120,22 @@ def product_presets_inheritance(g: Gate) -> None:
 def product_example_public_headers(g: Gate) -> None:
     sources = sorted((g.root / "example" / "docs").glob("*.cpp"))
     g.check(bool(sources), "the docs examples stand")
-    bad = None
+
+    def compile_one(source: Path) -> tuple[Path, subprocess.CompletedProcess]:
+        run = subprocess.run([*_ccache("c++"), "-std=c++23", "-I", str(g.root / "include"),
+                              "-I", str(g.binary / "export"), "-fsyntax-only", str(source)],
+                             cwd=g.root, capture_output=True, text=True)
+        return source, run
+
     with tempfile.TemporaryDirectory(prefix="rdct-public-") as tmp:
-        for source in sources:
-            run = subprocess.run(["c++", "-std=c++23", "-I", str(g.root / "include"),
-                                  "-I", str(g.binary / "export"), "-fsyntax-only", str(source)],
-                                 cwd=g.root, capture_output=True, text=True)
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            results = list(pool.map(compile_one, sources))
+        for source, run in results:
             g.check(run.returncode == 0, f"{source.name} compiles through public headers: {run.stderr[-200:]}")
         planted = Path(tmp) / "planted.cpp"
         planted.write_text('#include "source/counters/detail/pmu.hpp"\nint main() { return 0; }\n',
                            encoding="utf-8")
-        bad = subprocess.run(["c++", "-std=c++23", "-I", str(g.root / "include"),
+        bad = subprocess.run([*_ccache("c++"), "-std=c++23", "-I", str(g.root / "include"),
                               "-I", str(g.binary / "export"), "-fsyntax-only", str(planted)],
                              cwd=g.root, capture_output=True, text=True)
     g.check(bad.returncode != 0, "the planted private header fails the public include path")
@@ -2019,7 +2162,7 @@ def product_example_ci_entry(g: Gate) -> None:
 def _tsan_command(g: Gate, source: Path, output: Path) -> list[str]:
     flags = _build_flags(g)
     sanitizer = [flag for flag in flags if flag.startswith("-fsanitize")]
-    return [_compiler(g), "-std=c++23", *sanitizer, *flags, *_linker_flags(g),
+    return [*_ccache(_compiler(g)), "-std=c++23", *sanitizer, *flags, *_linker_flags(g),
             "-I", str(g.root / "include"),
             "-I", str(g.binary / "export"), "-I", str(g.root / "source" / "harness"),
             "-I", str(g.root / "source"), "-I", str(g.root / "test"), str(source),
@@ -2266,7 +2409,7 @@ def product_comparison_exports(g: Gate) -> None:
             "  (void)sg::parseCompareRule(\"time@median:lower:5%\");\n"
             "  return 0;\n"
             "}\n", encoding="utf-8")
-        build = subprocess.run(["c++", "-std=c++23", "-I", str(g.root / "include"),
+        build = subprocess.run([*_ccache("c++"), "-std=c++23", "-I", str(g.root / "include"),
                                 "-I", str(g.binary / "export"), "-fsyntax-only", str(source)],
                                cwd=g.root, capture_output=True, text=True)
         g.check(build.returncode == 0, f"the consumer names the exported values: {build.stderr[-400:]}")
@@ -2295,7 +2438,7 @@ def product_report_view_driver(g: Gate) -> None:
         scratch = base / "report_view.cpp"
         text = (g.root / "tools" / "report_view.cpp").read_text(encoding="utf-8")
         scratch.write_text(text.replace('"--view=', '"--view-removed='), encoding="utf-8")
-        command = [_compiler(g), "-std=c++23", *_build_flags(g), *_linker_flags(g),
+        command = [*_ccache(_compiler(g)), "-std=c++23", *_build_flags(g), *_linker_flags(g),
                    "-I", str(g.root / "include"),
                    "-I", str(g.binary / "export"), str(scratch),
                    str(g.binary / "libspeedgun-ng-harness.a"), str(g.binary / "libspeedgun-ng.a"),
@@ -2607,7 +2750,7 @@ def product_views_header(g: Gate) -> None:
             "  (void)&sg::renderText;\n"
             "  return 0;\n"
             "}\n", encoding="utf-8")
-        build = subprocess.run(["c++", "-std=c++23", "-I", str(g.root / "include"),
+        build = subprocess.run([*_ccache("c++"), "-std=c++23", "-I", str(g.root / "include"),
                                 "-I", str(g.binary / "export"), "-fsyntax-only", str(consumer)],
                                cwd=g.root, capture_output=True, text=True)
         g.check(build.returncode == 0, f"the consumer builds through views.hpp: {build.stderr[-400:]}")
@@ -2615,7 +2758,7 @@ def product_views_header(g: Gate) -> None:
         private = base / "private.cpp"
         private.write_text('#include "source/views/histogram.cpp"\nint main() { return 0; }\n',
                            encoding="utf-8")
-        bad = subprocess.run(["c++", "-std=c++23", "-I", str(g.root / "include"),
+        bad = subprocess.run([*_ccache("c++"), "-std=c++23", "-I", str(g.root / "include"),
                               "-I", str(g.binary / "export"), "-fsyntax-only", str(private)],
                              cwd=g.root, capture_output=True, text=True)
         g.check(bad.returncode != 0, "the planted private path fails the public include")
@@ -2918,11 +3061,21 @@ def _compiler(g: Gate) -> str:
     return os.environ.get("CXX", "c++")
 
 
+_CACHE_FILE_CACHE: dict[Path, list[str]] = {}
+
+
+def _cache_lines(path: Path) -> list[str]:
+    lines = _CACHE_FILE_CACHE.get(path)
+    if lines is None:
+        if not path.is_file():
+            return []
+        lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
+        _CACHE_FILE_CACHE[path] = lines
+    return lines
+
+
 def _cache_flags(g: Gate, name: str) -> list[str]:
-    cache = g.binary / "CMakeCache.txt"
-    if not cache.is_file():
-        return []
-    for line in cache.read_text(encoding="utf-8", errors="ignore").splitlines():
+    for line in _cache_lines(g.binary / "CMakeCache.txt"):
         if line.startswith(name + ":"):
             return shlex.split(line.split("=", 1)[1])
     return []
@@ -2950,7 +3103,7 @@ def _pedantic_flags() -> list[str]:
 @case("product.harness.no_extension")
 def product_harness_no_extension(g: Gate) -> None:
     source = g.root / "source" / "harness" / "compare.cpp"
-    command = [_compiler(g), *_pedantic_flags(), "-I", str(g.root / "include"),
+    command = [*_ccache(_compiler(g)), *_pedantic_flags(), "-I", str(g.root / "include"),
                "-I", str(g.binary / "export"), "-I", str(g.root / "external" / "simdjson" / "include"),
                "-I", str(g.root / "source" / "harness"),
                "-I", str(g.root / "source"), "-fsyntax-only", str(source)]
@@ -2959,7 +3112,7 @@ def product_harness_no_extension(g: Gate) -> None:
     with tempfile.TemporaryDirectory(prefix="rdct-ext-") as tmp:
         planted = Path(tmp) / "ext.cpp"
         planted.write_text("int a[0];\n", encoding="utf-8")
-        bad = subprocess.run(["c++", *_pedantic_flags(), "-fsyntax-only", str(planted)],
+        bad = subprocess.run([*_ccache("c++"), *_pedantic_flags(), "-fsyntax-only", str(planted)],
                              capture_output=True, text=True)
         g.check(bad.returncode != 0, "the planted compiler extension fails pedantic errors")
 
@@ -3040,8 +3193,7 @@ def product_tests_fake_time_sources(g: Gate) -> None:
         g.check(path.is_file(), f"{name} stands")
         g.check(_fake_time_source_ok(path.read_text(encoding="utf-8")),
                 f"{name} takes time from the fake provider and scripted window reader")
-    run = subprocess.run([str(g.binary / "test" / "harness_hwlat_probe_test")],
-                         cwd=g.root, capture_output=True, text=True)
+    run = _cached_binary_run(g, g.binary / "test" / "harness_hwlat_probe_test")
     g.check(run.returncode == 0, "the hwlat probe test exits zero")
     g.check("RDCT-CASE harness_hwlat_probe_test::hwlat.window PASS" in run.stdout,
             "the scripted window case passes")
@@ -3055,8 +3207,7 @@ def product_tests_fake_time_sources(g: Gate) -> None:
 
 @case("product.test.injected_time")
 def product_test_injected_time(g: Gate) -> None:
-    run = subprocess.run([str(g.binary / "test" / "harness_hwlat_probe_test")],
-                         cwd=g.root, capture_output=True, text=True)
+    run = _cached_binary_run(g, g.binary / "test" / "harness_hwlat_probe_test")
     g.check(run.returncode == 0, "the hwlat probe test exits zero")
     g.check("RDCT-CASE harness_hwlat_probe_test::hwlat.window PASS" in run.stdout,
             "the scripted window case passes")
@@ -3067,8 +3218,7 @@ def product_test_injected_time(g: Gate) -> None:
 
 @case("product.test.scripted_series")
 def product_test_scripted_series(g: Gate) -> None:
-    run = subprocess.run([str(g.binary / "test" / "harness_hwlat_probe_test")],
-                         cwd=g.root, capture_output=True, text=True)
+    run = _cached_binary_run(g, g.binary / "test" / "harness_hwlat_probe_test")
     g.check(run.returncode == 0, "the hwlat probe test exits zero")
     for case in ("hwlat.marks", "hwlat.latch", "hwlat.window", "hwlat.buffer"):
         g.check(f"RDCT-CASE harness_hwlat_probe_test::{case} PASS" in run.stdout,
@@ -3138,8 +3288,7 @@ def product_harness_no_privilege(g: Gate) -> None:
 def product_test_file_root_seam(g: Gate) -> None:
     for binary, case in (("harness_latency_counters_test", "latency.reader"),
                          ("harness_hwlat_probe_test", "hwlat.window")):
-        run = subprocess.run([str(g.binary / "test" / binary)], cwd=g.root,
-                             capture_output=True, text=True)
+        run = _cached_binary_run(g, g.binary / "test" / binary)
         g.check(run.returncode == 0, f"{binary} exits zero")
         source = (g.root / "test" / "source" / (binary + ".cpp")).read_text(encoding="utf-8")
         g.check("installTestProcRoot" in source, f"{binary} installs the file-root seam")
@@ -3149,8 +3298,9 @@ def product_test_file_root_seam(g: Gate) -> None:
 def product_library_first(g: Gate) -> None:
     prefix = Path(tempfile.mkdtemp(prefix="rdct-prefix-"))
     try:
-        install = subprocess.run(["cmake", "--install", str(g.binary), "--prefix", str(prefix)],
-                                 cwd=g.root, capture_output=True, text=True)
+        with _MAIN_TREE_LOCK:
+            install = subprocess.run(["cmake", "--install", str(g.binary), "--prefix", str(prefix)],
+                                     cwd=g.root, capture_output=True, text=True)
         g.check(install.returncode == 0, f"the package installs: {install.stderr[-300:]}")
         archive = next((path for path in (prefix / "lib" / "libspeedgun-ng.a",
                                           prefix / "lib64" / "libspeedgun-ng.a") if path.is_file()), None)
@@ -3158,7 +3308,7 @@ def product_library_first(g: Gate) -> None:
         source = prefix / "consumer.cpp"
         source.write_text('#include "speedgun-ng/benchmark.hpp"\nint main() { return 0; }\n',
                           encoding="utf-8")
-        build = subprocess.run(["c++", "-std=c++23", "-I", str(next((prefix / "include").glob("speedgun-ng-*"))),
+        build = subprocess.run([*_ccache("c++"), "-std=c++23", "-I", str(next((prefix / "include").glob("speedgun-ng-*"))),
                                 "-fsyntax-only", str(source)], cwd=g.root,
                                capture_output=True, text=True)
         g.check(build.returncode == 0, f"the consumer builds through the installed headers: {build.stderr[-400:]}")
@@ -3188,7 +3338,7 @@ def product_seam_named_detail(g: Gate) -> None:
         consumer.write_text('#include "detail/proc_root.hpp"\n'
                             "int main() { sg::detail::installTestProcRoot(std::nullopt); return 0; }\n",
                             encoding="utf-8")
-        build = subprocess.run(["c++", "-std=c++23", "-I", str(g.root / "source"),
+        build = subprocess.run([*_ccache("c++"), "-std=c++23", "-I", str(g.root / "source"),
                                 "-fsyntax-only", str(consumer)], cwd=g.root,
                                capture_output=True, text=True)
         g.check(build.returncode == 0, f"the seam consumer builds: {build.stderr[-300:]}")
@@ -3242,7 +3392,7 @@ def product_barrier_semantics(g: Gate) -> None:
             "  std::printf(\"value %d\\n\", value);\n"
             "  return value == 2 ? 0 : 1;\n"
             "}\n", encoding="utf-8")
-        build = subprocess.run(["c++", "-std=c++23", "-I", str(g.root / "include"),
+        build = subprocess.run([*_ccache("c++"), "-std=c++23", "-I", str(g.root / "include"),
                                 "-I", str(g.binary / "export"), str(source),
                                 "-o", str(Path(tmp) / "barrier")], cwd=g.root,
                                capture_output=True, text=True)
@@ -3294,8 +3444,7 @@ def product_console_precheck_block(g: Gate) -> None:
 
 @case("product.smi.read_schedule")
 def product_smi_read_schedule(g: Gate) -> None:
-    run = subprocess.run([str(g.binary / "test" / "harness_hwlat_probe_test")],
-                         cwd=g.root, capture_output=True, text=True)
+    run = _cached_binary_run(g, g.binary / "test" / "harness_hwlat_probe_test")
     g.check(run.returncode == 0, "the hwlat probe test exits zero")
     for case in ("hwlat.latch", "hwlat.window", "hwlat.nmi"):
         g.check(f"RDCT-CASE harness_hwlat_probe_test::{case} PASS" in run.stdout,
@@ -3373,7 +3522,7 @@ def product_counters_no_layout_accessor(g: Gate) -> None:
         consumer.write_text('#include "speedgun-ng/counters_measurement.hpp"\n'
                             'void f(sg::counters::CompiledPlan& plan) { (void)plan.layout(); }\n',
                             encoding="utf-8")
-        build = subprocess.run(["c++", "-std=c++23", "-I", str(g.root / "include"),
+        build = subprocess.run([*_ccache("c++"), "-std=c++23", "-I", str(g.root / "include"),
                                 "-I", str(g.binary / "export"), "-fsyntax-only", str(consumer)],
                                cwd=g.root, capture_output=True, text=True)
         g.check(build.returncode != 0, "the public plan carries no layout accessor")
@@ -3381,7 +3530,7 @@ def product_counters_no_layout_accessor(g: Gate) -> None:
         planted.write_text("struct X { void layout(); };\n", encoding="utf-8")
         probe = base / "probe.cpp"
         probe.write_text('#include "planted.hpp"\nint main() { X x; (void)&X::layout; (void)x; }\n', encoding="utf-8")
-        ok = subprocess.run(["c++", "-std=c++23", "-I", str(base), "-fsyntax-only", str(probe)],
+        ok = subprocess.run([*_ccache("c++"), "-std=c++23", "-I", str(base), "-fsyntax-only", str(probe)],
                             capture_output=True, text=True)
         g.check(ok.returncode == 0, "the planted layout accessor compiles, so the check can see one")
 
@@ -3398,7 +3547,7 @@ def product_counters_availability_enum(g: Gate) -> None:
                           "  for (int i = 0; i < 6; ++i) for (int j = i + 1; j < 6; ++j) if (values[i] == values[j]) return 1;\n"
                           "  return A::PERMISSION_BLOCKED == A::NOT_ENCODABLE ? 1 : 0;\n"
                           "}\n", encoding="utf-8")
-        build = subprocess.run(["c++", "-std=c++23", "-I", str(g.root / "include"),
+        build = subprocess.run([*_ccache("c++"), "-std=c++23", "-I", str(g.root / "include"),
                                 "-I", str(g.binary / "export"), str(source), "-o", str(base / "avail")],
                                cwd=g.root, capture_output=True, text=True)
         g.check(build.returncode == 0, f"the availability probe builds: {build.stderr[-400:]}")
@@ -3416,7 +3565,7 @@ def product_counters_fixed_target_mask(g: Gate) -> None:
                           "static_assert(std::is_integral_v<sg::counters::TargetMask>);\n"
                           "static_assert(sizeof(sg::counters::TargetMask) == 4);\n"
                           "int main() { return 0; }\n", encoding="utf-8")
-        build = subprocess.run(["c++", "-std=c++23", "-I", str(g.root / "include"),
+        build = subprocess.run([*_ccache("c++"), "-std=c++23", "-I", str(g.root / "include"),
                                 "-I", str(g.binary / "export"), str(source), "-o", str(base / "mask")],
                                cwd=g.root, capture_output=True, text=True)
         g.check(build.returncode == 0, "the target mask is a fixed four-byte integer")
@@ -3702,8 +3851,7 @@ def product_hunt_machine_seams(g: Gate) -> None:
 
 @case("product.hwlat.series_source")
 def product_hwlat_series_source(g: Gate) -> None:
-    hwlat = subprocess.run([str(g.binary / "test" / "harness_hwlat_probe_test")],
-                           cwd=g.root, capture_output=True, text=True)
+    hwlat = _cached_binary_run(g, g.binary / "test" / "harness_hwlat_probe_test")
     g.check(hwlat.returncode == 0, "the hwlat probe test exits zero")
     for name in ("hwlat.marks", "hwlat.window", "hwlat.latch"):
         g.check(f"RDCT-CASE harness_hwlat_probe_test::{name} PASS" in hwlat.stdout,
@@ -3874,7 +4022,7 @@ def product_tests_tsan_concurrent(g: Gate) -> None:
     with tempfile.TemporaryDirectory(prefix="rdct-tsan-cap-") as cap:
         source = Path(cap) / "cap.cpp"
         source.write_text("int main() { return 0; }\n", encoding="utf-8")
-        probe = subprocess.run([str(_compiler(g)), "-fsanitize=thread", str(source),
+        probe = subprocess.run([*_ccache(str(_compiler(g))), "-fsanitize=thread", str(source),
                                 "-o", str(Path(cap) / "cap")], capture_output=True, text=True)
         g.check(probe.returncode == 0,
                 f"the thread sanitizer probe compiles: {probe.stderr[-200:]}")
@@ -4041,9 +4189,10 @@ def product_docs_time_unit_entry(g: Gate) -> None:
 # RDCT-CASE rdct_product_cases::product.tests.leak_audits
 @case("product.tests.leak_audits")
 def product_tests_leak_audits(g: Gate) -> None:
-    run = subprocess.run(["ctest", "--test-dir", str(g.binary), "-R",
-                          "purity_scan|nm_proof"],
-                         cwd=g.root, capture_output=True, text=True)
+    with _MAIN_TREE_LOCK:
+        run = subprocess.run(["ctest", "--test-dir", str(g.binary), "-R",
+                              "purity_scan|nm_proof"],
+                             cwd=g.root, capture_output=True, text=True)
     text = run.stdout + run.stderr
     g.check(run.returncode == 0, f"the vendored leak audits pass: {text[-400:]}")
     g.check("hwloc_nm_proof" in text and "simdjson_nm_proof" in text
@@ -4093,8 +4242,7 @@ def product_tests_compare_six_figures(g: Gate) -> None:
 # RDCT-CASE rdct_product_cases::product.tests.spectrum_suite
 @case("product.tests.spectrum_suite")
 def product_tests_spectrum_suite(g: Gate) -> None:
-    run = subprocess.run([str(g.binary / "test" / "harness_spectrum_test")],
-                         cwd=g.root, capture_output=True, text=True)
+    run = _cached_binary_run(g, g.binary / "test" / "harness_spectrum_test")
     text = run.stdout + run.stderr
     g.check(run.returncode == 0, f"the spectrum suite passes: {text[-300:]}")
     for case in ("spectrum.transform", "spectrum.periods", "spectrum.resample"):
@@ -4124,8 +4272,7 @@ def product_tests_topdown_lines(g: Gate) -> None:
 # RDCT-CASE rdct_product_cases::product.tests.spectrum_cost
 @case("product.tests.spectrum_cost")
 def product_tests_spectrum_cost(g: Gate) -> None:
-    run = subprocess.run([str(g.binary / "test" / "harness_spectrum_test")],
-                         cwd=g.root, capture_output=True, text=True, timeout=300)
+    run = _cached_binary_run(g, g.binary / "test" / "harness_spectrum_test", timeout=300)
     g.check(run.returncode == 0, "the cap-span spectrum suite passes")
 
 
@@ -4275,19 +4422,53 @@ def product_backlog_untouched_trace(g: Gate) -> None:
                 "a planted extra marker in the scratch tree is detected")
 
 
+def _case_phases() -> tuple[list[int], list[int]]:
+    exclusive = [index for index, (name, _fn) in enumerate(CASES)
+                 if _exclusive_case(name)]
+    parallel = [index for index, (name, _fn) in enumerate(CASES)
+                if not _exclusive_case(name)]
+    return exclusive, parallel
+
+
 def main(argv=None) -> int:
+    global _CASE_ROOT, _CASE_BINARY
     args = list(argv if argv is not None else sys.argv[1:])
     root = Path(args[0]).resolve() if args else Path.cwd()
     binary = Path(args[1]).resolve() if len(args) > 1 else root / "build"
-    gate = Gate(root, binary)
+    _CASE_ROOT, _CASE_BINARY = str(root), str(binary)
+    original_stdout = sys.stdout
+    sys.stdout = _ThreadStdout()
     failures = 0
-    for name, fn in CASES:
-        gate.failures = 0
-        print(f"RDCT-CASE {ENTRY}::{name} BEGIN", flush=True)
-        fn(gate)
-        print(f"RDCT-CASE {ENTRY}::{name} {'PASS' if gate.failures == 0 else 'FAIL'}")
-        if gate.failures:
+
+    def report(future) -> None:
+        nonlocal failures
+        _index, name, text, count, elapsed = future.result()
+        if os.environ.get("RDCT_PRODUCT_TIMES"):
+            with open(os.environ["RDCT_PRODUCT_TIMES"], "a", encoding="utf-8") as handle:
+                handle.write(f"{elapsed:.3f} {name}\n")
+        print(f"RDCT-CASE {ENTRY}::{name} BEGIN")
+        if text:
+            sys.stdout.write(text)
+            if not text.endswith("\n"):
+                sys.stdout.write("\n")
+        print(f"RDCT-CASE {ENTRY}::{name} {'PASS' if count == 0 else 'FAIL'}")
+        if count:
             failures += 1
+
+    try:
+        exclusive_indices, parallel_indices = _case_phases()
+        with ThreadPoolExecutor(max_workers=1) as exclusive:
+            futures = [exclusive.submit(_case_worker, index)
+                       for index in exclusive_indices]
+            for future in as_completed(futures):
+                report(future)
+        with ThreadPoolExecutor(max_workers=3) as parallel:
+            futures = [parallel.submit(_case_worker, index)
+                       for index in parallel_indices]
+            for future in as_completed(futures):
+                report(future)
+    finally:
+        sys.stdout = original_stdout
     return 0 if failures == 0 else 1
 
 

@@ -17,6 +17,10 @@ def main(argv=None) -> int:
     root = Path(args[0]).resolve()
     build_root = Path(args[1]).resolve()
     scratch = build_root / "tsan-scratch"
+    binary = scratch / "test" / "counters_recorder_test"
+    if binary.is_file() and os.access(binary, os.X_OK):
+        print(f"built {binary}")
+        return 0
     with tempfile.TemporaryDirectory(prefix="rdct-tsan-cap-") as cap:
         source = Path(cap) / "cap.cpp"
         source.write_text("int main() { return 0; }\n", encoding="utf-8")

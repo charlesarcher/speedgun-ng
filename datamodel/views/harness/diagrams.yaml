@@ -756,6 +756,9 @@ views:
   - SG-HARN-COMPARISON-723
   - SG-HARN-COMPARISON-724
   - SG-HARN-EXECUTION-725
+  - SG-HARN-EXECUTION-731
+  - SG-HARN-EXECUTION-732
+  - SG-HARN-EXECUTION-733
 - id: view:datamodel/views/harness/harness-block.puml
   kind: block
   source: datamodel/views/harness/harness-block.puml
