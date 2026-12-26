@@ -36,14 +36,13 @@ def requirements_dir(root: Path) -> Path:
 
 
 def load_store(root: Path) -> list[dict]:
-    import yaml
     records: list[dict] = []
     directory = requirements_dir(root)
     if not directory.exists():
         return records
     for path in sorted(directory.rglob("*.yaml")):
         try:
-            data = yaml.safe_load(path.read_text(encoding="utf-8"))
+            data = c.load_yaml(path)
         except Exception:
             continue
         if isinstance(data, dict) and "metadata" in data:
@@ -52,11 +51,10 @@ def load_store(root: Path) -> list[dict]:
 
 
 def load_inventory(root: Path) -> dict[str, dict]:
-    import yaml
     path = requirements_dir(root) / "test_inventory.yaml"
     if not path.exists():
         return {}
-    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    data = c.load_yaml(path) or {}
     return {entry["id"]: entry for entry in data.get("tests") or [] if entry.get("id")}
 
 
@@ -92,6 +90,19 @@ def gate_findings(root: Path, skip: bool) -> tuple[list[str], bool]:
     if skip:
         lines.append("rdct static: skipped")
         return lines, ok
+    cache_file = None
+    cache_key = None
+    try:
+        if root.resolve() == c.ROOT.resolve():
+            cache_key = c.source_hash()
+            cache_file = root / "build" / "generated" / "rdct" / (
+                "static-gates-" + cache_key + ".json")
+            if cache_file.is_file():
+                data = json.loads(cache_file.read_text(encoding="utf-8"))
+                if data.get("key") == cache_key:
+                    return list(data.get("lines") or []), bool(data.get("ok"))
+    except Exception:
+        cache_file = None
     checks = [
         ("deciding", lambda: rdct_deciding.errors(root)),
         ("criteria", lambda: rdct_criteria.errors(root)),
@@ -115,6 +126,15 @@ def gate_findings(root: Path, skip: bool) -> tuple[list[str], bool]:
         findings = [line for line in result.stdout.splitlines() if line.strip()]
         ok = ok and result.returncode == 0
         lines.append(f"rdct {name}: {len(findings)} findings")
+    if cache_file is not None and cache_key is not None:
+        try:
+            cache_file.parent.mkdir(parents=True, exist_ok=True)
+            tmp = cache_file.with_name(cache_file.name + f".{os.getpid()}")
+            tmp.write_text(json.dumps({"key": cache_key, "lines": lines,
+                                       "ok": ok}), encoding="utf-8")
+            os.replace(tmp, cache_file)
+        except Exception:
+            pass
     return lines, ok
 
 

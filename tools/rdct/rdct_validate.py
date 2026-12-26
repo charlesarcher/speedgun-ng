@@ -39,7 +39,7 @@ def duplicate_yaml_key_errors() -> list[str]:
     """
     import yaml
 
-    class StrictLoader(yaml.SafeLoader):
+    class StrictLoader(getattr(yaml, "CSafeLoader", yaml.SafeLoader)):
         pass
 
     def construct_mapping(loader, node, deep=False):
@@ -73,14 +73,50 @@ def duplicate_yaml_key_errors() -> list[str]:
     return out
 
 
-def json_schema_errors() -> list[str]:
-    """Apply the JSON Schemas to the files they describe."""
-    out: list[str] = duplicate_yaml_key_errors()
-    schemas = c.ROOT / "datamodel" / "schemas"
+_SCHEMA_VALIDATORS: dict[str, object] = {}
 
-    def check(schema_name: str, path, label: str, key: str) -> None:
+
+def _schema_validator(schema_name: str):
+    schemas = c.ROOT / "datamodel" / "schemas"
+    key = (str(schemas / schema_name), schema_name)
+    validator = _SCHEMA_VALIDATORS.get(key)
+    if validator is None:
         schema = json.loads((schemas / schema_name).read_text(encoding="utf-8"))
         validator = jsonschema.Draft202012Validator(schema)
+        _SCHEMA_VALIDATORS[key] = validator
+    return validator
+
+
+_DUP_CACHE: dict[tuple, list[str]] = {}
+_SCHEMA_ERRORS_CACHE: dict[tuple, list[str]] = {}
+
+
+def _schema_signature() -> tuple:
+    parts = []
+    bases = (c.REQUIREMENTS, c.VIEWS, c.RATIONALE,
+             c.ROOT / "datamodel" / "schemas")
+    for base in bases:
+        if not base.exists():
+            continue
+        for path in sorted(base.rglob("*.yaml")):
+            try:
+                stat = path.stat()
+            except OSError:
+                continue
+            parts.append((str(path), stat.st_mtime_ns, stat.st_size))
+    return tuple(parts)
+
+
+def json_schema_errors() -> list[str]:
+    """Apply the JSON Schemas to the files they describe."""
+    key = _schema_signature()
+    cached = _SCHEMA_ERRORS_CACHE.get(key)
+    if cached is not None:
+        return list(cached)
+    out: list[str] = list(duplicate_yaml_key_errors())
+
+    def check(schema_name: str, path, label: str, key: str) -> None:
+        validator = _schema_validator(schema_name)
         data = c.load_yaml(path)
         if not isinstance(data, dict):
             out.append(f"REQ-SCHEMA {label}: {path.relative_to(c.ROOT).as_posix()} is not an object")
@@ -103,6 +139,7 @@ def json_schema_errors() -> list[str]:
         check("design-view.schema.json", path, "design-view", "views")
     for path in c.RATIONALE.rglob("*.yaml"):
         check("design-rationale.schema.json", path, "design-rationale", "rationale")
+    _SCHEMA_ERRORS_CACHE[key] = list(out)
     return out
 
 

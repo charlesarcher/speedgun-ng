@@ -230,7 +230,12 @@ run_cell() {
   echo "dir=$dir"
   echo "flags=$flags contracts=$contracts expect_semantic=$expect"
 
+  local launcher=()
+  if command -v ccache >/dev/null 2>&1 && [ "${CCACHE_DISABLE:-0}" != "1" ]; then
+    launcher=(-DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DCMAKE_C_COMPILER_LAUNCHER=ccache)
+  fi
   cmake -S "$REPO_ROOT" -B "$dir" \
+    "${launcher[@]}" \
     -Dspeedgun-ng_DEVELOPER_MODE=ON \
     -Dspeedgun-ng_CONTRACTS="$contracts" \
     -DCMAKE_CXX_STANDARD=23 \

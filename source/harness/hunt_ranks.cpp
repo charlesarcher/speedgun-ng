@@ -53,8 +53,10 @@ auto aggregateTime(const sg::BenchmarkResult& result) -> std::optional<double>
       result.rows, sg::RowKind::AGGREGATE, &sg::ResultRow::kind);
   if (found != result.rows.end()) {
     const auto& row = *found;
-    return row.timeStats.samples > 0 ? std::optional(row.timeStats.median)
-                                     : std::optional(row.timePerIterationNs);
+    if (row.timeStats.samples > 0) {
+      return std::optional(row.timeStats.median);
+    }
+    return std::optional(row.timePerIterationNs);
   }
   for (auto row = result.rows.rbegin(); row != result.rows.rend(); ++row) {
     if (row->kind == sg::RowKind::REPETITION) {

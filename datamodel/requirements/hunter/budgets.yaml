@@ -945,13 +945,13 @@ requirements:
   component: budgets
   type: constraint
   ears_pattern: event_driven
-  statement: When the `docs` job runs, the gate shall require `static-analysis` in
-    its `needs` list.
+  statement: When the `docs-deploy` job runs, the gate shall require `static-analysis`
+    in its `needs` list.
   verification:
     method: script_gate
     deciding: case:rdct_migrated_cases::migrated.hunt.docs_needs
-    criteria: A docs job whose needs list names static-analysis reports no finding,
-      and a docs job without it exits 1 and prints the missing job.
+    criteria: A docs-deploy job whose needs list names static-analysis reports no
+      finding, and a docs-deploy job without it exits 1 and prints the missing job.
   relationships:
     verified_by:
     - case:rdct_migrated_cases::migrated.hunt.docs_needs
@@ -1119,6 +1119,26 @@ requirements:
   relationships:
     verified_by:
     - case:rdct_migrated_cases::migrated.hunt.ceiling_move
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-335
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall reuse an analyzer result only from a content-addressed cache that binds every recorded input and replays failures.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.hunt.analyzer_cache
+    criteria: A sound cache entry whose dependencies and directory listings match returns the cached bytes and exit status without running the analyzer; a changed version, configuration, argument, include path, dependency, or directory listing misses, and a cached failure returns its non-zero status. A workflow cache with no content-addressed key and a cache script that drops a dependency each exit 1 and name the fault.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.hunt.analyzer_cache
+    - case:rdct_migrated_cases::migrated.hunt.cache_scope
     satisfies:
     - SG-BLK-HUNT-001
     decomposes_to: []

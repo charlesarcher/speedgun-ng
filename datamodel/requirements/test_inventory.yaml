@@ -2776,6 +2776,11 @@ tests:
   - migrated.foundation.build_surface
   - migrated.foundation.naming_check
   - migrated.foundation.deprecated_alias
+  - migrated.hunt.analyzer_cache
+  - migrated.ci.coverage_cache
+  - migrated.ci.coverage_shards
+  - migrated.ci.merge_junit
+  - migrated.product.exclusive_schedule
 - id: rdct_product_cases
   kind: ctest
   path: test/CMakeLists.txt

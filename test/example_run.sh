@@ -35,23 +35,25 @@ if [ -z "$BUILD_DIR" ]; then
   exit 1
 fi
 
-status=0
-for source in "$ROOT"/example/docs/*.cpp; do
-  name=$(basename "$source" .cpp)
-  binary="$BUILD_DIR/example/docs_$name"
+WORKDIR=$(mktemp -d)
+cleanup() { rm -rf "$WORKDIR"; }
+trap cleanup EXIT
+
+check_one() {
+  local source=$1 name=$2 binary="$BUILD_DIR/example/docs_$2"
   if [ ! -x "$binary" ]; then
     echo "FAIL: docs_$name has no built binary at $binary" >&2
-    status=1
-    continue
+    return 1
   fi
 
+  local listed
   listed=$("$binary" --list 2>/dev/null)
   if [ -z "$listed" ]; then
     echo "FAIL: docs_$name lists no registered benchmark" >&2
-    status=1
-    continue
+    return 1
   fi
 
+  local run_out run_err code output errors
   run_out=$(mktemp)
   run_err=$(mktemp)
   "$binary" --min-time=0.01 >"$run_out" 2>"$run_err"
@@ -63,16 +65,15 @@ for source in "$ROOT"/example/docs/*.cpp; do
   if printf '%s\n' "$output" "$errors" | grep -q 'FAILED'; then
     echo "FAIL: docs_$name printed a FAILED row" >&2
     printf '%s\n' "$output" "$errors" | grep 'FAILED' >&2
-    status=1
-    continue
+    return 1
   fi
   if [ "$code" -ne 0 ]; then
     echo "FAIL: docs_$name exited $code" >&2
     printf '%s\n' "$errors" >&2
-    status=1
-    continue
+    return 1
   fi
 
+  local declared_pairs printed_pairs declared printed ok=1 instance expectation
   declared_pairs=$(grep -o 'example-run: expect-skip .*' "$source" \
     | sed 's/^example-run: expect-skip //')
   printed_pairs=$(printf '%s\n' "$output" \
@@ -80,7 +81,6 @@ for source in "$ROOT"/example/docs/*.cpp; do
   declared=$(printf '%s\n' "$declared_pairs" | sed 's/: .*//')
   printed=$(printf '%s\n' "$printed_pairs" | sed 's/: .*//')
 
-  ok=1
   while IFS= read -r instance; do
     [ -z "$instance" ] && continue
     if ! printf '%s\n' "$output" | grep -q "^$instance"; then
@@ -119,11 +119,36 @@ $declared_pairs
 EOF
 
   if [ "$ok" -ne 1 ]; then
-    status=1
     printf '%s\n' "$errors" >&2
-  else
-    echo "PASS: docs_$name ($(printf '%s\n' "$listed" | grep -c .) instances)"
+    return 1
   fi
+  echo "PASS: docs_$name ($(printf '%s\n' "$listed" | grep -c .) instances)"
+  return 0
+}
+
+status=0
+sources=("$ROOT"/example/docs/*.cpp)
+index=0
+running=0
+for source in "${sources[@]}"; do
+  name=$(basename "$source" .cpp)
+  slot=$index
+  (
+    check_one "$source" "$name" >"$WORKDIR/$slot.out" 2>"$WORKDIR/$slot.err"
+    echo $? >"$WORKDIR/$slot.rc"
+  ) &
+  index=$((index + 1))
+  running=$((running + 1))
+  if [ "$running" -ge 4 ]; then
+    wait -n || true
+    running=$((running - 1))
+  fi
+done
+wait
+for ((i=0; i<index; i++)); do
+  cat "$WORKDIR/$i.out"
+  cat "$WORKDIR/$i.err" >&2
+  [ "$(cat "$WORKDIR/$i.rc")" -eq 0 ] || status=1
 done
 
 exit "$status"

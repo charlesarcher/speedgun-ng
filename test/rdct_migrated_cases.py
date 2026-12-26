@@ -6,6 +6,9 @@ passing input and on a semantic mutated copy.
 """
 from __future__ import annotations
 
+import functools
+import hashlib
+import io
 import json
 import os
 import re
@@ -13,6 +16,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "rdct"))
@@ -329,6 +334,7 @@ def _behavior(root: Path):
 _MATRIX_CTEST_CACHE: dict[str, str] = {}
 
 
+@functools.lru_cache(maxsize=None)
 def _coverage_link_flags(binary: Path) -> list[str]:
     flags = binary / "CMakeFiles" / "speedgun-ng_speedgun-ng.dir" / "flags.make"
     if flags.is_file() and "--coverage" in flags.read_text(encoding="utf-8", errors="ignore"):
@@ -336,6 +342,7 @@ def _coverage_link_flags(binary: Path) -> list[str]:
     return []
 
 
+@functools.lru_cache(maxsize=None)
 def _sanitizer_link_flags(binary: Path) -> list[str]:
     """The runtime link flags the tree's CMake cache names.
 
@@ -359,6 +366,7 @@ _TSAN_GUARD = re.compile(
     re.S)
 
 
+@functools.lru_cache(maxsize=None)
 def _tsan_excluded_tests(root: Path) -> set[str]:
     """The entries the CMake files hold out of the thread-sanitizer preset.
 
@@ -377,6 +385,7 @@ def _tsan_excluded_tests(root: Path) -> set[str]:
     return excluded
 
 
+@functools.lru_cache(maxsize=None)
 def _tree_is_tsan(binary: Path) -> bool:
     cache = binary / "CMakeCache.txt"
     return (cache.is_file()
@@ -490,6 +499,7 @@ def check_workflow_ctest_parallel(root: Path) -> list[str]:
                     continue
                 if job_name == "coverage":
                     if (re.search(r"(?:^|\s)-j\s*1(?:\s|$)", stripped)
+                            or re.search(r'-j\s+"?\$\(nproc\)"?', stripped)
                             or "RESOURCE_LOCK" in stripped):
                         continue
                     findings.append(
@@ -615,7 +625,11 @@ def _mutate_ctest_parallel(data: dict) -> None:
 def _mutate_coverage_ctest_parallel(data: dict) -> None:
     step = _ctest_step(data["jobs"]["coverage"])
     if step is not None:
-        step["run"] = str(step.get("run", "")).replace("-j 1", "-j 2", 1)
+        run = str(step.get("run", ""))
+        if '-j "$(nproc)"' in run:
+            step["run"] = run.replace('-j "$(nproc)"', "-j 2", 1)
+        else:
+            step["run"] = run.replace("-j 1", "-j 2", 1)
 
 
 def _mutate_filtered_ctest_parallel(data: dict) -> None:
@@ -883,6 +897,124 @@ def check_workflow_build_parallel(root: Path) -> list[str]:
     return findings
 
 
+def _analyzer_fake_tool(path: Path, version: str, source: Path, header: Path,
+                        log: Path, rc: int, error: str) -> None:
+    path.write_text(
+        "#!/usr/bin/env python3\n"
+        "import sys\n"
+        "args = sys.argv[1:]\n"
+        "if '--version' in args:\n"
+        f"    print({version!r})\n"
+        "    sys.exit(0)\n"
+        "if '-E' in args:\n"
+        f"    print('# 1 ' + chr(34) + {str(source)!r} + chr(34))\n"
+        f"    print('# 1 ' + chr(34) + {str(header)!r} + chr(34))\n"
+        "    sys.exit(0)\n"
+        f"with open({str(log)!r}, 'a', encoding='utf-8') as handle:\n"
+        "    handle.write('run\\n')\n"
+        f"sys.stderr.write({error!r})\n"
+        f"sys.exit({rc})\n",
+        encoding="utf-8")
+    path.chmod(0o755)
+
+def _analyzer_cache_findings(root: Path) -> list[str]:
+    import importlib.util
+    script = root / "tools" / "ci" / "analyzer_cache.py"
+    if not script.is_file():
+        return ["the analyzer cache script tools/ci/analyzer_cache.py is missing"]
+    try:
+        spec = importlib.util.spec_from_file_location(
+            f"rdct_analyzer_cache_{abs(hash(str(script)))}", script)
+        module = importlib.util.module_from_spec(spec)
+        assert spec.loader is not None
+        spec.loader.exec_module(module)
+    except Exception as exc:  # noqa: BLE001
+        return [f"the analyzer cache script does not load: {exc}"]
+    findings: list[str] = []
+    stripped = module._strip_compile_flags(
+        ["-fopenmp", "-fopenmp-simd", "-o", "out.o", "-ojoined.o"])
+    if "-fopenmp" not in stripped or "-fopenmp-simd" not in stripped:
+        findings.append("the analyzer cache script drops -fopenmp preprocessing flags")
+    if "out.o" in stripped or "-ojoined.o" in stripped or "-o" in stripped:
+        findings.append("the analyzer cache script keeps the output option in preprocessing")
+    with tempfile.TemporaryDirectory(prefix="rdct-analyzer-cache-") as tmp:
+        base = Path(tmp)
+        cache_root = base / "cache"
+        source = base / "unit.cpp"
+        header = base / "include" / "header.hpp"
+        header.parent.mkdir(parents=True)
+        source.write_text("#include \"header.hpp\"\nint x;\n", encoding="utf-8")
+        header.write_text("int value = 1;\n", encoding="utf-8")
+        (base / ".clang-tidy").write_text("Checks: '-*,readability-*'\n", encoding="utf-8")
+        fake_one = base / "cppcheck-one"
+        fake_two = base / "cppcheck-two"
+        log = base / "runs.log"
+        _analyzer_fake_tool(fake_one, "Cppcheck 1.0", source, header, log, 3,
+                            "fake failure\n")
+        _analyzer_fake_tool(fake_two, "Cppcheck 2.0", source, header, log, 3,
+                            "fake failure\n")
+        args = ["-I", str(header.parent), str(source)]
+        rc, _, err = module.run_cached("cppcheck", str(fake_one), args,
+                                       cache_root, cwd=str(base))
+        if rc != 3 or b"fake failure" not in err:
+            findings.append("the analyzer cache script does not return a failed result")
+        runs = log.read_text(encoding="utf-8").count("run") if log.is_file() else 0
+        rc2, _, _ = module.run_cached("cppcheck", str(fake_one), args,
+                                      cache_root, cwd=str(base))
+        runs2 = log.read_text(encoding="utf-8").count("run") if log.is_file() else 0
+        if rc2 != 3 or runs2 != runs:
+            findings.append("the analyzer cache script does not replay a cached non-zero exit status")
+        header.write_text("int value = 2;\n", encoding="utf-8")
+        module.run_cached("cppcheck", str(fake_one), args, cache_root, cwd=str(base))
+        runs3 = log.read_text(encoding="utf-8").count("run") if log.is_file() else 0
+        if runs3 == runs2:
+            findings.append("the analyzer cache script reuses an entry after a dependency hash changed")
+        (header.parent / "new_header.hpp").write_text("int added = 1;\n", encoding="utf-8")
+        module.run_cached("cppcheck", str(fake_one), args, cache_root, cwd=str(base))
+        runs4 = log.read_text(encoding="utf-8").count("run") if log.is_file() else 0
+        if runs4 == runs3:
+            findings.append("the analyzer cache script ignores an include-directory listing change")
+        module.run_cached("cppcheck", str(fake_one), args + ["-DX=1"], cache_root, cwd=str(base))
+        runs5 = log.read_text(encoding="utf-8").count("run") if log.is_file() else 0
+        if runs5 == runs4:
+            findings.append("the analyzer cache script ignores an argument change")
+        module.run_cached("cppcheck", str(fake_two), args, cache_root, cwd=str(base))
+        runs6 = log.read_text(encoding="utf-8").count("run") if log.is_file() else 0
+        if runs6 == runs5:
+            findings.append("the analyzer cache script ignores a tool version change")
+        tidy_args = [str(source), "--", "-I", str(header.parent), str(source)]
+        cheap = module.cheap_signature("clang-tidy", str(fake_one), tidy_args, cache_root)
+        other_tool = module.cheap_signature("clang-tidy", str(fake_two), tidy_args, cache_root)
+        (base / ".clang-tidy").write_text("Checks: '-*,bugprone-*'\n", encoding="utf-8")
+        other_config = module.cheap_signature("clang-tidy", str(fake_one), tidy_args, cache_root)
+        other_args = module.cheap_signature(
+            "clang-tidy", str(fake_one), tidy_args + ["-DX=1"], cache_root)
+        probe = (
+            "import importlib.util, sys\n"
+            "spec = importlib.util.spec_from_file_location('ac', sys.argv[1])\n"
+            "m = importlib.util.module_from_spec(spec)\n"
+            "spec.loader.exec_module(m)\n"
+            "print(m.cheap_signature('clang-tidy', sys.argv[2], sys.argv[4:], sys.argv[3]))\n"
+        )
+        clean_env = {key: value for key, value in os.environ.items()
+                     if key not in ("CPATH", "CPLUS_INCLUDE_PATH", "C_INCLUDE_PATH")}
+        env_base = subprocess.run(
+            [sys.executable, "-c", probe, str(script), str(fake_one), str(cache_root),
+             *tidy_args], env=clean_env, capture_output=True, text=True)
+        env_other = subprocess.run(
+            [sys.executable, "-c", probe, str(script), str(fake_one), str(cache_root),
+             *tidy_args], env={**clean_env, "CPATH": str(header.parent)},
+            capture_output=True, text=True)
+        other_env = env_other.stdout.strip()
+        env_base_sig = env_base.stdout.strip()
+        if None in (cheap, other_tool, other_config, other_args, other_env) or not cheap:
+            findings.append("the analyzer cache entry key is unavailable for an input change")
+        elif env_other == env_base_sig or len({cheap, other_tool, other_config, other_args, other_env}) != 5:
+            findings.append(
+                "the analyzer cache entry key ignores the tool version, configuration, arguments, or environment include paths")
+    return findings
+
+
 def check_workflow_cache_scope(root: Path) -> list[str]:
     rb = _behavior(root)
     workflow = rb.workflow_load(root)
@@ -890,6 +1022,7 @@ def check_workflow_cache_scope(root: Path) -> list[str]:
     jobs = rb.workflow_jobs(workflow)
     if not jobs:
         findings.append("the CI workflow holds no jobs")
+    checked_cache = False
     for job_name, job in jobs.items():
         for step in job.get("steps") or []:
             if not isinstance(step, dict):
@@ -899,12 +1032,35 @@ def check_workflow_cache_scope(root: Path) -> list[str]:
             with_ = step.get("with") or {}
             path = str(with_.get("path", ""))
             key = str(with_.get("key", ""))
-            text = (path + " " + key).lower()
-            for needle in ("clang-tidy", "cppcheck", "analyzer"):
-                if needle in text:
+            stripped_key = re.sub(r"hashFiles\([^)]*\)", "", key)
+            named = (path + " " + stripped_key).lower()
+            if "clang-tidy" in path.lower() or "cppcheck" in path.lower() \
+                    or "clang-tidy" in stripped_key.lower() or "cppcheck" in stripped_key.lower():
+                findings.append(
+                    f"job {job_name} caches analyzer result path {path or key}")
+                continue
+            if "analyzer" not in named:
+                continue
+            save_key = bool(re.fullmatch(
+                r"\$\{\{\s*steps\.[A-Za-z0-9_-]+\.outputs\.cache-primary-key\s*\}\}", key))
+            if "analyzer-results" not in path:
+                findings.append(
+                    f"job {job_name} names analyzer result cache path {path or key} without analyzer-results")
+            if not save_key:
+                if "analyzer-results-static-analysis" not in stripped_key:
                     findings.append(
-                        f"job {job_name} caches analyzer result path {path or key}")
-                    break
+                        f"job {job_name} names analyzer result cache key {key} without analyzer-results-static-analysis")
+                if "hashFiles(" not in key or ".clang-tidy" not in key:
+                    findings.append(
+                        f"job {job_name} caches analyzer result path {path or key} without a content-addressed key")
+            env = {**(workflow.get("env") or {}), **(job.get("env") or {})}
+            configured = str(env.get("SPEEDGUN_ANALYZER_CACHE", ""))
+            if not configured or not configured.rstrip("/").endswith(path.rstrip("/").replace("${{ github.workspace }}/", "")):
+                findings.append(
+                    f"job {job_name} analyzer cache path {path} does not match SPEEDGUN_ANALYZER_CACHE {configured}")
+            if not checked_cache:
+                findings.extend(_analyzer_cache_findings(root))
+                checked_cache = True
     return findings
 
 
@@ -983,14 +1139,14 @@ def check_workflow_no_label_filter(root: Path) -> list[str]:
 def check_workflow_docs_needs(root: Path) -> list[str]:
     rb = _behavior(root)
     workflow = rb.workflow_load(root)
-    job = rb.workflow_jobs(workflow).get("docs")
+    job = rb.workflow_jobs(workflow).get("docs-deploy")
     if not isinstance(job, dict):
-        return ["the CI workflow holds no docs job"]
+        return ["the CI workflow holds no docs-deploy job"]
     needs = job.get("needs") or []
     if isinstance(needs, str):
         needs = [needs]
     if "static-analysis" not in needs:
-        return ["the docs job needs no static-analysis"]
+        return ["the docs-deploy job needs no static-analysis"]
     return []
 
 
@@ -1073,7 +1229,7 @@ def _mutate_no_label_filter(data: dict) -> None:
 
 
 def _mutate_docs_needs(data: dict) -> None:
-    job = data["jobs"]["docs"]
+    job = data["jobs"]["docs-deploy"]
     needs = job.get("needs") or []
     if isinstance(needs, str):
         needs = [needs]
@@ -1626,6 +1782,41 @@ def _mutate_ctest_add_label(data: dict, name: str, label: str) -> bool:
     return False
 
 
+_PROBE_LOCKS: dict[str, threading.Lock] = {}
+_PROBE_LOCKS_GUARD = threading.Lock()
+
+
+def _probe_lock(directory: Path) -> threading.Lock:
+    key = str(directory)
+    with _PROBE_LOCKS_GUARD:
+        return _PROBE_LOCKS.setdefault(key, threading.Lock())
+
+
+def _stable_probe_dir(binary: Path, *parts: object) -> Path:
+    digest = hashlib.sha256()
+    for part in parts:
+        if isinstance(part, bytes):
+            data = part
+        else:
+            data = str(part).encode()
+        digest.update(len(data).to_bytes(8, "big"))
+        digest.update(data)
+    directory = binary / "rdct-probe-cache" / digest.hexdigest()[:32]
+    directory.mkdir(parents=True, exist_ok=True)
+    return directory
+
+
+def _stable_source(root: Path, directory: Path, source: Path) -> tuple[Path, bytes]:
+    data = source.read_bytes()
+    try:
+        source.resolve().relative_to(root.resolve())
+    except ValueError:
+        target = directory / ("source" + source.suffix)
+        target.write_bytes(data)
+        return target, data
+    return source.resolve(), data
+
+
 def _runner_default_probe(root: Path, binary: Path, source: Path, constant: str,
                           expected: int, label: str, time_units: bool) -> list[str]:
     if not source.is_file():
@@ -1634,67 +1825,79 @@ def _runner_default_probe(root: Path, binary: Path, source: Path, constant: str,
                               (root / "CMakeLists.txt").read_text(encoding="utf-8"))
     version = version_match.group(1) if version_match else "0.0.0"
     cxx = os.environ.get("CXX") or "c++"
-    with tempfile.TemporaryDirectory(prefix="rdct-default-probe-") as tmp:
-        directory = Path(tmp)
-        probe = directory / "probe.cpp"
-        obj = directory / "probe.o"
-        exe = directory / "probe"
-        include_path = source.resolve().as_posix()
-        if time_units:
-            printf = (f'std::printf("{label} actual %.3f s (%lld ns) '
-                      f'expected %.3f s (%lld ns)\\n", '
-                      'actual / 1e9, actual, expected / 1e9, expected);')
-        else:
-            printf = (f'std::printf("{label} actual %lld expected %lld\\n", '
-                      'actual, expected);')
-        probe.write_text(
-            f'#include "{include_path}"\n'
-            '#include <cstdio>\n#include <cstdlib>\n'
-            'int main(int argc, char** argv) {\n'
-            f'  const long long expected = argc > 1 ? std::strtoll(argv[1], nullptr, 10) : {expected}LL;\n'
-            f'  const long long actual = static_cast<long long>({constant});\n'
-            f'  {printf}\n'
-            '  return actual == expected ? 0 : 1;\n'
-            '}\n', encoding="utf-8")
-        includes = [root / "include", root / "source/harness", root,
-                    binary / "export"]
-        includes.extend(sorted(binary.glob("hwloc_vendor-prefix-*/stage/include")))
-        includes.extend([root / "external/simdjson/include",
-                         root / "external/yaml-cpp/include"])
-        include_flags = [f"-I{path}" for path in includes]
-        compile_command = [
-            cxx, "-std=c++23", "-O0",
-            '-DSG_BUILD_TYPE="Release"', "-DSG_CONTRACTS_SEMANTIC=2",
-            f'-DSG_PROJECT_VERSION="{version}"', "-DSIMDJSON_THREADS_ENABLED=1",
-            "-DSPEEDGUN_NG_STATIC_DEFINE", "-DYAML_CPP_STATIC_DEFINE",
-            *include_flags, "-c", str(probe), "-o", str(obj),
-        ]
-        compiled = subprocess.run(compile_command, capture_output=True, text=True)
-        if compiled.returncode != 0:
-            return [f"the default probe did not compile: {compiled.stderr.strip()[-500:]}"]
-        hwloc_lib = sorted(binary.glob(
-            "hwloc_vendor-prefix-*/stage/lib/libhwloc_embedded.a"))
-        libs = [binary / "libspeedgun-ng-harness.a", binary / "libspeedgun-ng.a",
-                binary / "_hdrhistogram/src/libhdr_histogram_static.a",
-                binary / "_zlib/libz.a", *hwloc_lib,
-                binary / "_simdjson/libsimdjson.a",
-                binary / "_yaml-cpp/libyaml-cpp.a"]
-        missing = [str(path) for path in libs if not path.is_file()]
-        if missing:
-            return [f"the debug probe links missing libraries: {missing}"]
-        link_command = [cxx, str(obj), "-o", str(exe), *[str(lib) for lib in libs],
-                        *_coverage_link_flags(binary), *_sanitizer_link_flags(binary),
-                        "-lm", "-lrt", "-ldl"]
-        linked = subprocess.run(link_command, capture_output=True, text=True)
-        if linked.returncode != 0:
-            return [f"the default probe did not link: {linked.stderr.strip()[-500:]}"]
-        run = subprocess.run([str(exe), str(expected)], capture_output=True, text=True)
-        text = (run.stdout + run.stderr).strip()
-        if run.returncode != 0:
-            return [f"the {label} default probe exited {run.returncode}: {text}"]
-        return []
+    directory = _stable_probe_dir(binary, cxx, constant, expected, label,
+                                  time_units, source.read_bytes())
+    with _probe_lock(directory):
+        return _runner_default_probe_at(root, binary, source, version, cxx,
+                                        directory, constant, expected, label,
+                                        time_units)
 
 
+def _runner_default_probe_at(root: Path, binary: Path, source: Path, version: str,
+                             cxx: str, directory: Path, constant: str,
+                             expected: int, label: str,
+                             time_units: bool) -> list[str]:
+    include_source, _ = _stable_source(root, directory, source)
+    probe = directory / "probe.cpp"
+    obj = directory / "probe.o"
+    exe = directory / "probe"
+    include_path = include_source.as_posix()
+    if time_units:
+        printf = (f'std::printf("{label} actual %.3f s (%lld ns) '
+                  f'expected %.3f s (%lld ns)\\n", '
+                  'actual / 1e9, actual, expected / 1e9, expected);')
+    else:
+        printf = (f'std::printf("{label} actual %lld expected %lld\\n", '
+                  'actual, expected);')
+    probe.write_text(
+        f'#include "{include_path}"\n'
+        '#include <cstdio>\n#include <cstdlib>\n'
+        'int main(int argc, char** argv) {\n'
+        f'  const long long expected = argc > 1 ? std::strtoll(argv[1], nullptr, 10) : {expected}LL;\n'
+        f'  const long long actual = static_cast<long long>({constant});\n'
+        f'  {printf}\n'
+        '  return actual == expected ? 0 : 1;\n'
+        '}\n', encoding="utf-8")
+    includes = [root / "include", root / "source/harness", root,
+                binary / "export"]
+    includes.extend(sorted(binary.glob("hwloc_vendor-prefix-*/stage/include")))
+    includes.extend([root / "external/simdjson/include",
+                     root / "external/yaml-cpp/include"])
+    include_flags = [f"-I{path}" for path in includes]
+    compile_command = [
+        *_compile_prefix(cxx), "-std=c++23", "-O0",
+        '-DSG_BUILD_TYPE="Release"', "-DSG_CONTRACTS_SEMANTIC=2",
+        f'-DSG_PROJECT_VERSION="{version}"', "-DSIMDJSON_THREADS_ENABLED=1",
+        "-DSPEEDGUN_NG_STATIC_DEFINE", "-DYAML_CPP_STATIC_DEFINE",
+        *include_flags, "-c", str(probe), "-o", str(obj),
+    ]
+    compiled = subprocess.run(compile_command, capture_output=True, text=True)
+    if compiled.returncode != 0:
+        return [f"the default probe did not compile: {compiled.stderr.strip()[-500:]}"]
+    hwloc_lib = sorted(binary.glob(
+        "hwloc_vendor-prefix-*/stage/lib/libhwloc_embedded.a"))
+    libs = [binary / "libspeedgun-ng-harness.a", binary / "libspeedgun-ng.a",
+            binary / "_hdrhistogram/src/libhdr_histogram_static.a",
+            binary / "_zlib/libz.a", *hwloc_lib,
+            binary / "_simdjson/libsimdjson.a",
+            binary / "_yaml-cpp/libyaml-cpp.a"]
+    missing = [str(path) for path in libs if not path.is_file()]
+    if missing:
+        return [f"the debug probe links missing libraries: {missing}"]
+    link_command = [cxx, str(obj), "-o", str(exe), *[str(lib) for lib in libs],
+                    *_coverage_link_flags(binary), *_sanitizer_link_flags(binary),
+                    "-lm", "-lrt", "-ldl"]
+    linked = subprocess.run(link_command, capture_output=True, text=True)
+    if linked.returncode != 0:
+        return [f"the default probe did not link: {linked.stderr.strip()[-500:]}"]
+    run = subprocess.run([str(exe), str(expected)], capture_output=True, text=True)
+    text = (run.stdout + run.stderr).strip()
+    if run.returncode != 0:
+        return [f"the {label} default probe exited {run.returncode}: {text}"]
+    return []
+
+
+@functools.lru_cache(maxsize=None)
 def _cxx_toolchain(root: Path, binary: Path) -> tuple[str, list[str], list[str], list[str], list[str]]:
     version_match = re.search(r"project\s*\(\s*speedgun\s+VERSION\s+([0-9.]+)",
                               (root / "CMakeLists.txt").read_text(encoding="utf-8"))
@@ -1719,6 +1922,13 @@ def _cxx_toolchain(root: Path, binary: Path) -> tuple[str, list[str], list[str],
     lib_flags = ([str(path) for path in libs] + _coverage_link_flags(binary)
                  + _sanitizer_link_flags(binary) + ["-lm", "-lrt", "-ldl"])
     return cxx, defines, include_flags, lib_flags, [str(path) for path in libs]
+
+
+@functools.lru_cache(maxsize=None)
+def _compile_prefix(cxx: str) -> tuple[str, ...]:
+    if shutil.which("ccache") and os.path.basename(cxx) != "ccache":
+        return ("ccache", cxx)
+    return (cxx,)
 
 
 def _ar_tool(binary: Path) -> str:
@@ -1768,33 +1978,44 @@ def _run_included_probe(root: Path, binary: Path, source: Path, main_code: str,
     missing = [path for path in libs if not Path(path).is_file()]
     if missing:
         return 1, f"the probe links missing libraries: {missing}"
-    with tempfile.TemporaryDirectory(prefix="rdct-included-probe-") as tmp:
-        directory = Path(tmp)
-        probe = directory / "probe.cpp"
-        obj = directory / "probe.o"
-        exe = directory / "probe"
-        probe.write_text(
-            f'#include "{source.resolve().as_posix()}"\n'
-            '#include <cstdio>\n#include <cstdlib>\n'
-            '#include "speedgun-ng/barrier.hpp"\n' + main_code,
-            encoding="utf-8")
-        compiled = subprocess.run(
-            [cxx, "-std=c++23", "-O0", *defines, *include_flags, "-c",
-             str(probe), "-o", str(obj)], capture_output=True, text=True)
-        if compiled.returncode != 0:
-            return compiled.returncode, f"the probe did not compile: {compiled.stderr.strip()[-800:]}"
-        link_flags = lib_flags
-        if single_definition:
-            link_flags, dedupe_error = _single_definition_libs(
-                lib_flags, source, binary, directory)
-            if dedupe_error:
-                return 1, dedupe_error
-        linked = subprocess.run([cxx, str(obj), "-o", str(exe), *link_flags],
-                                capture_output=True, text=True)
-        if linked.returncode != 0:
-            return linked.returncode, f"the probe did not link: {linked.stderr.strip()[-800:]}"
-        run = subprocess.run([str(exe), *args], capture_output=True, text=True)
-        return run.returncode, (run.stdout + run.stderr).strip()
+    directory = _stable_probe_dir(binary, cxx, main_code, source.read_bytes())
+    with _probe_lock(directory):
+        return _run_included_probe_at(root, binary, source, cxx, defines,
+                                      include_flags, lib_flags, libs, directory,
+                                      main_code, args, single_definition)
+
+
+def _run_included_probe_at(root: Path, binary: Path, source: Path, cxx: str,
+                           defines: list[str], include_flags: list[str],
+                           lib_flags: list[str], libs: list[str], directory: Path,
+                           main_code: str, args: tuple[str, ...],
+                           single_definition: bool) -> tuple[int, str]:
+    include_source, _ = _stable_source(root, directory, source)
+    probe = directory / "probe.cpp"
+    obj = directory / "probe.o"
+    exe = directory / "probe"
+    probe.write_text(
+        f'#include "{include_source.as_posix()}"\n'
+        '#include <cstdio>\n#include <cstdlib>\n'
+        '#include "speedgun-ng/barrier.hpp"\n' + main_code,
+        encoding="utf-8")
+    compiled = subprocess.run(
+        [*_compile_prefix(cxx), "-std=c++23", "-O0", *defines, *include_flags, "-c",
+         str(probe), "-o", str(obj)], capture_output=True, text=True)
+    if compiled.returncode != 0:
+        return compiled.returncode, f"the probe did not compile: {compiled.stderr.strip()[-800:]}"
+    link_flags = lib_flags
+    if single_definition:
+        link_flags, dedupe_error = _single_definition_libs(
+            lib_flags, source, binary, directory)
+        if dedupe_error:
+            return 1, dedupe_error
+    linked = subprocess.run([cxx, str(obj), "-o", str(exe), *link_flags],
+                            capture_output=True, text=True)
+    if linked.returncode != 0:
+        return linked.returncode, f"the probe did not link: {linked.stderr.strip()[-800:]}"
+    run = subprocess.run([str(exe), *args], capture_output=True, text=True)
+    return run.returncode, (run.stdout + run.stderr).strip()
 
 
 def check_default_calibration(root: Path, binary: Path,
@@ -1911,19 +2132,20 @@ def check_maybe_unused_helpers(root: Path, binary: Path,
     if not source.is_file():
         return [f"the contract-only helper source is missing: {source}"]
     cxx, defines, include_flags, _, _ = _cxx_toolchain(root, binary)
-    with tempfile.TemporaryDirectory(prefix="rdct-maybe-unused-") as tmp:
-        obj = Path(tmp) / "unit.o"
-        run = subprocess.run(
-            [cxx, "-std=c++23", "-O2", "-Wall", "-Wextra",
-             "-Werror=unused-function", "-Werror=unused-variable",
-             *[d for d in defines if not d.startswith("-DSG_CONTRACTS_SEMANTIC")],
-             "-DSG_CONTRACTS_SEMANTIC=0", *include_flags, "-c", str(source),
-             "-o", str(obj)], capture_output=True, text=True)
-        if run.returncode != 0:
-            output = (run.stdout + run.stderr).strip()
-            evidence = [item for item in output.splitlines() if "unused" in item]
-            return [f"a contract-only helper lacks [[maybe_unused]]: "
-                    + ("; ".join(evidence) if evidence else output[-800:])]
+    directory = _stable_probe_dir(binary, "maybe-unused", cxx, source.read_bytes())
+    compile_source, _ = _stable_source(root, directory, source)
+    obj = directory / "unit.o"
+    run = subprocess.run(
+        [*_compile_prefix(cxx), "-std=c++23", "-O2", "-Wall", "-Wextra",
+         "-Werror=unused-function", "-Werror=unused-variable",
+         *[d for d in defines if not d.startswith("-DSG_CONTRACTS_SEMANTIC")],
+         "-DSG_CONTRACTS_SEMANTIC=0", *include_flags, "-c", str(compile_source),
+         "-o", str(obj)], capture_output=True, text=True)
+    if run.returncode != 0:
+        output = (run.stdout + run.stderr).strip()
+        evidence = [item for item in output.splitlines() if "unused" in item]
+        return [f"a contract-only helper lacks [[maybe_unused]]: "
+                + ("; ".join(evidence) if evidence else output[-800:])]
     return []
 
 
@@ -1957,22 +2179,38 @@ def _parse_gate_tally(line: str) -> tuple[str, str]:
     return expected.strip(), observed.strip()
 
 
+_PROSE_FIXTURE_CACHE: dict[tuple, tuple[int, str]] = {}
+
+
+def _run_prose_fixture(root: Path, script: Path, checks: str) -> tuple[int, str]:
+    stat = script.stat()
+    key = (str(script.resolve()), stat.st_mtime_ns, stat.st_size,
+           checks, str(root.resolve()))
+    cached = _PROSE_FIXTURE_CACHE.get(key)
+    if cached is not None:
+        return cached
+    env = dict(os.environ)
+    env["GIT_CONFIG_COUNT"] = "1"
+    env["GIT_CONFIG_KEY_0"] = "safe.directory"
+    env["GIT_CONFIG_VALUE_0"] = str(root)
+    with tempfile.TemporaryDirectory(prefix="rdct-prose-work-") as tmp:
+        out = Path(tmp) / "out"
+        run = subprocess.run(
+            [sys.executable, str(script), "--check", checks, "--out", str(out),
+             str(root / "test/prose-gate-fixture")],
+            cwd=root, env=env, capture_output=True, text=True, timeout=180)
+    cached = (run.returncode, run.stdout + run.stderr)
+    _PROSE_FIXTURE_CACHE[key] = cached
+    return cached
+
+
 def check_prose_gate_tallies(root: Path, binary: Path,
                              script: Path | None = None) -> list[str]:
     script = script or root / "test/prose-gate-fixture/run_prose_gate_fixtures.py"
     if not script.is_file():
         return [f"the prose fixture harness is missing: {script}"]
-    env = dict(os.environ)
-    env["GIT_CONFIG_COUNT"] = "1"
-    env["GIT_CONFIG_KEY_0"] = "safe.directory"
-    env["GIT_CONFIG_VALUE_0"] = str(root)
-    with tempfile.TemporaryDirectory(prefix="rdct-prose-tally-") as tmp:
-        out = Path(tmp) / "out"
-        run = subprocess.run(
-            [sys.executable, str(script), "--check", "both", "--out", str(out),
-             str(root / "test/prose-gate-fixture")],
-            cwd=root, env=env, capture_output=True, text=True, timeout=180)
-    text = run.stdout + run.stderr
+    returncode, text = _run_prose_fixture(root, script, "both")
+    run = subprocess.CompletedProcess([], returncode, text, "")
     line = next((row for row in text.splitlines()
                  if "name=work.gate-invocations" in row), "")
     if not line:
@@ -2130,17 +2368,7 @@ def check_sine_delta_type(root: Path, test_source: Path | None = None,
 
 
 def _prose_gate_verdicts(root: Path, script: Path, checks: str) -> tuple[int, str]:
-    env = dict(os.environ)
-    env["GIT_CONFIG_COUNT"] = "1"
-    env["GIT_CONFIG_KEY_0"] = "safe.directory"
-    env["GIT_CONFIG_VALUE_0"] = str(root)
-    with tempfile.TemporaryDirectory(prefix="rdct-prose-work-") as tmp:
-        out = Path(tmp) / "out"
-        run = subprocess.run(
-            [sys.executable, str(script), "--check", checks, "--out", str(out),
-             str(root / "test/prose-gate-fixture")],
-            cwd=root, env=env, capture_output=True, text=True, timeout=180)
-    return run.returncode, run.stdout + run.stderr
+    return _run_prose_fixture(root, script, checks)
 
 
 def _verdict_lines(text: str):
@@ -8188,16 +8416,379 @@ def migrated_hygiene_two_cpu_base_head(g: Gate) -> None:
             f"the planted head failure prints its name: {bad[:3]}")
 
 
-def main(argv: list[str]) -> int:
-    root = Path(argv[1]).resolve() if len(argv) > 1 else Path.cwd()
-    binary = Path(argv[2]).resolve() if len(argv) > 2 else root / "build"
-    sys.path.insert(0, str(root / "tools" / "rdct"))
+_COVERAGE_CACHE_INPUTS = (
+    "datamodel/**", "specs/**", "docs/**", "validation/**",
+    ".github/workflows/ci.yml", "README.md", "AGENTS.md",
+    "CMakeLists.txt", "CMakePresets.json", "cmake/**", "include/**",
+    "source/**", "test/**", "example/**", "tools/**", "external/**",
+    ".cov-cxx-version", ".cov-lcov-version", ".cov-uv-version",
+    ".cov-python-version", "uv.lock", "pyproject.toml", ".clang-format",
+    ".clang-tidy", ".codespellrc", ".gitignore", ".gitmodules",
+    "CODEOWNERS", "LICENSE",
+)
+
+
+def _coverage_cache_step(root: Path) -> dict | None:
+    rb = _behavior(root)
+    workflow = rb.workflow_load(root)
+    coverage = rb.workflow_jobs(workflow).get("coverage") or {}
+    for step in coverage.get("steps") or []:
+        if isinstance(step, dict) and step.get("id") == "covcache":
+            return step
+    return None
+
+
+def _coverage_cache_patterns(key: str) -> list[str]:
+    match = re.search(r"hashFiles\((.*?)\)", key, re.S)
+    if not match:
+        return []
+    return re.findall(r"'([^']+)'", match.group(1))
+
+
+def _coverage_cache_hash(root: Path, patterns: list[str]) -> str:
+    paths: set[Path] = set()
+    for pattern in patterns:
+        if pattern.endswith("/**"):
+            base = root / pattern[:-3]
+            matches = list(base.rglob("*")) if base.is_dir() else []
+        else:
+            matches = list(root.glob(pattern))
+        for path in matches:
+            if path.is_file():
+                paths.add(path)
+    digest = hashlib.sha256()
+    for path in sorted(paths, key=lambda item: item.relative_to(root).as_posix()):
+        digest.update(path.relative_to(root).as_posix().encode("utf-8"))
+        digest.update(b"\0")
+        digest.update(path.read_bytes())
+        digest.update(b"\0")
+    return digest.hexdigest()
+
+
+def check_coverage_cache_key(root: Path) -> list[str]:
+    findings: list[str] = []
+    step = _coverage_cache_step(root)
+    if step is None:
+        return ["the coverage job loses its restore coverage shard result step"]
+    with_ = step.get("with") or {}
+    key = str(with_.get("key", ""))
+    if "coverage-shard-${{ matrix.shard }}-" not in key:
+        findings.append("the coverage shard cache key omits the shard number")
+    if "hashFiles(" not in key:
+        findings.append("the coverage shard cache key carries no content hash")
+    patterns = _coverage_cache_patterns(key)
+    for required in _COVERAGE_CACHE_INPUTS:
+        if required not in patterns:
+            findings.append(f"the coverage shard cache key omits {required}")
+    rb = _behavior(root)
+    workflow = rb.workflow_load(root)
+    coverage = rb.workflow_jobs(workflow).get("coverage") or {}
+    steps = [step for step in coverage.get("steps") or [] if isinstance(step, dict)]
+    names = [str(step.get("name", "")) for step in steps]
+    if "Record tool versions" not in names or "Restore coverage shard result" not in names:
+        findings.append("the coverage job records tool versions before the shard cache restore")
+    elif names.index("Record tool versions") > names.index("Restore coverage shard result"):
+        findings.append("the coverage job records tool versions after the shard cache restore")
+    else:
+        record = steps[names.index("Record tool versions")]
+        run = str(record.get("run", ""))
+        for version_file in (".cov-cxx-version", ".cov-lcov-version",
+                             ".cov-uv-version", ".cov-python-version"):
+            if version_file not in run:
+                findings.append(f"the coverage job tool version step omits {version_file}")
+    artifacts = {
+        str((step.get("with") or {}).get("name", ""))
+        for step in steps if "upload-artifact" in str(step.get("uses", ""))
+    }
+    for expected in ("coverage-raw-${{ matrix.shard }}", "coverage-junit-${{ matrix.shard }}"):
+        if expected not in artifacts:
+            findings.append(f"the coverage job uploads no {expected} artifact")
+    return findings
+
+
+@case("migrated.hunt.analyzer_cache")
+def migrated_hunt_analyzer_cache(g: Gate) -> None:
+    import importlib.util
+    _behavior(g.root)
+    script = g.root / "tools" / "ci" / "analyzer_cache.py"
+    spec = importlib.util.spec_from_file_location("rdct_analyzer_cache_direct", script)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    stripped = module._strip_compile_flags(
+        ["-fopenmp", "-fopenmp-simd", "-o", "out.o", "-oout.o"])
+    g.check("-fopenmp" in stripped and "-fopenmp-simd" in stripped,
+            "the preprocessing argument list keeps -fopenmp and -fopenmp-simd")
+    g.check("out.o" not in stripped and "-oout.o" not in stripped and "-o" not in stripped,
+            "the preprocessing argument list drops both output option spellings")
+    real = _analyzer_cache_findings(g.root)
+    g.check(not real, f"the real analyzer cache is content-addressed and sound: {real[:3]}")
+    with tempfile.TemporaryDirectory(prefix="rdct-analyzer-gate-") as tmp:
+        root = Path(tmp)
+        (root / ".github" / "workflows").mkdir(parents=True)
+        (root / "tools" / "ci").mkdir(parents=True)
+        workflow = (g.root / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        (root / ".github" / "workflows" / "ci.yml").write_text(
+            workflow.replace("hashFiles('.clang-tidy', 'tools/ci/analyzer_cache.py', 'tools/ci/analyzer_driver.py', 'tools/ci/analyzer_wrapper.sh')",
+                             "github.run_id"), encoding="utf-8")
+        shutil.copy2(script, root / "tools" / "ci" / "analyzer_cache.py")
+        bad = check_workflow_cache_scope(root)
+        g.check(any("content-addressed key" in line for line in bad),
+                f"the analyzer cache without a content check exits 1: {bad[:3]}")
+        cache_text = script.read_text(encoding="utf-8")
+        (root / "tools" / "ci" / "analyzer_cache.py").write_text(
+            cache_text.replace("if current != digest:", "if False and current != digest:", 1),
+            encoding="utf-8")
+        bad = check_workflow_cache_scope(root)
+        g.check(any("dependency" in line for line in bad),
+                f"the analyzer cache script that drops a dependency exits 1: {bad[:3]}")
+
+
+@case("migrated.ci.coverage_cache")
+def migrated_ci_coverage_cache(g: Gate) -> None:
+    real = check_coverage_cache_key(g.root)
+    g.check(not real, f"the real coverage shard cache key names its inputs: {real[:3]}")
+    step = _coverage_cache_step(g.root)
+    assert step is not None
+    key = str((step.get("with") or {}).get("key", ""))
+    patterns = _coverage_cache_patterns(key)
+    with tempfile.TemporaryDirectory(prefix="rdct-coverage-cache-") as tmp:
+        root = Path(tmp)
+        for pattern in patterns:
+            if pattern == ".github/workflows/ci.yml":
+                path = root / pattern
+            elif pattern.endswith("/**"):
+                relative = pattern[:-3]
+                path = root / relative / "sample.txt"
+            elif "*" in pattern:
+                path = root / pattern.replace("*", "sample")
+            else:
+                path = root / pattern
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("base\n", encoding="utf-8")
+        hashes = [_coverage_cache_hash(root, patterns)]
+        (root / "datamodel" / "sample.txt").write_text(
+            "changed datamodel\n", encoding="utf-8")
+        hashes.append(_coverage_cache_hash(root, patterns))
+        (root / "specs" / "sample.txt").write_text("changed specs\n", encoding="utf-8")
+        hashes.append(_coverage_cache_hash(root, patterns))
+        (root / ".github" / "workflows" / "ci.yml").write_text(
+            "changed workflow\n", encoding="utf-8")
+        hashes.append(_coverage_cache_hash(root, patterns))
+    g.check(len(set(hashes)) == 4,
+            "the coverage shard cache hash changes for datamodel, specs, and workflow edits")
+    with tempfile.TemporaryDirectory(prefix="rdct-coverage-cache-bad-") as tmp:
+        root = Path(tmp)
+        (root / ".github" / "workflows").mkdir(parents=True)
+        workflow = (g.root / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        (root / ".github" / "workflows" / "ci.yml").write_text(
+            workflow.replace("'datamodel/**', ", "", 1), encoding="utf-8")
+        bad = check_coverage_cache_key(root)
+        g.check(any("datamodel/**" in line for line in bad),
+                f"the coverage cache key without datamodel exits 1: {bad[:3]}")
+
+
+@case("migrated.ci.merge_junit")
+def migrated_ci_merge_junit(g: Gate) -> None:
+    script = g.root / "tools" / "ci" / "merge_junit.py"
+    with tempfile.TemporaryDirectory(prefix="rdct-merge-junit-") as tmp:
+        base = Path(tmp)
+        inputs = []
+        for index in range(4):
+            path = base / f"shard-{index}.xml"
+            path.write_text(
+                f'<testsuite name="ctest" tests="1"><testcase name="case-{index}" /></testsuite>\n',
+                encoding="utf-8")
+            inputs.append(path)
+        output = base / "merged.xml"
+        good = subprocess.run(
+            [sys.executable, str(script), "--expect", "4", str(output)]
+            + [str(path) for path in inputs], capture_output=True, text=True)
+        g.check(good.returncode == 0 and output.is_file(),
+                f"four shard files merge into one JUnit: {good.stderr[:200]}")
+        inputs[1].write_text(
+            '<testsuite name="ctest" tests="1"><testcase name="case-0" /></testsuite>\n',
+            encoding="utf-8")
+        duplicate = subprocess.run(
+            [sys.executable, str(script), "--expect", "4", str(output)]
+            + [str(path) for path in inputs], capture_output=True, text=True)
+        g.check(duplicate.returncode == 1 and "duplicate" in duplicate.stderr,
+                f"a duplicate test name exits 1: {duplicate.stderr[:200]}")
+        wrong_count = subprocess.run(
+            [sys.executable, str(script), "--expect", "5", str(output)]
+            + [str(path) for path in inputs], capture_output=True, text=True)
+        g.check(wrong_count.returncode == 1 and "expected 5" in wrong_count.stderr,
+                f"a wrong shard count exits 1: {wrong_count.stderr[:200]}")
+        inputs[3].unlink()
+        missing = subprocess.run(
+            [sys.executable, str(script), "--expect", "4", str(output)]
+            + [str(path) for path in inputs], capture_output=True, text=True)
+        g.check(missing.returncode == 1 and "shard-3.xml" in missing.stderr,
+                f"a missing shard file exits 1 and names it: {missing.stderr[:200]}")
+
+
+@case("migrated.ci.coverage_shards")
+def migrated_ci_coverage_shards(g: Gate) -> None:
+    rb = _behavior(g.root)
+    workflow = rb.workflow_load(g.root)
+    jobs = rb.workflow_jobs(workflow)
+    report = jobs.get("coverage-report") or {}
+    runs = "\n".join(rb.workflow_runs(report))
+    g.check("coverage_profiles.py merge" in runs,
+            "the report job merges the shard coverage profiles")
+    g.check("coverage-trace" in runs and "coverage-report" in runs,
+            "the report job captures one trace and runs the report")
+    g.check("merge_coverage_traces" not in runs,
+            "the report job carries no trace merge step")
+    for base in (g.root / "tools" / "ci", g.root / ".github", g.root / "cmake"):
+        paths = [p for p in base.rglob("*") if p.is_file()]
+        for path in paths:
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            if "--ignore-errors" in text:
+                g.check(False, f"{path.relative_to(g.root)} carries --ignore-errors")
+                break
+    coverage = jobs.get("coverage") or {}
+    coverage_runs = "\n".join(rb.workflow_runs(coverage))
+    g.check("merge_gcda.py" in coverage_runs,
+            "the coverage shard merges its per-test profiles")
+    prefix_macro = (g.root / "test" / "gcov_prefix.cmake").read_text(encoding="utf-8")
+    g.check("GCOV_PREFIX=set:" in prefix_macro and "sg_assign_gcov_prefixes" in prefix_macro,
+            "the coverage test environment assigns one GCOV_PREFIX per entry")
+    sys.path.insert(0, str(g.root / "tools" / "ci"))
+    try:
+        import ctest_shards
+        data = ctest_shards.show_json(g.binary)
+        all_names = [str(test.get("name", "")) for test in data.get("tests", [])]
+        bins = ctest_shards.select_shards(g.binary, 4)
+        selected = [str(test.get("name", "")) for group in bins for test in group]
+        g.check(sorted(selected) == sorted(all_names) and len(selected) == len(set(selected)),
+                "the four coverage shards hold every CTest entry once")
+    finally:
+        sys.path.pop(0)
+    with tempfile.TemporaryDirectory(prefix="rdct-coverage-shards-") as tmp:
+        base = Path(tmp)
+        source = base / "main.c"
+        source.write_text(
+            '#include <stdio.h>\n'
+            'int main(int argc, char **argv) {\n'
+            '  (void)argv;\n'
+            '  int x = argc > 1 ? 1 : 2;\n'
+            '  if (x == 1) { puts("one"); } else { puts("two"); }\n'
+            '  return 0;\n'
+            '}\n', encoding="utf-8")
+        build = base / "build"
+        build.mkdir()
+        compile = subprocess.run(
+            ["cc", "--coverage", "-O0", str(source), "-o", str(build / "prog")],
+            cwd=build, capture_output=True, text=True)
+        g.check(compile.returncode == 0, f"the coverage profile fixture builds: {compile.stderr[:200]}")
+        if compile.returncode == 0:
+            prefixes = []
+            bundles = []
+            for index, arg in enumerate(([], ["a"])):
+                prefix = base / f"p{index}"
+                run = subprocess.run([str(build / "prog"), *arg], cwd=build,
+                                     env=dict(os.environ, GCOV_PREFIX=str(prefix)),
+                                     capture_output=True, text=True)
+                g.check(run.returncode == 0, "the coverage profile fixture runs")
+                shard = base / f"shard{index}"
+                shard.mkdir()
+                gcno = next(build.glob("*.gcno"))
+                shutil.copy2(gcno, shard / gcno.name)
+                gcda = next(prefix.rglob("*.gcda"))
+                shutil.copy2(gcda, shard / gcda.name)
+                bundle = base / f"shard{index}.tar.gz"
+                bundle_run = subprocess.run(
+                    [sys.executable, str(g.root / "tools" / "ci" / "coverage_profiles.py"),
+                     "bundle", str(shard), str(bundle)],
+                    capture_output=True, text=True)
+                g.check(bundle_run.returncode == 0, f"the shard bundle builds: {bundle_run.stderr[:200]}")
+                bundles.append(bundle)
+                prefixes.append(prefix)
+            report_tree = base / "report"
+            report_tree.mkdir()
+            merge = subprocess.run(
+                [sys.executable, str(g.root / "tools" / "ci" / "coverage_profiles.py"),
+                 "merge", str(report_tree)] + [str(path) for path in bundles],
+                capture_output=True, text=True)
+            g.check(merge.returncode == 0, f"the shard profiles merge: {merge.stderr[:200]}")
+            if merge.returncode == 0 and shutil.which("lcov"):
+                trace = base / "merged.info"
+                capture = subprocess.run(
+                    ["lcov", "--capture", "--directory", str(report_tree),
+                     "--output-file", str(trace), "--branch-coverage",
+                     "--rc", "geninfo_unexecuted_blocks=1", "-q"],
+                    capture_output=True, text=True)
+                g.check(capture.returncode == 0,
+                        f"the merged profile captures without a waiver: {capture.stderr[-200:]}")
+
+
+@case("migrated.product.exclusive_schedule")
+def migrated_product_exclusive_schedule(g: Gate) -> None:
+    import importlib.util
+    product_path = g.root / "test" / "rdct_product_cases.py"
+    spec = importlib.util.spec_from_file_location("rdct_product_schedule", product_path)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    builders = (
+        "product.build.validate_target", "product.dbc_gate.interpreter",
+        "product.dbc.contract_pairing", "product.counters.taskset",
+        "product.tests.leak_audits", "product.dependency.no_third_party",
+        "product.library_first",
+    )
+    for name in builders:
+        g.check(module._exclusive_case(name),
+                f"the main tree writer {name} runs in the serial phase")
+    g.check(not module._exclusive_case("product.comparison.tsan_repeat"),
+            "the tsan linker runs in the parallel phase")
+    exclusive, parallel = module._case_phases()
+    g.check(not set(exclusive) & set(parallel),
+            "the exclusive and parallel case lists are disjoint")
+    names = [name for name, _fn in module.CASES]
+    exclusive_names = {names[index] for index in exclusive}
+    parallel_names = {names[index] for index in parallel}
+    for name in builders:
+        g.check(name in exclusive_names, f"{name} stands in the serial case phase")
+    g.check("product.comparison.tsan_repeat" in parallel_names,
+            "the tsan linker stands in the parallel case phase")
+    g.check(isinstance(module._MAIN_TREE_LOCK, type(threading.RLock())),
+            "the product cases hold one lock for the main build tree")
+
+
+_CASE_ROOT: Path | None = None
+_CASE_BINARY: Path | None = None
+_THREAD_OUTPUT = threading.local()
+
+
+class _ThreadStdout:
+    def write(self, text: str) -> int:
+        buffer = getattr(_THREAD_OUTPUT, "buffer", None)
+        if buffer is not None:
+            return buffer.write(text)
+        return sys.__stdout__.write(text)
+
+    def flush(self) -> None:
+        buffer = getattr(_THREAD_OUTPUT, "buffer", None)
+        if buffer is not None:
+            buffer.flush()
+        else:
+            sys.__stdout__.flush()
+
+    def __getattr__(self, name: str):
+        return getattr(sys.__stdout__, name)
+
+
+def _migrated_worker(index: int) -> tuple[int, str, str, bool, int]:
     import rdct_case_py as rc
 
-    gate = Gate(root, binary)
+    name, fn = CASES[index]
+    gate = Gate(_CASE_ROOT, _CASE_BINARY)
+    token = f"{ENTRY}::{name}"
+    buffer = io.StringIO()
+    _THREAD_OUTPUT.buffer = buffer
     failed = False
-    for name, fn in CASES:
-        token = f"{ENTRY}::{name}"
+    try:
         rc.begin(token)
         before = gate.failures
         try:
@@ -8210,7 +8801,43 @@ def main(argv: list[str]) -> int:
         else:
             failed = True
             rc.failed(token)
-    print(f"{ENTRY}: {len(CASES)} cases, {gate.failures} assertion failures")
+    finally:
+        _THREAD_OUTPUT.buffer = None
+    return index, name, buffer.getvalue(), failed, gate.failures
+
+
+def main(argv: list[str]) -> int:
+    global _CASE_ROOT, _CASE_BINARY
+    root = Path(argv[1]).resolve() if len(argv) > 1 else Path.cwd()
+    binary = Path(argv[2]).resolve() if len(argv) > 2 else root / "build"
+    sys.path.insert(0, str(root / "tools" / "rdct"))
+    _CASE_ROOT, _CASE_BINARY = root, binary
+    original_stdout = sys.stdout
+    sys.stdout = _ThreadStdout()
+    failed = False
+    total_failures = 0
+    deferred = {"migrated.exec.push_remote_hash"}
+    try:
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            futures = {pool.submit(_migrated_worker, index): index
+                       for index, (name, _fn) in enumerate(CASES)
+                       if name not in deferred}
+            for future in as_completed(futures):
+                _index, name, text, case_failed, failures = future.result()
+                if text:
+                    sys.stdout.write(text)
+                total_failures += failures
+                failed = failed or case_failed
+        for index, (name, _fn) in enumerate(CASES):
+            if name in deferred:
+                _index, name, text, case_failed, failures = _migrated_worker(index)
+                if text:
+                    sys.stdout.write(text)
+                total_failures += failures
+                failed = failed or case_failed
+    finally:
+        sys.stdout = original_stdout
+    print(f"{ENTRY}: {len(CASES)} cases, {total_failures} assertion failures")
     return 1 if failed else 0
 
 

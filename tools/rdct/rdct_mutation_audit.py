@@ -153,11 +153,14 @@ def errors(md_path: str | Path | None = None, data_root: str | Path | None = Non
         if result.lower() != "killed":
             out.append(f"MUTATION-RESULT {where}: result is {result!r}, not killed")
     if seed_match and root == c.ROOT and path == c.ROOT / "specs" / "055-rdct-upgrade" / "mutation-audit.md":
-        import subprocess
-        sample = subprocess.run([sys.executable, str(root / "tools" / "rdct" / "rdct"),
-                                 "sample", "--count", str(MIN_ROWS), "--seed", seed_match.group(1)],
-                                cwd=root, capture_output=True, text=True)
-        sampled = [line.strip() for line in sample.stdout.splitlines() if line.strip()]
+        import random
+        excluded: set[str] = set()
+        for scope_file in sorted((root / "specs").glob("*/mutation-audit-exclude.txt")):
+            excluded.update(line.strip() for line in scope_file.read_text(encoding="utf-8").splitlines()
+                            if line.strip() and not line.lstrip().startswith("#"))
+        population = [rid for rid in sorted(store) if rid not in excluded]
+        sampled = random.Random(int(seed_match.group(1))).sample(
+            population, min(MIN_ROWS, len(population)))
         listed = [row[0] for row in main]
         if sampled != listed:
             out.append("MUTATION-SAMPLE: the table IDs do not equal the final-seed sample")

@@ -26,13 +26,19 @@ class Gate:
         self.failures = 0
 
     def read(self, rel: str) -> str:
-        return (self.root / rel).read_text(encoding="utf-8", errors="ignore")
+        cache = self.__dict__.setdefault("_read_cache", {})
+        if rel not in cache:
+            cache[rel] = (self.root / rel).read_text(encoding="utf-8", errors="ignore")
+        return cache[rel]
 
     def git_lines(self, rel: str) -> list[str]:
         import subprocess
-        result = subprocess.run(["git", "-C", str(self.root), "ls-files", "--", rel],
-                                capture_output=True, text=True, check=False)
-        return [line for line in result.stdout.splitlines() if line.strip()]
+        cache = self.__dict__.setdefault("_git_lines_cache", {})
+        if rel not in cache:
+            result = subprocess.run(["git", "-C", str(self.root), "ls-files", "--", rel],
+                                    capture_output=True, text=True, check=False)
+            cache[rel] = [line for line in result.stdout.splitlines() if line.strip()]
+        return cache[rel]
 
     def has(self, rel: str, *needles: str) -> bool:
         text = self.read(rel)
@@ -50,6 +56,10 @@ class Gate:
             print(f"  assertion failed: {what}")
 
     def walk(self, roots: list[str], exts: tuple[str, ...] = ()) -> list[Path]:
+        cache = self.__dict__.setdefault("_walk_cache", {})
+        key = (tuple(roots), tuple(exts))
+        if key in cache:
+            return cache[key]
         files: list[Path] = []
         for rel in roots:
             path = self.root / rel
@@ -59,6 +69,7 @@ class Gate:
                 files.extend(p for p in path.rglob("*") if p.is_file())
         if exts:
             files = [p for p in files if p.suffix in exts]
+        cache[key] = files
         return files
 
     def scan(self, roots: list[str], needles: list[str], exts: tuple[str, ...] = ()) -> list[str]:
@@ -70,7 +81,11 @@ class Gate:
             if path.name.endswith("_gate.py"):
                 continue
             try:
-                text = path.read_text(encoding="utf-8", errors="ignore")
+                cache = self.__dict__.setdefault("_scan_cache", {})
+                text = cache.get(path)
+                if text is None:
+                    text = path.read_text(encoding="utf-8", errors="ignore")
+                    cache[path] = text
             except OSError:
                 continue
             for needle in needles:
