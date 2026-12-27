@@ -335,6 +335,7 @@ add_test(
     ${CMAKE_SOURCE_DIR}
     ${CMAKE_BINARY_DIR}
 )
+set_tests_properties(foundation_docs PROPERTIES RESOURCE_LOCK main_build_tree)
 
 # ---- Counters library tests (feature 007) ----
 
@@ -1097,7 +1098,7 @@ if(TARGET docs_command_line)
         $<TARGET_FILE:docs_command_line>
         ${CMAKE_SOURCE_DIR}/test/data/base_cli_matrix.txt
   )
-  set_tests_properties(base_cli_matrix PROPERTIES TIMEOUT 120)
+  set_tests_properties(base_cli_matrix PROPERTIES TIMEOUT 120 PROCESSORS 4)
 endif()
 
 # The catalog listing over a scripted leaf set (T025; US3, FR-036, FR-037,
@@ -2379,7 +2380,7 @@ if(TARGET docs_run_loop)
       NAME example_run
       COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/example_run.sh ${CMAKE_BINARY_DIR}
   )
-  set_tests_properties(example_run PROPERTIES TIMEOUT 300)
+  set_tests_properties(example_run PROPERTIES TIMEOUT 300 PROCESSORS 4)
 endif()
 
 # The run gate is proven live. Each fixture run builds a scratch tree of fake

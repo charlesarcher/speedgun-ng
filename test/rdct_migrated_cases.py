@@ -3793,18 +3793,48 @@ def check_measurement_build_head(record: Path) -> list[str]:
     return [f"the measurement head {measured} differs from the build record head {base}"]
 
 
-def check_commit_identity_gate(text: str) -> list[str]:
+def owner_committer_allowed_on_master(root: Path, commit: str) -> bool:
+    master = subprocess.run(
+        ["git", "-C", str(root), "rev-parse", "--verify",
+         "origin/master^{commit}"], capture_output=True, text=True)
+    if master.returncode != 0:
+        return False
+    master_commit = master.stdout.strip()
+    if not master_commit:
+        return False
+    ancestry = subprocess.run(
+        ["git", "-C", str(root), "merge-base", "--is-ancestor",
+         commit, master_commit], capture_output=True, text=True)
+    if ancestry.returncode != 0:
+        return False
+    author = subprocess.run(
+        ["git", "-C", str(root), "show", "-s",
+         "--format=%an%x00%ae", commit], capture_output=True, text=True)
+    if author.returncode != 0:
+        return False
+    return tuple(author.stdout.strip().split("\x00")) == (
+        "OmO", "omo@speedgun-ng.local")
+
+
+def check_commit_identity_gate(
+        text: str, owner_committer_allowed: bool = False) -> list[str]:
     fields: dict[str, str] = {}
     for line in text.splitlines():
         if "=" in line:
             key, value = line.split("=", 1)
             fields[key.strip()] = value.strip()
-    required = {"name": "OmO", "email": "omo@speedgun-ng.local"}
+    committers = {("OmO", "omo@speedgun-ng.local")}
+    if owner_committer_allowed:
+        committers.add(("Charles Archer", "charlesarcher@gmail.com"))
+    allowed = {
+        "author": {("OmO", "omo@speedgun-ng.local")},
+        "committer": committers,
+    }
     findings: list[str] = []
     for role in ("author", "committer"):
         name = fields.get(f"{role}Name", "")
         email = fields.get(f"{role}Email", "")
-        if name != required["name"] or email != required["email"]:
+        if (name, email) not in allowed[role]:
             findings.append(f"the {role} role identity is {name} <{email}>")
     return findings
 
@@ -5140,19 +5170,41 @@ def migrated_measurement_build_head(g: Gate) -> None:
 @case("migrated.commit.identity")
 def migrated_commit_identity(g: Gate) -> None:
     commit = _branch_commit(g.root)
+    owner_allowed = owner_committer_allowed_on_master(g.root, commit)
     real_text = subprocess.run(
         ["git", "show", "-s", "--format=authorName=%an%nauthorEmail=%ae\n"
          "committerName=%cn\ncommitterEmail=%ce", commit],
         cwd=g.root, capture_output=True, text=True, check=True).stdout
-    real = check_commit_identity_gate(real_text)
+    real = check_commit_identity_gate(real_text, owner_allowed)
     g.check(not real, f"the real HEAD author and committer carry the required identity: {real[:3]}")
     with tempfile.TemporaryDirectory(prefix="rdct-commit-id-") as tmp:
         scratch = Path(tmp) / "identity.txt"
-        scratch.write_text(real_text.replace("committerName=OmO", "committerName=Other"),
-                           encoding="utf-8")
-        bad = check_commit_identity_gate(scratch.read_text(encoding="utf-8"))
+        scratch.write_text(re.sub(r"^committerName=.*$", "committerName=Other",
+                                  real_text, flags=re.M), encoding="utf-8")
+        bad = check_commit_identity_gate(scratch.read_text(encoding="utf-8"), False)
     g.check(any("committer" in line and "Other" in line for line in bad),
             f"the wrong committer prints the committer role: {bad[:3]}")
+    owner_committer = re.sub(
+        r"^committerName=.*$", "committerName=Charles Archer", real_text, flags=re.M)
+    owner_committer = re.sub(
+        r"^committerEmail=.*$", "committerEmail=charlesarcher@gmail.com",
+        owner_committer, flags=re.M)
+    rejected = check_commit_identity_gate(owner_committer, False)
+    g.check(any("committer" in line and "Charles Archer" in line for line in rejected),
+            f"the owner committer fails when the exception is not allowed: {rejected[:3]}")
+    accepted = check_commit_identity_gate(owner_committer, True)
+    g.check(not accepted,
+            f"the owner committer passes when the merge exception is allowed: {accepted[:3]}")
+    owner_author = re.sub(
+        r"^authorName=.*$", "authorName=Charles Archer", real_text, flags=re.M)
+    owner_author = re.sub(
+        r"^authorEmail=.*$", "authorEmail=charlesarcher@gmail.com",
+        owner_author, flags=re.M)
+    for flag in (False, True):
+        bad_author = check_commit_identity_gate(owner_author, flag)
+        g.check(any("author" in line and "Charles Archer" in line
+                    for line in bad_author),
+                f"the owner author fails with exception {flag}: {bad_author[:3]}")
 
 
 @case("migrated.commit.footer")
@@ -6667,6 +6719,16 @@ def migrated_exec_push_remote_hash(g: Gate) -> None:
     local = _branch_commit(g.root)
     other = subprocess.run(["git", "-C", str(g.root), "rev-parse", "origin/master"],
                            capture_output=True, text=True).stdout.strip()
+    if not other or other == local:
+        for candidate in ("HEAD~1", "HEAD^2", "HEAD^1", "origin/master~1"):
+            found = subprocess.run(
+                ["git", "-C", str(g.root), "rev-parse", "--verify", candidate],
+                capture_output=True, text=True)
+            if found.returncode == 0 and found.stdout.strip() != local:
+                other = found.stdout.strip()
+                break
+    g.check(bool(other) and other != local,
+            f"a commit differing from the branch tip exists: {local} vs {other}")
     with tempfile.TemporaryDirectory(prefix="rdct-push-hash-") as tmp:
         remote = Path(tmp) / "remote.git"
         clone = subprocess.run(["git", "clone", "--bare", "--quiet", str(g.root), str(remote)],
@@ -8417,11 +8479,12 @@ def migrated_hygiene_two_cpu_base_head(g: Gate) -> None:
 
 
 _COVERAGE_CACHE_INPUTS = (
-    "datamodel/**", "specs/**", "docs/**", "validation/**",
-    ".github/workflows/ci.yml", "README.md", "AGENTS.md",
-    "CMakeLists.txt", "CMakePresets.json", "cmake/**", "include/**",
-    "source/**", "test/**", "example/**", "tools/**", "external/**",
-    ".cov-cxx-version", ".cov-lcov-version", ".cov-uv-version",
+    "datamodel/**", "specs/**", ".specify/**", ".agents/**", ".opencode/**",
+    "docs/**", "validation/**", ".github/workflows/ci.yml", "README.md",
+    "AGENTS.md", "CMakeLists.txt", "CMakePresets.json", "cmake/**",
+    "include/**", "source/**", "test/**", "example/**", "tools/**",
+    "external/**", ".cov-cxx-version", ".cov-cmake-version",
+    ".cov-ccache-version", ".cov-lcov-version", ".cov-uv-version",
     ".cov-python-version", "uv.lock", "pyproject.toml", ".clang-format",
     ".clang-tidy", ".codespellrc", ".gitignore", ".gitmodules",
     "CODEOWNERS", "LICENSE",
@@ -8586,6 +8649,18 @@ def migrated_ci_coverage_cache(g: Gate) -> None:
         bad = check_coverage_cache_key(root)
         g.check(any("datamodel/**" in line for line in bad),
                 f"the coverage cache key without datamodel exits 1: {bad[:3]}")
+    for removed in (".specify/**", ".cov-cmake-version"):
+        with tempfile.TemporaryDirectory(prefix="rdct-coverage-cache-pattern-") as tmp:
+            root = Path(tmp)
+            (root / ".github/workflows").mkdir(parents=True)
+            workflow = (g.root / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+            needle = f"'{removed}', "
+            assert needle in workflow
+            (root / ".github/workflows/ci.yml").write_text(
+                workflow.replace(needle, "", 1), encoding="utf-8")
+            bad = check_coverage_cache_key(root)
+        g.check(any(removed in line for line in bad),
+                f"the coverage cache key without {removed} exits 1: {bad[:3]}")
 
 
 @case("migrated.ci.merge_junit")
@@ -8721,6 +8796,107 @@ def migrated_ci_coverage_shards(g: Gate) -> None:
                     capture_output=True, text=True)
                 g.check(capture.returncode == 0,
                         f"the merged profile captures without a waiver: {capture.stderr[-200:]}")
+    with tempfile.TemporaryDirectory(prefix="rdct-coverage-stamp-") as tmp:
+        base = Path(tmp)
+        source = base / "main.c"
+        source.write_text(
+            '#include <stdio.h>\n'
+            'int main(int argc, char **argv) {\n'
+            '  (void)argv;\n'
+            '  int x = argc > 1 ? 1 : 2;\n'
+            '  if (x == 1) { puts("one"); } else { puts("two"); }\n'
+            '  return 0;\n'
+            '}\n', encoding="utf-8")
+        first = base / "first"
+        second = base / "second"
+        first.mkdir()
+        second.mkdir()
+        gcno_first = None
+        gcno_second = None
+        for build in (first, second):
+            compile = subprocess.run(
+                ["cc", "--coverage", "-O0", str(source), "-o", str(build / "prog")],
+                cwd=build, capture_output=True, text=True)
+            g.check(compile.returncode == 0,
+                    f"the duplicated stamp fixture builds: {compile.stderr[:200]}")
+            if compile.returncode != 0:
+                break
+            match = sorted(build.glob("*.gcno"))
+            if build == first:
+                gcno_first = match[0] if match else None
+            else:
+                gcno_second = match[0] if match else None
+        if gcno_first is not None and gcno_second is not None:
+            stamp_first = gcno_first.read_bytes()[8:12]
+            stamp_second = gcno_second.read_bytes()[8:12]
+            if stamp_first == stamp_second:
+                altered = bytearray(gcno_first.read_bytes())
+                altered[8:12] = ((int.from_bytes(stamp_first, "little") ^ 0xFFFFFFFF)
+                                 .to_bytes(4, "little"))
+                gcno_first.write_bytes(bytes(altered))
+                stamp_first = altered[8:12]
+            g.check(stamp_first != stamp_second,
+                    "the two compiles produce gcno files with different stamps")
+            prefix = base / "prefix"
+            run = subprocess.run([str(second / "prog")], cwd=second,
+                                 env=dict(os.environ, GCOV_PREFIX=str(prefix)),
+                                 capture_output=True, text=True)
+            g.check(run.returncode == 0, "the second coverage fixture runs")
+            gcda_second = next(prefix.rglob("*.gcda"), None)
+            g.check(gcda_second is not None, "the second compile writes a gcda file")
+            if gcda_second is not None:
+                shard_a = base / "shard-a"
+                shard_b = base / "shard-b"
+                shard_a.mkdir()
+                shard_b.mkdir()
+                shutil.copy2(gcno_first, shard_a / gcno_second.name)
+                shutil.copy2(gcno_second, shard_b / gcno_second.name)
+                shutil.copy2(gcda_second,
+                             shard_b / gcno_second.with_suffix(".gcda").name)
+                bundles = []
+                for shard, name in ((shard_a, "a"), (shard_b, "b")):
+                    bundle = base / f"bundle-{name}.tar.gz"
+                    bundle_run = subprocess.run(
+                        [sys.executable,
+                         str(g.root / "tools" / "ci" / "coverage_profiles.py"),
+                         "bundle", str(shard), str(bundle)],
+                        capture_output=True, text=True)
+                    g.check(bundle_run.returncode == 0,
+                            f"the duplicate stamp bundle {name} builds: {bundle_run.stderr[:200]}")
+                    bundles.append(bundle)
+                for label, order in (("b-then-a", (bundles[1], bundles[0])),
+                                     ("a-then-b", (bundles[0], bundles[1]))):
+                    report_tree = base / f"report-{label}"
+                    report_tree.mkdir()
+                    merge = subprocess.run(
+                        [sys.executable,
+                         str(g.root / "tools" / "ci" / "coverage_profiles.py"),
+                         "merge", str(report_tree), *[str(path) for path in order]],
+                        capture_output=True, text=True)
+                    g.check(merge.returncode == 0,
+                            f"the duplicate stamp profiles merge {label}: {merge.stderr[:200]}")
+                    if merge.returncode != 0:
+                        continue
+                    merged_gcno = sorted(report_tree.rglob("*.gcno"))
+                    merged_gcda = sorted(report_tree.rglob("*.gcda"))
+                    g.check(len(merged_gcno) == 1 and len(merged_gcda) == 1,
+                            f"the duplicate stamp merge {label} writes one profile pair")
+                    if len(merged_gcno) == 1 and len(merged_gcda) == 1:
+                        chosen_stamp = merged_gcno[0].read_bytes()[8:12]
+                        merged_stamp = merged_gcda[0].read_bytes()[8:12]
+                        g.check(chosen_stamp == merged_stamp and chosen_stamp == stamp_second,
+                                f"the duplicate stamp merge {label} pairs gcno and gcda: "
+                                f"{chosen_stamp.hex()} vs {merged_stamp.hex()}")
+                    if shutil.which("lcov"):
+                        trace = base / f"merged-{label}.info"
+                        capture = subprocess.run(
+                            ["lcov", "--capture", "--directory", str(report_tree),
+                             "--output-file", str(trace), "--branch-coverage",
+                             "--rc", "geninfo_unexecuted_blocks=1", "-q"],
+                            capture_output=True, text=True)
+                        g.check(capture.returncode == 0,
+                                f"the duplicate stamp capture {label} exits 0: "
+                                f"{capture.stderr[-200:]}")
 
 
 @case("migrated.product.exclusive_schedule")
@@ -8754,6 +8930,310 @@ def migrated_product_exclusive_schedule(g: Gate) -> None:
             "the tsan linker stands in the parallel case phase")
     g.check(isinstance(module._MAIN_TREE_LOCK, type(threading.RLock())),
             "the product cases hold one lock for the main build tree")
+
+
+_LANE_RESULT_INPUTS = (
+    "datamodel/**", "specs/**", ".specify/**", ".agents/**", ".opencode/**",
+    "docs/**", "validation/**", ".github/workflows/ci.yml", "README.md",
+    "AGENTS.md", "CMakeLists.txt", "CMakePresets.json", "cmake/**",
+    "include/**", "source/**", "test/**", "example/**", "tools/**",
+    "external/**", ".cov-cxx-version", ".cov-cmake-version",
+    ".cov-ccache-version", ".cov-lcov-version", ".cov-uv-version",
+    ".cov-python-version", "uv.lock", "pyproject.toml", ".clang-format",
+    ".clang-tidy", ".codespellrc", ".gitignore", ".gitmodules",
+    "CODEOWNERS", "LICENSE",
+)
+
+
+def check_lane_result_cache(root: Path) -> list[str]:
+    rb = _behavior(root)
+    workflow = rb.workflow_load(root)
+    jobs = rb.workflow_jobs(workflow)
+    findings: list[str] = []
+    for lane in ("test", "sanitize", "tsan", "test-rocky"):
+        job = jobs.get(lane)
+        if not isinstance(job, dict):
+            findings.append(f"the workflow holds no {lane} job")
+            continue
+        steps = [step for step in job.get("steps") or [] if isinstance(step, dict)]
+        restore = next((step for step in steps if step.get("id") == "lanecache"), None)
+        if restore is None or "actions/cache/restore" not in str(restore.get("uses", "")):
+            findings.append(f"job {lane} has no lane result cache restore")
+            continue
+        key = str((restore.get("with") or {}).get("key", ""))
+        patterns = _lane_cache_patterns(key)
+        for required in _LANE_RESULT_INPUTS:
+            if required not in patterns:
+                findings.append(f"job {lane} result cache key omits {required}")
+        names = [str(step.get("name", "")) for step in steps]
+        for required_step in ("Configure", "Build", "Test"):
+            if required_step not in names:
+                findings.append(f"job {lane} lacks the {required_step} step")
+                continue
+            step = steps[names.index(required_step)]
+            if "steps.lanecache.outputs.cache-hit != 'true'" not in str(step.get("if", "")):
+                findings.append(
+                    f"job {lane} step {required_step} ignores the lane result cache hit")
+        if not any("Save" in str(step.get("name", ""))
+                   and "result" in str(step.get("name", "")).lower()
+                   and "actions/cache/save" in str(step.get("uses", ""))
+                   for step in steps):
+            findings.append(f"job {lane} saves no lane result cache")
+        if "Record compiler version" not in names:
+            findings.append(f"job {lane} records no tool versions before its cache restore")
+    return findings
+
+
+def _lane_cache_patterns(key: str) -> list[str]:
+    match = re.search(r"hashFiles\((.*?)\)", key, re.S)
+    if not match:
+        return []
+    return re.findall(r"'([^']+)'", match.group(1))
+
+
+def check_analyzer_rolling_key(root: Path) -> list[str]:
+    rb = _behavior(root)
+    workflow = rb.workflow_load(root)
+    job = rb.workflow_jobs(workflow).get("static-analysis") or {}
+    steps = [step for step in job.get("steps") or [] if isinstance(step, dict)]
+    findings: list[str] = []
+    restore = next((step for step in steps if step.get("id") == "results"), None)
+    if restore is None:
+        return ["the static-analysis job has no analyzer results restore"]
+    with_ = restore.get("with") or {}
+    key = str(with_.get("key", ""))
+    restore_keys = str(with_.get("restore-keys", ""))
+    if "analyzer-results-static-analysis-" not in key:
+        findings.append("the analyzer restore key does not name analyzer results")
+    if "hashFiles(" not in key or ".clang-tidy" not in key:
+        findings.append("the analyzer restore key lacks the configuration hash")
+    if "github.run_id" not in key or "github.run_attempt" not in key:
+        findings.append("the analyzer restore key is not unique per run attempt")
+    if "hashFiles(" not in restore_keys or ".clang-tidy" not in restore_keys:
+        findings.append("the analyzer restore prefix drops the configuration hash")
+    save = next((step for step in steps
+                 if str(step.get("name", "")) == "Save analyzer results"), None)
+    if save is None or str((save.get("with") or {}).get("key", "")) != \
+            "${{ steps.results.outputs.cache-primary-key }}":
+        findings.append("the analyzer results save does not use the restore primary key")
+    return findings
+
+
+def check_cache_retention(root: Path) -> list[str]:
+    rb = _behavior(root)
+    workflow = rb.workflow_load(root)
+    job = rb.workflow_jobs(workflow).get("cache-cleanup") or {}
+    findings: list[str] = []
+    if not isinstance(job, dict) or not job:
+        return ["the workflow has no cache-cleanup job"]
+    condition = str(job.get("if", ""))
+    for needle in ("github.ref == 'refs/heads/master'",
+                   "github.event_name == 'push'"):
+        if needle not in condition:
+            findings.append(f"the cache-cleanup condition omits {needle}")
+    permissions = job.get("permissions") or {}
+    if str(permissions.get("actions", "")) != "write":
+        findings.append("the cache-cleanup job lacks actions write permission")
+    runs = "\n".join(rb.workflow_runs(job))
+    if "tools/ci/prune_caches.py" not in runs:
+        findings.append("the cache-cleanup job runs no prune_caches.py")
+    script = root / "tools/ci/prune_caches.py"
+    if not script.is_file():
+        findings.append("tools/ci/prune_caches.py is missing")
+    return findings
+
+
+@case("migrated.ci.lane_result_cache")
+def migrated_ci_lane_result_cache(g: Gate) -> None:
+    real = check_lane_result_cache(g.root)
+    g.check(not real, f"the lane result caches name every input and guard cache hits: {real[:3]}")
+    text = (g.root / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    with tempfile.TemporaryDirectory(prefix="rdct-lane-cache-") as tmp:
+        root = Path(tmp)
+        (root / ".github/workflows").mkdir(parents=True)
+        mutated = text.replace(
+            "key: test-result-${{ hashFiles('datamodel/**', 'specs/**'",
+            "key: test-result-${{ hashFiles('specs/**'", 1)
+        (root / ".github/workflows/ci.yml").write_text(mutated, encoding="utf-8")
+        bad = check_lane_result_cache(root)
+    g.check(any("datamodel/**" in line for line in bad),
+            f"the lane result cache missing an input fails: {bad[:3]}")
+    for removed, old_prefix, new_prefix in (
+        (".specify/**",
+         "key: test-result-${{ hashFiles('datamodel/**', 'specs/**', '.specify/**', ",
+         "key: test-result-${{ hashFiles('datamodel/**', 'specs/**', "),
+        (".agents/**",
+         "key: test-result-${{ hashFiles('datamodel/**', 'specs/**', '.specify/**', '.agents/**', ",
+         "key: test-result-${{ hashFiles('datamodel/**', 'specs/**', '.specify/**', "),
+    ):
+        with tempfile.TemporaryDirectory(prefix="rdct-lane-cache-pattern-") as tmp:
+            root = Path(tmp)
+            (root / ".github/workflows").mkdir(parents=True)
+            assert old_prefix in text
+            (root / ".github/workflows/ci.yml").write_text(
+                text.replace(old_prefix, new_prefix, 1), encoding="utf-8")
+            bad = check_lane_result_cache(root)
+        g.check(any(removed in line for line in bad),
+                f"the lane result cache missing {removed} fails: {bad[:3]}")
+
+
+_MAIN_TREE_LOCK = "main_build_tree"
+_MAIN_TREE_WRITER_TESTS = (
+    "rdct_product_cases",
+    "rdct_migrated_cases",
+    "vendored_cases",
+    "foundation_docs",
+)
+
+
+def _test_resource_locks(entry: dict) -> list[str]:
+    raw = entry.get("properties", [])
+    pairs: list[tuple[str, object]] = []
+    if isinstance(raw, dict):
+        pairs = list(raw.items())
+    elif isinstance(raw, list):
+        pairs = [(str(item.get("name", "")), item.get("value"))
+                 for item in raw if isinstance(item, dict)]
+    locks: list[str] = []
+    for name, value in pairs:
+        if name != "RESOURCE_LOCK":
+            continue
+        if isinstance(value, (list, tuple)):
+            locks.extend(str(item) for item in value)
+        elif value is not None:
+            locks.extend(str(value).split(";"))
+    return locks
+
+
+def _entry_builds_main_tree(entry: dict, binary: Path) -> bool:
+    name = str(entry.get("name", ""))
+    if name in _MAIN_TREE_WRITER_TESTS:
+        return True
+    command = [str(part) for part in entry.get("command", [])]
+    for index, part in enumerate(command):
+        if Path(part).name != "cmake" or "--build" not in command[index + 1:]:
+            continue
+        position = command.index("--build", index + 1)
+        if position + 1 >= len(command):
+            continue
+        try:
+            if Path(command[position + 1]).resolve() == binary.resolve():
+                return True
+        except OSError:
+            continue
+    return False
+
+
+def check_main_build_tree_locks(entries: list[dict], binary: Path) -> list[str]:
+    findings: list[str] = []
+    by_name = {str(entry.get("name", "")): entry for entry in entries}
+    for name in _MAIN_TREE_WRITER_TESTS:
+        if name not in by_name:
+            findings.append(f"{name}: test entry is missing")
+            continue
+        if _MAIN_TREE_LOCK not in _test_resource_locks(by_name[name]):
+            findings.append(f"{name}: missing RESOURCE_LOCK {_MAIN_TREE_LOCK}")
+    for entry in entries:
+        name = str(entry.get("name", ""))
+        if name in _MAIN_TREE_WRITER_TESTS or not _entry_builds_main_tree(entry, binary):
+            continue
+        if _MAIN_TREE_LOCK not in _test_resource_locks(entry):
+            findings.append(f"{name}: missing RESOURCE_LOCK {_MAIN_TREE_LOCK}")
+    return findings
+
+
+@case("migrated.ci.main_build_tree_lock")
+def migrated_ci_main_build_tree_lock(g: Gate) -> None:
+    sys.path.insert(0, str(g.root / "tools" / "ci"))
+    try:
+        import ctest_shards
+        data = ctest_shards.show_json(g.binary)
+    finally:
+        sys.path.pop(0)
+    entries = [entry for entry in data.get("tests", []) if isinstance(entry, dict)]
+    real = check_main_build_tree_locks(entries, g.binary)
+    g.check(not real, f"every main build tree writer holds the lock: {real[:3]}")
+    locked_names = [
+        str(entry.get("name", "")) for entry in entries
+        if _MAIN_TREE_LOCK in _test_resource_locks(entry)
+    ]
+    for name in _MAIN_TREE_WRITER_TESTS:
+        g.check(name in locked_names, f"{name} holds RESOURCE_LOCK {_MAIN_TREE_LOCK}")
+    planted = {
+        "name": "planted_main_tree_writer",
+        "command": ["cmake", "--build", str(g.binary), "--target", "planted"],
+        "properties": [],
+    }
+    bad = check_main_build_tree_locks(entries + [planted], g.binary)
+    g.check(any("planted_main_tree_writer" in line and "RESOURCE_LOCK" in line
+                for line in bad),
+            f"a planted writer without the lock prints its name: {bad[:3]}")
+    planted["properties"] = [{"name": "RESOURCE_LOCK", "value": [_MAIN_TREE_LOCK]}]
+    locked_bad = check_main_build_tree_locks(entries + [planted], g.binary)
+    g.check(not any("planted_main_tree_writer" in line for line in locked_bad),
+            f"the planted writer with the lock reports nothing: {locked_bad[:3]}")
+    stripped = []
+    for entry in entries:
+        if str(entry.get("name", "")) == "vendored_cases":
+            reduced = dict(entry)
+            reduced["properties"] = [
+                pair for pair in entry.get("properties", [])
+                if not (isinstance(pair, dict) and pair.get("name") == "RESOURCE_LOCK")
+            ]
+            stripped.append(reduced)
+        else:
+            stripped.append(entry)
+    stripped_bad = check_main_build_tree_locks(stripped, g.binary)
+    g.check(any("vendored_cases" in line and "RESOURCE_LOCK" in line
+                for line in stripped_bad),
+            f"the lock finding names vendored_cases: {stripped_bad[:3]}")
+
+
+@case("migrated.ci.cache_retention")
+def migrated_ci_cache_retention(g: Gate) -> None:
+    real = check_cache_retention(g.root)
+    g.check(not real, f"the cache cleanup job and script stand: {real[:3]}")
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "rdct_prune_caches_direct", g.root / "tools/ci/prune_caches.py")
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    g.check(module.family_and_keep("ccache-coverage-ci-coverage-a-b-7-0") ==
+            ("ccache-coverage-0", 1), "the coverage ccache family keeps one shard archive")
+    g.check(module.family_and_keep("results-static-analysis-tests-old") ==
+            ("legacy-results-static-analysis", 0),
+            "the legacy analyzer family is pruned")
+    for prefix in ("test-result", "sanitize-result", "tsan-result",
+                   "test-rocky-result"):
+        g.check(module.family_and_keep(f"{prefix}-abc") == (prefix, 2),
+                f"the {prefix} family keeps the newest two archives")
+    with tempfile.TemporaryDirectory(prefix="rdct-cache-retention-") as tmp:
+        root = Path(tmp)
+        (root / ".github/workflows").mkdir(parents=True)
+        text = (g.root / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        (root / ".github/workflows/ci.yml").write_text(
+            text.replace("permissions:\n      actions: write", "permissions:\n      actions: read", 1),
+            encoding="utf-8")
+        bad = check_cache_retention(root)
+    g.check(any("actions write" in line for line in bad),
+            f"the cache cleanup without actions write fails: {bad[:3]}")
+
+
+@case("migrated.ci.analyzer_rolling")
+def migrated_ci_analyzer_rolling(g: Gate) -> None:
+    real = check_analyzer_rolling_key(g.root)
+    g.check(not real, f"the analyzer cache rolls per run with a config prefix: {real[:3]}")
+    text = (g.root / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    with tempfile.TemporaryDirectory(prefix="rdct-analyzer-roll-") as tmp:
+        root = Path(tmp)
+        (root / ".github/workflows").mkdir(parents=True)
+        (root / ".github/workflows/ci.yml").write_text(
+            text.replace("-${{ github.run_id }}-${{ github.run_attempt }}", "", 1),
+            encoding="utf-8")
+        bad = check_analyzer_rolling_key(root)
+    g.check(any("run attempt" in line or "unique" in line for line in bad),
+            f"the frozen analyzer key fails: {bad[:3]}")
 
 
 _CASE_ROOT: Path | None = None

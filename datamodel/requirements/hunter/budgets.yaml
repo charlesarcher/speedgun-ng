@@ -1144,3 +1144,41 @@ requirements:
     decomposes_to: []
     derived_from: []
     usecases: []
+- id: SG-HUNT-BUDGETS-336
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall restore ccache on every job run and save it on pushes and same-repository pull requests.
+  verification:
+    method: test
+    deciding: case:rdct_product_cases::product.ci.ccache
+    criteria: The workflow restores every ccache step on every run, saves ccache on a push, and saves ccache on a pull request only when the pull request head belongs to the repository; a save with an unguarded pull-request condition exits 1 and names the guard.
+  relationships:
+    verified_by:
+    - case:rdct_product_cases::product.ci.ccache
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HUNT-BUDGETS-337
+  tier: microarchitecture
+  area: hunter
+  component: budgets
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall prune stale Actions caches on each master push and retain the newest entries per cache family.
+  verification:
+    method: test
+    deciding: case:rdct_migrated_cases::migrated.ci.cache_retention
+    criteria: The workflow runs the cache cleanup script from a master push cache-cleanup job with actions write permission; the family policy keeps the newest entries and a missing action permission exits 1 and names the permission.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.ci.cache_retention
+    satisfies:
+    - SG-BLK-HUNT-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []

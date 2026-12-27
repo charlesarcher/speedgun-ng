@@ -1369,6 +1369,18 @@ def _ccache_ok(path: Path) -> bool:
     return inside and restore and save and keys
 
 
+_PUSH_CACHE_GUARD = "github.event_name == 'push'"
+_PR_CACHE_GUARD = ("github.event_name == 'pull_request' && "
+                   "github.event.pull_request.head.repo.full_name == github.repository")
+
+
+def _ccache_save_guard_ok(condition: str) -> bool:
+    text = condition.strip()
+    if text == _PUSH_CACHE_GUARD or text.startswith(_PUSH_CACHE_GUARD + " &&"):
+        return True
+    return _PR_CACHE_GUARD in text
+
+
 def _ccache_event_ok(raw: str) -> bool:
     data = yaml.safe_load(raw) or {}
     restores = []
@@ -1385,7 +1397,7 @@ def _ccache_event_ok(raw: str) -> bool:
     if not restores or not saves:
         return False
     return (all(not str(step.get("if") or "").strip() for step in restores)
-            and all(str(step.get("if") or "").strip() == "github.event_name == 'push'"
+            and all(_ccache_save_guard_ok(str(step.get("if") or ""))
                     for step in saves))
 
 

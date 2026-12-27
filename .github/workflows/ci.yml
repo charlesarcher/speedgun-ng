@@ -20,6 +20,19 @@ env:
   GITHUB_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
 
 jobs:
+  cache-cleanup:
+    if: github.ref == 'refs/heads/master' && github.event_name == 'push' && github.repository_owner == 'charlesarcher'
+    runs-on: ubuntu-26.04
+    permissions:
+      actions: write
+    steps:
+    - uses: actions/checkout@v4
+      with: { submodules: true, fetch-depth: 1 }
+    - name: Prune stale caches
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: python3 tools/ci/prune_caches.py
+
   lint:
     runs-on: ubuntu-26.04
 
@@ -68,7 +81,7 @@ jobs:
     - name: Restore apt package cache
       uses: actions/cache@v4
       with:
-        path: /var/cache/apt/archives
+        path: /var/cache/apt/archives/*.deb
         key: apt-${{ github.job }}-ubuntu-26.04-${{ hashFiles('.github/workflows/ci.yml') }}
         restore-keys: apt-${{ github.job }}-ubuntu-26.04-
 
@@ -128,7 +141,7 @@ jobs:
     - name: Restore apt package cache
       uses: actions/cache@v4
       with:
-        path: /var/cache/apt/archives
+        path: /var/cache/apt/archives/*.deb
         key: apt-${{ github.job }}-ubuntu-26.04-${{ hashFiles('.github/workflows/ci.yml') }}
         restore-keys: apt-${{ github.job }}-ubuntu-26.04-
 
@@ -225,19 +238,21 @@ jobs:
     - name: Restore apt package cache
       uses: actions/cache@v4
       with:
-        path: /var/cache/apt/archives
+        path: /var/cache/apt/archives/*.deb
         key: apt-${{ github.job }}-ubuntu-26.04-${{ hashFiles('.github/workflows/ci.yml') }}
         restore-keys: apt-${{ github.job }}-ubuntu-26.04-
 
     - name: Install clang, lld, and LCov
       run: sudo apt-get update -q
-        && sudo apt-get install clang lld lcov libjson-xs-perl ccache doxygen autoconf automake libtool patch -q -y
+        && sudo apt-get install clang lld lcov libjson-xs-perl ccache doxygen autoconf automake libtool patch zstd -q -y
 
     - name: Record tool versions
       run: |
         set -euo pipefail
         ${CXX:-c++} --version | head -n 1 > .ccache-cxx-version
         cp .ccache-cxx-version .cov-cxx-version
+        cmake --version | head -n 1 > .cov-cmake-version
+        ccache --version | head -n 1 > .cov-ccache-version
         lcov --version > .cov-lcov-version
         uv --version > .cov-uv-version
         .venv/bin/python --version > .cov-python-version
@@ -249,7 +264,7 @@ jobs:
         path: |
           build/coverage/coverage-profile.tar
           build/coverage/ctest-junit.xml
-        key: coverage-shard-${{ matrix.shard }}-${{ hashFiles('datamodel/**', 'specs/**', 'docs/**', 'validation/**', '.github/workflows/ci.yml', 'README.md', 'AGENTS.md', 'CMakeLists.txt', 'CMakePresets.json', 'cmake/**', 'include/**', 'source/**', 'test/**', 'example/**', 'tools/**', 'external/**', '.cov-cxx-version', '.cov-lcov-version', '.cov-uv-version', '.cov-python-version', 'uv.lock', 'pyproject.toml', '.clang-format', '.clang-tidy', '.codespellrc', '.gitignore', '.gitmodules', 'CODEOWNERS', 'LICENSE') }}
+        key: coverage-shard-${{ matrix.shard }}-${{ hashFiles('datamodel/**', 'specs/**', '.specify/**', '.agents/**', '.opencode/**', 'docs/**', 'validation/**', '.github/workflows/ci.yml', 'README.md', 'AGENTS.md', 'CMakeLists.txt', 'CMakePresets.json', 'cmake/**', 'include/**', 'source/**', 'test/**', 'example/**', 'tools/**', 'external/**', '.cov-cxx-version', '.cov-cmake-version', '.cov-ccache-version', '.cov-lcov-version', '.cov-uv-version', '.cov-python-version', 'uv.lock', 'pyproject.toml', '.clang-format', '.clang-tidy', '.codespellrc', '.gitignore', '.gitmodules', 'CODEOWNERS', 'LICENSE') }}
 
     - name: Restore ccache
       id: ccache
@@ -260,7 +275,9 @@ jobs:
       with:
         path: ${{ env.CCACHE_DIR }}
         key: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-${{ github.run_id }}-${{ matrix.shard }}
-        restore-keys: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-
+        restore-keys: |
+          ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-
+          ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-
 
     - name: Configure
       if: steps.covcache.outputs.cache-hit != 'true'
@@ -273,9 +290,8 @@ jobs:
       if: steps.covcache.outputs.cache-hit != 'true'
       run: ccache -z
 
-    # Build only this shard's targets.  Each explicit cmake --build target
-    # runs a separate sub-make that repeats the phony rdct_db prerequisite;
-    # one Makefile2 invocation shares it and compiles only the targets the
+    # Build the database once, then build only this shard's targets.
+    # Makefile2 shares the target graph and compiles only the targets the
     # shard's tests name.
     - name: Build
       if: steps.covcache.outputs.cache-hit != 'true'
@@ -292,31 +308,6 @@ jobs:
       if: steps.covcache.outputs.cache-hit == 'true'
       run: mkdir -p "$CCACHE_DIR" && touch "$CCACHE_DIR/.keep"
 
-    - name: Save ccache
-      if: github.event_name == 'push'
-      uses: actions/cache/save@v4
-      with:
-        path: ${{ env.CCACHE_DIR }}
-        key: ${{ steps.ccache.outputs.cache-primary-key }}
-
-    - name: Save coverage ccache on pull requests
-      if: github.event_name == 'pull_request' && matrix.shard == 0 && steps.covcache.outputs.cache-hit != 'true'
-      env:
-        CCACHE_CXX_HASH: ${{ hashFiles('.ccache-cxx-version') }}
-        CCACHE_TREE_HASH: ${{ hashFiles('CMakePresets.json', 'external/**') }}
-      uses: actions/cache/save@v4
-      with:
-        path: ${{ github.workspace }}/.ccache
-        key: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-${{ github.run_id }}-${{ matrix.shard }}
-
-    - name: Restore tsan scratch binary
-      if: matrix.shard == 0 && steps.covcache.outputs.cache-hit != 'true'
-      uses: actions/cache/restore@v4
-      with:
-        path: build/tsan-scratch/test/counters_recorder_test
-        key: tsan-scratch-gcc-${{ hashFiles('CMakeLists.txt', 'CMakePresets.json', 'cmake/**', 'include/**', 'source/**', 'test/source/**', 'example/**', 'external/**') }}
-        restore-keys: tsan-scratch-gcc-
-
     - name: Test
       if: steps.covcache.outputs.cache-hit != 'true'
       working-directory: build/coverage
@@ -328,12 +319,22 @@ jobs:
         "$GITHUB_WORKSPACE/.venv/bin/python" "$GITHUB_WORKSPACE/tools/ci/merge_gcda.py" "$PWD" "$PWD/gcov-results"
         rm -rf "$PWD/gcov-results"
 
-    - name: Save tsan scratch binary
-      if: github.event_name == 'push' && matrix.shard == 0 && steps.covcache.outputs.cache-hit != 'true'
+    - name: Save ccache
+      if: github.event_name == 'push' && steps.covcache.outputs.cache-hit != 'true'
       uses: actions/cache/save@v4
       with:
-        path: build/tsan-scratch/test/counters_recorder_test
-        key: tsan-scratch-gcc-${{ hashFiles('CMakeLists.txt', 'CMakePresets.json', 'cmake/**', 'include/**', 'source/**', 'test/source/**', 'example/**', 'external/**') }}
+        path: ${{ env.CCACHE_DIR }}
+        key: ${{ steps.ccache.outputs.cache-primary-key }}
+
+    - name: Save coverage ccache on pull requests
+      if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && matrix.shard == 0 && steps.covcache.outputs.cache-hit != 'true'
+      env:
+        CCACHE_CXX_HASH: ${{ hashFiles('.ccache-cxx-version') }}
+        CCACHE_TREE_HASH: ${{ hashFiles('CMakePresets.json', 'external/**') }}
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ env.CCACHE_DIR }}
+        key: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-${{ github.run_id }}-${{ matrix.shard }}
 
     - name: Bundle coverage profiles
       if: steps.covcache.outputs.cache-hit != 'true'
@@ -368,6 +369,8 @@ jobs:
   coverage-report:
     needs: [coverage]
     runs-on: ubuntu-26.04
+    env:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
     permissions:
       contents: read
       actions: read
@@ -392,13 +395,13 @@ jobs:
     - name: Restore apt package cache
       uses: actions/cache@v4
       with:
-        path: /var/cache/apt/archives
+        path: /var/cache/apt/archives/*.deb
         key: apt-${{ github.job }}-ubuntu-26.04-${{ hashFiles('.github/workflows/ci.yml') }}
         restore-keys: apt-${{ github.job }}-ubuntu-26.04-
 
     - name: Install coverage report tools
       run: sudo apt-get update -q
-        && sudo apt-get install lcov libjson-xs-perl doxygen ccache autoconf automake libtool patch -q -y
+        && sudo apt-get install lcov libjson-xs-perl doxygen ccache autoconf automake libtool patch zstd -q -y
 
     - name: Configure
       run: cmake --preset=ci-coverage
@@ -449,10 +452,12 @@ jobs:
         retention-days: 30
 
     - name: Submit to codecov.io
+      if: env.CODECOV_TOKEN != ''
       uses: codecov/codecov-action@v4
       with:
         file: build/coverage/coverage.info
-        token: ${{ secrets.CODECOV_TOKEN }}
+        token: ${{ env.CODECOV_TOKEN }}
+        disable_search: true
 
   sanitize:
 
@@ -489,16 +494,31 @@ jobs:
     - name: Restore apt package cache
       uses: actions/cache@v4
       with:
-        path: /var/cache/apt/archives
+        path: /var/cache/apt/archives/*.deb
         key: apt-${{ github.job }}-ubuntu-26.04-${{ hashFiles('.github/workflows/ci.yml') }}
         restore-keys: apt-${{ github.job }}-ubuntu-26.04-
 
     - name: Install clang, Doxygen, and lcov
       run: sudo apt-get update -q
-        && sudo apt-get install clang ccache doxygen lcov autoconf automake libtool patch -q -y
+        && sudo apt-get install clang ccache doxygen lcov lld autoconf automake libtool patch -q -y
 
     - name: Record compiler version
-      run: ${CXX:-c++} --version | head -n 1 > .ccache-cxx-version
+      run: |
+        set -euo pipefail
+        ${CXX:-c++} --version | head -n 1 > .ccache-cxx-version
+        cp .ccache-cxx-version .cov-cxx-version
+        cmake --version | head -n 1 > .cov-cmake-version
+        ccache --version | head -n 1 > .cov-ccache-version
+        lcov --version > .cov-lcov-version
+        uv --version > .cov-uv-version
+        .venv/bin/python --version > .cov-python-version
+
+    - name: Restore sanitize result
+      id: lanecache
+      uses: actions/cache/restore@v4
+      with:
+        path: build/sanitize/ctest-junit.xml
+        key: sanitize-result-${{ hashFiles('datamodel/**', 'specs/**', '.specify/**', '.agents/**', '.opencode/**', 'docs/**', 'validation/**', '.github/workflows/ci.yml', 'README.md', 'AGENTS.md', 'CMakeLists.txt', 'CMakePresets.json', 'cmake/**', 'include/**', 'source/**', 'test/**', 'example/**', 'tools/**', 'external/**', '.cov-cxx-version', '.cov-cmake-version', '.cov-ccache-version', '.cov-lcov-version', '.cov-uv-version', '.cov-python-version', 'uv.lock', 'pyproject.toml', '.clang-format', '.clang-tidy', '.codespellrc', '.gitignore', '.gitmodules', 'CODEOWNERS', 'LICENSE') }}
 
     - name: Restore ccache
       id: ccache
@@ -509,34 +529,28 @@ jobs:
       with:
         path: ${{ env.CCACHE_DIR }}
         key: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-${{ github.run_id }}
-        restore-keys: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-
+        restore-keys: |
+          ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-
+          ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-
 
     - name: Configure
-      run: cmake --preset=ci-sanitize
+      if: steps.lanecache.outputs.cache-hit != 'true'
+      run: cmake --preset=ci-sanitize -DCMAKE_EXE_LINKER_FLAGS="-Wl,--allow-shlib-undefined,--as-needed,-z,noexecstack,-z,relro,-z,now,-z,nodlopen -fuse-ld=lld" -DCMAKE_SHARED_LINKER_FLAGS="-Wl,--allow-shlib-undefined,--as-needed,-z,noexecstack,-z,relro,-z,now,-z,nodlopen -fuse-ld=lld"
 
     - name: Zero ccache before Build
+      if: steps.lanecache.outputs.cache-hit != 'true'
       run: ccache -z
 
     - name: Build
+      if: steps.lanecache.outputs.cache-hit != 'true'
       run: cmake --build build/sanitize -j "$(nproc)"
 
     - name: ccache stats after Build
+      if: steps.lanecache.outputs.cache-hit != 'true'
       run: ccache -s
-    - name: Save ccache
-      if: github.event_name == 'push'
-      uses: actions/cache/save@v4
-      with:
-        path: ${{ env.CCACHE_DIR }}
-        key: ${{ steps.ccache.outputs.cache-primary-key }}
-
-    - name: Restore tsan scratch binary
-      uses: actions/cache/restore@v4
-      with:
-        path: build/tsan-scratch/test/counters_recorder_test
-        key: tsan-scratch-${{ github.job }}-${{ hashFiles('CMakeLists.txt', 'CMakePresets.json', 'cmake/**', 'include/**', 'source/**', 'test/source/**', 'example/**', 'external/**') }}
-        restore-keys: tsan-scratch-${{ github.job }}-
 
     - name: Test
+      if: steps.lanecache.outputs.cache-hit != 'true'
       working-directory: build/sanitize
       env:
         ASAN_OPTIONS: "strict_string_checks=1:\
@@ -547,15 +561,21 @@ jobs:
           halt_on_error=1"
         UBSAN_OPTIONS: "print_stacktrace=1:\
           halt_on_error=1"
-      run: ctest --output-on-failure --no-tests=error -j "$(nproc)"
+      run: ctest --output-on-failure --no-tests=error -j "$(nproc)" --output-junit "$PWD/ctest-junit.xml"
 
-
-    - name: Save tsan scratch binary
-      if: github.event_name == 'push'
+    - name: Save ccache
+      if: always() && (github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)) && steps.lanecache.outputs.cache-hit != 'true'
       uses: actions/cache/save@v4
       with:
-        path: build/tsan-scratch/test/counters_recorder_test
-        key: tsan-scratch-${{ github.job }}-${{ hashFiles('CMakeLists.txt', 'CMakePresets.json', 'cmake/**', 'include/**', 'source/**', 'test/source/**', 'example/**', 'external/**') }}
+        path: ${{ env.CCACHE_DIR }}
+        key: ${{ steps.ccache.outputs.cache-primary-key }}
+
+    - name: Save sanitize result
+      if: success() && steps.lanecache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: build/sanitize/ctest-junit.xml
+        key: ${{ steps.lanecache.outputs.cache-primary-key }}
 
   tsan:
 
@@ -592,16 +612,31 @@ jobs:
     - name: Restore apt package cache
       uses: actions/cache@v4
       with:
-        path: /var/cache/apt/archives
+        path: /var/cache/apt/archives/*.deb
         key: apt-${{ github.job }}-ubuntu-26.04-${{ hashFiles('.github/workflows/ci.yml') }}
         restore-keys: apt-${{ github.job }}-ubuntu-26.04-
 
     - name: Install clang, Doxygen, and lcov
       run: sudo apt-get update -q
-        && sudo apt-get install clang ccache doxygen lcov autoconf automake libtool patch -q -y
+        && sudo apt-get install clang ccache doxygen lcov lld autoconf automake libtool patch -q -y
 
     - name: Record compiler version
-      run: ${CXX:-c++} --version | head -n 1 > .ccache-cxx-version
+      run: |
+        set -euo pipefail
+        ${CXX:-c++} --version | head -n 1 > .ccache-cxx-version
+        cp .ccache-cxx-version .cov-cxx-version
+        cmake --version | head -n 1 > .cov-cmake-version
+        ccache --version | head -n 1 > .cov-ccache-version
+        lcov --version > .cov-lcov-version
+        uv --version > .cov-uv-version
+        .venv/bin/python --version > .cov-python-version
+
+    - name: Restore tsan result
+      id: lanecache
+      uses: actions/cache/restore@v4
+      with:
+        path: build/tsan/ctest-junit.xml
+        key: tsan-result-${{ hashFiles('datamodel/**', 'specs/**', '.specify/**', '.agents/**', '.opencode/**', 'docs/**', 'validation/**', '.github/workflows/ci.yml', 'README.md', 'AGENTS.md', 'CMakeLists.txt', 'CMakePresets.json', 'cmake/**', 'include/**', 'source/**', 'test/**', 'example/**', 'tools/**', 'external/**', '.cov-cxx-version', '.cov-cmake-version', '.cov-ccache-version', '.cov-lcov-version', '.cov-uv-version', '.cov-python-version', 'uv.lock', 'pyproject.toml', '.clang-format', '.clang-tidy', '.codespellrc', '.gitignore', '.gitmodules', 'CODEOWNERS', 'LICENSE') }}
 
     - name: Restore ccache
       id: ccache
@@ -612,34 +647,49 @@ jobs:
       with:
         path: ${{ env.CCACHE_DIR }}
         key: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-${{ github.run_id }}
-        restore-keys: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-
+        restore-keys: |
+          ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-
+          ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-
 
     - name: Configure
-      run: cmake --preset=ci-tsan
+      if: steps.lanecache.outputs.cache-hit != 'true'
+      run: cmake --preset=ci-tsan -DCMAKE_EXE_LINKER_FLAGS="-Wl,--allow-shlib-undefined,--as-needed,-z,noexecstack,-z,relro,-z,now,-z,nodlopen -fuse-ld=lld" -DCMAKE_SHARED_LINKER_FLAGS="-Wl,--allow-shlib-undefined,--as-needed,-z,noexecstack,-z,relro,-z,now,-z,nodlopen -fuse-ld=lld"
 
     - name: Zero ccache before Build
+      if: steps.lanecache.outputs.cache-hit != 'true'
       run: ccache -z
 
     - name: Build
+      if: steps.lanecache.outputs.cache-hit != 'true'
       run: cmake --build build/tsan -j "$(nproc)"
 
     - name: ccache stats after Build
+      if: steps.lanecache.outputs.cache-hit != 'true'
       run: ccache -s
-    - name: Save ccache
-      if: github.event_name == 'push'
-      uses: actions/cache/save@v4
-      with:
-        path: ${{ env.CCACHE_DIR }}
-        key: ${{ steps.ccache.outputs.cache-primary-key }}
 
     # The thread sanitizer needs its own build tree: the compilers reject
     # pairing it with the address sanitizer, so ci-sanitize keeps address
     # and undefined behavior alone (D-05, FR-012, SC-003).
     - name: Test
+      if: steps.lanecache.outputs.cache-hit != 'true'
       working-directory: build/tsan
       env:
         TSAN_OPTIONS: "halt_on_error=1:second_deadlock_stack=1"
-      run: ctest --output-on-failure --no-tests=error -j "$(nproc)"
+      run: ctest --output-on-failure --no-tests=error -j "$(nproc)" --output-junit "$PWD/ctest-junit.xml"
+
+    - name: Save ccache
+      if: always() && (github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)) && steps.lanecache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ env.CCACHE_DIR }}
+        key: ${{ steps.ccache.outputs.cache-primary-key }}
+
+    - name: Save tsan result
+      if: success() && steps.lanecache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: build/tsan/ctest-junit.xml
+        key: ${{ steps.lanecache.outputs.cache-primary-key }}
 
 
   # Both analyzers ride the build: ci-ubuntu inherits the clang-tidy and
@@ -700,7 +750,7 @@ jobs:
     - name: Restore apt package cache
       uses: actions/cache@v4
       with:
-        path: /var/cache/apt/archives
+        path: /var/cache/apt/archives/*.deb
         key: apt-${{ github.job }}-ubuntu-26.04-${{ hashFiles('.github/workflows/ci.yml') }}
         restore-keys: apt-${{ github.job }}-ubuntu-26.04-
 
@@ -720,15 +770,17 @@ jobs:
       with:
         path: ${{ env.CCACHE_DIR }}
         key: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-${{ github.run_id }}
-        restore-keys: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-
+        restore-keys: |
+          ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-
+          ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-
 
     - name: Restore analyzer results
       id: results
       uses: actions/cache/restore@v4
       with:
         path: ${{ github.workspace }}/.cache/analyzer-results
-        key: analyzer-results-static-analysis-${{ matrix.scope }}-${{ hashFiles('.clang-tidy', 'tools/ci/analyzer_cache.py', 'tools/ci/analyzer_driver.py', 'tools/ci/analyzer_wrapper.sh') }}
-        restore-keys: analyzer-results-static-analysis-${{ matrix.scope }}-
+        key: analyzer-results-static-analysis-${{ matrix.scope }}-${{ hashFiles('.clang-tidy', 'tools/ci/analyzer_cache.py', 'tools/ci/analyzer_driver.py', 'tools/ci/analyzer_wrapper.sh') }}-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: analyzer-results-static-analysis-${{ matrix.scope }}-${{ hashFiles('.clang-tidy', 'tools/ci/analyzer_cache.py', 'tools/ci/analyzer_driver.py', 'tools/ci/analyzer_wrapper.sh') }}
 
     - name: Configure
       run: cmake --preset=ci-ubuntu -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
@@ -772,6 +824,7 @@ jobs:
         key: ${{ steps.ccache.outputs.cache-primary-key }}
 
     - name: Save analyzer results
+      if: always()
       uses: actions/cache/save@v4
       with:
         path: ${{ github.workspace }}/.cache/analyzer-results
@@ -846,16 +899,34 @@ jobs:
     - name: Restore apt package cache
       uses: actions/cache@v4
       with:
-        path: /var/cache/apt/archives
+        path: /var/cache/apt/archives/*.deb
         key: apt-${{ github.job }}-ubuntu-26.04-${{ hashFiles('.github/workflows/ci.yml') }}
         restore-keys: apt-${{ github.job }}-ubuntu-26.04-
 
     - name: Install Doxygen, lcov, ccache, and autotools
       run: >-
         sudo apt-get update -q &&
-        sudo apt-get install ccache doxygen lcov autoconf automake libtool patch -y -q
+        sudo apt-get install ccache doxygen lcov lld autoconf automake libtool patch -y -q
     - name: Record compiler version
-      run: ${CXX:-c++} --version | head -n 1 > .ccache-cxx-version
+      run: |
+        set -euo pipefail
+        ${CXX:-c++} --version | head -n 1 > .ccache-cxx-version
+        cp .ccache-cxx-version .cov-cxx-version
+        cmake --version | head -n 1 > .cov-cmake-version
+        ccache --version | head -n 1 > .cov-ccache-version
+        lcov --version > .cov-lcov-version
+        uv --version > .cov-uv-version
+        .venv/bin/python --version > .cov-python-version
+    - name: Restore test result
+      id: lanecache
+      uses: actions/cache/restore@v4
+      with:
+        path: |
+          build/ctest-junit.xml
+          build/test/host_record_check
+          build/example/counters_standalone_example
+          prefix/
+        key: test-result-${{ hashFiles('datamodel/**', 'specs/**', '.specify/**', '.agents/**', '.opencode/**', 'docs/**', 'validation/**', '.github/workflows/ci.yml', 'README.md', 'AGENTS.md', 'CMakeLists.txt', 'CMakePresets.json', 'cmake/**', 'include/**', 'source/**', 'test/**', 'example/**', 'tools/**', 'external/**', '.cov-cxx-version', '.cov-cmake-version', '.cov-ccache-version', '.cov-lcov-version', '.cov-uv-version', '.cov-python-version', 'uv.lock', 'pyproject.toml', '.clang-format', '.clang-tidy', '.codespellrc', '.gitignore', '.gitmodules', 'CODEOWNERS', 'LICENSE') }}
     - name: Restore ccache
       id: ccache
       env:
@@ -865,22 +936,23 @@ jobs:
       with:
         path: ${{ env.CCACHE_DIR }}
         key: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-${{ github.run_id }}
-        restore-keys: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-
+        restore-keys: |
+          ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-
+          ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-
     - name: Configure
-      run: cmake --preset=ci-ubuntu-test
+      if: steps.lanecache.outputs.cache-hit != 'true'
+      run: cmake --preset=ci-ubuntu-test -DCMAKE_EXE_LINKER_FLAGS="-Wl,--allow-shlib-undefined,--as-needed,-z,noexecstack,-z,relro,-z,now,-z,nodlopen -fuse-ld=lld" -DCMAKE_SHARED_LINKER_FLAGS="-Wl,--allow-shlib-undefined,--as-needed,-z,noexecstack,-z,relro,-z,now,-z,nodlopen -fuse-ld=lld"
     - name: Zero ccache before Build
+      if: steps.lanecache.outputs.cache-hit != 'true'
       run: ccache -z
     - name: Build
+      if: steps.lanecache.outputs.cache-hit != 'true'
       run: cmake --build build --config Release -j "$(nproc)"
     - name: ccache stats after Build
+      if: steps.lanecache.outputs.cache-hit != 'true'
       run: ccache -s
-    - name: Save ccache
-      if: github.event_name == 'push'
-      uses: actions/cache/save@v4
-      with:
-        path: ${{ env.CCACHE_DIR }}
-        key: ${{ steps.ccache.outputs.cache-primary-key }}
     - name: Install
+      if: steps.lanecache.outputs.cache-hit != 'true'
       run: cmake --install build --config Release --prefix prefix
     - name: Audit install tree for hwloc
       run: test -z "$(find prefix/ -iname '*hwloc*')"
@@ -931,23 +1003,16 @@ jobs:
         echo "PASS: the manifest names the platform C and C++ runtime alone"
     - name: Check vendored pmu-events integrity
       run: .venv/bin/python tools/pmu_events/update_pmu_events.py --check
-    - name: Restore tsan scratch binary
-      uses: actions/cache/restore@v4
-      with:
-        path: build/tsan-scratch/test/counters_recorder_test
-        key: tsan-scratch-gcc-${{ hashFiles('CMakeLists.txt', 'CMakePresets.json', 'cmake/**', 'include/**', 'source/**', 'test/source/**', 'example/**', 'external/**') }}
-        restore-keys: tsan-scratch-gcc-
-
     - name: Test
+      if: steps.lanecache.outputs.cache-hit != 'true'
       working-directory: build
       run: ctest --output-on-failure --no-tests=error -C Release -j "$(nproc)" --test-output-size-passed 50000 --test-output-size-failed 50000 --output-junit "$PWD/ctest-junit.xml"
-    - name: Save tsan scratch binary
-      if: github.event_name == 'push' || github.event_name == 'pull_request'
+    - name: Save ccache
+      if: always() && (github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)) && steps.lanecache.outputs.cache-hit != 'true'
       uses: actions/cache/save@v4
       with:
-        path: build/tsan-scratch/test/counters_recorder_test
-        key: tsan-scratch-gcc-${{ hashFiles('CMakeLists.txt', 'CMakePresets.json', 'cmake/**', 'include/**', 'source/**', 'test/source/**', 'example/**', 'external/**') }}
-
+        path: ${{ env.CCACHE_DIR }}
+        key: ${{ steps.ccache.outputs.cache-primary-key }}
     - name: Verify the RDCT run
       run: .venv/bin/python tools/rdct/rdct verify-run --junit build/ctest-junit.xml
 
@@ -967,6 +1032,17 @@ jobs:
     # of the runner's CPU (FR-035); there is no hardware CI tier.
     - name: Check the committed host records
       run: bash tools/ci/host_record_gate.sh build/test/host_record_check . validation
+
+    - name: Save test result
+      if: success() && steps.lanecache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: |
+          build/ctest-junit.xml
+          build/test/host_record_check
+          build/example/counters_standalone_example
+          prefix/
+        key: ${{ steps.lanecache.outputs.cache-primary-key }}
 
   test-rocky:
     runs-on: ubuntu-26.04
@@ -1053,7 +1129,24 @@ jobs:
         /usr/bin/ln -sf /opt/cmake-4.5.1-linux-x86_64/bin/ctest /usr/local/bin/ctest
         /usr/local/bin/cmake --version
     - name: Record compiler version
-      run: ${CXX:-c++} --version | head -n 1 > .ccache-cxx-version
+      run: |
+        set -euo pipefail
+        ${CXX:-c++} --version | head -n 1 > .ccache-cxx-version
+        cp .ccache-cxx-version .cov-cxx-version
+        cmake --version | head -n 1 > .cov-cmake-version
+        ccache --version | head -n 1 > .cov-ccache-version
+        lcov --version > .cov-lcov-version
+        uv --version > .cov-uv-version
+        .venv/bin/python --version > .cov-python-version
+        rpm -qa | LC_ALL=C sort > .cov-rocky-packages
+
+    - name: Restore test-rocky result
+      id: lanecache
+      uses: actions/cache/restore@v4
+      with:
+        path: build/ctest-junit.xml
+        key: test-rocky-result-${{ hashFiles('datamodel/**', 'specs/**', '.specify/**', '.agents/**', '.opencode/**', 'docs/**', 'validation/**', '.github/workflows/ci.yml', 'README.md', 'AGENTS.md', 'CMakeLists.txt', 'CMakePresets.json', 'cmake/**', 'include/**', 'source/**', 'test/**', 'example/**', 'tools/**', 'external/**', '.cov-cxx-version', '.cov-cmake-version', '.cov-ccache-version', '.cov-lcov-version', '.cov-uv-version', '.cov-python-version', '.cov-rocky-packages', 'uv.lock', 'pyproject.toml', '.clang-format', '.clang-tidy', '.codespellrc', '.gitignore', '.gitmodules', 'CODEOWNERS', 'LICENSE') }}
+
     - name: Restore ccache
       id: ccache
       env:
@@ -1063,7 +1156,9 @@ jobs:
       with:
         path: ${{ env.CCACHE_DIR }}
         key: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-${{ github.run_id }}
-        restore-keys: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-
+        restore-keys: |
+          ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-
+          ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-
     - name: Require cmake >= 4.5 for the schema bump
       run: |
         set -euo pipefail
@@ -1076,43 +1171,44 @@ jobs:
         fi
         echo "cmake $version OK (>= 4.5)"
     - name: Configure
+      if: steps.lanecache.outputs.cache-hit != 'true'
       run: cmake --preset=ci-rocky
     - name: Zero ccache before Build
+      if: steps.lanecache.outputs.cache-hit != 'true'
       run: ccache -z
     - name: Build
+      if: steps.lanecache.outputs.cache-hit != 'true'
       run: cmake --build build --config Release -j "$(nproc)"
     - name: ccache stats after Build
+      if: steps.lanecache.outputs.cache-hit != 'true'
       run: ccache -s
+    - name: Install
+      if: steps.lanecache.outputs.cache-hit != 'true'
+      run: cmake --install build --config Release --prefix prefix
+    - name: Test
+      if: steps.lanecache.outputs.cache-hit != 'true'
+      working-directory: build
+      run: ctest --output-on-failure --no-tests=error -C Release -j "$(nproc)" --test-output-size-passed 50000 --test-output-size-failed 50000 --output-junit "$PWD/ctest-junit.xml"
+
     - name: Save ccache
-      if: github.event_name == 'push'
+      if: always() && (github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)) && steps.lanecache.outputs.cache-hit != 'true'
       uses: actions/cache/save@v4
       with:
         path: ${{ env.CCACHE_DIR }}
         key: ${{ steps.ccache.outputs.cache-primary-key }}
-    - name: Install
-      run: cmake --install build --config Release --prefix prefix
-    - name: Restore tsan scratch binary
-      uses: actions/cache/restore@v4
-      with:
-        path: build/tsan-scratch/test/counters_recorder_test
-        key: tsan-scratch-${{ github.job }}-${{ hashFiles('CMakeLists.txt', 'CMakePresets.json', 'cmake/**', 'include/**', 'source/**', 'test/source/**', 'example/**', 'external/**') }}
-        restore-keys: tsan-scratch-${{ github.job }}-
-
-    - name: Test
-      working-directory: build
-      run: ctest --output-on-failure --no-tests=error -C Release -j "$(nproc)" --test-output-size-passed 50000 --test-output-size-failed 50000 --output-junit "$PWD/ctest-junit.xml"
-    - name: Save tsan scratch binary
-      if: github.event_name == 'push'
-      uses: actions/cache/save@v4
-      with:
-        path: build/tsan-scratch/test/counters_recorder_test
-        key: tsan-scratch-${{ github.job }}-${{ hashFiles('CMakeLists.txt', 'CMakePresets.json', 'cmake/**', 'include/**', 'source/**', 'test/source/**', 'example/**', 'external/**') }}
 
     - name: Verify the RDCT run
       run: .venv/bin/python tools/rdct/rdct verify-run --junit build/ctest-junit.xml
 
     - name: Measure RDCT coverage
       run: .venv/bin/python tools/rdct/rdct coverage --require 100 --junit build/ctest-junit.xml
+
+    - name: Save test-rocky result
+      if: success() && steps.lanecache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: build/ctest-junit.xml
+        key: ${{ steps.lanecache.outputs.cache-primary-key }}
 
   shared-audit:
     runs-on: ubuntu-26.04
@@ -1146,7 +1242,7 @@ jobs:
     - name: Restore apt package cache
       uses: actions/cache@v4
       with:
-        path: /var/cache/apt/archives
+        path: /var/cache/apt/archives/*.deb
         key: apt-${{ github.job }}-ubuntu-26.04-${{ hashFiles('.github/workflows/ci.yml') }}
         restore-keys: apt-${{ github.job }}-ubuntu-26.04-
 
@@ -1165,7 +1261,9 @@ jobs:
       with:
         path: ${{ env.CCACHE_DIR }}
         key: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-${{ github.run_id }}
-        restore-keys: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-
+        restore-keys: |
+          ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-
+          ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-
     - name: Configure
       run: cmake --preset=ci-linux-audit -B build-shared -D BUILD_SHARED_LIBS=ON -D CMAKE_BUILD_TYPE=Release
     - name: Zero ccache before Build
@@ -1295,7 +1393,7 @@ jobs:
     - name: Restore apt package cache
       uses: actions/cache@v4
       with:
-        path: /var/cache/apt/archives
+        path: /var/cache/apt/archives/*.deb
         key: apt-${{ github.job }}-ubuntu-26.04-${{ hashFiles('.github/workflows/ci.yml') }}
         restore-keys: apt-${{ github.job }}-ubuntu-26.04-
 
@@ -1314,7 +1412,9 @@ jobs:
       with:
         path: ${{ env.CCACHE_DIR }}
         key: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-${{ github.run_id }}
-        restore-keys: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-
+        restore-keys: |
+          ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-
+          ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-
     # Ubuntu carries no HdrHistogram_c dev package, unlike hwloc and
     # simdjson, so build a system copy from the vendored sources and put
     # it on the default search path: the machine then genuinely carries a
@@ -1500,7 +1600,7 @@ jobs:
     - name: Restore apt package cache
       uses: actions/cache@v4
       with:
-        path: /var/cache/apt/archives
+        path: /var/cache/apt/archives/*.deb
         key: apt-${{ github.job }}-ubuntu-26.04-${{ hashFiles('.github/workflows/ci.yml') }}
         restore-keys: apt-${{ github.job }}-ubuntu-26.04-
 
@@ -1520,7 +1620,9 @@ jobs:
       with:
         path: ${{ env.CCACHE_DIR }}
         key: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-${{ github.run_id }}
-        restore-keys: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-
+        restore-keys: |
+          ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-
+          ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-
 
     - name: Configure consumer release
       run: >
@@ -1742,7 +1844,7 @@ jobs:
     - name: Restore apt package cache
       uses: actions/cache@v4
       with:
-        path: /var/cache/apt/archives
+        path: /var/cache/apt/archives/*.deb
         key: apt-${{ github.job }}-ubuntu-26.04-${{ hashFiles('.github/workflows/ci.yml') }}
         restore-keys: apt-${{ github.job }}-ubuntu-26.04-
 
@@ -1762,7 +1864,9 @@ jobs:
       with:
         path: ${{ env.CCACHE_DIR }}
         key: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-${{ github.run_id }}
-        restore-keys: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-
+        restore-keys: |
+          ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-
+          ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-
 
     - name: Configure
       run: cmake -S . -B build/dev --preset=ci-ubuntu
@@ -1823,7 +1927,7 @@ jobs:
       - name: Restore apt package cache
         uses: actions/cache@v4
         with:
-          path: /var/cache/apt/archives
+          path: /var/cache/apt/archives/*.deb
           key: apt-${{ github.job }}-ubuntu-26.04-${{ hashFiles('.github/workflows/ci.yml') }}
           restore-keys: apt-${{ github.job }}-ubuntu-26.04-
 
@@ -1905,7 +2009,7 @@ jobs:
     - name: Restore apt package cache
       uses: actions/cache@v4
       with:
-        path: /var/cache/apt/archives
+        path: /var/cache/apt/archives/*.deb
         key: apt-${{ github.job }}-ubuntu-26.04-${{ hashFiles('.github/workflows/ci.yml') }}
         restore-keys: apt-${{ github.job }}-ubuntu-26.04-
 

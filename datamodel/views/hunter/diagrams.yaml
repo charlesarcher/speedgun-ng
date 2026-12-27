@@ -209,6 +209,8 @@ views:
   - SG-HUNT-CORE-421
   - SG-HUNT-CORE-422
   - SG-HUNT-BUDGETS-335
+  - SG-HUNT-BUDGETS-336
+  - SG-HUNT-BUDGETS-337
 - id: view:datamodel/views/hunter/hunter-block.puml
   kind: block
   source: datamodel/views/hunter/hunter-block.puml

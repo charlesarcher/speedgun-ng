@@ -90,7 +90,6 @@ def shard_targets(binary_dir: Path, shard: int, count: int) -> list[str]:
     for test in tests:
         add_test_targets(binary_dir, test, targets, result, all_tests,
                          commands, seen)
-    result.add("rdct_db")
     return sorted(result)
 
 

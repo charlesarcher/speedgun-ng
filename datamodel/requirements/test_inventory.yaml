@@ -2584,6 +2584,10 @@ tests:
   - migrated.measurement.build_head
   - migrated.commit.identity
   - migrated.commit.footer
+  - migrated.ci.lane_result_cache
+  - migrated.ci.cache_retention
+  - migrated.ci.analyzer_rolling
+  - migrated.ci.main_build_tree_lock
   - migrated.sanitizer.verdict
   - migrated.sanitizer.blocked_head
   - migrated.sanitizer.red_fields
