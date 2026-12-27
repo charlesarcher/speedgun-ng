@@ -615,3 +615,22 @@ requirements:
     decomposes_to: []
     derived_from: []
     usecases: []
+- id: SG-FND-PROSE-026
+  tier: microarchitecture
+  area: foundation
+  component: prose
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall require the OmO identity for author and committer, except the committer GitHub records on a rebased master merge.
+  verification:
+    method: script_gate
+    deciding: case:rdct_migrated_cases::migrated.commit.identity
+    criteria: A commit with author and committer OmO <omo@speedgun-ng.local> exits 0, a record with committer Charles Archer <charlesarcher@gmail.com> exits 1 and names the committer role when the master merge exception is not allowed, the same record exits 0 when it is allowed, and a record with author Charles Archer <charlesarcher@gmail.com> exits 1 and names the author role in both cases.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.commit.identity
+    satisfies:
+    - SG-BLK-FND-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []

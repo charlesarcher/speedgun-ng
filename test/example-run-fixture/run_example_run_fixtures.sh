@@ -33,7 +33,7 @@ failedB='bmB                 FAILED'
 # the rows the case says print, and writes the case's stderr line, its
 # last byte unterminated so the line lands beside what follows it.
 build_tree() {
-  case=$1 marker=$2 first=$3 second=$4 noise=${5:-}
+  case=$1 marker=$2 first=$3 second=$4 noise=${5:-} filler=${6:-}
   tree="$WORK/$case"
   mkdir -p "$tree/test" "$tree/example/docs" "$tree/build/example"
   cp "$GATE" "$tree/test/example_run.sh"
@@ -46,6 +46,7 @@ build_tree() {
 if [ "\$1" = "--list" ]; then printf '%s\n' $LISTED; exit 0; fi
 if [ -n '$noise' ]; then printf '%s' '$noise' >&2; fi
 printf '%s\n' '$first'
+if [ -n '$filler' ]; then awk -v n='$filler' 'BEGIN { for (i = 0; i < n; ++i) print "filler row text" }'; fi
 if [ -n '$second' ]; then printf '%s\n' '$second'; fi
 exit 0
 SCRIPT
@@ -63,7 +64,7 @@ expect() {
     return 1
   fi
   if [ -n "$pattern" ]; then
-    if ! printf '%s\n' "$out" | grep -q "$pattern"; then
+    if ! grep -q "$pattern" <<<"$out"; then
       echo "FAIL: $label did not name the violation"
       printf '%s\n' "$out"
       return 1
@@ -95,6 +96,9 @@ expect 1 "$tree" 'printed a FAILED row' 'FAILED row' || failed=1
 
 tree=$(build_tree stderr-noise '' "$rowA" "$rowB" 'a warning the run writes')
 expect 0 "$tree" 'PASS: docs_demo' 'a stderr line beside the rows' || failed=1
+
+tree=$(build_tree large-output '' "$rowA" "$rowB" '' 10000)
+expect 0 "$tree" 'PASS: docs_demo' 'output larger than the pipe buffer' || failed=1
 
 if [ "$failed" -eq 0 ]; then
   printf 'RDCT-CASE example_run_fixtures::example_run.fixtures PASS\n'

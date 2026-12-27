@@ -15899,3 +15899,60 @@ requirements:
     decomposes_to: []
     derived_from: []
     usecases: []
+- id: SG-HARN-EXECUTION-734
+  tier: microarchitecture
+  area: harness
+  component: execution
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall reuse a lane result only from a content-addressed cache whose key names every required input and recorded tool version.
+  verification:
+    method: test
+    deciding: case:rdct_migrated_cases::migrated.ci.lane_result_cache
+    criteria: The restore key of each long lane names every repository, workflow, and tool version file input, each build and test step skips on a cache hit, and a key missing datamodel exits 1 and names the pattern.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.ci.lane_result_cache
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-EXECUTION-735
+  tier: microarchitecture
+  area: harness
+  component: execution
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall save analyzer results under a unique run key and restore the newest archive for the same scope and configuration.
+  verification:
+    method: test
+    deciding: case:rdct_migrated_cases::migrated.ci.analyzer_rolling
+    criteria: The analyzer restore key contains the run id and run attempt and a restore prefix carries the configuration hash, the save step uses the restore primary key, and a frozen key without the run suffix exits 1 and names the fault.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.ci.analyzer_rolling
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-EXECUTION-736
+  tier: microarchitecture
+  area: harness
+  component: execution
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall hold one shared build-tree lock on every CTest entry that writes the build tree.
+  verification:
+    method: test
+    deciding: case:rdct_migrated_cases::migrated.ci.main_build_tree_lock
+    criteria: CTest properties put RESOURCE_LOCK main_build_tree on rdct_product_cases, rdct_migrated_cases, vendored_cases, foundation_docs, and every other entry that runs cmake --build in the main build tree, and a planted writer without the lock prints its name.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.ci.main_build_tree_lock
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []

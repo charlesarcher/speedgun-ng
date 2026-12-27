@@ -153,6 +153,10 @@ if(PROJECT_IS_TOP_LEVEL)
   # 8c08f1d1 (600.05 s). This per-test cap gives the check wall time; the
   # group limit stays at 600.
   set_tests_properties(rdct_product_cases PROPERTIES TIMEOUT 900)
+  set_tests_properties(rdct_product_cases rdct_migrated_cases vendored_cases
+    PROPERTIES RESOURCE_LOCK main_build_tree)
+  set_tests_properties(rdct_product_cases rdct_migrated_cases vendored_cases
+    PROPERTIES PROCESSORS 4)
 endif()
 
 if(PROJECT_IS_TOP_LEVEL)

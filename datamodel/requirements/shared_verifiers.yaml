@@ -2339,10 +2339,13 @@ shared:
   records:
   - SG-HUNT-BUDGETS-007
   - SG-HUNT-BUDGETS-008
+  - SG-HUNT-BUDGETS-336
   justification: The case product.ci.ccache reads one CI workflow and asserts that every build job
-    sets CCACHE_DIR, carries restore steps on every run, and guards save steps with the push event;
-    SG-HUNT-BUDGETS-007 states the workspace cache and restore setup, and SG-HUNT-BUDGETS-008 states
-    the pull-request restore and push-only save guard, so one workflow read decides both records.
+    sets CCACHE_DIR, carries restore steps on every run, and guards save steps with the push event or
+    a same-repository pull-request guard; SG-HUNT-BUDGETS-007 states the workspace cache and restore
+    setup, SG-HUNT-BUDGETS-008 states the pull-request restore and push-only save guard, and
+    SG-HUNT-BUDGETS-336 states the guarded same-repository pull-request save, so one workflow read
+    decides the three records.
 - case: case:vendored_cases::vendored.quill.policy
   records:
   - SG-VND-QUILL-011
@@ -2373,3 +2376,8 @@ shared:
   records:
   - SG-HARN-EXECUTION-513.4
   justification: The clause words "When the RDCT tests are configured, the build shall mark the affinity suite RUN_SERIAL" and the target words "RUN_SERIAL TRUE" on "rdct_cpu_affinity_suite" name the same registration rule, so the good and planted bad registrations decide it.
+- case: case:rdct_migrated_cases::migrated.commit.identity
+  records:
+  - SG-FND-PROSE-024
+  - SG-FND-PROSE-026
+  justification: The case checks the commit identity gate against the required OmO author and committer, rejects the owner committer without the master merge exception, accepts it with the exception, and rejects the owner author in both cases, which observes both the original identity rule and its superseding master exception.

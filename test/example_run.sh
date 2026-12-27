@@ -62,9 +62,11 @@ check_one() {
   errors=$(cat "$run_err")
   rm -f "$run_out" "$run_err"
 
-  if printf '%s\n' "$output" "$errors" | grep -q 'FAILED'; then
+  # Here-strings keep an early grep -q exit from closing a pipe while
+  # pipefail is set; the printf writer would otherwise see SIGPIPE.
+  if grep -q 'FAILED' <<<"$output" || grep -q 'FAILED' <<<"$errors"; then
     echo "FAIL: docs_$name printed a FAILED row" >&2
-    printf '%s\n' "$output" "$errors" | grep 'FAILED' >&2
+    grep 'FAILED' <<<"$(printf '%s\n' "$output" "$errors")" >&2
     return 1
   fi
   if [ "$code" -ne 0 ]; then
@@ -83,18 +85,18 @@ check_one() {
 
   while IFS= read -r instance; do
     [ -z "$instance" ] && continue
-    if ! printf '%s\n' "$output" | grep -q "^$instance"; then
+    if ! grep -q "^$instance" <<<"$output"; then
       echo "FAIL: docs_$name registered $instance but printed no row" >&2
       ok=0
       continue
     fi
-    if printf '%s\n' "$printed" | grep -qxF "$instance"; then
-      if ! printf '%s\n' "$declared" | grep -qxF "$instance"; then
+    if grep -qxF "$instance" <<<"$printed"; then
+      if ! grep -qxF "$instance" <<<"$declared"; then
         echo "FAIL: docs_$name skipped $instance without declaring it" >&2
         ok=0
       fi
     else
-      if printf '%s\n' "$declared" | grep -qxF "$instance"; then
+      if grep -qxF "$instance" <<<"$declared"; then
         echo "FAIL: docs_$name declares a skip for $instance that did not print" >&2
         ok=0
       fi
@@ -106,8 +108,8 @@ EOF
   while IFS= read -r expectation; do
     [ -z "$expectation" ] && continue
     instance=${expectation%%: *}
-    if ! printf '%s\n' "$printed_pairs" | grep -qxF "$expectation"; then
-      if printf '%s\n' "$printed" | grep -qxF "$instance"; then
+    if ! grep -qxF "$expectation" <<<"$printed_pairs"; then
+      if grep -qxF "$instance" <<<"$printed"; then
         echo "FAIL: docs_$name printed another message for $instance" >&2
       else
         echo "FAIL: docs_$name declares a skip for $instance that did not print" >&2

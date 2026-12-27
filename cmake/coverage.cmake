@@ -58,9 +58,22 @@ endif()
 # fix that replaced the arm. The `cpus.empty()` brace pattern stays:
 # the fallback still branches at that line, and lcov names no pattern
 # of the set unused.
+# lcov 2.x supports parallel capture.  Keep the option optional so a
+# distribution with an older lcov still configures and runs the same trace.
+execute_process(
+    COMMAND "${LCOV_EXECUTABLE}" --help
+    OUTPUT_VARIABLE SPEEDGUN_LCOV_HELP
+    ERROR_VARIABLE SPEEDGUN_LCOV_HELP
+    RESULT_VARIABLE SPEEDGUN_LCOV_HELP_STATUS)
+set(SPEEDGUN_LCOV_PARALLEL)
+if(SPEEDGUN_LCOV_HELP_STATUS EQUAL 0 AND SPEEDGUN_LCOV_HELP MATCHES "--parallel")
+  set(SPEEDGUN_LCOV_PARALLEL --parallel 4)
+endif()
+
 set(
     COVERAGE_TRACE_COMMAND
     "${LCOV_EXECUTABLE}" -c -q
+    ${SPEEDGUN_LCOV_PARALLEL}
     --branch-coverage
     --no-external
     --include "${PROJECT_SOURCE_DIR}/include/speedgun-ng/*"
