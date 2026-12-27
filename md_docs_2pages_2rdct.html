@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>RDCT Registry | speedgun-ng</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:400,400i,600,600i%7CSource+Code+Pro:400,400i,600" />
+  <link rel="stylesheet" href="m-dark+documentation.compiled.css" />
+  <link rel="icon" href="favicon-dark.png" type="image/png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#22272e" />
+</head>
+<body>
+<header><nav id="navigation">
+  <div class="m-container">
+    <div class="m-row">
+      <a href="index.html" id="m-navbar-brand" class="m-col-t-8 m-col-m-none m-left-m">speedgun-ng</a>
+      <div class="m-col-t-4 m-hide-m m-text-right m-nopadr">
+        <a href="#search" class="m-doc-search-icon" title="Search" onclick="return showSearch()"><svg style="height: 0.9rem;" viewBox="0 0 16 16">
+          <path id="m-doc-search-icon-path" d="m6 0c-3.31 0-6 2.69-6 6 0 3.31 2.69 6 6 6 1.49 0 2.85-0.541 3.89-1.44-0.0164 0.338 0.147 0.759 0.5 1.15l3.22 3.79c0.552 0.614 1.45 0.665 2 0.115 0.55-0.55 0.499-1.45-0.115-2l-3.79-3.22c-0.392-0.353-0.812-0.515-1.15-0.5 0.895-1.05 1.44-2.41 1.44-3.89 0-3.31-2.69-6-6-6zm0 1.56a4.44 4.44 0 0 1 4.44 4.44 4.44 4.44 0 0 1-4.44 4.44 4.44 4.44 0 0 1-4.44-4.44 4.44 4.44 0 0 1 4.44-4.44z"/>
+        </svg></a>
+        <a id="m-navbar-show" href="#navigation" title="Show navigation"></a>
+        <a id="m-navbar-hide" href="#" title="Hide navigation"></a>
+      </div>
+      <div id="m-navbar-collapse" class="m-col-t-12 m-show-m m-col-m-none m-right-m">
+        <div class="m-row">
+          <ol class="m-col-t-6 m-col-m-none">
+            <li>
+              <a href="pages.html">User guide</a>
+              <ol>
+                <li><a href="about.html">About</a></li>
+                <li><a href="md_docs_2pages_2building.html">Building speedgun-ng</a></li>
+                <li><a href="md_docs_2pages_2harness.html">The benchmark harness surface</a></li>
+              </ol>
+            </li>
+            <li>
+              <a href="pages.html">Internals</a>
+              <ol>
+                <li><a href="md_docs_2pages_2barrier-rule.html">The optimization barrier rule (015 FR-029, FR-030)</a></li>
+                <li><a href="md_docs_2pages_2counters-overhead.html">Counters sampling cost (SC-004, SC-010)</a></li>
+                <li><a href="md_docs_2pages_2dbc-migration.html">C++26 Contract Migration Mapping (SC-010)</a></li>
+                <li><a href="md_docs_2pages_2dbc-overhead.html">DBC checked-build overhead (SC-008)</a></li>
+                <li><a href="md_docs_2pages_2identifier-rename-map.html">Rename map</a></li>
+              </ol>
+            </li>
+            <li><a href="namespaces.html">Namespaces</a></li>
+          </ol>
+          <ol class="m-col-t-6 m-col-m-none" start="4">
+            <li><a href="annotated.html">Classes</a></li>
+            <li><a href="files.html">Files</a></li>
+            <li class="m-show-m"><a href="#search" class="m-doc-search-icon" title="Search" onclick="return showSearch()"><svg style="height: 0.9rem;" viewBox="0 0 16 16">
+              <use href="#m-doc-search-icon-path" />
+            </svg></a></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav></header>
+<main><article>
+  <div class="m-container m-container-inflatable">
+    <div class="m-row">
+      <div class="m-col-l-10 m-push-l-1">
+        <h1>
+          RDCT Registry
+        </h1>
+<p><a name="autotoc_md183"></a></p><p>The RDCT registry holds the requirement and design records for <code>speedgun-ng</code>. The registry lives under <code>datamodel/</code>.</p><section id="autotoc_md184"><h2><a href="#autotoc_md184">Single source of truth</a></h2><p>The datamodel under <code>datamodel/</code> is the single source of truth (SSOT) for requirements. A requirement is a structured EARS record present under <code>datamodel/requirements/</code>. Presence in the store defines a requirement. The schemas and gates validate every record. Requirements track no state: a requirement record carries no status, lifecycle, draft, proposal, approval, review, or completion field, and the store holds no approval or charter ledger. Proposal or draft requirement text lives outside <code>datamodel/</code> and is not a requirement. No spec, plan, task, use case, code comment, test, ticket, or document is the SSOT for requirements. Spec Kit may generate requirement text; every requirement MUST be recorded in this store before design, code, or tests cite it.</p><p>The directory path <code>datamodel/requirements/&lt;area&gt;/&lt;category&gt;.yaml</code> assigns the area and category. Record <code>area</code> and <code>component</code> mirror the path.</p><p>RDCT (Requirements, Design, Code, Test) runs every feature. Traceability runs from each requirement record to its use cases, design views, code paths, and tests. Every requirement names a suite of test cases: one deciding case and up to two supporting cases. <code>rdct_deciding</code>, <code>rdct verify-run</code>, and <code>rdct coverage --require 100</code> check the suite and its delivery.</p></section><section id="autotoc_md185"><h2><a href="#autotoc_md185">Database first</a></h2><p>CMake builds the RDCT database first in every top-level operation and always builds it. The database under <code>$RDCT_BUILD_DIR/generated/rdct/</code> is the programmatic query surface. Read requirements and design with the RDCT commands (<code>rdct query</code>, <code>show</code>, <code>trace</code>, <code>tests</code>, <code>design</code>, <code>sql</code>). Raw requirement YAML is storage input and is not a query surface. Specification, design, implementation, and review start from the database.</p><p>The build creates a SQLite database under the build directory. <code>RDCT_BUILD_DIR</code> names that directory and defaults to <code>build</code>, so the database is <code>$RDCT_BUILD_DIR/generated/rdct/rdct.db</code>.</p></section><section id="autotoc_md186"><h2><a href="#autotoc_md186">Query</a></h2><pre class="m-code">.venv/bin/python<span class="w"> </span>tools/rdct/rdct<span class="w"> </span>query<span class="w"> </span>--q<span class="w"> </span><span class="s2">"harness"</span>
+.venv/bin/python<span class="w"> </span>tools/rdct/rdct<span class="w"> </span>show<span class="w"> </span>SG-RDCT-REQ-001
+.venv/bin/python<span class="w"> </span>tools/rdct/rdct<span class="w"> </span>trace<span class="w"> </span>SG-RDCT-REQ-001
+.venv/bin/python<span class="w"> </span>tools/rdct/rdct<span class="w"> </span>tests<span class="w"> </span>SG-RDCT-REQ-001
+.venv/bin/python<span class="w"> </span>tools/rdct/rdct<span class="w"> </span>design<span class="w"> </span>view:datamodel/views/harness/harness-flow.puml</pre><p>Check freshness in a new session.</p><pre class="m-code">.venv/bin/python<span class="w"> </span>tools/rdct/rdct<span class="w"> </span>freshness</pre><p><code>rdct freshness</code> compares the source hash in the build-tree database. Run <code>rdct build</code> after editing the store.</p></section><section id="autotoc_md187"><h2><a href="#autotoc_md187">Validate</a></h2><pre class="m-code">.venv/bin/python<span class="w"> </span>tools/rdct/rdct<span class="w"> </span>validate
+.venv/bin/python<span class="w"> </span>tools/rdct/rdct<span class="w"> </span>hierarchy
+.venv/bin/python<span class="w"> </span>tools/rdct/rdct<span class="w"> </span>usecases
+.venv/bin/python<span class="w"> </span>tools/rdct/rdct<span class="w"> </span>baseline<span class="w"> </span>--check</pre><p><code>rdct validate</code> exits 0 when the store is clean. The gate fails on any finding. The schema, ID, hierarchy, use-case, EARS, criteria, deciding-case, design, pins, sweep, and process-file gates run in <code>rdct-gate</code> and in local CTest.</p><p>Process obligations live in <code>specs/055-rdct-upgrade/process-requirements.yaml</code>. They are outside the product coverage count and are checked by <code>rdct_process.py</code>.</p></section><section id="autotoc_md188"><h2><a href="#autotoc_md188">Requirements by category</a></h2><p><code>tools/rdct/rdct_categories.py</code> reads the populated RDCT database and lists every requirement grouped by area and category.</p><pre class="m-code">.venv/bin/python<span class="w"> </span>tools/rdct/rdct_categories.py<span class="w"> </span>--format<span class="w"> </span>text
+.venv/bin/python<span class="w"> </span>tools/rdct/rdct_categories.py<span class="w"> </span>--format<span class="w"> </span>brief
+.venv/bin/python<span class="w"> </span>tools/rdct/rdct_categories.py<span class="w"> </span>--format<span class="w"> </span>rich
+.venv/bin/python<span class="w"> </span>tools/rdct/rdct_categories.py<span class="w"> </span>--format<span class="w"> </span>markdown
+.venv/bin/python<span class="w"> </span>tools/rdct/rdct_categories.py<span class="w"> </span>--format<span class="w"> </span>html
+.venv/bin/python<span class="w"> </span>tools/rdct/rdct_categories.py<span class="w"> </span>--format<span class="w"> </span>json
+.venv/bin/python<span class="w"> </span>tools/rdct/rdct_categories.py<span class="w"> </span>--format<span class="w"> </span>csv</pre><p>The <code>brief</code> format prints the hierarchy and group briefs, then one indented <code>ID: statement</code> line per requirement under area and category headings. The <code>rich</code> format renders boxed requirement cards with ANSI styling for a terminal. Use <code>--color never</code> to disable styling or <code>--color always</code> to keep it when piping.</p><p>Run the CMake report targets:</p><pre class="m-code">cmake<span class="w"> </span>--build<span class="w"> </span>build<span class="w"> </span>--target<span class="w"> </span>rdct-report</pre><p><code>rdct-report</code> builds every report style. Individual targets are also available:</p><pre class="m-code">cmake<span class="w"> </span>--build<span class="w"> </span>build<span class="w"> </span>--target<span class="w"> </span>rdct-report-text
+cmake<span class="w"> </span>--build<span class="w"> </span>build<span class="w"> </span>--target<span class="w"> </span>rdct-report-brief
+cmake<span class="w"> </span>--build<span class="w"> </span>build<span class="w"> </span>--target<span class="w"> </span>rdct-report-rich
+cmake<span class="w"> </span>--build<span class="w"> </span>build<span class="w"> </span>--target<span class="w"> </span>rdct-report-html
+cmake<span class="w"> </span>--build<span class="w"> </span>build<span class="w"> </span>--target<span class="w"> </span>rdct-report-json
+cmake<span class="w"> </span>--build<span class="w"> </span>build<span class="w"> </span>--target<span class="w"> </span>rdct-report-csv</pre><p><code>rdct-report</code> writes <code>build/generated/rdct/requirements-by-category.md</code>. The other targets write:</p><ul><li><code>rdct-report-text</code>: <code>requirements-by-category.txt</code></li><li><code>rdct-report-brief</code>: <code>requirements-by-category-brief.txt</code></li><li><code>rdct-report-rich</code>: <code>requirements-by-category-rich.ansi</code></li><li><code>rdct-report-html</code>: <code>requirements-by-category.html</code></li><li><code>rdct-report-json</code>: <code>requirements-by-category.json</code></li><li><code>rdct-report-csv</code>: <code>requirements-by-category.csv</code></li></ul><p>Every report presents the requirement schema fields: tier, type, EARS pattern, statement, verification, relationships, document flag, and source file. The HTML report is self-contained, searchable, and dark themed.</p><p>The traceability matrix is an artifact.</p><pre class="m-code">.venv/bin/python<span class="w"> </span>tools/rdct/rdct<span class="w"> </span>matrix<span class="w"> </span>--format<span class="w"> </span>json</pre></section><section id="autotoc_md189"><h2><a href="#autotoc_md189">Taxonomy metadata</a></h2><p><code>datamodel/requirements/taxonomy.yaml</code> carries the hierarchy metadata: the program, architecture, block, and microarchitecture levels and the eight areas, each with a <code>brief</code> and a <code>detail</code> description. Every category file under <code>datamodel/requirements/&lt;area&gt;/&lt;category&gt;.yaml</code> carries its own <code>brief</code> and <code>detail</code> in its <code>metadata</code> block.</p><p>The database ingests the taxonomy into the <code>hierarchy_levels</code>, <code>areas</code>, and <code>categories</code> tables when <code>rdct_db</code> builds. <code>rdct validate</code> checks the taxonomy schema and requires a description for every hierarchy level, area, and category. All report formats carry the area and category descriptions; the text, rich, markdown, HTML, and JSON formats also carry the hierarchy descriptions, and the brief format prints the briefs for hierarchy levels, areas, and categories. The HTML report renders the hierarchy as cards and shows the area and category descriptions beside their tables.</p></section><section id="autotoc_md190"><h2><a href="#autotoc_md190">Deciding cases</a></h2><p>Each record names one deciding case in <code>verification.deciding</code>, in the form <code>case:&lt;ctest&gt;::&lt;case&gt;</code>. The first <code>relationships.verified_by</code> entry is that case. At most two supporting cases follow it, and no record names a program, test, or script as a verifier.</p><p>A test prints one line when a case starts and one line when it ends:</p><pre class="m-code">RDCT-CASE &lt;ctest&gt;::&lt;case&gt; BEGIN
+RDCT-CASE &lt;ctest&gt;::&lt;case&gt; PASS
+RDCT-CASE &lt;ctest&gt;::&lt;case&gt; FAIL
+RDCT-CASE &lt;ctest&gt;::&lt;case&gt; SKIP &lt;reason&gt;</pre><p>The C++ helper is <code>test/source/detail/rdct_case.hpp</code>. The shell helper is <code>test/rdct_case.sh</code>. The Python helper is <code>tools/rdct/rdct_case_py.py</code>.</p><p>After CTest writes a JUnit file, <code>verify-run</code> reads every case line and checks the entry status, the case state, and that each case line appears once:</p><pre class="m-code">ctest<span class="w"> </span>--test-dir<span class="w"> </span>build<span class="w"> </span>--test-output-size-passed<span class="w"> </span><span class="m">50000</span><span class="w"> </span>--test-output-size-failed<span class="w"> </span><span class="m">50000</span><span class="w"> </span>--output-junit<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/build/ctest-junit.xml"</span>
+.venv/bin/python<span class="w"> </span>tools/rdct/rdct<span class="w"> </span>verify-run<span class="w"> </span>--junit<span class="w"> </span>build/ctest-junit.xml
+.venv/bin/python<span class="w"> </span>tools/rdct/rdct<span class="w"> </span>coverage<span class="w"> </span>--require<span class="w"> </span><span class="m">100</span><span class="w"> </span>--junit<span class="w"> </span>build/ctest-junit.xml</pre><p><code>verify-run</code> fails when the JUnit file is missing. A case that decides more than three records needs an entry in <code>datamodel/requirements/shared_verifiers.yaml</code> with a 25-word justification. A case that decides one record needs no entry.</p></section><section id="autotoc_md191"><h2><a href="#autotoc_md191">Mutation audit</a></h2><p><code>specs/055-rdct-upgrade/mutation-audit.md</code> records a sampled audit. Each row names a record, its deciding case, the mutated file and line, the mutation, and the result. <code>rdct_mutation_audit</code> fails on any row that survives.</p></section><section id="autotoc_md192"><h2><a href="#autotoc_md192">Add a record with its case</a></h2><ol><li>Add the record to the owning <code>datamodel/requirements/&lt;area&gt;/&lt;file&gt;.yaml</code> file.</li><li>Add one case to the CTest entry that exercises the behavior. In C++ use <code>sg::test::RdctCase c(&quot;&lt;ctest&gt;&quot;, &quot;&lt;case&gt;&quot;, failures);</code>; in a shell gate call <code>rdct_case_begin &quot;&lt;ctest&gt;::&lt;case&gt;&quot;</code>; in Python call <code>rdct_case_py.begin(&quot;&lt;ctest&gt;::&lt;case&gt;&quot;)</code>.</li><li>Set <code>verification.deciding</code> to <code>case:&lt;ctest&gt;::&lt;case&gt;</code>, put that case first in <code>relationships.verified_by</code>, and add at most two supporting cases.</li><li>Write <code>verification.criteria</code> as one observable the case asserts.</li><li>Run <code>.venv/bin/python tools/rdct/rdct inventory --regen</code>, then <code>ctest --test-dir build --test-output-size-passed 50000 --test-output-size-failed 50000 --output-junit &quot;$PWD/build/ctest-junit.xml&quot;</code> and <code>.venv/bin/python tools/rdct/rdct verify-run --junit build/ctest-junit.xml</code>.</li></ol></section><section id="autotoc_md193"><h2><a href="#autotoc_md193">Source rules</a></h2><ul><li>Requirement records live under <code>datamodel/requirements/</code>.</li><li>Use cases live beside the requirements.</li><li>Design views live under <code>datamodel/views/</code>.</li><li>Design rationale lives under <code>datamodel/design_rationale/</code>.</li><li>Merged specs stay immutable.</li><li>A record names no spec path, no registry ID in its criterion, and no host-specific acceptance run.</li></ul></section>
+      </div>
+    </div>
+  </div>
+</article></main>
+<div class="m-doc-search" id="search">
+  <a href="#!" onclick="return hideSearch()"></a>
+  <div class="m-container">
+    <div class="m-row">
+      <div class="m-col-m-8 m-push-m-2">
+        <div class="m-doc-search-header m-text m-small">
+          <div><span class="m-label m-default">Tab</span> / <span class="m-label m-default">T</span> to search, <span class="m-label m-default">Esc</span> to close</div>
+          <div id="search-symbolcount">&hellip;</div>
+        </div>
+        <div class="m-doc-search-content">
+          <form>
+            <input type="search" name="q" id="search-input" placeholder="Loading &hellip;" disabled="disabled" autofocus="autofocus" autocomplete="off" spellcheck="false" />
+          </form>
+          <noscript class="m-text m-danger m-text-center">Unlike everything else in the docs, the search functionality <em>requires</em> JavaScript.</noscript>
+          <div id="search-help" class="m-text m-dim m-text-center">
+            <p class="m-noindent">Search for symbols, directories, files, pages or
+            modules. You can omit any prefix from the symbol or file path; adding a
+            <code>:</code> or <code>/</code> suffix lists all members of given symbol or
+            directory.</p>
+            <p class="m-noindent">Use <span class="m-label m-dim">&darr;</span>
+            / <span class="m-label m-dim">&uarr;</span> to navigate through the list,
+            <span class="m-label m-dim">Enter</span> to go.
+            <span class="m-label m-dim">Tab</span> autocompletes common prefix, you can
+            copy a link to the result using <span class="m-label m-dim">⌘</span>
+            <span class="m-label m-dim">L</span> while <span class="m-label m-dim">⌘</span>
+            <span class="m-label m-dim">M</span> produces a Markdown link.</p>
+          </div>
+          <div id="search-notfound" class="m-text m-warning m-text-center">Sorry, nothing was found.</div>
+          <ul id="search-results"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="search-v2.js"></script>
+<script src="searchdata-v2.js" async="async"></script>
+<footer><nav>
+  <div class="m-container">
+    <div class="m-row">
+      <div class="m-col-l-10 m-push-l-1">
+        <p>speedgun-ng. Created with <a href="https://doxygen.org/">Doxygen</a> 1.15.0 and <a href="https://mcss.mosra.cz/">m.css</a>.</p>
+      </div>
+    </div>
+  </div>
+</nav></footer>
+</body>
+</html>
