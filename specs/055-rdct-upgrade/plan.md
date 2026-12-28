@@ -48,22 +48,22 @@ The feature adds the RDCT system to `speedgun-ng`. Requirement and use-case reco
 
 ### Naming ruling
 
-The forge uses `level` in one tree and `tier` in another.
+The reference registry uses `level` in one tree and `tier` in another.
 `speedgun-ng` uses `tier` on requirement records and `level` on use-case records.
-The plan records this resolution of the forge inconsistency.
+The plan records this resolution of the inconsistency.
 
 ### Requirements
 
 - Central YAML tree under `datamodel/requirements/`.
 - One file per program category and one file per microarchitecture domain.
-- Forge EARS templates and forbidden-word list.
+- EARS templates and forbidden-word list.
 - `source.original_id` and the record resolution register resolve old FR IDs.
 - Validators split into schema/link and named structural checks.
 
 ### Use cases
 
 - Records under `datamodel/requirements/usecases/` and per-area `usecases/` directories.
-- Forge thirteen-field shape.
+- Thirteen-field use-case shape.
 - Rationale citations and the `usecases` field compare as sets.
 
 ### Design views

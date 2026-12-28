@@ -20,7 +20,7 @@
 - Rationale: The name matches the feature and the suggested branch in the owner's input prompt.
 - Files affected: repository branch, `specs/055-rdct-upgrade/spec.md`.
 
-## Forge-Settled Decisions
+## Reference-Settled Decisions
 
 ### S-1 Registry layout
 
@@ -61,7 +61,7 @@
 ### S-7 Requirement IDs in design prose
 
 - Decision: The chosen rule is CE. Design prose carries no requirement IDs inline. A trace block or a design-rationale record carries `enforced_by.requirements`.
-- Consequence: The design-rationale validator checks the link. The constitution records the resolution of the forge conflict.
+- Consequence: The design-rationale validator checks the link. The constitution records the resolution of that disagreement.
 - Files affected: `datamodel/design_rationale/`, `datamodel/schemas/design-rationale.schema.json`, `datamodel/views/AGENTS.md`, `.specify/memory/constitution.md`.
 
 ### S-8 Tests
@@ -105,7 +105,7 @@
 ### L-3 Verification method subset
 
 - Recommendation: Adopt the subset `test`, `inspection`, `analysis`, `demonstration`, `measurement`.
-- Rejected: The full forge enum, including the hardware labels `rtl_sim`, `gate_sim`, `sta`, `cdc`, `formal`, `emulation`, `silicon`, and `ate`.
+- Rejected: The full reference enum, including the hardware labels `rtl_sim`, `gate_sim`, `sta`, `cdc`, `formal`, `emulation`, `silicon`, and `ate`.
 - Rationale: The five chosen methods map to CTest, code review, static analysis, example runs, and benchmark results. The software labels `unit_test`, `integration`, `conformance`, `fuzz`, `perf_test`, `compliance_test`, and `script_audit` fold into these five classes.
 - Files affected: `datamodel/schemas/requirement.schema.json`, `tools/rdct/rdct_validate.py`, `datamodel/requirements/AGENTS.md`, `datamodel/requirements/rdct/requirements.yaml`.
 
@@ -159,5 +159,5 @@ The current scaffolding is a draft. The plan changes these items:
 ## Decision Status
 
 - Open decisions: none.
-- Forge-settled decisions: S-1 through S-9.
+- Reference-settled decisions: S-1 through S-9.
 - Local recommendations: L-1 through L-8.

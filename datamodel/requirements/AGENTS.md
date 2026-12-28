@@ -15,7 +15,7 @@ Parent: root `AGENTS.md` and `.specify/memory/constitution.md`.
 - RDCT (Requirements, Design, Code, Test) runs every feature. Traceability runs from each requirement record to its use cases, design views, code paths, and tests.
 - Build and query the RDCT database for every requirement lookup. Do not read raw requirement YAML as a query surface. Every requirement names a deciding test case and up to two supporting cases in `relationships.verified_by`.
 - Store one file for each category at the program tier. The microarchitecture tier spans 26 files across seven areas.
-- Keep one `shall` in each statement. Use the forge EARS templates.
+- Keep one `shall` in each statement. Use the checked-in EARS grammar.
 - Keep IDs global and immutable. A split keeps the parent ID and adds a dotted suffix.
 - Name a verifier for each requirement. A test method names test IDs. A non-test method names an existing artifact.
 - Do not record old FR identities; the store is standalone.

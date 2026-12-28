@@ -114,10 +114,13 @@ The design rules state three facts. Design is unconditional for new and
 touched features. Legacy features are grandfathered and converted on
 touch. Design prose carries no requirement IDs inline.
 
-The amendment records three intentional divergences from the forge. A JSON
-Schema exists for use cases. The CI prose gate covers Markdown, C and C++ sources, shell, and CMake files. The RDCT prose validator covers requirement statements alone; use-case flow, design rationale, and notes are outside both scopes. The
-roots-completeness check covers requirement roots and use-case roots. Each
-divergence closes a known forge gap.
+The amendment records three intentional divergences from the earlier
+requirement registry design. A JSON Schema exists for use cases. The CI
+prose gate covers Markdown, C and C++ sources, shell, and CMake files. The
+RDCT prose validator covers requirement statements alone; use-case flow,
+design rationale, and notes are outside both scopes. The roots-completeness
+check covers requirement roots and use-case roots. Each divergence closes a
+known gap in that design.
 -->
 
 <!--
