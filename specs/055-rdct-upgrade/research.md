@@ -2,11 +2,11 @@
 
 ## Sources
 
-- Forge constitution and AGENTS hierarchy.
-- Forge requirement schema and validators.
-- Forge use-case validator.
-- Forge design view and rationale patterns.
-- Forge zero-tolerance gate.
+- Reference registry constitution and AGENTS hierarchy.
+- Reference registry requirement schema and validators.
+- Reference registry use-case validator.
+- Reference registry design view and rationale patterns.
+- Reference registry zero-tolerance gate.
 - Current speedgun spec corpus and CTest registration.
 
 ## Decisions

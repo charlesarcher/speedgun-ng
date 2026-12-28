@@ -141,7 +141,7 @@ The authoritative requirement records live in `datamodel/requirements/rdct/requi
 6. **SC-006**: The RDCT gate reports its findings; a finding fails the gate. No pin or baseline file exists.
 7. **SC-007**: The roots-completeness check reports every requirement root and every usecase root.
 8. **SC-008**: The 269 user stories and 266 acceptance-scenario headers have stable IDs and links. The user-story command is `grep -rh '^### User Story' specs/*/spec.md | wc -l`, minus the five 055 stories. The acceptance command is `grep -rhE '^\*\*Acceptance Scenario' specs/*/spec.md | wc -l`.
-9. **SC-009**: The repository prose gate reports its findings over the branch range for Markdown, C and C++ sources, shell, and CMake files. The RDCT prose validator reports its findings over requirement statements; the current tree has 0 RDCT prose findings. Use-case flow, design rationale, and notes are outside both scopes. The forge STE checker over the full README and AGENTS is follow-on work outside this feature.
+9. **SC-009**: The repository prose gate reports its findings over the branch range for Markdown, C and C++ sources, shell, and CMake files. The RDCT prose validator reports its findings over requirement statements; the current tree has 0 RDCT prose findings. Use-case flow, design rationale, and notes are outside both scopes. The STE checker over the full README and AGENTS is follow-on work outside this feature.
 10. **SC-010**: The existing 100 percent line, branch, and DBC coverage gates remain green.
 11. **SC-011**: Every registry field is standalone. No requirement or use-case field names a spec path or a source FR or SC id.
 
@@ -158,7 +158,7 @@ The authoritative requirement records live in `datamodel/requirements/rdct/requi
 
 ## Assumptions
 
-- The forge patterns in the forge reference repository (read-only, outside this tree) are the target.
+- The patterns in the reference requirement repository (read-only, outside this tree) are the target.
 - The repository uses Linux, C++23, CMake, CTest, Python, and `uv`.
 - Python standard library `sqlite3` and PyYAML cover the new tooling.
 - The 54 existing specs remain immutable. The registry build adds records and requirement records.
