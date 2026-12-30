@@ -10225,13 +10225,13 @@ requirements:
     state.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.counters.limit_state_scope
+    deciding: case:rdct_product_cases_meta::product.counters.limit_state_scope
     criteria: The case reads the counters detail header and system source, expects the limit table member
       inside System::Impl used through m_impl->limits, and expects no file-scope static limit table; a planted
       missing member or file-scope static table fails.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.counters.limit_state_scope
+    - case:rdct_product_cases_meta::product.counters.limit_state_scope
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -10249,13 +10249,13 @@ requirements:
     registration precedes open and two System objects share nothing.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.counters.thread_rule_comment
+    deciding: case:rdct_product_cases_meta::product.counters.thread_rule_comment
     criteria: The case reads the programmable-count interface comment in the counters system header and expects
       the thread rule sentences that registration precedes open and two System objects share nothing; a planted
       comment missing either sentence fails.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.counters.thread_rule_comment
+    - case:rdct_product_cases_meta::product.counters.thread_rule_comment
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -10915,12 +10915,12 @@ requirements:
     dbc-gate target interface count.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.dbc_gate.interpreter
+    deciding: case:rdct_product_cases_meta::product.dbc_gate.interpreter
     criteria: A tester builds the dbc-gate target and sees exit status 0 with a verbose row naming
       the .venv interpreter and the interface count, while a scratch wrong interpreter fails.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.dbc_gate.interpreter
+    - case:rdct_product_cases_meta::product.dbc_gate.interpreter
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -10936,13 +10936,13 @@ requirements:
     target, a run-examples entry, and no compile-only snippet target.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.example.run_entry
+    deciding: case:rdct_product_cases_meta::product.example.run_entry
     criteria: A tester checks every docs example under example/docs and sees the check report
       speedgunMain in each source, a run target per example, an example run entry, no docs_snippets
       target, and a planted compile-only target refused.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.example.run_entry
+    - case:rdct_product_cases_meta::product.example.run_entry
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -10958,13 +10958,13 @@ requirements:
     measured page cap.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.drift.sections
+    deciding: case:rdct_product_cases_meta::product.drift.sections
     criteria: A tester reads the drift gate and sees the Host noise pre-check and Noise tracer
       titles, SECTION_LINE_CAP 25, PAGE_LINE_CAP 1004, while a planted cap and a missing title are
       detected.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.drift.sections
+    - case:rdct_product_cases_meta::product.drift.sections
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -11023,12 +11023,12 @@ requirements:
   statement: The build shall declare preset version 13 and the CMake minimum pair 4 and 5.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.presets.version
+    deciding: case:rdct_product_cases_meta::product.presets.version
     criteria: A tester reads CMakePresets.json and sees version 13 with the cmakeMinimumRequired 4.5.0,
       while a planted version 12 is detected.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.presets.version
+    - case:rdct_product_cases_meta::product.presets.version
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -11043,12 +11043,12 @@ requirements:
   statement: The build shall declare the cmake-pedantic warnings and errors without a dev key.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.presets.pedantic
+    deciding: case:rdct_product_cases_meta::product.presets.pedantic
     criteria: A tester reads the cmake-pedantic preset in CMakePresets.json and sees both warnings and
       errors objects with no dev key, while a planted dev key is detected.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.presets.pedantic
+    - case:rdct_product_cases_meta::product.presets.pedantic
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -11063,12 +11063,12 @@ requirements:
   statement: The build shall keep the names and inheritance of every existing preset.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.presets.inheritance
+    deciding: case:rdct_product_cases_meta::product.presets.inheritance
     criteria: A tester compares the CMakePresets.json preset names and inherits values with the base fixture
       and sees both unchanged, while a planted changed inherits value is detected.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.presets.inheritance
+    - case:rdct_product_cases_meta::product.presets.inheritance
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -11084,12 +11084,12 @@ requirements:
     and run each in the example suite.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.example.public_headers
+    deciding: case:rdct_product_cases_meta::product.example.public_headers
     criteria: A tester compiles every docs example through the public include path and sees each
       exit status 0, while a planted private include fails.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.example.public_headers
+    - case:rdct_product_cases_meta::product.example.public_headers
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -11128,13 +11128,13 @@ requirements:
     path.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.source.harness_time_source
+    deciding: case:rdct_product_cases_meta::product.source.harness_time_source
     criteria: A tester scans the four harness execution sources and sees no std::chrono,
       clock_gettime, timespec_get, gettimeofday, rdtsc, std::clock, or std::time call, while a
       planted clock_gettime line is detected.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.source.harness_time_source
+    - case:rdct_product_cases_meta::product.source.harness_time_source
     - case:time_source_gate::registration.time_source
     satisfies:
     - SG-BLK-HARN-001
@@ -11173,12 +11173,12 @@ requirements:
     document.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.example.public_headers
+    deciding: case:rdct_product_cases_meta::product.example.public_headers
     criteria: A tester compiles every docs example through the public include path and sees each
       exit status 0, the file list reported, and a planted private include refused.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.example.public_headers
+    - case:rdct_product_cases_meta::product.example.public_headers
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -11216,13 +11216,13 @@ requirements:
     a real PMU.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.counters.fake_provider
+    deciding: case:rdct_product_cases_meta::product.counters.fake_provider
     criteria: A tester reads the counters build file and sees the real-PMU unit registered as a
       skipped test, every value test source include the fake-provider fixture, and a planted build
       file drop that skip.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.counters.fake_provider
+    - case:rdct_product_cases_meta::product.counters.fake_provider
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -11579,12 +11579,12 @@ requirements:
     keep the time-source gate green at exit 0."
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.source.harness_time_source
+    deciding: case:rdct_product_cases_meta::product.source.harness_time_source
     criteria: A tester scans the harness execution sources and sees no clock call, detects a
       planted clock_gettime line, and sees the time-source gate exit status 0.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.source.harness_time_source
+    - case:rdct_product_cases_meta::product.source.harness_time_source
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -11620,13 +11620,13 @@ requirements:
     source under Principle II.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.dbc.new_interfaces
+    deciding: case:rdct_product_cases_meta::product.dbc.new_interfaces
     criteria: A tester runs the new-interface contract gate over a good and a bad fixture and sees
       the good pass with 0 gaps and the bad exit nonzero naming a documented-not-enforced
       postcondition.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.dbc.new_interfaces
+    - case:rdct_product_cases_meta::product.dbc.new_interfaces
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -11641,12 +11641,12 @@ requirements:
   statement: The harness shall add no compiler extension and no runtime dependency.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.harness.no_extension
+    deciding: case:rdct_product_cases_meta::product.harness.no_extension
     criteria: A tester compiles one harness source with pedantic errors and sees exit status 0,
       while a planted zero-size array fails the same flags.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.harness.no_extension
+    - case:rdct_product_cases_meta::product.harness.no_extension
     - case:rdct_product_cases::product.runtime.no_new_dependency
     satisfies:
     - SG-BLK-HARN-001
@@ -11662,13 +11662,13 @@ requirements:
   statement: The harness shall document pre, post, and invariant on every new public interface, enforce each in the source, and keep the handle guards.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.dbc.new_interfaces
+    deciding: case:rdct_product_cases_meta::product.dbc.new_interfaces
     criteria: A tester runs the new-interface contract gate over a good and a bad fixture and sees
       the good pass with 0 gaps, the bad name a documented-not-enforced postcondition, and
       SG_REQUIRE stand in source/harness/registry.cpp.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.dbc.new_interfaces
+    - case:rdct_product_cases_meta::product.dbc.new_interfaces
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -11746,12 +11746,12 @@ requirements:
   statement: The harness shall load no kernel module and change no module parameter.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.harness.no_kernel_module
+    deciding: case:rdct_product_cases_meta::product.harness.no_kernel_module
     criteria: A tester scans every harness source and sees no init_module, delete_module, or
       module_param term, while a planted module_param line is detected.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.harness.no_kernel_module
+    - case:rdct_product_cases_meta::product.harness.no_kernel_module
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -11767,12 +11767,12 @@ requirements:
     files.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.harness.no_privilege
+    deciding: case:rdct_product_cases_meta::product.harness.no_privilege
     criteria: A tester scans the harness sources and the build file and sees no setuid, capset, or
       daemon term, while a planted setuid install rule is detected.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.harness.no_privilege
+    - case:rdct_product_cases_meta::product.harness.no_privilege
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -11829,12 +11829,12 @@ requirements:
   statement: The harness shall live in the speedgun-ng library with its public interface under include.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.library_first
+    deciding: case:rdct_product_cases_meta::product.library_first
     criteria: A tester installs the package and sees exit status 0, the installed libspeedgun-ng.a
       archive, and a consumer that compiles through the installed headers.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.library_first
+    - case:rdct_product_cases_meta::product.library_first
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -11849,12 +11849,12 @@ requirements:
   statement: The gate shall report a finding when the timed loop pays one extra action per iteration.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.gate.loop_shape_detects
+    deciding: case:rdct_product_cases_meta::product.gate.loop_shape_detects
     criteria: Given the loop-shape gate, the case reports exit status zero and the live line
       'detector fails on a loop with an extra load (live)' in its output.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.gate.loop_shape_detects
+    - case:rdct_product_cases_meta::product.gate.loop_shape_detects
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -11869,12 +11869,12 @@ requirements:
   statement: The harness shall name the detail seam and reuse it in both lanes.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.seam.named_detail
+    deciding: case:rdct_product_cases_meta::product.seam.named_detail
     criteria: A tester checks the named detail seam and sees its file stand, both lane sources
       include it, and a consumer that installs a test root compiles through it.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.seam.named_detail
+    - case:rdct_product_cases_meta::product.seam.named_detail
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -11889,12 +11889,12 @@ requirements:
   statement: The run shall carry no counter sample in the timed loop.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.gate.loop_shape_contracts
+    deciding: case:rdct_product_cases_meta::product.gate.loop_shape_contracts
     criteria: Given the loop-shape gate over the shipped timed loop, the case reports exit status
       zero and the line 'no out-of-line call', which a counter sample in the loop violates.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.gate.loop_shape_contracts
+    - case:rdct_product_cases_meta::product.gate.loop_shape_contracts
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -11909,13 +11909,13 @@ requirements:
   statement: The run shall read no interrupt flag in the timed loop.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.gate.loop_shape_contracts
+    deciding: case:rdct_product_cases_meta::product.gate.loop_shape_contracts
     criteria: Given the loop-shape gate over the shipped timed loop, the case reports exit status
       zero and the line 'no out-of-line call', which an interrupt flag read that lengthens the loop
       violates.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.gate.loop_shape_contracts
+    - case:rdct_product_cases_meta::product.gate.loop_shape_contracts
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -11930,12 +11930,12 @@ requirements:
   statement: The harness shall keep a no-pause timed loop free of every out-of-line call.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.gate.loop_shape_o2
+    deciding: case:rdct_product_cases_meta::product.gate.loop_shape_o2
     criteria: A tester runs the O2 loop-shape gate and sees exit status 0 with a line saying no
       out-of-line call stands within the count-down reference.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.gate.loop_shape_o2
+    - case:rdct_product_cases_meta::product.gate.loop_shape_o2
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -11950,12 +11950,12 @@ requirements:
   statement: The harness shall take every measured time and counter value from sg::counters.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.source.counter_values
+    deciding: case:rdct_product_cases_meta::product.source.counter_values
     criteria: A tester reads the runner source and sees every time and counter value come through
       counters::, no std::chrono read, and a planted std::chrono line detected.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.source.counter_values
+    - case:rdct_product_cases_meta::product.source.counter_values
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -11970,13 +11970,13 @@ requirements:
   statement: The harness shall provide doNotOptimize and clobberMemory with Google Benchmark barrier semantics.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.barrier_semantics
+    deciding: case:rdct_product_cases_meta::product.barrier_semantics
     criteria: A tester compiles and runs a consumer that sets a value to 1, passes it through
       doNotOptimize and clobberMemory, then sets it to 2, and sees exit status 0 with value 2
       printed.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.barrier_semantics
+    - case:rdct_product_cases_meta::product.barrier_semantics
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -12073,12 +12073,12 @@ requirements:
   statement: The run shall record exactly one pair of counter samples when a benchmark takes no pause.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.loop.one_sample_pair
+    deciding: case:rdct_product_cases_meta::product.loop.one_sample_pair
     criteria: Given the loop-shape gate, the case reports exit status zero and the counter loop line
       saying the loop holds the body's own call and allocates nothing.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.loop.one_sample_pair
+    - case:rdct_product_cases_meta::product.loop.one_sample_pair
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -12093,12 +12093,12 @@ requirements:
   statement: The library shall keep every public header free of platform terms and getopt_long.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.headers.no_hwloc
+    deciding: case:rdct_product_cases_meta::product.headers.no_hwloc
     criteria: A tester scans every public header and sees no hwloc token or getopt_long token in
       the file text, while a planted hwloc include is detected.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.headers.no_hwloc
+    - case:rdct_product_cases_meta::product.headers.no_hwloc
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -12134,12 +12134,12 @@ requirements:
   statement: The harness shall take no sleep or clock read in a wait arm.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.wait.no_sleep
+    deciding: case:rdct_product_cases_meta::product.wait.no_sleep
     criteria: Given the execution-context source, the case reports no sleep or clock call term in it
       and detects a planted sleep call in a scratch copy.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.wait.no_sleep
+    - case:rdct_product_cases_meta::product.wait.no_sleep
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -12154,12 +12154,12 @@ requirements:
   statement: The harness shall run no test that sleeps, reads a clock, or requires a real PMU.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.tests.no_sleep_clock
+    deciding: case:rdct_product_cases_meta::product.tests.no_sleep_clock
     criteria: When all non-clock test sources are scanned, the check reports the sleep and clock terms in
       those files and the planted std::clock call.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.tests.no_sleep_clock
+    - case:rdct_product_cases_meta::product.tests.no_sleep_clock
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -12174,12 +12174,12 @@ requirements:
   statement: The harness shall add no sleep or clock to a test.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.tests.no_sleep_clock_counters
+    deciding: case:rdct_product_cases_meta::product.tests.no_sleep_clock_counters
     criteria: When the counters test files except clock and overhead tests are checked, the check reports the
       source file list and the planted counters clock call.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.tests.no_sleep_clock_counters
+    - case:rdct_product_cases_meta::product.tests.no_sleep_clock_counters
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -12194,12 +12194,12 @@ requirements:
   statement: The harness shall run execution tests that neither sleep nor read a clock.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.tests.no_sleep_clock_execution
+    deciding: case:rdct_product_cases_meta::product.tests.no_sleep_clock_execution
     criteria: When the execution and barrier test files are scanned, the check reports the clock and sleep
       terms and the planted sleep.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.tests.no_sleep_clock_execution
+    - case:rdct_product_cases_meta::product.tests.no_sleep_clock_execution
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -12215,12 +12215,12 @@ requirements:
     process affinity.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.tests.no_sleep_clock_execution
+    deciding: case:rdct_product_cases_meta::product.tests.no_sleep_clock_execution
     criteria: When the execution and barrier test files are checked, the check reports the source list and
       the planted execution sleep.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.tests.no_sleep_clock_execution
+    - case:rdct_product_cases_meta::product.tests.no_sleep_clock_execution
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -12236,14 +12236,14 @@ requirements:
     and no fake or made-up cpu.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.tests.no_sleep_clock_execution
+    deciding: case:rdct_product_cases_meta::product.tests.no_sleep_clock_execution
     criteria: When the execution, barrier, and comparison test files (`test/source/harness_execution_context_test.cpp`,
       `test/source/harness_context_barrier_test.cpp`, `test/source/harness_compare_test.cpp`, and
       `test/source/harness_compare_cli_test.cpp`) are checked, the check reports the clock, sleep, and
       made-up cpu terms and detects a planted fake-cpu fixture.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.tests.no_sleep_clock_execution
+    - case:rdct_product_cases_meta::product.tests.no_sleep_clock_execution
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -12279,13 +12279,13 @@ requirements:
     set no environment.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.tests.execution_env_cpu
+    deciding: case:rdct_product_cases_meta::product.tests.execution_env_cpu
     criteria: Given the threads and precheck test sources, the case reports sched_getaffinity in
       both, no setenv, putenv, get_nprocs, or hardware_concurrency term, and a planted get_nprocs
       call detected.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.tests.execution_env_cpu
+    - case:rdct_product_cases_meta::product.tests.execution_env_cpu
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -12300,12 +12300,12 @@ requirements:
   statement: The library shall include no harness header in a counters header.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.counters.no_harness_header
+    deciding: case:rdct_product_cases_meta::product.counters.no_harness_header
     criteria: When the counters headers are scanned for harness includes, the detector reports the named
       header set and a planted violating header.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.counters.no_harness_header
+    - case:rdct_product_cases_meta::product.counters.no_harness_header
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -12320,12 +12320,12 @@ requirements:
   statement: The harness shall keep getopt_long out of every public header.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.source.no_getopt_header
+    deciding: case:rdct_product_cases_meta::product.source.no_getopt_header
     criteria: When the public headers are scanned for getopt_long, the detector reports the named header
       set and a planted violating header.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.source.no_getopt_header
+    - case:rdct_product_cases_meta::product.source.no_getopt_header
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -12340,12 +12340,12 @@ requirements:
   statement: The library shall hold no per-run pause allowance constant in its source.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.source.no_pause_allowance
+    deciding: case:rdct_product_cases_meta::product.source.no_pause_allowance
     criteria: When the harness state sources and public handle declarations are scanned, the detector
       reports the named text and a planted violating variant.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.source.no_pause_allowance
+    - case:rdct_product_cases_meta::product.source.no_pause_allowance
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -12360,12 +12360,12 @@ requirements:
   statement: The library shall keep the handle minTime and warmupTime in nanoseconds.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.handle.time_units
+    deciding: case:rdct_product_cases_meta::product.handle.time_units
     criteria: When the harness state sources and public handle declarations are scanned for time units, the
       detector reports the named text and a planted violating variant.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.handle.time_units
+    - case:rdct_product_cases_meta::product.handle.time_units
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -12609,12 +12609,12 @@ requirements:
   statement: The build shall link each test suite to a speedgun-ng target and build one executable.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.tests.suite_link
+    deciding: case:rdct_product_cases_meta::product.tests.suite_link
     criteria: Given the test CMakeLists file, the case reports every non-standalone _test executable
       linked to a speedgun-ng target and a planted suite detected as missing its link.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.tests.suite_link
+    - case:rdct_product_cases_meta::product.tests.suite_link
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -12773,13 +12773,13 @@ requirements:
   statement: The harness shall create a benchmark context in SPIN and default a caller context to BLOCK.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.source.benchmark_spin
+    deciding: case:rdct_product_cases_meta::product.source.benchmark_spin
     criteria: Given the runner and execution-context sources, the case reports WaitMode::SPIN in the
       benchmark context, WaitMode::BLOCK as the caller default, and detection of a planted BLOCK
       benchmark mode.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.source.benchmark_spin
+    - case:rdct_product_cases_meta::product.source.benchmark_spin
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -12879,7 +12879,7 @@ requirements:
     setDefaultTimeUnit and timeUnit in the header contract comment.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.docs.time_unit_entry
+    deciding: case:rdct_product_cases_meta::product.docs.time_unit_entry
     criteria: >-
       The benchmark header file include/speedgun-ng/benchmark.hpp carries these exact contract comment strings
       above setDefaultTimeUnit and timeUnit: '@brief Set the process default unit', 'the entry point',
@@ -12888,7 +12888,7 @@ requirements:
       'process default read at this run's start'.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.docs.time_unit_entry
+    - case:rdct_product_cases_meta::product.docs.time_unit_entry
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -13658,12 +13658,12 @@ requirements:
   statement: The harness shall run no test that sleeps or reads a clock.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.tests.no_sleep_verdict
+    deciding: case:rdct_product_cases_meta::product.tests.no_sleep_verdict
     criteria: Given every test source under the suite, the case reports no sleep or clock call
       outside the two clock tests and detects a planted sleep call.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.tests.no_sleep_verdict
+    - case:rdct_product_cases_meta::product.tests.no_sleep_verdict
     - case:time_source_gate::registration.time_source
     satisfies:
     - SG-BLK-HARN-001
@@ -13725,12 +13725,12 @@ requirements:
     at 84.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.marker.count_84
+    deciding: case:rdct_product_cases_meta::product.marker.count_84
     criteria: Given the tracked source and include trees, the harness runs git grep -c 'LCOV_EXCL' --
       source include at HEAD, sums the LCOV_EXCL counts over both trees, and observes 84.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.marker.count_84
+    - case:rdct_product_cases_meta::product.marker.count_84
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -13746,12 +13746,12 @@ requirements:
     at 84 at the committed head.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.marker.count_84
+    deciding: case:rdct_product_cases_meta::product.marker.count_84
     criteria: Given the tracked source and include trees at the committed head, the harness sums the marker
       counts and observes 84.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.marker.count_84
+    - case:rdct_product_cases_meta::product.marker.count_84
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -13767,12 +13767,12 @@ requirements:
     findings.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.naming.clean
+    deciding: case:rdct_product_cases_meta::product.naming.clean
     criteria: Given one changed execution unit, the naming rule runs with readability-identifier-naming
       on that unit and observes zero findings.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.naming.clean
+    - case:rdct_product_cases_meta::product.naming.clean
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -13787,12 +13787,12 @@ requirements:
   statement: The harness shall keep every new identifier within the naming rules N-1 to N-12.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.naming.clean
+    deciding: case:rdct_product_cases_meta::product.naming.clean
     criteria: Given the final commit, the naming rule reads one changed unit and observes no readability-identifier-naming
       finding.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.naming.clean
+    - case:rdct_product_cases_meta::product.naming.clean
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -13808,12 +13808,12 @@ requirements:
     translation units at the final commit.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.naming.clean
+    deciding: case:rdct_product_cases_meta::product.naming.clean
     criteria: Given one changed execution unit at the final commit, the naming rule runs with readability-identifier-naming
       on that unit and observes zero findings.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.naming.clean
+    - case:rdct_product_cases_meta::product.naming.clean
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -13850,11 +13850,11 @@ requirements:
     failing.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.drift.section_cap
+    deciding: case:rdct_product_cases_meta::product.drift.section_cap
     criteria: When the drift check reads a section at its override cap, the case passes; one more body line yields a failed assertion.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.drift.section_cap
+    - case:rdct_product_cases_meta::product.drift.section_cap
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -13889,11 +13889,11 @@ requirements:
     line cap constant at 25.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.drift.sections
+    deciding: case:rdct_product_cases_meta::product.drift.sections
     criteria: When the drift check reads its caps, the case finds SECTION_LINE_CAP 25 and PAGE_LINE_CAP 1004; a changed cap yields a failed assertion.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.drift.sections
+    - case:rdct_product_cases_meta::product.drift.sections
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -13908,11 +13908,11 @@ requirements:
   statement: When a public call lands, the build shall raise the project version and the harness SOVERSION to next_free_minor, keep archive SOVERSION, record the ABI check.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.version.soversion_move
+    deciding: case:rdct_product_cases_meta::product.version.soversion_move
     criteria: Given the version history, the case reads the last next-free-minor note, the declared version, the harness SOVERSION note, and the generated project version, and finds them equal; a stale note or a differing generated version yields a failed assertion.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.version.soversion_move
+    - case:rdct_product_cases_meta::product.version.soversion_move
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -15500,12 +15500,12 @@ requirements:
   statement: The harness shall keep the run-control default for the minimum time at 500 milliseconds.
   verification:
     method: script_gate
-    deciding: case:rdct_migrated_cases::migrated.exec.default_min_time
+    deciding: case:rdct_migrated_cases_runtime::migrated.exec.default_min_time
     criteria: A fixture default record with a minimum time of 0.5 s exits 0, and one with 0.4 s exits 1 and
       prints both values.
   relationships:
     verified_by:
-    - case:rdct_migrated_cases::migrated.exec.default_min_time
+    - case:rdct_migrated_cases_runtime::migrated.exec.default_min_time
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -15520,12 +15520,12 @@ requirements:
   statement: The harness shall keep the run-control default for the minimum warm-up time at 0 s.
   verification:
     method: script_gate
-    deciding: case:rdct_migrated_cases::migrated.exec.default_warmup
+    deciding: case:rdct_migrated_cases_runtime::migrated.exec.default_warmup
     criteria: A fixture default record with a minimum warm-up time of 0 s exits 0, and one with 0.1 s exits 1
       and prints both values.
   relationships:
     verified_by:
-    - case:rdct_migrated_cases::migrated.exec.default_warmup
+    - case:rdct_migrated_cases_runtime::migrated.exec.default_warmup
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -15540,12 +15540,12 @@ requirements:
   statement: The harness shall keep the run-control default for the repetition count at 1.
   verification:
     method: script_gate
-    deciding: case:rdct_migrated_cases::migrated.exec.default_repetitions
+    deciding: case:rdct_migrated_cases_runtime::migrated.exec.default_repetitions
     criteria: A fixture default record with one repetition exits 0, and one with two repetitions exits 1 and
       prints both values.
   relationships:
     verified_by:
-    - case:rdct_migrated_cases::migrated.exec.default_repetitions
+    - case:rdct_migrated_cases_runtime::migrated.exec.default_repetitions
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -15560,12 +15560,12 @@ requirements:
   statement: The harness shall keep the run-control default for the calibration start at 1 iteration.
   verification:
     method: script_gate
-    deciding: case:rdct_migrated_cases::migrated.exec.default_calibration
+    deciding: case:rdct_migrated_cases_runtime::migrated.exec.default_calibration
     criteria: A fixture default record with one calibration iteration exits 0, and one with two exits 1 and
       prints both values.
   relationships:
     verified_by:
-    - case:rdct_migrated_cases::migrated.exec.default_calibration
+    - case:rdct_migrated_cases_runtime::migrated.exec.default_calibration
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -15788,12 +15788,12 @@ requirements:
   statement: When the option table moves to its new file, the reader shall read every option row.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.drift.option_row_move
+    deciding: case:rdct_product_cases_meta::product.drift.option_row_move
     criteria: Given one option table with two rows, the tools/docs/example_drift.py drift table reader reads both rows, and after
       one row leaves the moved table it reads only the row that remains.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.drift.option_row_move
+    - case:rdct_product_cases_meta::product.drift.option_row_move
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -15950,6 +15950,84 @@ requirements:
     criteria: CTest properties put RESOURCE_LOCK main_build_tree on rdct_product_cases, rdct_migrated_cases, vendored_cases, foundation_docs, and every other entry that runs cmake --build in the main build tree, and a planted writer without the lock prints its name.
   relationships:
     verified_by:
+    - case:rdct_migrated_cases::migrated.ci.main_build_tree_lock
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-EXECUTION-737
+  tier: microarchitecture
+  area: harness
+  component: execution
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall run each meta entry once in the meta-and-gates lane and each runtime entry in every runtime lane.
+  verification:
+    method: test
+    deciding: case:rdct_migrated_cases::migrated.ci.lane_roles
+    criteria: Every workflow lane configures its SPEEDGUN_LANE_ROLE, every CTest entry appears in the spec 059 classification table, and a runtime lane missing its role exits 1 and names the fault.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.ci.lane_roles
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-EXECUTION-738
+  tier: microarchitecture
+  area: harness
+  component: execution
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The gate shall decide every EARS requirement from the union of the runtime lane JUnit file and the meta-and-gates JUnit files.
+  verification:
+    method: test
+    deciding: case:rdct_migrated_cases::migrated.ci.union_junit
+    criteria: The test, test-rocky, and coverage-report jobs merge the meta-and-gates JUnit shards before RDCT verification, docs-deploy needs meta-and-gates, and a missing shard or duplicate entry exits 1.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.ci.union_junit
+    - case:rdct_migrated_cases::migrated.ci.merge_junit
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-EXECUTION-739
+  tier: microarchitecture
+  area: harness
+  component: execution
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall keep every meta-toolchain entry in each lane whose compiler or flags affect its result.
+  verification:
+    method: test
+    deciding: case:rdct_migrated_cases::migrated.ci.meta_toolchain_lanes
+    criteria: The test-rocky, sanitize, and tsan jobs configure SPEEDGUN_LANE_ROLE=runtime-toolchain, cmake/lane_role.cmake enables meta-toolchain entries for that role, and dropping it from test-rocky exits 1.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.ci.meta_toolchain_lanes
+    satisfies:
+    - SG-BLK-HARN-001
+    decomposes_to: []
+    derived_from: []
+    usecases: []
+- id: SG-HARN-EXECUTION-740
+  tier: microarchitecture
+  area: harness
+  component: execution
+  type: constraint
+  ears_pattern: ubiquitous
+  statement: The build shall keep every CTest entry from writing the shared build tree during the test run.
+  verification:
+    method: test
+    deciding: case:rdct_migrated_cases::migrated.ci.no_main_tree_writes
+    criteria: No CTest entry holds RESOURCE_LOCK main_build_tree or runs cmake --build or cmake --install against the main build tree, and a planted writer exits 1 and names the offending script.
+  relationships:
+    verified_by:
+    - case:rdct_migrated_cases::migrated.ci.no_main_tree_writes
     - case:rdct_migrated_cases::migrated.ci.main_build_tree_lock
     satisfies:
     - SG-BLK-HARN-001

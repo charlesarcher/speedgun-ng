@@ -26,8 +26,9 @@ def main(argv=None) -> int:
     result["masks"] = masks
     code = 0
     for mask in masks:
+        jobs = str(mask.count(",") + 1)
         run = subprocess.run(["taskset", "-c", mask, "ctest", "--test-dir", str(build),
-                              "-R", "^counters_", "--output-on-failure"],
+                              "-j", jobs, "-R", "^counters_", "--output-on-failure"],
                              cwd=root, capture_output=True, text=True)
         result["statuses"].append(run.returncode)
         if run.returncode != 0:

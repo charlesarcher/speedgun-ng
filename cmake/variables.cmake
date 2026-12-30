@@ -52,3 +52,18 @@ if(NOT PROJECT_IS_TOP_LEVEL)
     set(warning_guard SYSTEM)
   endif()
 endif()
+
+# ---- Fast linker (lld when available) ----
+
+find_program(SPEEDGUN_LLD ld.lld)
+if(SPEEDGUN_LLD)
+  foreach(_ld_var CMAKE_EXE_LINKER_FLAGS CMAKE_SHARED_LINKER_FLAGS CMAKE_MODULE_LINKER_FLAGS)
+    if(DEFINED ${_ld_var})
+      if(NOT "${${_ld_var}}" MATCHES "-fuse-ld=")
+        string(APPEND ${_ld_var} " -fuse-ld=lld")
+      endif()
+    else()
+      set(${_ld_var} "-fuse-ld=lld")
+    endif()
+  endforeach()
+endif()

@@ -45,7 +45,11 @@ fi
 # Locate export include dir by finding the generated header.
 # The -I path must be the one that makes #include <speedgun-ng/speedgun-ng_export.hpp> work,
 # which is ${build}/export (the parent of the speedgun-ng/ subdir).
-found=$(find "$BUILDDIR" -name 'speedgun-ng_export.hpp' 2>/dev/null | head -1 || true)
+if [ -f "$BUILDDIR/export/speedgun-ng/speedgun-ng_export.hpp" ]; then
+  found="$BUILDDIR/export/speedgun-ng/speedgun-ng_export.hpp"
+else
+  found=$(find "$BUILDDIR" -name 'speedgun-ng_export.hpp' 2>/dev/null | head -1 || true)
+fi
 if [ -z "$found" ]; then
   echo "FAIL harness (could not find speedgun-ng_export.hpp under $BUILDDIR)"
   exit 1

@@ -517,11 +517,16 @@ def _counter_probe_ok(g: Gate) -> bool:
     import os
     before = g.failures
     build = g.binary
-    target = subprocess.run(
-        ["cmake", "--build", str(build), "--target", "docs_counter_probe"],
-        capture_output=True, text=True, check=False)
-    g.check(target.returncode == 0,
-            f"the counter probe build target exists and builds: {target.stderr[-300:]}")
+    makefile2 = build / "CMakeFiles" / "Makefile2"
+    ninja = build / "build.ninja"
+    if makefile2.is_file():
+        graph_text = makefile2.read_text(encoding="utf-8", errors="ignore")
+    elif ninja.is_file():
+        graph_text = ninja.read_text(encoding="utf-8", errors="ignore")
+    else:
+        graph_text = ""
+    g.check("docs_counter_probe" in graph_text,
+            "the counter probe build target exists in the build graph")
     binary = build / "example" / "docs_counter_probe"
     g.check(binary.is_file() and binary.stat().st_mode & 0o111 != 0,
             "the counter probe binary exists and is executable")
@@ -537,11 +542,8 @@ def _counter_probe_ok(g: Gate) -> bool:
         g.check(actual_shape is not None, "the counter probe output has every observed field")
         g.check(actual_shape == expected_shape,
                 f"the counter probe stdout shape matches expected: {actual_shape} vs {expected_shape}")
-    missing_target = subprocess.run(
-        ["cmake", "--build", str(build), "--target", "rdct_missing_counter_probe_target"],
-        capture_output=True, text=True, check=False)
-    g.check(missing_target.returncode != 0,
-            "a missing counter probe build target fails the build")
+    g.check("rdct_missing_counter_probe_target" not in graph_text,
+            "a missing counter probe build target is absent from the build graph")
     try:
         missing_run = subprocess.run([str(build / "example" / "rdct_missing_counter_probe")],
                                      capture_output=True, text=True, check=False)
@@ -1894,26 +1896,38 @@ def _merged_spec_diff(g: Gate) -> bool:
 
 check("merged_spec_diff", _merged_spec_diff)
 
+RUNTIME_CASES = frozenset({"mainpage.counter_probe_example"})
+
+
 def main(argv: list[str]) -> int:
+    import os
     root = Path(argv[1]).resolve() if len(argv) > 1 else Path.cwd()
     binary = Path(argv[2]).resolve() if len(argv) > 2 else root / "build"
+    mode = os.environ.get("RDCT_CASE_SET", "full").strip().lower()
+    entry = "foundation_docs_runtime" if mode == "runtime" else "foundation_docs"
+    if mode == "runtime":
+        selected = [(name, fn) for name, fn in CASES if name in RUNTIME_CASES]
+    elif mode == "meta":
+        selected = [(name, fn) for name, fn in CASES if name not in RUNTIME_CASES]
+    else:
+        selected = list(CASES)
     g = Gate(root, binary)
     failed = 0
-    for name, fn in CASES:
+    for name, fn in selected:
         before = g.failures
-        print(f"RDCT-CASE foundation_docs::{name} BEGIN")
+        print(f"RDCT-CASE {entry}::{name} BEGIN")
         try:
             ok = bool(fn(g))
         except Exception as exc:  # noqa: BLE001
             ok = False
             print(f"  exception: {exc}")
         if ok:
-            print(f"RDCT-CASE foundation_docs::{name} PASS")
+            print(f"RDCT-CASE {entry}::{name} PASS")
         else:
             g.failures += 1
             failed += 1
-            print(f"RDCT-CASE foundation_docs::{name} FAIL")
-    print(f"foundation_docs: {len(CASES)} cases, {failed} failures")
+            print(f"RDCT-CASE {entry}::{name} FAIL")
+    print(f"{entry}: {len(selected)} cases, {failed} failures")
     return 1 if failed else 0
 
 

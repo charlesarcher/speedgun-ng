@@ -3791,7 +3791,7 @@ requirements:
   statement: The build shall use simdjson as the only JSON reader.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.json.single_reader
+    deciding: case:rdct_product_cases_meta::product.json.single_reader
     criteria: A scan of C and C++ sources under source, include, tools, test, and example finds no
       nlohmann, rapidjson, jsoncpp, boost/json, or cJSON token, at least one file names simdjson,
       and a planted scratch file naming nlohmann is detected.
@@ -3802,7 +3802,7 @@ requirements:
     derived_from: []
     usecases: []
     verified_by:
-    - case:rdct_product_cases::product.json.single_reader
+    - case:rdct_product_cases_meta::product.json.single_reader
 - id: SG-HUNT-CORE-099
   tier: microarchitecture
   area: hunter
@@ -3879,13 +3879,13 @@ requirements:
     a bad step, and stands outside the default build.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.build.validate_target
+    deciding: case:rdct_product_cases_meta::product.build.validate_target
     criteria: A build of the validate target exits 0 with a line naming valid and a path under
       validation, writes at least one json record there, stays out of the default build, and fails
       in an empty scratch tree.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.build.validate_target
+    - case:rdct_product_cases_meta::product.build.validate_target
     satisfies:
     - SG-BLK-HUNT-001
     decomposes_to: []
@@ -3901,13 +3901,13 @@ requirements:
     alone in the scan table.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.hunt.option_source
+    deciding: case:rdct_product_cases_meta::product.hunt.option_source
     criteria: The hunt source source/harness/hunt_cli.cpp carries at least eight auto parseHunt
       definitions and the scan table source carries none while still naming hunt and RunOptions, and
       a scratch table source with one appended body is rejected.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.hunt.option_source
+    - case:rdct_product_cases_meta::product.hunt.option_source
     satisfies:
     - SG-BLK-HUNT-001
     decomposes_to: []
@@ -3922,12 +3922,12 @@ requirements:
   statement: The harness shall run no test that sleeps, reads a clock, or names a fixed cpu.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.tests.no_sleep_clock_hunt
+    deciding: case:rdct_product_cases_meta::product.tests.no_sleep_clock_hunt
     criteria: >-
       When hunt and graph test sources are checked, the check reports the files for sleep and clock terms.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.tests.no_sleep_clock_hunt
+    - case:rdct_product_cases_meta::product.tests.no_sleep_clock_hunt
     satisfies:
     - SG-BLK-HUNT-001
     decomposes_to: []
@@ -3942,14 +3942,14 @@ requirements:
   statement: The harness shall run no test that sleeps, reads a clock, or opens a kernel event.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.tests.no_clock_kernel_hunt
+    deciding: case:rdct_product_cases_meta::product.tests.no_clock_kernel_hunt
     criteria: >-
       A scan of the hunt and graph test sources reports no sleep, no clock read, and no
       perf_event_open call, and the same scan reports a planted std::time(nullptr) call and a planted
       SYS_perf_event_open call.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.tests.no_clock_kernel_hunt
+    - case:rdct_product_cases_meta::product.tests.no_clock_kernel_hunt
     satisfies:
     - SG-BLK-HUNT-001
     decomposes_to: []
@@ -3964,13 +3964,13 @@ requirements:
   statement: The library shall run no unit that reads a clock, sleeps, or opens the kernel event interface.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.tests.no_sleep_clock_counters
+    deciding: case:rdct_product_cases_meta::product.tests.no_sleep_clock_counters
     criteria: >-
       When the counters test files except clock and overhead tests are checked, the check reports the
       files for clock and sleep terms.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.tests.no_sleep_clock_counters
+    - case:rdct_product_cases_meta::product.tests.no_sleep_clock_counters
     satisfies:
     - SG-BLK-HUNT-001
     decomposes_to: []
@@ -3986,13 +3986,13 @@ requirements:
     host layout.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.hunt.machine_seams
+    deciding: case:rdct_product_cases_meta::product.hunt.machine_seams
     criteria: >-
       When the fixture run, pinned field list, or seam-scanned hunt sources are checked, the check reports
       the named output and plants a bad fixture.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.hunt.machine_seams
+    - case:rdct_product_cases_meta::product.hunt.machine_seams
     satisfies:
     - SG-BLK-HUNT-001
     decomposes_to: []
@@ -4007,14 +4007,14 @@ requirements:
   statement: The harness shall run no test that sleeps or reads a clock.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.tests.no_sleep_clock_hunt
+    deciding: case:rdct_product_cases_meta::product.tests.no_sleep_clock_hunt
     criteria: The scan of every harness_hunt and harness_graph test source under test/source finds
       no sleep_for, sleep_until, usleep, nanosleep, this_thread::sleep, std::chrono, clock_gettime,
       timespec_get, gettimeofday, rdtsc, std::clock, or std::time token, and a planted sleep_for
       line is detected.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.tests.no_sleep_clock_hunt
+    - case:rdct_product_cases_meta::product.tests.no_sleep_clock_hunt
     satisfies:
     - SG-BLK-HUNT-001
     decomposes_to: []
@@ -4029,13 +4029,13 @@ requirements:
   statement: The harness shall run no hunt test that sleeps or reads a clock.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.tests.no_sleep_clock_hunt
+    deciding: case:rdct_product_cases_meta::product.tests.no_sleep_clock_hunt
     criteria: Each harness_hunt test source under test/source returns no match for the twelve sleep
       and clock tokens, and a scratch file carrying std::this_thread::sleep_for is reported as a
       match.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.tests.no_sleep_clock_hunt
+    - case:rdct_product_cases_meta::product.tests.no_sleep_clock_hunt
     satisfies:
     - SG-BLK-HUNT-001
     decomposes_to: []
@@ -4325,12 +4325,12 @@ requirements:
   statement: The build shall require `[[maybe_unused]]` on each contract-only helper.
   verification:
     method: script_gate
-    deciding: case:rdct_migrated_cases::migrated.hunt.maybe_unused
+    deciding: case:rdct_migrated_cases_runtime::migrated.hunt.maybe_unused
     criteria: A helper declared with the attribute reports no finding, and a helper
       without it exits 1 and prints the declaration.
   relationships:
     verified_by:
-    - case:rdct_migrated_cases::migrated.hunt.maybe_unused
+    - case:rdct_migrated_cases_runtime::migrated.hunt.maybe_unused
     satisfies:
     - SG-BLK-HUNT-001
     decomposes_to: []
@@ -4465,12 +4465,12 @@ requirements:
   statement: The gate shall check the process exit status of each hunt parser.
   verification:
     method: script_gate
-    deciding: case:rdct_migrated_cases::migrated.hunt.parser_exit
+    deciding: case:rdct_migrated_cases_runtime::migrated.hunt.parser_exit
     criteria: A parser whose exit status matches its expected value reports no finding,
       and a parser that returns another status exits 1 and prints both values.
   relationships:
     verified_by:
-    - case:rdct_migrated_cases::migrated.hunt.parser_exit
+    - case:rdct_migrated_cases_runtime::migrated.hunt.parser_exit
     satisfies:
     - SG-BLK-HUNT-001
     decomposes_to: []
@@ -4505,14 +4505,14 @@ requirements:
   statement: The harness shall pass a child's variable through its environment array.
   verification:
     method: test
-    deciding: case:rdct_migrated_cases::migrated.hunt.child_environment
+    deciding: case:rdct_migrated_cases_runtime::migrated.hunt.child_environment
     criteria: The built harness child launch carries a planted `SPEEDGUN_` row
       through its environment array to the child, the product environment rows
       split one `NAME=VALUE` entry and drop an unprefixed name, and a launch
       that calls `setenv` exits 1 and prints the call.
   relationships:
     verified_by:
-    - case:rdct_migrated_cases::migrated.hunt.child_environment
+    - case:rdct_migrated_cases_runtime::migrated.hunt.child_environment
     satisfies:
     - SG-BLK-HUNT-001
     decomposes_to: []
@@ -4652,12 +4652,12 @@ requirements:
   statement: The library shall treat user text as data and never as a contract predicate.
   verification:
     method: script_gate
-    deciding: case:rdct_migrated_cases::migrated.hunt.user_text_data
+    deciding: case:rdct_migrated_cases_runtime::migrated.hunt.user_text_data
     criteria: A record whose user text fails no contract reports no finding, and a
       record whose user text trips a predicate exits 1 and prints the text.
   relationships:
     verified_by:
-    - case:rdct_migrated_cases::migrated.hunt.user_text_data
+    - case:rdct_migrated_cases_runtime::migrated.hunt.user_text_data
     satisfies:
     - SG-BLK-HUNT-001
     decomposes_to: []

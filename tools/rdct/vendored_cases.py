@@ -698,8 +698,23 @@ def export_clean(*tokens: str) -> bool:
 
 
 def link_lines() -> list[str]:
-    return [path.read_text(encoding="utf-8", errors="ignore")
-            for path in sorted((BUILD / "test").glob("CMakeFiles/*/link.txt"))]
+    found = [path.read_text(encoding="utf-8", errors="ignore")
+             for path in sorted((BUILD / "test").glob("CMakeFiles/*/link.txt"))]
+    if found:
+        return found
+    ninja = BUILD / "build.ninja"
+    if not ninja.is_file():
+        return []
+    lines: list[str] = []
+    header = ""
+    for raw in ninja.read_text(encoding="utf-8", errors="ignore").splitlines():
+        if raw.startswith("build test/") and "_EXECUTABLE_LINKER" in raw:
+            header = raw.strip()
+        elif raw.startswith("build "):
+            header = ""
+        elif header and raw.startswith("  LINK_LIBRARIES ="):
+            lines.append(header + " " + raw.strip())
+    return lines
 
 
 def link_ok(component: str) -> bool:
@@ -845,13 +860,30 @@ def shared_quill_namespace_ok() -> bool:
     return quill <= allow and not any("8fmtquill" in name for name in names)
 
 
+def _ninja_block_lines(tree: Path, prefix: str) -> list[str]:
+    ninja = tree / "build.ninja"
+    if not ninja.is_file():
+        return []
+    in_block = False
+    collected: list[str] = []
+    for line in ninja.read_text(encoding="utf-8", errors="ignore").splitlines():
+        if line.startswith("build "):
+            in_block = prefix in line
+        elif in_block and line.startswith("  "):
+            collected.append(line.strip())
+    return collected
+
+
 def consumer_flags() -> str:
     """The project unit's compile flags, so the consumer links its archive."""
     makefile = BUILD / "CMakeFiles" / "speedgun-ng_speedgun-ng.dir" / "flags.make"
-    if not makefile.is_file():
+    if makefile.is_file():
+        for line in makefile.read_text(encoding="utf-8", errors="ignore").splitlines():
+            if line.startswith("CXX_FLAGS ="):
+                return line.split("=", 1)[1].strip()
         return ""
-    for line in makefile.read_text(encoding="utf-8", errors="ignore").splitlines():
-        if line.startswith("CXX_FLAGS ="):
+    for line in _ninja_block_lines(BUILD, "CMakeFiles/speedgun-ng_speedgun-ng.dir/"):
+        if line.startswith("FLAGS ="):
             return line.split("=", 1)[1].strip()
     return ""
 
@@ -980,33 +1012,77 @@ def resolved_tree(name: str) -> Path | None:
 
 def instrumented(tree: Path, flag: str) -> bool:
     flags = tree / "CMakeFiles" / "speedgun-ng_speedgun-ng.dir" / "flags.make"
-    return flags.is_file() and flag in flags.read_text(encoding="utf-8", errors="ignore")
+    if flags.is_file():
+        return flag in flags.read_text(encoding="utf-8", errors="ignore")
+    lines = _ninja_block_lines(tree, "CMakeFiles/speedgun-ng_speedgun-ng.dir/")
+    return any(flag in line for line in lines)
 
 
 def main_flags() -> str:
-    return "".join(path.read_text(encoding="utf-8", errors="ignore")
+    text = "".join(path.read_text(encoding="utf-8", errors="ignore")
                    for path in (BUILD / "CMakeFiles").glob("speedgun-ng_speedgun-ng.dir/flags.make"))
+    if text:
+        return text
+    return "\n".join(_ninja_block_lines(BUILD, "CMakeFiles/speedgun-ng_speedgun-ng.dir/"))
 
 
 def quill_gate_compile() -> tuple[bool, str, str]:
-    """Rebuild the quill gate unit and return the compiler command it ran.
+    """Compile the quill gate unit into a scratch directory using the lane flags.
 
-    The object is removed first: an up-to-date build prints no compiler
-    line, so the command that carries the real flags would be invisible.
+    Reading the real compiler and flag definitions from flags.make avoids
+    deleting or rewriting objects in the main build tree while keeping every
+    lane flag, including -isystem and sanitizer or coverage instrumentation.
     """
     def build():
-        obj = (BUILD / "CMakeFiles" / "speedgun-ng_speedgun-ng.dir"
-               / "source" / "quill" / "quill_gate.cpp.o")
-        if obj.is_file():
-            obj.unlink()
-        proc = run(["cmake", "--build", str(BUILD), "--target",
-                    "speedgun-ng_speedgun-ng", "--verbose"], timeout=600)
-        log = proc.stdout + proc.stderr
+        flags_path = (BUILD / "CMakeFiles" / "speedgun-ng_speedgun-ng.dir"
+                      / "flags.make")
+        compiler = os.environ.get("CXX", "c++")
+        defines: list[str] = []
+        includes: list[str] = []
+        cxx_flags: list[str] = []
+        if flags_path.is_file():
+            for raw in flags_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+                line = raw.strip()
+                if line.startswith("# compile CXX with "):
+                    compiler = line.split("# compile CXX with ", 1)[1].strip()
+                elif line.startswith("CXX_DEFINES ="):
+                    defines = shlex.split(line.split("=", 1)[1])
+                elif line.startswith("CXX_INCLUDES ="):
+                    includes = shlex.split(line.split("=", 1)[1])
+                elif line.startswith("CXX_FLAGS ="):
+                    cxx_flags = shlex.split(line.split("=", 1)[1])
+        else:
+            ninja_lines = _ninja_block_lines(
+                BUILD, "CMakeFiles/speedgun-ng_speedgun-ng.dir/source/quill/quill_gate.cpp.o")
+            if not ninja_lines:
+                ninja_lines = _ninja_block_lines(
+                    BUILD, "CMakeFiles/speedgun-ng_speedgun-ng.dir/")
+            if not ninja_lines:
+                return False, "", f"missing {flags_path} and build.ninja"
+            cache_path = BUILD / "CMakeCache.txt"
+            if cache_path.is_file():
+                for raw in cache_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+                    if raw.startswith("CMAKE_CXX_COMPILER:FILEPATH="):
+                        compiler = raw.split("=", 1)[1].strip()
+                        break
+            for line in ninja_lines:
+                if line.startswith("DEFINES =") and not defines:
+                    defines = shlex.split(line.split("=", 1)[1])
+                elif line.startswith("INCLUDES =") and not includes:
+                    includes = shlex.split(line.split("=", 1)[1])
+                elif line.startswith("FLAGS =") and not cxx_flags:
+                    cxx_flags = shlex.split(line.split("=", 1)[1])
         source = str(ROOT / "source/quill/quill_gate.cpp")
-        for line in log.splitlines():
-            if source in line and " -c " in line and " -o " in line:
-                return proc.returncode == 0, line.strip(), log
-        return False, "", log
+        ccache = shutil.which("ccache")
+        prefix = [ccache] if ccache else []
+        with tempfile.TemporaryDirectory(prefix="rdct-quill-gate-") as tmp:
+            out_obj = str(Path(tmp) / "quill_gate.cpp.o")
+            cmd = [*prefix, compiler, *defines, *includes, *cxx_flags,
+                   "-c", source, "-o", out_obj]
+            proc = run(cmd, timeout=600)
+            log = proc.stdout + proc.stderr
+            rendered = " ".join(shlex.quote(part) for part in cmd)
+            return proc.returncode == 0 and Path(out_obj).is_file(), rendered, log
     return cached("quill-gate-compile", build)
 
 
@@ -2112,10 +2188,16 @@ def flags_clean(tree: Path, component: str) -> bool:
     if not build_dir.is_dir():
         return False
     flags = list(build_dir.rglob("flags.make"))
-    return bool(flags) and all(
-        not any(token in path.read_text(encoding="utf-8", errors="ignore")
-                for token in INSTRUMENT_FLAGS)
-        for path in flags)
+    if flags:
+        return all(
+            not any(token in path.read_text(encoding="utf-8", errors="ignore")
+                    for token in INSTRUMENT_FLAGS)
+            for path in flags)
+    lines = [line for line in _ninja_block_lines(tree, f"build {COMPONENTS[component]['build_dir']}/")
+             if line.startswith("FLAGS =")]
+    return bool(lines) and all(
+        not any(token in line for token in INSTRUMENT_FLAGS)
+        for line in lines)
 
 
 def sanitizer_flags_state(component: str) -> tuple[bool, bool]:
@@ -2186,8 +2268,28 @@ def case(name):
     return register
 
 
+RUNTIME_CASES = frozenset({"vendored.quill.interop"})
+
+
+def _case_set() -> str:
+    return os.environ.get("RDCT_CASE_SET", "full").strip().lower()
+
+
+def _entry_name() -> str:
+    return "vendored_cases_runtime" if _case_set() == "runtime" else "vendored_cases"
+
+
+def _selected_indices() -> list[int]:
+    mode = _case_set()
+    if mode == "runtime":
+        return [i for i, (name, _fn) in enumerate(CASES) if name in RUNTIME_CASES]
+    if mode == "meta":
+        return [i for i, (name, _fn) in enumerate(CASES) if name not in RUNTIME_CASES]
+    return list(range(len(CASES)))
+
+
 def emit(name: str, ok: bool) -> bool:
-    print(f"RDCT-CASE vendored_cases::{name} {'PASS' if ok else 'FAIL'}")
+    print(f"RDCT-CASE {_entry_name()}::{name} {'PASS' if ok else 'FAIL'}")
     return ok
 
 
@@ -3030,7 +3132,7 @@ def main() -> int:
     try:
         with ThreadPoolExecutor(max_workers=4) as pool:
             futures = {pool.submit(_vendored_worker, index): index
-                       for index, (_name, _fn) in enumerate(CASES)}
+                       for index in _selected_indices()}
             for future in as_completed(futures):
                 _index, name, text, ok = future.result()
                 if text:

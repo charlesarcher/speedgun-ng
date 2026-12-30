@@ -119,16 +119,34 @@ def main(argv: list[str] | None = None) -> int:
                 clean = False
             else:
                 flags = sorted(target.rglob("flags.make"))
-                if not flags:
+                ninja = tree / "build.ninja"
+                if flags:
+                    for path in flags:
+                        for line in path.read_text(encoding="utf-8", errors="ignore").splitlines():
+                            if line.startswith(("C_FLAGS =", "CXX_FLAGS =")):
+                                print(f"{component} sanitize flags: {line}")
+                            if any(token in line for token in INSTRUMENT_FLAGS):
+                                findings.append(f"{component} sanitize flags carry instrumentation: {line}")
+                                clean = False
+                elif ninja.is_file():
+                    marker = f"build {build_dir}/"
+                    in_block = False
+                    found = False
+                    for line in ninja.read_text(encoding="utf-8", errors="ignore").splitlines():
+                        if line.startswith("build "):
+                            in_block = line.startswith(marker)
+                        elif in_block and line.startswith("  FLAGS ="):
+                            found = True
+                            print(f"{component} sanitize flags: {line.strip()}")
+                            if any(token in line for token in INSTRUMENT_FLAGS):
+                                findings.append(f"{component} sanitize flags carry instrumentation: {line.strip()}")
+                                clean = False
+                    if not found:
+                        findings.append(f"{component} sanitize tree holds no build.ninja flags")
+                        clean = False
+                else:
                     findings.append(f"{component} sanitize tree holds no flags.make")
                     clean = False
-                for path in flags:
-                    for line in path.read_text(encoding="utf-8", errors="ignore").splitlines():
-                        if line.startswith(("C_FLAGS =", "CXX_FLAGS =")):
-                            print(f"{component} sanitize flags: {line}")
-                        if any(token in line for token in INSTRUMENT_FLAGS):
-                            findings.append(f"{component} sanitize flags carry instrumentation: {line}")
-                            clean = False
         print(f"{component} sanitize tree present: {present}; clean: {clean}")
     if findings:
         print("the sanitizer exclusion gate failed: " + "; ".join(findings))

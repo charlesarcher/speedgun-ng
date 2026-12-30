@@ -45,13 +45,17 @@ add_executable(dbc_test source/dbc_test.cpp)
 target_link_libraries(dbc_test PRIVATE speedgun-ng::dbc_headers)
 target_compile_definitions(dbc_test PRIVATE SG_CONTRACTS_SEMANTIC=${_dbc_semantic})
 target_compile_features(dbc_test PRIVATE cxx_std_23)
-add_test(NAME dbc_test COMMAND dbc_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME dbc_test COMMAND dbc_test)
+endif()
 
 # Literal survives the rename fixer (D-01). Not a behavior check.
 add_executable(dbc_literal_fixture source/dbc_literal_fixture.cpp)
 target_link_libraries(dbc_literal_fixture PRIVATE speedgun-ng::speedgun-ng)
 target_compile_features(dbc_literal_fixture PRIVATE cxx_std_23)
-add_test(NAME dbc_literal_fixture COMMAND dbc_literal_fixture)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME dbc_literal_fixture COMMAND dbc_literal_fixture)
+endif()
 
 # The trap fixture is NOT a test (it aborts in checked builds); it is a driven
 # executable used by dbc_trap_checked_test and the consumer-release CI job to
@@ -66,18 +70,22 @@ target_compile_features(dbc_trap_fixture PRIVATE cxx_std_23)
 add_executable(dbc_trap_checked_test source/dbc_trap_checked_test.cpp)
 target_link_libraries(dbc_trap_checked_test PRIVATE speedgun-ng::speedgun-ng)
 target_compile_features(dbc_trap_checked_test PRIVATE cxx_std_23)
-add_test(
-  NAME dbc_trap_checked
-  COMMAND dbc_trap_checked_test $<TARGET_FILE:dbc_trap_fixture>
-)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(
+    NAME dbc_trap_checked
+    COMMAND dbc_trap_checked_test $<TARGET_FILE:dbc_trap_fixture>
+  )
+endif()
 
 # Negative-compile harness (T011): exercises compile-time contract layer
 # (FR-020/022/023/024). Only the self-test TU is present until T012;
 # the test is trivially green and proves the harness itself.
-add_test(
-  NAME dbc_compile_fail
-  COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/compile-fail/run.sh -B ${CMAKE_BINARY_DIR}
-)
+if(SPEEDGUN_REG_META_TOOLCHAIN)
+  add_test(
+    NAME dbc_compile_fail
+    COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/compile-fail/run.sh -B ${CMAKE_BINARY_DIR}
+  )
+endif()
 
 # Standalone-compile test (T015): proves the public DBC header is consumable
 # with *only* the public include/ directory (no library link, no export/ dir).
@@ -85,38 +93,54 @@ add_test(
 add_executable(dbc_standalone_test source/dbc_standalone.cpp)
 target_include_directories(dbc_standalone_test PRIVATE ${CMAKE_SOURCE_DIR}/include)
 target_compile_features(dbc_standalone_test PRIVATE cxx_std_23)
-add_test(NAME dbc_standalone_test COMMAND dbc_standalone_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME dbc_standalone_test COMMAND dbc_standalone_test)
+endif()
 
 # Contract-semantic shape gate: compiles scratch probes against the public
 # contract header under each evaluation semantic and asserts the behavior the
 # foundation contract records state. Every assertion prints an RDCT-CASE line.
-add_test(
-  NAME dbc_semantic_shapes
-  COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/dbc_semantic_shapes.sh ${CMAKE_SOURCE_DIR}
-)
+if(SPEEDGUN_REG_META_TOOLCHAIN)
+  add_test(
+    NAME dbc_semantic_shapes
+    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/dbc_semantic_shapes.sh ${CMAKE_SOURCE_DIR}
+  )
+endif()
 
 # Dependency scan (T031 / FR-033 / SC-009): asserts the library target has
 # zero external runtime dependencies (no find_package/FetchContent/external
 # target_link_libraries on speedgun-ng_speedgun-ng). Registered so it is
 # exercised in CI. Pure grep script; runs on any platform with bash.
-add_test(
-  NAME dbc_dependency_scan
-  COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/../tools/dbc/dependency_scan.sh ${CMAKE_SOURCE_DIR}
-)
+if(SPEEDGUN_REG_META_PORTABLE)
+  add_test(
+    NAME dbc_dependency_scan
+    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/../tools/dbc/dependency_scan.sh ${CMAKE_SOURCE_DIR}
+  )
+endif()
 
 # hwloc proof scripts (feature 003-vendor-hwloc, T008; FR-004/FR-007,
 # SC-009/SC-011): purity scan and the nm symbol-isolation proof. Same
 # pure-grep-script registration pattern as dbc_dependency_scan.
-add_test(NAME prepush_fixture COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/prepush_fixture.sh)
+if(SPEEDGUN_REG_META_PORTABLE)
+  add_test(NAME prepush_fixture COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/prepush_fixture.sh)
+endif()
 
-add_test(NAME hwloc_purity_scan COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/../tools/hwloc/hwloc_purity_scan.sh ${CMAKE_SOURCE_DIR})
-add_test(NAME hwloc_nm_proof COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/../tools/hwloc/hwloc_nm_proof.sh ${CMAKE_SOURCE_DIR} ${CMAKE_BINARY_DIR})
+if(SPEEDGUN_REG_META_PORTABLE)
+  add_test(NAME hwloc_purity_scan COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/../tools/hwloc/hwloc_purity_scan.sh ${CMAKE_SOURCE_DIR})
+endif()
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME hwloc_nm_proof COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/../tools/hwloc/hwloc_nm_proof.sh ${CMAKE_SOURCE_DIR} ${CMAKE_BINARY_DIR})
+endif()
 
 # simdjson purity scan (feature 004-vendor-simdjson, T006; FR-004/FR-013,
 # SC-008): privacy contract A7/A8. Same pure-grep-script registration
 # pattern as the hwloc pair.
-add_test(NAME simdjson_purity_scan COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/../tools/simdjson/simdjson_purity_scan.sh ${CMAKE_SOURCE_DIR})
-add_test(NAME simdjson_nm_proof COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/../tools/simdjson/simdjson_nm_proof.sh ${CMAKE_SOURCE_DIR} ${CMAKE_BINARY_DIR})
+if(SPEEDGUN_REG_META_PORTABLE)
+  add_test(NAME simdjson_purity_scan COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/../tools/simdjson/simdjson_purity_scan.sh ${CMAKE_SOURCE_DIR})
+endif()
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME simdjson_nm_proof COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/../tools/simdjson/simdjson_nm_proof.sh ${CMAKE_SOURCE_DIR} ${CMAKE_BINARY_DIR})
+endif()
 
 # hdrhistogram and zlib proof scripts (feature 005-vendor-hdrhistogram,
 # 005 T009/T010/T013; FR-004/FR-007/FR-014/FR-019/FR-021,
@@ -124,16 +148,28 @@ add_test(NAME simdjson_nm_proof COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/../tool
 # purity scans and nm symbol-isolation proofs, privacy contract
 # A7/A8/A7z/A8z/A6/A6z. Same pure-grep-script registration pattern as the
 # simdjson pair. The nm proofs were TDD red until the ADDLIB merge landed.
-add_test(NAME hdrhistogram_purity_scan COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/../tools/hdrhistogram/hdrhistogram_purity_scan.sh ${CMAKE_SOURCE_DIR})
-add_test(NAME hdrhistogram_nm_proof COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/../tools/hdrhistogram/hdrhistogram_nm_proof.sh ${CMAKE_SOURCE_DIR} ${CMAKE_BINARY_DIR})
-add_test(NAME zlib_purity_scan COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/../tools/zlib/zlib_purity_scan.sh ${CMAKE_SOURCE_DIR})
-add_test(NAME zlib_nm_proof COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/../tools/zlib/zlib_nm_proof.sh ${CMAKE_SOURCE_DIR} ${CMAKE_BINARY_DIR})
+if(SPEEDGUN_REG_META_PORTABLE)
+  add_test(NAME hdrhistogram_purity_scan COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/../tools/hdrhistogram/hdrhistogram_purity_scan.sh ${CMAKE_SOURCE_DIR})
+endif()
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME hdrhistogram_nm_proof COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/../tools/hdrhistogram/hdrhistogram_nm_proof.sh ${CMAKE_SOURCE_DIR} ${CMAKE_BINARY_DIR})
+endif()
+if(SPEEDGUN_REG_META_PORTABLE)
+  add_test(NAME zlib_purity_scan COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/../tools/zlib/zlib_purity_scan.sh ${CMAKE_SOURCE_DIR})
+endif()
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME zlib_nm_proof COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/../tools/zlib/zlib_nm_proof.sh ${CMAKE_SOURCE_DIR} ${CMAKE_BINARY_DIR})
+endif()
 
 # yaml-cpp proof scripts (feature 006-vendor-yaml-cpp; FR-004/FR-007/FR-014,
 # SC-008/SC-009): purity scan and nm symbol-isolation proof, privacy contract
 # A7/A8/A6. Same pure-grep-script registration pattern as the simdjson pair.
-add_test(NAME yaml_purity_scan COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/../tools/yaml/yaml_purity_scan.sh ${CMAKE_SOURCE_DIR})
-add_test(NAME yaml_nm_proof COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/../tools/yaml/yaml_nm_proof.sh ${CMAKE_SOURCE_DIR} ${CMAKE_BINARY_DIR})
+if(SPEEDGUN_REG_META_PORTABLE)
+  add_test(NAME yaml_purity_scan COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/../tools/yaml/yaml_purity_scan.sh ${CMAKE_SOURCE_DIR})
+endif()
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME yaml_nm_proof COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/../tools/yaml/yaml_nm_proof.sh ${CMAKE_SOURCE_DIR} ${CMAKE_BINARY_DIR})
+endif()
 
 # quill proofs (feature 009-vendor-quill; FR-005/FR-008/FR-008a/FR-014,
 # SC-008/SC-009, privacy contract A6/A7/A8).
@@ -152,19 +188,25 @@ add_executable(quill_dependency_check ../tools/quill/quill_dependency_check.cpp)
 target_link_libraries(
   quill_dependency_check PRIVATE speedgun-ng_speedgun-ng quill::quill
 )
-add_test(NAME quill_dependency_check COMMAND quill_dependency_check)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME quill_dependency_check COMMAND quill_dependency_check)
+endif()
 
 # Purity scan uses the same pure-grep-script registration pattern as the
 # five existing pairs (specs/009 T013/T014).
-add_test(NAME quill_purity_scan COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/../tools/quill/quill_purity_scan.sh ${CMAKE_SOURCE_DIR})
+if(SPEEDGUN_REG_META_PORTABLE)
+  add_test(NAME quill_purity_scan COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/../tools/quill/quill_purity_scan.sh ${CMAKE_SOURCE_DIR})
+endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   # The following two tests are registered for tasks T010/T012 (parallel);
   # the scripts are not present yet and these tests are not executed here.
-  add_test(
-    NAME dbc_asm_smoke
-    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/../tools/dbc/asm_smoke.sh ${CMAKE_SOURCE_DIR}/include
-  )
+  if(SPEEDGUN_REG_META_TOOLCHAIN)
+    add_test(
+      NAME dbc_asm_smoke
+      COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/../tools/dbc/asm_smoke.sh ${CMAKE_SOURCE_DIR}/include
+    )
+  endif()
   # Only the lanes whose preset sets SPEEDGUN_DBC_MATRIX carry the matrix
   # entries: each configures and builds a tree of its own, so coverage and
   # sanitize leave them unregistered (030 FR-019, D-5, P-01).
@@ -215,10 +257,12 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   # in optimized code only and an unoptimized object calls a helper for the
   # read. Same pure-script registration pattern; the script exits 0 clean, 1
   # naming the violation, and 0 with a skip line off x86.
-  add_test(
-    NAME counters_tsc_read_shape
-    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/counters_tsc_read_shape.sh ${CMAKE_SOURCE_DIR} ${CMAKE_BINARY_DIR}
-  )
+  if(SPEEDGUN_REG_META_TOOLCHAIN)
+    add_test(
+      NAME counters_tsc_read_shape
+      COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/counters_tsc_read_shape.sh ${CMAKE_SOURCE_DIR} ${CMAKE_BINARY_DIR}
+    )
+  endif()
 
   # Codegen gate for the trace-start marker (011 T009; FR-012, FR-023,
   # FR-024, FR-025): the marker has no run-time effect, so nothing in the
@@ -229,10 +273,12 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   # the detector bites. Same pure-script registration pattern; the script
   # exits 0 clean, 1 naming the count, and 0 with a skip line where no
   # compiler on PATH targets x86.
-  add_test(
-    NAME simulation_mark_shape
-    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/simulation_mark_shape.sh ${CMAKE_SOURCE_DIR} ${CMAKE_BINARY_DIR}
-  )
+  if(SPEEDGUN_REG_META_TOOLCHAIN)
+    add_test(
+      NAME simulation_mark_shape
+      COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/simulation_mark_shape.sh ${CMAKE_SOURCE_DIR} ${CMAKE_BINARY_DIR}
+    )
+  endif()
 
   # Ignore-semantic compile gate (052 T005; FR-002, FR-003, FR-005, FR-006):
   # a helper whose only call stands inside a postcondition is a used name at
@@ -249,11 +295,13 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   # registration pattern as the two neighbors; the script exits 0 clean, 1
   # naming the count, and 2 with a skip line where no compiler on PATH targets
   # x86-64, which ctest reports as a skip.
-  add_test(
-    NAME ignore_contracts_shape
-    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/ignore_contracts_shape.sh ${CMAKE_SOURCE_DIR} ${CMAKE_BINARY_DIR}
-  )
-  set_tests_properties(ignore_contracts_shape PROPERTIES SKIP_RETURN_CODE 2)
+  if(SPEEDGUN_REG_META_TOOLCHAIN)
+    add_test(
+      NAME ignore_contracts_shape
+      COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/ignore_contracts_shape.sh ${CMAKE_SOURCE_DIR} ${CMAKE_BINARY_DIR}
+    )
+    set_tests_properties(ignore_contracts_shape PROPERTIES SKIP_RETURN_CODE 2)
+  endif()
 
   # Tier and budget audit of the registration (030 T010; FR-026, FR-031,
   # FR-047, FR-048): the tier label and the time budget are set by the two
@@ -265,10 +313,12 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   # the ctest program come in as arguments, so the entry runs from any
   # working directory, and the two blocks give it its label and its budget
   # with the rest of the suite (Principle III: seen red before they land).
-  add_test(
-    NAME test_tier_labels
-    COMMAND ${CMAKE_COMMAND} -E env PYTHON=${RDCT_PYTHON} bash ${CMAKE_CURRENT_SOURCE_DIR}/tier_labels.sh ${CMAKE_BINARY_DIR} ${CMAKE_CTEST_COMMAND}
-  )
+  if(SPEEDGUN_REG_META_PORTABLE)
+    add_test(
+      NAME test_tier_labels
+      COMMAND ${CMAKE_COMMAND} -E env PYTHON=${RDCT_PYTHON} bash ${CMAKE_CURRENT_SOURCE_DIR}/tier_labels.sh ${CMAKE_BINARY_DIR} ${CMAKE_CTEST_COMMAND}
+    )
+  endif()
 endif()
 
 # Gate-effectiveness harness (001 T024 / SC-006). Self-contained: invokes
@@ -276,16 +326,18 @@ endif()
 # until 001 T025 and T026 landed tools/dbc/dbc_doc_gate.py and
 # dbc_pair_gate.py, and it still exits with "gate scripts not present (TDD
 # red)" while either script is missing.
-add_test(
-  NAME dbc_gate_fixtures
-  COMMAND
-    ${RDCT_PYTHON}
-    ${CMAKE_CURRENT_SOURCE_DIR}/dbc-gate-fixture/run_gate_fixtures.py
-    --gate both
-    --registry ${CMAKE_SOURCE_DIR}/tools/dbc/macros.yaml
-    --out ${CMAKE_BINARY_DIR}/dbc-gate-fixtures
-    ${CMAKE_CURRENT_SOURCE_DIR}/dbc-gate-fixture
-)
+if(SPEEDGUN_REG_META_PORTABLE)
+  add_test(
+    NAME dbc_gate_fixtures
+    COMMAND
+      ${RDCT_PYTHON}
+      ${CMAKE_CURRENT_SOURCE_DIR}/dbc-gate-fixture/run_gate_fixtures.py
+      --gate both
+      --registry ${CMAKE_SOURCE_DIR}/tools/dbc/macros.yaml
+      --out ${CMAKE_BINARY_DIR}/dbc-gate-fixtures
+      ${CMAKE_CURRENT_SOURCE_DIR}/dbc-gate-fixture
+  )
+endif()
 
 # Gate-effectiveness harness for the prose and commit lint gate (feature 002,
 # T009). Self-contained: the driver imports tools/prose/prose_gate.py and
@@ -293,49 +345,66 @@ add_test(
 # case keeping its own subprocess run. The asserts read counts, the gate
 # invocations each phase performs and the units each run examines, so the
 # entry carries no wall-clock bound of its own (045 FR-009).
-add_test(
-    NAME prose_gate_fixtures
-    COMMAND
-      ${RDCT_PYTHON}
-      ${CMAKE_CURRENT_SOURCE_DIR}/prose-gate-fixture/run_prose_gate_fixtures.py
-      --check both
-      --out ${CMAKE_BINARY_DIR}/prose-gate-fixtures
-      ${CMAKE_CURRENT_SOURCE_DIR}/prose-gate-fixture
-)
-# The whole-tree case lists this work tree with `git ls-files`. A tree
-# another user owns, the checkout a root container job reads, is one git
-# refuses as dubious ownership, and the case then lists nothing. The entry
-# names this one tree safe in the command scope git reads for that setting,
-# so the scan runs in full there; every check it holds stays (test-rocky).
-set_tests_properties(
-    prose_gate_fixtures PROPERTIES
-    ENVIRONMENT
-      "GIT_CONFIG_COUNT=1;GIT_CONFIG_KEY_0=safe.directory;GIT_CONFIG_VALUE_0=${CMAKE_SOURCE_DIR}"
-)
+if(SPEEDGUN_REG_META_PORTABLE)
+  add_test(
+      NAME prose_gate_fixtures
+      COMMAND
+        ${RDCT_PYTHON}
+        ${CMAKE_CURRENT_SOURCE_DIR}/prose-gate-fixture/run_prose_gate_fixtures.py
+        --check both
+        --out ${CMAKE_BINARY_DIR}/prose-gate-fixtures
+        ${CMAKE_CURRENT_SOURCE_DIR}/prose-gate-fixture
+  )
+  # The whole-tree case lists this work tree with `git ls-files`. A tree
+  # another user owns, the checkout a root container job reads, is one git
+  # refuses as dubious ownership, and the case then lists nothing. The entry
+  # names this one tree safe in the command scope git reads for that setting,
+  # so the scan runs in full there; every check it holds stays (test-rocky).
+  set_tests_properties(
+      prose_gate_fixtures PROPERTIES
+      ENVIRONMENT
+        "GIT_CONFIG_COUNT=1;GIT_CONFIG_KEY_0=safe.directory;GIT_CONFIG_VALUE_0=${CMAKE_SOURCE_DIR}"
+  )
+endif()
 
 # Static foundation gate (055 B3/B4): constitution, platform, naming, and
 # prose-documentation facts. Every assertion prints an RDCT-CASE line for the
 # foundation records it decides.
-add_test(
-  NAME foundation_gate
-  COMMAND
-    ${RDCT_PYTHON}
-    ${CMAKE_CURRENT_SOURCE_DIR}/foundation_gate.py
-    ${CMAKE_SOURCE_DIR}
-)
+if(SPEEDGUN_REG_META_PORTABLE)
+  add_test(
+    NAME foundation_gate
+    COMMAND
+      ${RDCT_PYTHON}
+      ${CMAKE_CURRENT_SOURCE_DIR}/foundation_gate.py
+      ${CMAKE_SOURCE_DIR}
+  )
+endif()
 
 # Static docs and foundation gate (055 B3/B4): README structure, the docs
 # cleanup facts, naming, platform, prose rules, and the static contract facts.
 # Every assertion prints an RDCT-CASE line for the record it decides.
-add_test(
-  NAME foundation_docs
-  COMMAND
-    ${RDCT_PYTHON}
-    ${CMAKE_CURRENT_SOURCE_DIR}/foundation_docs_gate.py
-    ${CMAKE_SOURCE_DIR}
-    ${CMAKE_BINARY_DIR}
-)
-set_tests_properties(foundation_docs PROPERTIES RESOURCE_LOCK main_build_tree)
+if(SPEEDGUN_REG_META_PORTABLE)
+  add_test(
+    NAME foundation_docs
+    COMMAND
+      ${RDCT_PYTHON}
+      ${CMAKE_CURRENT_SOURCE_DIR}/foundation_docs_gate.py
+      ${CMAKE_SOURCE_DIR}
+      ${CMAKE_BINARY_DIR}
+  )
+  set_tests_properties(foundation_docs PROPERTIES ENVIRONMENT "RDCT_CASE_SET=meta")
+endif()
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(
+    NAME foundation_docs_runtime
+    COMMAND
+      ${RDCT_PYTHON}
+      ${CMAKE_CURRENT_SOURCE_DIR}/foundation_docs_gate.py
+      ${CMAKE_SOURCE_DIR}
+      ${CMAKE_BINARY_DIR}
+  )
+  set_tests_properties(foundation_docs_runtime PROPERTIES ENVIRONMENT "RDCT_CASE_SET=runtime")
+endif()
 
 # ---- Counters library tests (feature 007) ----
 
@@ -346,51 +415,65 @@ set_tests_properties(foundation_docs PROPERTIES RESOURCE_LOCK main_build_tree)
 add_executable(counters_tsc_test source/counters_tsc_test.cpp)
 target_link_libraries(counters_tsc_test PRIVATE speedgun-ng::speedgun-ng)
 target_compile_features(counters_tsc_test PRIVATE cxx_std_23)
-add_test(NAME counters_tsc_test COMMAND counters_tsc_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME counters_tsc_test COMMAND counters_tsc_test)
+endif()
 
 add_executable(counters_core_test source/counters_core_test.cpp)
 target_link_libraries(counters_core_test PRIVATE speedgun-ng::speedgun-ng)
 target_compile_features(counters_core_test PRIVATE cxx_std_23)
-add_test(NAME counters_core_test COMMAND counters_core_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME counters_core_test COMMAND counters_core_test)
+endif()
 
 add_executable(counters_fake_test source/counters_fake_test.cpp)
 target_link_libraries(counters_fake_test PRIVATE speedgun-ng::speedgun-ng)
 target_compile_features(counters_fake_test PRIVATE cxx_std_23)
-add_test(NAME counters_fake_test COMMAND counters_fake_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME counters_fake_test COMMAND counters_fake_test)
+endif()
 
 # Dimension-algebra negative-compile cases (T012 / FR-014, FR-015).
-add_test(
-  NAME counters_compile_fail
-  COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/compile-fail/run.sh -B ${CMAKE_BINARY_DIR}
-)
+if(SPEEDGUN_REG_META_TOOLCHAIN)
+  add_test(
+    NAME counters_compile_fail
+    COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/compile-fail/run.sh -B ${CMAKE_BINARY_DIR}
+  )
+endif()
 
 # Vocabulary purity scan (T010; FR-010): platform terms stay out of the
 # public counters headers. Pure-grep-script registration pattern, same
 # as the vendored-dependency purity scans.
-add_test(
-  NAME counters_header_purity
-  COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/counters_header_purity.sh ${CMAKE_SOURCE_DIR}
-)
+if(SPEEDGUN_REG_META_PORTABLE)
+  add_test(
+    NAME counters_header_purity
+    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/counters_header_purity.sh ${CMAKE_SOURCE_DIR}
+  )
+endif()
 
 # Atomic read-modify-write scan of the push path (T100; FR-035, R-008):
 # the hot-path add, the sampled load, and the fold-time read are plain
 # accesses on a thread-confined cell. Same pure-grep-script registration
 # pattern; the script exits 0 clean and 1 naming each violation.
-add_test(
-  NAME counters_push_atomic_scan
-  COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/counters_push_atomic_scan.sh ${CMAKE_SOURCE_DIR}
-)
+if(SPEEDGUN_REG_META_PORTABLE)
+  add_test(
+    NAME counters_push_atomic_scan
+    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/counters_push_atomic_scan.sh ${CMAKE_SOURCE_DIR}
+  )
+endif()
 
 # Recorder arena, overflow policies, and independent cursors (T028;
 # FR-025..FR-029).
 add_executable(counters_recorder_test source/counters_recorder_test.cpp)
 target_link_libraries(counters_recorder_test PRIVATE speedgun-ng::speedgun-ng)
 target_compile_features(counters_recorder_test PRIVATE cxx_std_23)
-add_test(NAME counters_recorder_test COMMAND counters_recorder_test)
-# The concurrent-resolution scenario resolves, walks and compiles on eight
-# threads at once (kThreadCount of source/counters_recorder_test.cpp), so
-# eight slots keep those workers off cpus a sibling entry holds (030 FR-003).
-set_tests_properties(counters_recorder_test PROPERTIES PROCESSORS 8)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME counters_recorder_test COMMAND counters_recorder_test)
+  # The concurrent-resolution scenario resolves, walks and compiles on eight
+  # threads at once (kThreadCount of source/counters_recorder_test.cpp), so
+  # eight slots keep those workers off cpus a sibling entry holds (030 FR-003).
+  set_tests_properties(counters_recorder_test PROPERTIES PROCESSORS 8)
+endif()
 
 # Allocation-free sampling proof (T027; FR-026): counting global
 # operator new/delete in this TU, sampling under the counter.
@@ -400,7 +483,9 @@ if(NOT CMAKE_CXX_FLAGS_RELEASE MATCHES "fsanitize=thread")
   add_executable(counters_noalloc_test source/counters_noalloc_test.cpp)
   target_link_libraries(counters_noalloc_test PRIVATE speedgun-ng::speedgun-ng)
   target_compile_features(counters_noalloc_test PRIVATE cxx_std_23)
-  add_test(NAME counters_noalloc_test COMMAND counters_noalloc_test)
+  if(SPEEDGUN_REG_RUNTIME)
+    add_test(NAME counters_noalloc_test COMMAND counters_noalloc_test)
+  endif()
 endif()
 
 # The recorder trap fixture is NOT a test (it aborts); it is a driven
@@ -431,14 +516,16 @@ target_compile_features(counters_trap_noguard_fixture PRIVATE cxx_std_23)
 add_executable(counters_trap_checked_test source/counters_trap_checked_test.cpp)
 target_link_libraries(counters_trap_checked_test PRIVATE speedgun-ng::speedgun-ng)
 target_compile_features(counters_trap_checked_test PRIVATE cxx_std_23)
-add_test(
-  NAME counters_trap_checked
-  COMMAND counters_trap_checked_test $<TARGET_FILE:counters_trap_fixture>
-)
-# The checker redirects every run into one fixed scratch file, so the two
-# tests below share it and must not run at the same time.
-set_tests_properties(counters_trap_checked PROPERTIES
-                     RESOURCE_LOCK counters_trap_checked_out)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(
+    NAME counters_trap_checked
+    COMMAND counters_trap_checked_test $<TARGET_FILE:counters_trap_fixture>
+  )
+  # The checker redirects every run into one fixed scratch file, so the two
+  # tests below share it and must not run at the same time.
+  set_tests_properties(counters_trap_checked PROPERTIES
+                       RESOURCE_LOCK counters_trap_checked_out)
+endif()
 
 # The check above trusts that every mode it drives reached its guard, so
 # the trust is itself covered: run the same checker against a fixture that
@@ -448,23 +535,27 @@ set_tests_properties(counters_trap_checked PROPERTIES
 # binary and a checker that stopped demanding the contract facility's
 # report both turn it red. The two patterns are the aborting
 # configuration's report and the surviving configuration's report.
-add_test(
-  NAME counters_trap_checked_rejects_unknown_mode
-  COMMAND counters_trap_checked_test $<TARGET_FILE:counters_trap_noguard_fixture>
-)
-set_tests_properties(
-  counters_trap_checked_rejects_unknown_mode
-  PROPERTIES PASS_REGULAR_EXPRESSION
-             "no guard of that mode was reached;where the gated check must have emitted no code"
-             RESOURCE_LOCK counters_trap_checked_out
-)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(
+    NAME counters_trap_checked_rejects_unknown_mode
+    COMMAND counters_trap_checked_test $<TARGET_FILE:counters_trap_noguard_fixture>
+  )
+  set_tests_properties(
+    counters_trap_checked_rejects_unknown_mode
+    PROPERTIES PASS_REGULAR_EXPRESSION
+               "no guard of that mode was reached;where the gated check must have emitted no code"
+               RESOURCE_LOCK counters_trap_checked_out
+  )
+endif()
 
 # Multi-object tree, selection, cross-object composition, and fan-out
 # (T029, T033; FR-002, FR-003, FR-047, SC-007).
 add_executable(counters_objects_test source/counters_objects_test.cpp)
 target_link_libraries(counters_objects_test PRIVATE speedgun-ng::speedgun-ng)
 target_compile_features(counters_objects_test PRIVATE cxx_std_23)
-add_test(NAME counters_objects_test COMMAND counters_objects_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME counters_objects_test COMMAND counters_objects_test)
+endif()
 
 # Per-window disclosure column under both provider registration orders
 # (T012, T013; FR-002, FR-004, FR-005, SC-002, SC-003, D-03). Two binaries
@@ -486,8 +577,10 @@ foreach(order RANGE 1)
   target_compile_definitions(
     counters_registration_order_test${order_suffix}
     PRIVATE SG_REGISTRATION_ORDER=${order})
-  add_test(NAME counters_registration_order_test${order_suffix}
-           COMMAND counters_registration_order_test${order_suffix})
+  if(SPEEDGUN_REG_RUNTIME)
+    add_test(NAME counters_registration_order_test${order_suffix}
+             COMMAND counters_registration_order_test${order_suffix})
+  endif()
 endforeach()
 
 # Shipped clock and push providers (T034, T038; FR-033..FR-035): clock
@@ -497,10 +590,12 @@ endforeach()
 add_executable(counters_clock_push_test source/counters_clock_push_test.cpp)
 target_link_libraries(counters_clock_push_test PRIVATE speedgun-ng::speedgun-ng)
 target_compile_features(counters_clock_push_test PRIVATE cxx_std_23)
-add_test(NAME counters_clock_push_test COMMAND counters_clock_push_test)
-# The clock window ratio reads host scheduling: a sibling entry on the same
-# cpu stretches wall time past twice the thread CPU.
-set_tests_properties(counters_clock_push_test PROPERTIES RUN_SERIAL TRUE)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME counters_clock_push_test COMMAND counters_clock_push_test)
+  # The clock window ratio reads host scheduling: a sibling entry on the same
+  # cpu stretches wall time past twice the thread CPU.
+  set_tests_properties(counters_clock_push_test PROPERTIES RUN_SERIAL TRUE)
+endif()
 
 # Out-of-tree provider extension from public headers only (T039;
 # FR-011, FR-012, FR-047): the giraffe counts honks through a mini
@@ -510,7 +605,9 @@ add_executable(counters_provider_ext_test
 target_link_libraries(counters_provider_ext_test
                       PRIVATE speedgun-ng::speedgun-ng)
 target_compile_features(counters_provider_ext_test PRIVATE cxx_std_23)
-add_test(NAME counters_provider_ext_test COMMAND counters_provider_ext_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME counters_provider_ext_test COMMAND counters_provider_ext_test)
+endif()
 
 # Gate-effectiveness fixtures for the pmu-events integrity tool (feature
 # 007, T057; FR-045). Self-contained: the Python driver builds synthetic
@@ -518,14 +615,16 @@ add_test(NAME counters_provider_ext_test COMMAND counters_provider_ext_test)
 # disagreement, missing and extra files, offline replace-last re-pin) and
 # asserts the tool's exit codes and named files in both directions. No
 # network, and the real external/pmu-events tree is never touched.
-add_test(
-    NAME pmu_events_check
-    COMMAND
-      ${RDCT_PYTHON}
-      ${CMAKE_CURRENT_SOURCE_DIR}/pmu-events-gate-fixture/run_pmu_events_fixtures.py
-      --out ${CMAKE_BINARY_DIR}/pmu-events-gate-fixtures
-      ${CMAKE_CURRENT_SOURCE_DIR}/pmu-events-gate-fixture
-)
+if(SPEEDGUN_REG_META_PORTABLE)
+  add_test(
+      NAME pmu_events_check
+      COMMAND
+        ${RDCT_PYTHON}
+        ${CMAKE_CURRENT_SOURCE_DIR}/pmu-events-gate-fixture/run_pmu_events_fixtures.py
+        --out ${CMAKE_BINARY_DIR}/pmu-events-gate-fixtures
+        ${CMAKE_CURRENT_SOURCE_DIR}/pmu-events-gate-fixture
+  )
+endif()
 
 # Linux PMU provider: merged catalog, probed availability at the
 # host's paranoia level, and the syscall-mode group read with the
@@ -538,8 +637,10 @@ target_compile_features(counters_pmu_test PRIVATE cxx_std_23)
 # The fast-window lifetime scenario needs a granted perf_event_open, which a
 # runner refuses and a developer host grants, so the scenario prints its
 # reason and exits 2 where the kernel refuses (SC-004).
-add_test(NAME counters_pmu_test COMMAND counters_pmu_test)
-set_tests_properties(counters_pmu_test PROPERTIES SKIP_RETURN_CODE 2)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME counters_pmu_test COMMAND counters_pmu_test)
+  set_tests_properties(counters_pmu_test PROPERTIES SKIP_RETURN_CODE 2)
+endif()
 
 # Synthetic-fixture coverage for the Linux PMU provider's pure seam
 # functions (T066, plan.md Test Plan; FR-037, FR-040, R-010, R-011).
@@ -554,7 +655,9 @@ add_executable(counters_kernel_calls_test
 target_link_libraries(counters_kernel_calls_test
                       PRIVATE speedgun-ng::speedgun-ng)
 target_compile_features(counters_kernel_calls_test PRIVATE cxx_std_23)
-add_test(NAME counters_kernel_calls_test COMMAND counters_kernel_calls_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME counters_kernel_calls_test COMMAND counters_kernel_calls_test)
+endif()
 
 add_executable(counters_linux_pmu_seam_test
                source/counters_linux_pmu_seam_test.cpp
@@ -571,8 +674,10 @@ target_compile_definitions(
     PRIVATE
         "SG_SEAM_TABLE_DIR=\"${CMAKE_CURRENT_BINARY_DIR}/counters_pmu_seam_tables\""
 )
-add_test(NAME counters_linux_pmu_seam_test
-         COMMAND counters_linux_pmu_seam_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME counters_linux_pmu_seam_test
+           COMMAND counters_linux_pmu_seam_test)
+endif()
 
 # The two windows the provider opens, driven through the scripted kernel
 # the seam installs, so the reads, the refusals, and the releases carry
@@ -582,8 +687,10 @@ add_executable(counters_pmu_window_test
 target_link_libraries(counters_pmu_window_test
                       PRIVATE speedgun-ng::speedgun-ng)
 target_compile_features(counters_pmu_window_test PRIVATE cxx_std_23)
-add_test(NAME counters_pmu_window_test
-         COMMAND counters_pmu_window_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME counters_pmu_window_test
+           COMMAND counters_pmu_window_test)
+endif()
 
 # The group probe of specs/041-counter-probe, over the scripted kernel the seam
 # installs: the grant at 6, the refusal at any size, the short read, and the cap-
@@ -594,8 +701,10 @@ add_executable(counters_group_probe_test
 target_link_libraries(counters_group_probe_test
                       PRIVATE speedgun-ng::speedgun-ng)
 target_compile_features(counters_group_probe_test PRIVATE cxx_std_23)
-add_test(NAME counters_group_probe_test
-         COMMAND counters_group_probe_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME counters_group_probe_test
+           COMMAND counters_group_probe_test)
+endif()
 
 # The source of one published limit, read beside the figure (specs/041-counter-probe
 # T030; FR-040a, FR-043, FR-053, D-3a). The unit reaches the recorder through the
@@ -606,8 +715,10 @@ add_executable(counters_limit_source_test
 target_link_libraries(counters_limit_source_test
                       PRIVATE speedgun-ng::speedgun-ng)
 target_compile_features(counters_limit_source_test PRIVATE cxx_std_23)
-add_test(NAME counters_limit_source_test
-         COMMAND counters_limit_source_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME counters_limit_source_test
+           COMMAND counters_limit_source_test)
+endif()
 
 # The pass that seats a device's published limit, and the finder it names
 # (specs/041-counter-probe T041; FR-022, FR-030 to FR-034, FR-040a, FR-042 to
@@ -619,8 +730,10 @@ add_executable(counters_limit_fill_test
 target_link_libraries(counters_limit_fill_test
                       PRIVATE speedgun-ng::speedgun-ng)
 target_compile_features(counters_limit_fill_test PRIVATE cxx_std_23)
-add_test(NAME counters_limit_fill_test
-         COMMAND counters_limit_fill_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME counters_limit_fill_test
+           COMMAND counters_limit_fill_test)
+endif()
 
 # The provider through the public surface, over a scripted sysfs tree
 # and a scripted kernel, so the enumeration arms the coverage gate
@@ -630,15 +743,19 @@ add_executable(counters_pmu_provider_test
 target_link_libraries(counters_pmu_provider_test
                       PRIVATE speedgun-ng::speedgun-ng)
 target_compile_features(counters_pmu_provider_test PRIVATE cxx_std_23)
-add_test(NAME counters_pmu_provider_test
-         COMMAND counters_pmu_provider_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME counters_pmu_provider_test
+           COMMAND counters_pmu_provider_test)
+endif()
 
 add_executable(counters_raw_event_test
                source/counters_raw_event_test.cpp)
 target_link_libraries(counters_raw_event_test
                       PRIVATE speedgun-ng::speedgun-ng)
 target_compile_features(counters_raw_event_test PRIVATE cxx_std_23)
-add_test(NAME counters_raw_event_test COMMAND counters_raw_event_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME counters_raw_event_test COMMAND counters_raw_event_test)
+endif()
 
 # The source record a table owes the reader (specs/042-topdown T006; FR-015,
 # PC-12, spec D-12): the reference the manifest states, the digest of every
@@ -657,10 +774,12 @@ target_compile_definitions(
     PRIVATE
         "SG_TOPDOWN_TABLE_DIR=\"${CMAKE_CURRENT_BINARY_DIR}/counters_topdown_source_tables\""
 )
-add_test(NAME counters_topdown_source_test
-         COMMAND counters_topdown_source_test)
-set_tests_properties(counters_topdown_source_test PROPERTIES
-                     SKIP_RETURN_CODE 2)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME counters_topdown_source_test
+           COMMAND counters_topdown_source_test)
+  set_tests_properties(counters_topdown_source_test PROPERTIES
+                       SKIP_RETURN_CODE 2)
+endif()
 
 # The identity a selection reads and the table it selects (specs/042-topdown
 # T010; FR-001, FR-002, FR-003, FR-009). Every case reads the two private
@@ -679,10 +798,12 @@ target_compile_definitions(
     PRIVATE
         "SG_TOPDOWN_TABLE_DIR=\"${CMAKE_CURRENT_BINARY_DIR}/counters_topdown_select_tables\""
 )
-add_test(NAME counters_topdown_select_test
-         COMMAND counters_topdown_select_test)
-set_tests_properties(counters_topdown_select_test PROPERTIES
-                     SKIP_RETURN_CODE 2)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME counters_topdown_select_test
+           COMMAND counters_topdown_select_test)
+  set_tests_properties(counters_topdown_select_test PROPERTIES
+                       SKIP_RETURN_CODE 2)
+endif()
 
 # The vendor grouping listing of the selected directory (specs/046-hunter-topdown
 # T010, T012; FR-004, FR-030, D-16): the pairs the accessor of the counters
@@ -698,10 +819,12 @@ add_executable(counters_topdown_groups_test
 target_link_libraries(counters_topdown_groups_test
                       PRIVATE speedgun-ng::speedgun-ng)
 target_compile_features(counters_topdown_groups_test PRIVATE cxx_std_23)
-add_test(NAME counters_topdown_groups_test
-         COMMAND counters_topdown_groups_test)
-set_tests_properties(counters_topdown_groups_test PROPERTIES
-                     SKIP_RETURN_CODE 2)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME counters_topdown_groups_test
+           COMMAND counters_topdown_groups_test)
+  set_tests_properties(counters_topdown_groups_test PROPERTIES
+                       SKIP_RETURN_CODE 2)
+endif()
 
 # Metric formulas of the vendored event table (T013..T019, T027..T034;
 # FR-003..FR-021). The grammar test drives the parse seam as a pure
@@ -712,37 +835,45 @@ add_executable(counters_metric_formula_test
 target_link_libraries(counters_metric_formula_test
                       PRIVATE speedgun-ng::speedgun-ng)
 target_compile_features(counters_metric_formula_test PRIVATE cxx_std_23)
-add_test(NAME counters_metric_formula_test COMMAND counters_metric_formula_test)
-set_tests_properties(counters_metric_formula_test PROPERTIES
-                     SKIP_RETURN_CODE 2)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME counters_metric_formula_test COMMAND counters_metric_formula_test)
+  set_tests_properties(counters_metric_formula_test PROPERTIES
+                       SKIP_RETURN_CODE 2)
+endif()
 
 add_executable(counters_metric_lookup_test
                source/counters_metric_lookup_test.cpp)
 target_link_libraries(counters_metric_lookup_test
                       PRIVATE speedgun-ng::speedgun-ng)
 target_compile_features(counters_metric_lookup_test PRIVATE cxx_std_23)
-add_test(NAME counters_metric_lookup_test COMMAND counters_metric_lookup_test)
-set_tests_properties(counters_metric_lookup_test PROPERTIES
-                     SKIP_RETURN_CODE 2)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME counters_metric_lookup_test COMMAND counters_metric_lookup_test)
+  set_tests_properties(counters_metric_lookup_test PROPERTIES
+                       SKIP_RETURN_CODE 2)
+endif()
 
 add_executable(counters_metric_trees_test
                source/counters_metric_trees_test.cpp)
 target_link_libraries(counters_metric_trees_test
                       PRIVATE speedgun-ng::speedgun-ng)
 target_compile_features(counters_metric_trees_test PRIVATE cxx_std_23)
-add_test(NAME counters_metric_trees_test COMMAND counters_metric_trees_test)
-set_tests_properties(counters_metric_trees_test PROPERTIES
-                     SKIP_RETURN_CODE 2)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME counters_metric_trees_test COMMAND counters_metric_trees_test)
+  set_tests_properties(counters_metric_trees_test PROPERTIES
+                       SKIP_RETURN_CODE 2)
+endif()
 
 add_executable(counters_metric_threadless_test
                source/counters_metric_threadless_test.cpp)
 target_link_libraries(counters_metric_threadless_test
                       PRIVATE speedgun-ng::speedgun-ng)
 target_compile_features(counters_metric_threadless_test PRIVATE cxx_std_23)
-add_test(NAME counters_metric_threadless_test
-         COMMAND counters_metric_threadless_test)
-set_tests_properties(counters_metric_threadless_test PROPERTIES
-                     SKIP_RETURN_CODE 2)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME counters_metric_threadless_test
+           COMMAND counters_metric_threadless_test)
+  set_tests_properties(counters_metric_threadless_test PROPERTIES
+                       SKIP_RETURN_CODE 2)
+endif()
 
 # Sampling-cost benchmark and mode disclosure (T051; US7 scenarios 1
 # and 6; SC-004, SC-010, quickstart 12). Publishes the min/median/max
@@ -755,8 +886,10 @@ set_tests_properties(counters_metric_threadless_test PROPERTIES
 add_executable(counters_overhead source/counters_overhead.cpp)
 target_link_libraries(counters_overhead PRIVATE speedgun-ng::speedgun-ng)
 target_compile_features(counters_overhead PRIVATE cxx_std_23)
-add_test(NAME counters_overhead COMMAND counters_overhead)
-set_tests_properties(counters_overhead PROPERTIES SKIP_RETURN_CODE 2)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME counters_overhead COMMAND counters_overhead)
+  set_tests_properties(counters_overhead PROPERTIES SKIP_RETURN_CODE 2)
+endif()
 
 # The two counters examples as gates (T151; SC-001, SC-003, FR-049): the
 # standalone example is the SC-001 acceptance artifact, and the giraffe
@@ -767,9 +900,13 @@ set_tests_properties(counters_overhead PROPERTIES SKIP_RETURN_CODE 2)
 # targets, so a configuration built without BUILD_EXAMPLES registers
 # neither.
 if(TARGET counters_standalone_example)
-  add_test(NAME counters_standalone_example
-           COMMAND counters_standalone_example)
-  add_test(NAME counters_giraffe_example COMMAND counters_giraffe_example)
+  if(SPEEDGUN_REG_RUNTIME)
+    add_test(NAME counters_standalone_example
+             COMMAND counters_standalone_example)
+  endif()
+  if(SPEEDGUN_REG_RUNTIME)
+    add_test(NAME counters_giraffe_example COMMAND counters_giraffe_example)
+  endif()
 endif()
 
 # ---- Programmable-counter limit (feature 024) ----
@@ -787,10 +924,12 @@ add_executable(counters_counter_limits_test
 target_link_libraries(counters_counter_limits_test
                       PRIVATE speedgun-ng::speedgun-ng)
 target_compile_features(counters_counter_limits_test PRIVATE cxx_std_23)
-add_test(NAME counters_counter_limits_test
-         COMMAND counters_counter_limits_test)
-set_tests_properties(counters_counter_limits_test PROPERTIES
-                     SKIP_RETURN_CODE 2)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME counters_counter_limits_test
+           COMMAND counters_counter_limits_test)
+  set_tests_properties(counters_counter_limits_test PROPERTIES
+                       SKIP_RETURN_CODE 2)
+endif()
 
 # The same count as a fact an object publishes (T006 registers the skeleton,
 # T010 fills it; FR-005, FR-006, data-model E-02). Every case reads a scripted
@@ -800,9 +939,11 @@ add_executable(counters_objects_limit_test
 target_link_libraries(counters_objects_limit_test
                       PRIVATE speedgun-ng::speedgun-ng)
 target_compile_features(counters_objects_limit_test PRIVATE cxx_std_23)
-add_test(NAME counters_objects_limit_test COMMAND counters_objects_limit_test)
-set_tests_properties(counters_objects_limit_test PROPERTIES
-                     SKIP_RETURN_CODE 2)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME counters_objects_limit_test COMMAND counters_objects_limit_test)
+  set_tests_properties(counters_objects_limit_test PROPERTIES
+                       SKIP_RETURN_CODE 2)
+endif()
 
 # The limit table one `System` owns, and the split between two `System`
 # objects (specs/050-limit-table-lifecycle T003, T014, T011; FR-002, FR-004,
@@ -816,7 +957,9 @@ add_executable(counters_limit_lifecycle_test
 target_link_libraries(counters_limit_lifecycle_test
                       PRIVATE speedgun-ng::speedgun-ng)
 target_compile_features(counters_limit_lifecycle_test PRIVATE cxx_std_23)
-add_test(NAME counters_limit_lifecycle_test COMMAND counters_limit_lifecycle_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME counters_limit_lifecycle_test COMMAND counters_limit_lifecycle_test)
+endif()
 
 # ---- Nanosecond-rate counter (feature 011) ----
 
@@ -831,12 +974,14 @@ add_executable(counters_clock_raw_test source/counters_clock_raw_test.cpp)
 target_link_libraries(counters_clock_raw_test
                       PRIVATE speedgun-ng::speedgun-ng)
 target_compile_features(counters_clock_raw_test PRIVATE cxx_std_23)
-add_test(NAME counters_clock_raw_test COMMAND counters_clock_raw_test)
-# The cross-processor scenario starts one worker per logical processor of
-# the host and joins them, so the entry takes as many slots as the host has
-# cpus (030 FR-003, SPEEDGUN_HOST_PROCESSORS above).
-set_tests_properties(counters_clock_raw_test PROPERTIES
-                     PROCESSORS ${SPEEDGUN_HOST_PROCESSORS})
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME counters_clock_raw_test COMMAND counters_clock_raw_test)
+  # The cross-processor scenario starts one worker per logical processor of
+  # the host and joins them, so the entry takes as many slots as the host has
+  # cpus (030 FR-003, SPEEDGUN_HOST_PROCESSORS above).
+  set_tests_properties(counters_clock_raw_test PROPERTIES
+                       PROCESSORS ${SPEEDGUN_HOST_PROCESSORS})
+endif()
 
 # ---- Trace-start marker (feature 011) ----
 
@@ -849,7 +994,9 @@ set_tests_properties(counters_clock_raw_test PROPERTIES
 add_executable(simulation_test source/simulation_test.cpp)
 target_link_libraries(simulation_test PRIVATE speedgun-ng::speedgun-ng)
 target_compile_features(simulation_test PRIVATE cxx_std_23)
-add_test(NAME simulation_test COMMAND simulation_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME simulation_test COMMAND simulation_test)
+endif()
 
 # ---- Benchmark harness core (feature 015) ----
 
@@ -857,10 +1004,12 @@ add_test(NAME simulation_test COMMAND simulation_test)
 # source or header outside the counters library reaches a time or
 # time-stamp source the counters library does not own. Same pure-scan
 # registration pattern as the vendored purity scans.
-add_test(
-  NAME time_source_gate
-  COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/time_source_gate.sh ${CMAKE_SOURCE_DIR}
-)
+if(SPEEDGUN_REG_META_PORTABLE)
+  add_test(
+    NAME time_source_gate
+    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/time_source_gate.sh ${CMAKE_SOURCE_DIR}
+  )
+endif()
 
 # The capture path over a scripted provider (T012; US1, SC-001, SC-004,
 # SC-005, SC-014, FR-017, FR-022, FR-024, FR-025, FR-026).
@@ -872,7 +1021,9 @@ if(NOT CMAKE_CXX_FLAGS_RELEASE MATCHES "fsanitize=thread")
 add_executable(harness_capture_test source/harness_capture_test.cpp)
 target_link_libraries(harness_capture_test PRIVATE speedgun-ng::harness)
 target_compile_features(harness_capture_test PRIVATE cxx_std_23)
-add_test(NAME harness_capture_test COMMAND harness_capture_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_capture_test COMMAND harness_capture_test)
+endif()
 endif()
 
 # The run-control calibration on the real clock (T019; US2, FR-010 to
@@ -881,8 +1032,10 @@ add_executable(harness_calibration_test source/harness_calibration_test.cpp)
 target_link_libraries(harness_calibration_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_calibration_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_calibration_test PRIVATE cxx_std_23)
-add_test(NAME harness_calibration_test COMMAND harness_calibration_test)
-set_tests_properties(harness_calibration_test PROPERTIES TIMEOUT 120)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_calibration_test COMMAND harness_calibration_test)
+  set_tests_properties(harness_calibration_test PROPERTIES TIMEOUT 120)
+endif()
 
 # IF-09: the growth rule and its stop outcomes, over the calibration
 # header the runner shares with the warm-up phase (FR-008, FR-010,
@@ -891,7 +1044,9 @@ add_executable(harness_growth_test source/harness_growth_test.cpp)
 target_link_libraries(harness_growth_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_growth_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_growth_test PRIVATE cxx_std_23)
-add_test(NAME harness_growth_test COMMAND harness_growth_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_growth_test COMMAND harness_growth_test)
+endif()
 
 # The rank rule, the availability bound and the point list over scripted
 # columns of chunk values (T012; US1, US2, FR-010 to FR-013, FR-016, FR-024).
@@ -899,7 +1054,9 @@ add_executable(harness_percentile_test source/harness_percentile_test.cpp)
 target_link_libraries(harness_percentile_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_percentile_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_percentile_test PRIVATE cxx_std_23)
-add_test(NAME harness_percentile_test COMMAND harness_percentile_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_percentile_test COMMAND harness_percentile_test)
+endif()
 
 # The written document against the run it carries (T016, T021; US1,
 # FR-001, FR-003, FR-029, FR-031, SC-001, SC-003).
@@ -911,7 +1068,9 @@ target_compile_definitions(
     harness_json_report_test
     PRIVATE SG_SCHEMA_PATH="${CMAKE_SOURCE_DIR}/docs/schema/report-v1.json"
 )
-add_test(NAME harness_json_report_test COMMAND harness_json_report_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_json_report_test COMMAND harness_json_report_test)
+endif()
 
 # The schema file and its checker over a written document and five planted
 # disagreements (T017; US1, FR-008, FR-010, D-05).
@@ -923,7 +1082,9 @@ target_compile_definitions(
     PRIVATE SG_SCHEMA_PATH="${CMAKE_SOURCE_DIR}/docs/schema/report-v1.json"
 )
 target_compile_features(harness_json_schema_test PRIVATE cxx_std_23)
-add_test(NAME harness_json_schema_test COMMAND harness_json_schema_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_json_schema_test COMMAND harness_json_schema_test)
+endif()
 
 # The reader over the writer's own file, and the version rule (T022, T023,
 # T026; US2, FR-010, FR-011, FR-022, FR-023, FR-026, SC-002, SC-010).
@@ -935,7 +1096,9 @@ target_compile_definitions(
     harness_json_load_test
     PRIVATE SG_SCHEMA_PATH="${CMAKE_SOURCE_DIR}/docs/schema/report-v1.json"
 )
-add_test(NAME harness_json_load_test COMMAND harness_json_load_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_json_load_test COMMAND harness_json_load_test)
+endif()
 
 # The disclosure of where a published counter limit came from, and the run-level
 # record of the same answer (specs/041-counter-probe T043 to T045; FR-050,
@@ -950,7 +1113,9 @@ add_executable(harness_limit_disclosure_test
 target_link_libraries(harness_limit_disclosure_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_limit_disclosure_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_limit_disclosure_test PRIVATE cxx_std_23)
-add_test(NAME harness_limit_disclosure_test COMMAND harness_limit_disclosure_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_limit_disclosure_test COMMAND harness_limit_disclosure_test)
+endif()
 
 # The rule grammar and the compare mode of the regression gate (specs/026
 # T007; FR-071, SC-007, D-20, PC-10). The fixture documents reach each
@@ -959,29 +1124,35 @@ add_executable(harness_compare_test source/harness_compare_test.cpp)
 target_link_libraries(harness_compare_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_compare_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_compare_test PRIVATE cxx_std_23)
-add_test(NAME harness_compare_test
-         COMMAND harness_compare_test ${CMAKE_SOURCE_DIR}/test/data)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_compare_test
+           COMMAND harness_compare_test ${CMAKE_SOURCE_DIR}/test/data)
+endif()
 
 add_executable(harness_compare_cli_test source/harness_compare_cli_test.cpp)
 target_link_libraries(harness_compare_cli_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_compare_cli_test
                            PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_compare_cli_test PRIVATE cxx_std_23)
-add_test(NAME harness_compare_cli_test
-         COMMAND harness_compare_cli_test ${CMAKE_SOURCE_DIR}/test/data)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_compare_cli_test
+           COMMAND harness_compare_cli_test ${CMAKE_SOURCE_DIR}/test/data)
+endif()
 
 # The command line over a scripted provider (T020; US2, FR-009, FR-015,
 # FR-021, FR-022, FR-034, FR-036, SC-007).
 add_executable(harness_cli_test source/harness_cli_test.cpp)
 target_link_libraries(harness_cli_test PRIVATE speedgun-ng::harness)
 target_compile_features(harness_cli_test PRIVATE cxx_std_23)
-add_test(NAME harness_cli_test COMMAND harness_cli_test)
-# The suite's heaviest test: `captureRun` runs the harness in-process behind
-# a `freopen`, so its two windows of 1,000 runs each hold one core for the
-# whole entry. Two slots keep a sibling off that core; CI needs no TIMEOUT,
-# since `sanitize` and `tsan` finish this test inside `--timeout 3600`.
-# Every scratch name carries the process id, so a second copy shares no file.
-set_tests_properties(harness_cli_test PROPERTIES PROCESSORS 2)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_cli_test COMMAND harness_cli_test)
+  # The suite's heaviest test: `captureRun` runs the harness in-process behind
+  # a `freopen`, so its two windows of 1,000 runs each hold one core for the
+  # whole entry. Two slots keep a sibling off that core; CI needs no TIMEOUT,
+  # since `sanitize` and `tsan` finish this test inside `--timeout 3600`.
+  # Every scratch name carries the process id, so a second copy shares no file.
+  set_tests_properties(harness_cli_test PROPERTIES PROCESSORS 2)
+endif()
 
 # The one option table of the contract, read out of the source that holds
 # it: 28 rows in the fixed order, each with its argument kind and its
@@ -1003,8 +1174,10 @@ add_executable(harness_cli_table_test source/harness_cli_table_test.cpp)
 target_link_libraries(harness_cli_table_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_cli_table_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_cli_table_test PRIVATE cxx_std_23)
-add_test(NAME harness_cli_table_test
-         COMMAND harness_cli_table_test ${CMAKE_SOURCE_DIR}/source/harness)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_cli_table_test
+           COMMAND harness_cli_table_test ${CMAKE_SOURCE_DIR}/source/harness)
+endif()
 
 # The public view surface over the report value `loadReport` answered:
 # `ViewSeries` default-constructs empty and the six declarations
@@ -1021,9 +1194,11 @@ target_compile_features(views_test PRIVATE cxx_std_23)
 # shape harness_compare_test gives its fixture directory, then the source
 # directory whose root CMakeLists.txt the version block reads, so a build
 # directory outside the source tree passes the same way.
-add_test(NAME views_test
-         COMMAND views_test ${CMAKE_SOURCE_DIR}/test/data/report_views
-                 ${CMAKE_SOURCE_DIR})
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME views_test
+           COMMAND views_test ${CMAKE_SOURCE_DIR}/test/data/report_views
+                   ${CMAKE_SOURCE_DIR})
+endif()
 
 # The driver's command line over the fixture documents (specs/038
 # T017; FR-014 to FR-017, contracts/views-api.md B-6 and the refusal
@@ -1033,13 +1208,15 @@ add_test(NAME views_test
 # arguments, the shape harness_cli_table_test gives its source
 # directory. The registration runs red until the driver's task T018
 # fills the program in.
-add_test(
-    NAME report_view_cli_test
-    COMMAND
-        ${CMAKE_COMMAND} -E env PYTHON=${RDCT_PYTHON}
-        bash ${CMAKE_CURRENT_SOURCE_DIR}/report_view_cli.sh
-        $<TARGET_FILE:report_view> ${CMAKE_SOURCE_DIR}/test/data/report_views
-)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(
+      NAME report_view_cli_test
+      COMMAND
+          ${CMAKE_COMMAND} -E env PYTHON=${RDCT_PYTHON}
+          bash ${CMAKE_CURRENT_SOURCE_DIR}/report_view_cli.sh
+          $<TARGET_FILE:report_view> ${CMAKE_SOURCE_DIR}/test/data/report_views
+  )
+endif()
 
 # The usage faults of the command-line scan, each driven by an `argv`
 # array built in the test and compared byte for byte against the fault
@@ -1054,8 +1231,10 @@ add_executable(harness_cli_sources_test source/harness_cli_sources_test.cpp)
 target_link_libraries(harness_cli_sources_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_cli_sources_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_cli_sources_test PRIVATE cxx_std_23)
-add_test(NAME harness_cli_sources_test
-         COMMAND harness_cli_sources_test ${CMAKE_SOURCE_DIR}/test/data)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_cli_sources_test
+           COMMAND harness_cli_sources_test ${CMAKE_SOURCE_DIR}/test/data)
+endif()
 
 # The thread list of `--threads` read as a comma-separated sequence of
 # items: a single count, a `min:max` range expanded through
@@ -1068,7 +1247,9 @@ add_executable(harness_cli_threads_test source/harness_cli_threads_test.cpp)
 target_link_libraries(harness_cli_threads_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_cli_threads_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_cli_threads_test PRIVATE cxx_std_23)
-add_test(NAME harness_cli_threads_test COMMAND harness_cli_threads_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_cli_threads_test COMMAND harness_cli_threads_test)
+endif()
 
 # The interleaved walk: the seeded order `detail::shuffledOrder` answers,
 # the seed forms `--interleave` accepts and refuses, the rows a run holds
@@ -1081,8 +1262,10 @@ add_executable(harness_cli_interleave_test source/harness_cli_interleave_test.cp
 target_link_libraries(harness_cli_interleave_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_cli_interleave_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_cli_interleave_test PRIVATE cxx_std_23)
-add_test(NAME harness_cli_interleave_test
-         COMMAND harness_cli_interleave_test ${CMAKE_SOURCE_DIR})
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_cli_interleave_test
+           COMMAND harness_cli_interleave_test ${CMAKE_SOURCE_DIR})
+endif()
 
 # The base command line replayed over the built example binary: each row
 # of the matrix file names a command line, the status the base answers
@@ -1091,14 +1274,16 @@ add_test(NAME harness_cli_interleave_test
 # that builds the examples holds the binary the runner drives, so this
 # registration is conditional the way `report_shape` is.
 if(TARGET docs_command_line)
-  add_test(
-      NAME base_cli_matrix
-      COMMAND
-        ${RDCT_PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/base_cli/run_matrix.py
-        $<TARGET_FILE:docs_command_line>
-        ${CMAKE_SOURCE_DIR}/test/data/base_cli_matrix.txt
-  )
-  set_tests_properties(base_cli_matrix PROPERTIES TIMEOUT 120 PROCESSORS 4)
+  if(SPEEDGUN_REG_RUNTIME)
+    add_test(
+        NAME base_cli_matrix
+        COMMAND
+          ${RDCT_PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/base_cli/run_matrix.py
+          $<TARGET_FILE:docs_command_line>
+          ${CMAKE_SOURCE_DIR}/test/data/base_cli_matrix.txt
+    )
+    set_tests_properties(base_cli_matrix PROPERTIES TIMEOUT 120 PROCESSORS 4)
+  endif()
 endif()
 
 # The catalog listing over a scripted leaf set (T025; US3, FR-036, FR-037,
@@ -1106,7 +1291,9 @@ endif()
 add_executable(harness_catalog_test source/harness_catalog_test.cpp)
 target_link_libraries(harness_catalog_test PRIVATE speedgun-ng::harness)
 target_compile_features(harness_catalog_test PRIVATE cxx_std_23)
-add_test(NAME harness_catalog_test COMMAND harness_catalog_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_catalog_test COMMAND harness_catalog_test)
+endif()
 
 # The harness paths the feature's own tests leave unmeasured (T071; PR-4b,
 # FR-005, FR-017, FR-021, FR-023, FR-024, FR-032, FR-034, FR-038).
@@ -1114,7 +1301,9 @@ add_executable(harness_gap_test source/harness_gap_test.cpp)
 target_link_libraries(harness_gap_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_gap_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_gap_test PRIVATE cxx_std_23)
-add_test(NAME harness_gap_test COMMAND harness_gap_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_gap_test COMMAND harness_gap_test)
+endif()
 
 # The two counter sources of specs/048-hwlat-probe: the model-specific
 # system-management-interrupt counter behind `dev/cpu/<cpu>/msr`, read with
@@ -1129,8 +1318,10 @@ target_link_libraries(harness_latency_counters_test
 target_include_directories(harness_latency_counters_test
                            PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_latency_counters_test PRIVATE cxx_std_23)
-add_test(NAME harness_latency_counters_test
-         COMMAND harness_latency_counters_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_latency_counters_test
+           COMMAND harness_latency_counters_test)
+endif()
 
 # The probe path of the `hwlat` method: the read beside each kept gap, the
 # mark the change of its span carries, the two window deltas and the marked
@@ -1143,7 +1334,9 @@ target_link_libraries(harness_hwlat_probe_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_hwlat_probe_test
                            PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_hwlat_probe_test PRIVATE cxx_std_23)
-add_test(NAME harness_hwlat_probe_test COMMAND harness_hwlat_probe_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_hwlat_probe_test COMMAND harness_hwlat_probe_test)
+endif()
 
 # The foundational jitter probe surface: the option defaults of data-model.md
 # E-01 (FR-003, R-15), the sixteen-field stats aggregate in the E-03 order
@@ -1156,7 +1349,9 @@ target_link_libraries(harness_jitter_probe_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_jitter_probe_test
                            PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_jitter_probe_test PRIVATE cxx_std_23)
-add_test(NAME harness_jitter_probe_test COMMAND harness_jitter_probe_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_jitter_probe_test COMMAND harness_jitter_probe_test)
+endif()
 
 # The no-allocation proof of the probe loop (T003; FR-041, SC-005, Q-2,
 # K-13): the proof replaces the global operator new and delete - the
@@ -1174,8 +1369,10 @@ if(NOT CMAKE_CXX_FLAGS_RELEASE MATCHES "fsanitize=thread")
   target_include_directories(harness_jitter_probe_alloc_test
                              PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
   target_compile_features(harness_jitter_probe_alloc_test PRIVATE cxx_std_23)
-  add_test(NAME harness_jitter_probe_alloc_test
-           COMMAND harness_jitter_probe_alloc_test)
+  if(SPEEDGUN_REG_RUNTIME)
+    add_test(NAME harness_jitter_probe_alloc_test
+             COMMAND harness_jitter_probe_alloc_test)
+  endif()
 endif()
 
 # The probe's report surfaces (T007): the console block of a run with the
@@ -1188,15 +1385,17 @@ target_link_libraries(harness_jitter_window_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_jitter_window_test
                            PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_jitter_window_test PRIVATE cxx_std_23)
-add_test(NAME harness_jitter_window_test
-         COMMAND harness_jitter_window_test)
-# The entry drives whole probed runs whose pre-check window and per-entry
-# windows stand bounded by wall time, and its scripted jump stands shared
-# across the run: a sibling entry keeps a probe off a cpu for a whole
-# window, or lands a jumped stamp inside a window that must stand quiet,
-# and the record then carries the wrong fold. The entry takes the machine
-# to itself (specs/045-merge-fixes FR-013).
-set_tests_properties(harness_jitter_window_test PROPERTIES RUN_SERIAL TRUE)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_jitter_window_test
+           COMMAND harness_jitter_window_test)
+  # The entry drives whole probed runs whose pre-check window and per-entry
+  # windows stand bounded by wall time, and its scripted jump stands shared
+  # across the run: a sibling entry keeps a probe off a cpu for a whole
+  # window, or lands a jumped stamp inside a window that must stand quiet,
+  # and the record then carries the wrong fold. The entry takes the machine
+  # to itself (specs/045-merge-fixes FR-013).
+  set_tests_properties(harness_jitter_window_test PROPERTIES RUN_SERIAL TRUE)
+endif()
 
 # The option grammar of contracts/cli-options.md (T008): every
 # status-2 case, the standing getopt paths, the option-value uniqueness
@@ -1209,9 +1408,11 @@ target_link_libraries(harness_precheck_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_precheck_test
                            PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_precheck_test PRIVATE cxx_std_23)
-add_test(NAME harness_precheck_test COMMAND harness_precheck_test)
-# The probe-driven entries take the machine to themselves (FR-013).
-set_tests_properties(harness_precheck_test PROPERTIES RUN_SERIAL TRUE)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_precheck_test COMMAND harness_precheck_test)
+  # The probe-driven entries take the machine to themselves (FR-013).
+  set_tests_properties(harness_precheck_test PROPERTIES RUN_SERIAL TRUE)
+endif()
 
 add_executable(harness_jitter_cli_test source/harness_jitter_cli_test.cpp)
 target_link_libraries(harness_jitter_cli_test PRIVATE speedgun-ng::harness)
@@ -1221,11 +1422,13 @@ target_compile_features(harness_jitter_cli_test PRIVATE cxx_std_23)
 target_compile_definitions(
     harness_jitter_cli_test
     PRIVATE SG_OPTIONS_SOURCE="${CMAKE_SOURCE_DIR}/source/harness/options.cpp")
-add_test(NAME harness_jitter_cli_test COMMAND harness_jitter_cli_test)
-# The same reading as harness_jitter_window_test: the entry drives whole
-# probed batches, and a sibling entry starves the probe's windows or
-# lands a jumped stamp in the wrong window (specs/045-merge-fixes FR-013).
-set_tests_properties(harness_jitter_cli_test PROPERTIES RUN_SERIAL TRUE)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_jitter_cli_test COMMAND harness_jitter_cli_test)
+  # The same reading as harness_jitter_window_test: the entry drives whole
+  # probed batches, and a sibling entry starves the probe's windows or
+  # lands a jumped stamp in the wrong window (specs/045-merge-fixes FR-013).
+  set_tests_properties(harness_jitter_cli_test PROPERTIES RUN_SERIAL TRUE)
+endif()
 
 # The public surface of the noise tracer (specs/036 T001, T002): the
 # struct defaults of data-model.md E-16 and E-17, and the source-order
@@ -1240,7 +1443,9 @@ target_link_libraries(harness_noise_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_noise_test
                            PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_noise_test PRIVATE cxx_std_23)
-add_test(NAME harness_noise_test COMMAND harness_noise_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_noise_test COMMAND harness_noise_test)
+endif()
 
 # The detector engine of specs/048-hwlat-probe: the seven writes in order,
 # the six saved values, the restore in the reverse order on every path the
@@ -1253,7 +1458,9 @@ target_link_libraries(harness_hwlat_tracer_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_hwlat_tracer_test
                            PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_hwlat_tracer_test PRIVATE cxx_std_23)
-add_test(NAME harness_hwlat_tracer_test COMMAND harness_hwlat_tracer_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_hwlat_tracer_test COMMAND harness_hwlat_tracer_test)
+endif()
 
 # The record surfaces of the tracer (specs/036 T013 to T016): the console
 # lines of the tracer record (FR-013, FR-016, R-14), the JSON round trip
@@ -1270,7 +1477,9 @@ target_compile_definitions(
     harness_noise_report_test
     PRIVATE SG_SCHEMA_PATH="${CMAKE_SOURCE_DIR}/docs/schema/report-v1.json"
 )
-add_test(NAME harness_noise_report_test COMMAND harness_noise_report_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_noise_report_test COMMAND harness_noise_report_test)
+endif()
 
 # The bytes a tsc run owes, unchanged (specs/043 T026): the document of a
 # run that names no method against the fixture bytes of master's writer, the
@@ -1287,7 +1496,9 @@ target_compile_definitions(
     harness_jitter_bytes_test
     PRIVATE SG_SCHEMA_PATH="${CMAKE_SOURCE_DIR}/docs/schema/report-v1.json"
 )
-add_test(NAME harness_jitter_bytes_test COMMAND harness_jitter_bytes_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_jitter_bytes_test COMMAND harness_jitter_bytes_test)
+endif()
 
 # The idle resolver, the overlap check and the mask decision over
 # installed layouts (T017; US2, FR-016 to FR-020, D-3 to D-5, D-9, R-07,
@@ -1298,12 +1509,14 @@ target_link_libraries(harness_jitter_preset_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_jitter_preset_test
                            PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_jitter_preset_test PRIVATE cxx_std_23)
-add_test(NAME harness_jitter_preset_test
-         COMMAND harness_jitter_preset_test)
-# The widest preset instance of the fit scenarios names four threads
-# (instance.threadCount of source/harness_jitter_preset_test.cpp), so four
-# slots cover one threaded run (030 FR-003).
-set_tests_properties(harness_jitter_preset_test PROPERTIES PROCESSORS 4)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_jitter_preset_test
+           COMMAND harness_jitter_preset_test)
+  # The widest preset instance of the fit scenarios names four threads
+  # (instance.threadCount of source/harness_jitter_preset_test.cpp), so four
+  # slots cover one threaded run (030 FR-003).
+  set_tests_properties(harness_jitter_preset_test PROPERTIES PROCESSORS 4)
+endif()
 
 # The spectrum kernel as a pure function over a sample span: the tone,
 # constant, one-sample, cap, truncation, six-tone, median and threshold rows,
@@ -1315,7 +1528,9 @@ target_link_libraries(harness_spectrum_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_spectrum_test
                            PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_spectrum_test PRIVATE cxx_std_23)
-add_test(NAME harness_spectrum_test COMMAND harness_spectrum_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_spectrum_test COMMAND harness_spectrum_test)
+endif()
 
 # The public surface the fixed work quanta and fixed time quanta probes
 # stand on: the three method enumerators, the four option fields with their
@@ -1326,7 +1541,9 @@ target_link_libraries(harness_fwq_ftq_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_fwq_ftq_test
                            PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_fwq_ftq_test PRIVATE cxx_std_23)
-add_test(NAME harness_fwq_ftq_test COMMAND harness_fwq_ftq_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_fwq_ftq_test COMMAND harness_fwq_ftq_test)
+endif()
 
 # The machine layout read, the two install seams and the mask intersection
 # (T007; US1, FR-001, FR-002, FR-003, FR-005, FR-006, R-04, R-11, R-13,
@@ -1335,7 +1552,9 @@ add_executable(harness_topology_test source/harness_topology_test.cpp)
 target_link_libraries(harness_topology_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_topology_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_topology_test PRIVATE cxx_std_23)
-add_test(NAME harness_topology_test COMMAND harness_topology_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_topology_test COMMAND harness_topology_test)
+endif()
 
 # The preset table, the fit rule and the runner wiring over installed
 # layouts (T008, T009; US1, FR-008 to FR-019, FR-021, E-09, SC-02, SC-03,
@@ -1347,8 +1566,10 @@ target_link_libraries(harness_placement_preset_test
 target_include_directories(harness_placement_preset_test
                            PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_placement_preset_test PRIVATE cxx_std_23)
-add_test(NAME harness_placement_preset_test
-         COMMAND harness_placement_preset_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_placement_preset_test
+           COMMAND harness_placement_preset_test)
+endif()
 
 # specs/035-numa-placement: the node walk, the binder seam and the node
 # plan over synthetic layouts of one, two and four nodes (T003, T005,
@@ -1360,8 +1581,10 @@ target_link_libraries(harness_numa_placement_test
 target_include_directories(harness_numa_placement_test
                            PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_numa_placement_test PRIVATE cxx_std_23)
-add_test(NAME harness_numa_placement_test
-         COMMAND harness_numa_placement_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_numa_placement_test
+           COMMAND harness_numa_placement_test)
+endif()
 
 # The placement option, the handle preset and the stop rule (T019; US3,
 # FR-015, FR-016, FR-017, FR-036, contracts/cli-placement.md. prose-lint: allow reason="verbatim file name"
@@ -1371,8 +1594,10 @@ target_link_libraries(harness_cli_placement_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_cli_placement_test
                            PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_cli_placement_test PRIVATE cxx_std_23)
-add_test(NAME harness_cli_placement_test
-         COMMAND harness_cli_placement_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_cli_placement_test
+           COMMAND harness_cli_placement_test)
+endif()
 
 # The topology line, the cpu@group field, the cut mark and the byte-for-
 # byte no-preset block (T015; US2, FR-020 to FR-022, R-06, R-09, SC-05,
@@ -1384,8 +1609,10 @@ target_link_libraries(harness_placement_report_test
 target_include_directories(harness_placement_report_test
                            PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_placement_report_test PRIVATE cxx_std_23)
-add_test(NAME harness_placement_report_test
-         COMMAND harness_placement_report_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_placement_report_test
+           COMMAND harness_placement_report_test)
+endif()
 
 # The group name of the public disclosure record, read off the aggregate
 # the header owns (specs/039 T001, T002; FR-005, FR-031, FR-040, A-1 of
@@ -1405,8 +1632,10 @@ target_compile_definitions(
     PRIVATE SG_SCHEMA_PATH="${CMAKE_SOURCE_DIR}/docs/schema/report-v1.json"
 )
 target_compile_features(harness_group_report_test PRIVATE cxx_std_23)
-add_test(NAME harness_group_report_test
-         COMMAND harness_group_report_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_group_report_test
+           COMMAND harness_group_report_test)
+endif()
 
 # The group layout reader: the partitions the grammar accepts and every fault
 # of the layout contract's table C (specs/039-context-groups T007, T008;
@@ -1418,8 +1647,10 @@ target_link_libraries(harness_group_layout_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_group_layout_test
                            PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_group_layout_test PRIVATE cxx_std_23)
-add_test(NAME harness_group_layout_test
-         COMMAND harness_group_layout_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_group_layout_test
+           COMMAND harness_group_layout_test)
+endif()
 
 # The partition of one instance's contexts into the groups one preset
 # names, over the installed shapes and the reads that name no unit
@@ -1431,8 +1662,10 @@ target_link_libraries(harness_group_partition_test
 target_include_directories(harness_group_partition_test
                            PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_group_partition_test PRIVATE cxx_std_23)
-add_test(NAME harness_group_partition_test
-         COMMAND harness_group_partition_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_group_partition_test
+           COMMAND harness_group_partition_test)
+endif()
 
 # The `--group-layout` row: the word the scan recognizes, the record the row
 # carries, the line the help answer prints and the source the row refuses
@@ -1444,8 +1677,10 @@ target_link_libraries(harness_group_cli_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_group_cli_test
                            PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_group_cli_test PRIVATE cxx_std_23)
-add_test(NAME harness_group_cli_test
-         COMMAND harness_group_cli_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_group_cli_test
+           COMMAND harness_group_cli_test)
+endif()
 
 # The rounds of a grouped threaded attempt: the partition each run carries,
 # the rounds each group meets on, the fixture pair of a split attempt, and the
@@ -1457,48 +1692,62 @@ target_link_libraries(harness_group_run_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_group_run_test
                            PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_group_run_test PRIVATE cxx_std_23)
-add_test(NAME harness_group_run_test COMMAND harness_group_run_test)
-# The grouped scenarios run eight contexts at once, the widest the file
-# installs, so eight slots cover one attempt (030 FR-003).
-set_tests_properties(harness_group_run_test PROPERTIES PROCESSORS 8)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_group_run_test COMMAND harness_group_run_test)
+  # The grouped scenarios run eight contexts at once, the widest the file
+  # installs, so eight slots cover one attempt (030 FR-003).
+  set_tests_properties(harness_group_run_test PROPERTIES PROCESSORS 8)
+endif()
 
 # The barrier codegen shape at -O2 in every compiler present (T036; US6,
 # FR-029, FR-030).
-add_test(NAME barrier_shape
-         COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/barrier_shape.sh)
+if(SPEEDGUN_REG_META_TOOLCHAIN)
+  add_test(NAME barrier_shape
+           COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/barrier_shape.sh)
+endif()
 
 # The timed-loop codegen shape at -O2 in every compiler present (IF-04;
 # FR-004, FR-005, R-06). The build directory is passed so the gate finds
 # the generated export header in any build tree (FU-4). This directory is
 # a project of its own, so the top-level build tree is CMAKE_BINARY_DIR.
-add_test(NAME loop_shape
-         COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/loop_shape.sh ${CMAKE_BINARY_DIR})
+if(SPEEDGUN_REG_META_TOOLCHAIN)
+  add_test(NAME loop_shape
+           COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/loop_shape.sh ${CMAKE_BINARY_DIR})
+endif()
 
 # The run-control shape of the entry point: one flag reading per pass and
 # a run-wide postcondition that reads no flag (FU-1; FR-032, FR-036, R-06).
-add_test(NAME cli_shape
-         COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/cli_shape.sh)
+if(SPEEDGUN_REG_META_TOOLCHAIN)
+  add_test(NAME cli_shape
+           COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/cli_shape.sh)
+endif()
 
 # The repetition aggregates against the printed rows, and the gap that
 # drops a sample (T032; US5, FR-025, FR-027, FR-028, FR-035, SC-003).
 add_executable(harness_statistics_test source/harness_statistics_test.cpp)
 target_link_libraries(harness_statistics_test PRIVATE speedgun-ng::harness)
 target_compile_features(harness_statistics_test PRIVATE cxx_std_23)
-add_test(NAME harness_statistics_test COMMAND harness_statistics_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_statistics_test COMMAND harness_statistics_test)
+endif()
 
 # The registry, the handle options, and the contract violation of a setter
 # after the run starts (T014; FR-001, FR-002, FR-010, FR-013, FR-015, E-02).
 add_executable(harness_registry_test source/harness_registry_test.cpp)
 target_link_libraries(harness_registry_test PRIVATE speedgun-ng::harness)
 target_compile_features(harness_registry_test PRIVATE cxx_std_23)
-add_test(NAME harness_registry_test COMMAND harness_registry_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_registry_test COMMAND harness_registry_test)
+endif()
 
 # The argument families and the instance expansion (T016; US1, FR-001
 # to FR-005, FR-007, FR-008, FR-010, R-12).
 add_executable(harness_family_test source/harness_family_test.cpp)
 target_link_libraries(harness_family_test PRIVATE speedgun-ng::harness)
 target_compile_features(harness_family_test PRIVATE cxx_std_23)
-add_test(NAME harness_family_test COMMAND harness_family_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_family_test COMMAND harness_family_test)
+endif()
 
 # The capture registration macro (T026; US3, FR-013, R-13). One capture
 # registers the one instance `fn/captureName`, the captured arguments
@@ -1506,7 +1755,9 @@ add_test(NAME harness_family_test COMMAND harness_family_test)
 add_executable(harness_capture_macro_test source/harness_capture_macro_test.cpp)
 target_link_libraries(harness_capture_macro_test PRIVATE speedgun-ng::harness)
 target_compile_features(harness_capture_macro_test PRIVATE cxx_std_23)
-add_test(NAME harness_capture_macro_test COMMAND harness_capture_macro_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_capture_macro_test COMMAND harness_capture_macro_test)
+endif()
 
 # The template registration macro (T026; US3, FR-014, R-13). The type
 # list enters the instance name stringified as written at the macro
@@ -1514,7 +1765,9 @@ add_test(NAME harness_capture_macro_test COMMAND harness_capture_macro_test)
 add_executable(harness_template_test source/harness_template_test.cpp)
 target_link_libraries(harness_template_test PRIVATE speedgun-ng::harness)
 target_compile_features(harness_template_test PRIVATE cxx_std_23)
-add_test(NAME harness_template_test COMMAND harness_template_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_template_test COMMAND harness_template_test)
+endif()
 
 # The instance names of every family shape, the FR-012 duplicate, and
 # the suite and case pair of FR-021 (T021; US2, US4, FR-010, FR-011,
@@ -1525,7 +1778,9 @@ add_executable(harness_instance_name_test source/harness_instance_name_test.cpp)
 target_link_libraries(harness_instance_name_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_instance_name_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_instance_name_test PRIVATE cxx_std_23)
-add_test(NAME harness_instance_name_test COMMAND harness_instance_name_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_instance_name_test COMMAND harness_instance_name_test)
+endif()
 
 # The fixture base, the fixture macros, the pair around each run, the
 # one fixture object per run, and the fixture method named DISABLED_x
@@ -1533,7 +1788,9 @@ add_test(NAME harness_instance_name_test COMMAND harness_instance_name_test)
 add_executable(harness_fixture_test source/harness_fixture_test.cpp)
 target_link_libraries(harness_fixture_test PRIVATE speedgun-ng::harness)
 target_compile_features(harness_fixture_test PRIVATE cxx_std_23)
-add_test(NAME harness_fixture_test COMMAND harness_fixture_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_fixture_test COMMAND harness_fixture_test)
+endif()
 
 # The setup and teardown callback pair around each run, the untimed
 # region, the last attachment winning each slot, and the argument and
@@ -1542,7 +1799,9 @@ add_test(NAME harness_fixture_test COMMAND harness_fixture_test)
 add_executable(harness_callback_test source/harness_callback_test.cpp)
 target_link_libraries(harness_callback_test PRIVATE speedgun-ng::harness)
 target_compile_features(harness_callback_test PRIVATE cxx_std_23)
-add_test(NAME harness_callback_test COMMAND harness_callback_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_callback_test COMMAND harness_callback_test)
+endif()
 
 # Instance argument access and the no-allocation read inside the timed
 # loop (T016; US1, FR-008, FR-009, R-04). The allocation proof replaces
@@ -1554,7 +1813,9 @@ if(NOT CMAKE_CXX_FLAGS_RELEASE MATCHES "fsanitize=thread")
 add_executable(harness_argument_test source/harness_argument_test.cpp)
 target_link_libraries(harness_argument_test PRIVATE speedgun-ng::harness)
 target_compile_features(harness_argument_test PRIVATE cxx_std_23)
-add_test(NAME harness_argument_test COMMAND harness_argument_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_argument_test COMMAND harness_argument_test)
+endif()
 endif()
 
 # The `DISABLED_` prefix gate at selection: a disabled instance registers,
@@ -1566,7 +1827,9 @@ endif()
 add_executable(harness_disabled_test source/harness_disabled_test.cpp)
 target_link_libraries(harness_disabled_test PRIVATE speedgun-ng::harness)
 target_compile_features(harness_disabled_test PRIVATE cxx_std_23)
-add_test(NAME harness_disabled_test COMMAND harness_disabled_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_disabled_test COMMAND harness_disabled_test)
+endif()
 
 # The two time columns of the repetition row, the run's own sample
 # count, and the primary-time aggregate, over a scripted provider whose
@@ -1577,7 +1840,9 @@ add_test(NAME harness_disabled_test COMMAND harness_disabled_test)
 add_executable(harness_time_columns_test source/harness_time_columns_test.cpp)
 target_link_libraries(harness_time_columns_test PRIVATE speedgun-ng::harness)
 target_compile_features(harness_time_columns_test PRIVATE cxx_std_23)
-add_test(NAME harness_time_columns_test COMMAND harness_time_columns_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_time_columns_test COMMAND harness_time_columns_test)
+endif()
 
 # The metric column order and duplicate merge over the fixture table (T008;
 # FR-025, FR-026, FR-027). The product case product.metrics.column_path runs
@@ -1589,7 +1854,9 @@ target_link_libraries(counters_metric_columns_test PRIVATE speedgun-ng::harness)
 target_include_directories(counters_metric_columns_test
                            PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(counters_metric_columns_test PRIVATE cxx_std_23)
-add_test(NAME counters_metric_columns_test COMMAND counters_metric_columns_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME counters_metric_columns_test COMMAND counters_metric_columns_test)
+endif()
 
 # The process CPU leaf behind the CPU column (T014; US2, C-2, FR-004,
 # FR-002, SC-001). The scripted provider steps each machine time leaf by a
@@ -1600,7 +1867,9 @@ add_test(NAME counters_metric_columns_test COMMAND counters_metric_columns_test)
 add_executable(harness_cpu_leaf_test source/harness_cpu_leaf_test.cpp)
 target_link_libraries(harness_cpu_leaf_test PRIVATE speedgun-ng::harness)
 target_compile_features(harness_cpu_leaf_test PRIVATE cxx_std_23)
-add_test(NAME harness_cpu_leaf_test COMMAND harness_cpu_leaf_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_cpu_leaf_test COMMAND harness_cpu_leaf_test)
+endif()
 
 # Real time as the primary time of a family (T013; US2, C-3, FR-001,
 # FR-002, FR-005, SC-001). One scripted provider drives both machine
@@ -1611,7 +1880,9 @@ add_test(NAME harness_cpu_leaf_test COMMAND harness_cpu_leaf_test)
 add_executable(harness_real_time_test source/harness_real_time_test.cpp)
 target_link_libraries(harness_real_time_test PRIVATE speedgun-ng::harness)
 target_compile_features(harness_real_time_test PRIVATE cxx_std_23)
-add_test(NAME harness_real_time_test COMMAND harness_real_time_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_real_time_test COMMAND harness_real_time_test)
+endif()
 
 # Manual time as the primary time of a family (T017; US3, C-4, FR-006,
 # FR-007, FR-008, SC-001). The benchmark hands the harness one nanosecond
@@ -1625,7 +1896,9 @@ add_executable(harness_manual_time_test source/harness_manual_time_test.cpp)
 target_link_libraries(harness_manual_time_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_manual_time_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_manual_time_test PRIVATE cxx_std_23)
-add_test(NAME harness_manual_time_test COMMAND harness_manual_time_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_manual_time_test COMMAND harness_manual_time_test)
+endif()
 
 # Pause and resume of a run's timing (T020; US4, C-5, FR-009 to FR-014,
 # SC-002, SC-003, SC-004). One scripted provider steps every leaf by a
@@ -1639,7 +1912,9 @@ add_executable(harness_pause_test source/harness_pause_test.cpp)
 target_link_libraries(harness_pause_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_pause_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_pause_test PRIVATE cxx_std_23)
-add_test(NAME harness_pause_test COMMAND harness_pause_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_pause_test COMMAND harness_pause_test)
+endif()
 
 # The execution context of feature 020 (T004 to T009; US1, C-1 to C-3): the
 # thread of one context runs typed work, and each scenario runs in a re-exec of
@@ -1653,12 +1928,14 @@ target_link_libraries(harness_execution_context_test
                       PRIVATE speedgun-ng::harness)
 target_include_directories(harness_execution_context_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_execution_context_test PRIVATE cxx_std_23)
-add_test(NAME harness_execution_context_test
-         COMMAND harness_execution_context_test)
-# The widest scenario drives two dispatchers at once
-# (source/harness_execution_context_test.cpp), so two slots cover the pair
-# (030 FR-003).
-set_tests_properties(harness_execution_context_test PROPERTIES PROCESSORS 2)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_execution_context_test
+           COMMAND harness_execution_context_test)
+  # The widest scenario drives two dispatchers at once
+  # (source/harness_execution_context_test.cpp), so two slots cover the pair
+  # (030 FR-003).
+  set_tests_properties(harness_execution_context_test PROPERTIES PROCESSORS 2)
+endif()
 
 # The context barrier of feature 020 (T012; C-4, FR-014, FR-015, D-03, Q-3): a
 # round releases every participant, a SPIN participant waits without sleeping
@@ -1673,13 +1950,15 @@ target_link_libraries(harness_context_barrier_test
                       PRIVATE speedgun-ng::harness)
 target_include_directories(harness_context_barrier_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_context_barrier_test PRIVATE cxx_std_23)
-add_test(NAME harness_context_barrier_test
-         COMMAND harness_context_barrier_test)
-# A barrier round holds four participants at the barrier: three workers plus
-# the thread that opens the round (kRoundParticipants of
-# source/harness_context_barrier_test.cpp), so four slots cover one round
-# (030 FR-003).
-set_tests_properties(harness_context_barrier_test PROPERTIES PROCESSORS 4)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_context_barrier_test
+           COMMAND harness_context_barrier_test)
+  # A barrier round holds four participants at the barrier: three workers plus
+  # the thread that opens the round (kRoundParticipants of
+  # source/harness_context_barrier_test.cpp), so four slots cover one round
+  # (030 FR-003).
+  set_tests_properties(harness_context_barrier_test PROPERTIES PROCESSORS 4)
+endif()
 
 # The benchmark over N contexts of feature 020 (T014 to T017; US2, C-5, FR-016,
 # FR-017, FR-020, D-06; SC-06, SC-07): the thread index and count a state
@@ -1697,12 +1976,14 @@ target_link_libraries(harness_threads_test
                       PRIVATE speedgun-ng::harness)
 target_include_directories(harness_threads_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_threads_test PRIVATE cxx_std_23)
-add_test(NAME harness_threads_test
-         COMMAND harness_threads_test)
-# The benchmark of the threaded scenarios runs four contexts at once
-# (kThreadCount of source/harness_threads_test.cpp), so four slots cover one
-# run (030 FR-003).
-set_tests_properties(harness_threads_test PROPERTIES PROCESSORS 4)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_threads_test
+           COMMAND harness_threads_test)
+  # The benchmark of the threaded scenarios runs four contexts at once
+  # (kThreadCount of source/harness_threads_test.cpp), so four slots cover one
+  # run (030 FR-003).
+  set_tests_properties(harness_threads_test PROPERTIES PROCESSORS 4)
+endif()
 
 # The disclosure line and the noise warning of the report (T022 to T024; US4,
 # C-7, FR-025, FR-026, FR-028, E-07, SC-12). Each scenario builds the policy
@@ -1716,8 +1997,10 @@ target_link_libraries(harness_context_report_test
                       PRIVATE speedgun-ng::harness)
 target_include_directories(harness_context_report_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_context_report_test PRIVATE cxx_std_23)
-add_test(NAME harness_context_report_test
-         COMMAND harness_context_report_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_context_report_test
+           COMMAND harness_context_report_test)
+endif()
 
 # FR-024, T002: the fixed pause allowance leaves the tree, library, tests and
 # guide alike. A namespace-scope name that does not exist cannot be probed by
@@ -1726,10 +2009,12 @@ add_test(NAME harness_context_report_test
 # trees it could be spelled in (run-fixes contract, quickstart 2). The
 # bracket in the pattern keeps the gate from matching its own spelling of the
 # name, which would make the check unsatisfiable.
-add_test(
-    NAME pause_bound_removed
-    COMMAND bash -c "! grep -rn --exclude-dir=__pycache__ --exclude='*.pyc' 'kMaxPause[P]erRun' ${CMAKE_SOURCE_DIR}/source ${CMAKE_SOURCE_DIR}/test ${CMAKE_SOURCE_DIR}/docs"
-)
+if(SPEEDGUN_REG_META_PORTABLE)
+  add_test(
+      NAME pause_bound_removed
+      COMMAND bash -c "! grep -rn --exclude-dir=__pycache__ --exclude='*.pyc' 'kMaxPause[P]erRun' ${CMAKE_SOURCE_DIR}/source ${CMAKE_SOURCE_DIR}/test ${CMAKE_SOURCE_DIR}/docs"
+  )
+endif()
 
 # FR-001 to FR-008, T010: the user counter store, the flag pass and the counter
 # columns. Every scenario scripts the fake provider, so each mode runs in a
@@ -1740,7 +2025,9 @@ add_executable(harness_user_counters_test source/harness_user_counters_test.cpp)
 target_link_libraries(harness_user_counters_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_user_counters_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_user_counters_test PRIVATE cxx_std_23)
-add_test(NAME harness_user_counters_test COMMAND harness_user_counters_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_user_counters_test COMMAND harness_user_counters_test)
+endif()
 
 # The throughput columns of a run (T016; US2, FR-009, FR-010). One scripted
 # provider steps every machine time leaf by a constant per sampling action, so
@@ -1752,7 +2039,9 @@ add_executable(harness_throughput_test source/harness_throughput_test.cpp)
 target_link_libraries(harness_throughput_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_throughput_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_throughput_test PRIVATE cxx_std_23)
-add_test(NAME harness_throughput_test COMMAND harness_throughput_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_throughput_test COMMAND harness_throughput_test)
+endif()
 
 # The trailing label field of a row (T018; US4, FR-011, FR-012). One scripted
 # provider steps every machine time leaf by a constant per sampling action, so
@@ -1763,7 +2052,9 @@ add_executable(harness_label_test source/harness_label_test.cpp)
 target_link_libraries(harness_label_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_label_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_label_test PRIVATE cxx_std_23)
-add_test(NAME harness_label_test COMMAND harness_label_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_label_test COMMAND harness_label_test)
+endif()
 
 # Custom aggregate statistics (T021; US5, FR-013 to FR-015, SC-03). The
 # scripted CPU leaf gives the three repetitions primary folds of 800, 1600 and
@@ -1776,7 +2067,9 @@ add_executable(harness_custom_stats_test source/harness_custom_stats_test.cpp)
 target_link_libraries(harness_custom_stats_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_custom_stats_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_custom_stats_test PRIVATE cxx_std_23)
-add_test(NAME harness_custom_stats_test COMMAND harness_custom_stats_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_custom_stats_test COMMAND harness_custom_stats_test)
+endif()
 
 # A breached child dies at a contract call, so libgcov never runs the exit hook
 # that writes its counters, and the lines that child executed stay uncovered. The
@@ -1804,7 +2097,9 @@ add_executable(harness_aggregates_only_test source/harness_aggregates_only_test.
 target_link_libraries(harness_aggregates_only_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_aggregates_only_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_aggregates_only_test PRIVATE cxx_std_23)
-add_test(NAME harness_aggregates_only_test COMMAND harness_aggregates_only_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_aggregates_only_test COMMAND harness_aggregates_only_test)
+endif()
 
 # The complexity fit of a family (T027; US7, FR-019 to FR-023, SC-04). Every
 # family of the scenario runs on manual time with one iteration, so the value
@@ -1817,7 +2112,9 @@ add_executable(harness_complexity_test source/harness_complexity_test.cpp)
 target_link_libraries(harness_complexity_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_complexity_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_complexity_test PRIVATE cxx_std_23)
-add_test(NAME harness_complexity_test COMMAND harness_complexity_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_complexity_test COMMAND harness_complexity_test)
+endif()
 
 # The printed time unit of a run (T023; US5, C-6, FR-015, FR-016, SC-005).
 # One scripted provider steps every machine time leaf by a constant per
@@ -1829,7 +2126,9 @@ add_executable(harness_time_unit_test source/harness_time_unit_test.cpp)
 target_link_libraries(harness_time_unit_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_time_unit_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_time_unit_test PRIVATE cxx_std_23)
-add_test(NAME harness_time_unit_test COMMAND harness_time_unit_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_time_unit_test COMMAND harness_time_unit_test)
+endif()
 
 # The pass plan, the pass loop and the pass disclosure (T007 registers the
 # three skeletons so the build stays green ahead of the first assertion;
@@ -1841,39 +2140,47 @@ add_executable(harness_pass_plan_test source/harness_pass_plan_test.cpp)
 target_link_libraries(harness_pass_plan_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_pass_plan_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_pass_plan_test PRIVATE cxx_std_23)
-add_test(NAME harness_pass_plan_test COMMAND harness_pass_plan_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_pass_plan_test COMMAND harness_pass_plan_test)
+endif()
 
 add_executable(harness_pass_collect_test source/harness_pass_collect_test.cpp)
 target_link_libraries(harness_pass_collect_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_pass_collect_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_pass_collect_test PRIVATE cxx_std_23)
-add_test(NAME harness_pass_collect_test COMMAND harness_pass_collect_test)
-# The threaded arm of the pass scenarios runs two contexts at once
-# (kThreadCount of source/harness_pass_collect_test.cpp), so two slots cover
-# it (030 FR-003).
-set_tests_properties(harness_pass_collect_test PROPERTIES PROCESSORS 2)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_pass_collect_test COMMAND harness_pass_collect_test)
+  # The threaded arm of the pass scenarios runs two contexts at once
+  # (kThreadCount of source/harness_pass_collect_test.cpp), so two slots cover
+  # it (030 FR-003).
+  set_tests_properties(harness_pass_collect_test PROPERTIES PROCESSORS 2)
+endif()
 
 add_executable(harness_pass_report_test source/harness_pass_report_test.cpp)
 target_link_libraries(harness_pass_report_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_pass_report_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_pass_report_test PRIVATE cxx_std_23)
-add_test(NAME harness_pass_report_test COMMAND harness_pass_report_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_pass_report_test COMMAND harness_pass_report_test)
+endif()
 
 # The byte-identity scenario of T042 compares the automatic run against the
 # bytes captured at the audit point, so its entry names that fixture beside
 # the scenario: the provider limit of the capture belongs to the scenario, not
 # to the list the shared process walks.
-add_test(NAME harness_pass_report_test_identity
-         COMMAND harness_pass_report_test byte-identity
-                 ${CMAKE_CURRENT_SOURCE_DIR}/source/detail/pass_identity.expected)
-# Both entries capture the printed report through the one fixed relative
-# name harness_pass_report_out.txt of
-# source/harness_pass_report_test.cpp, so neither may read it while the
-# other writes it (030 FR-004, P-13).
-set_tests_properties(
-  harness_pass_report_test harness_pass_report_test_identity
-  PROPERTIES RESOURCE_LOCK harness_pass_report_out
-)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_pass_report_test_identity
+           COMMAND harness_pass_report_test byte-identity
+                   ${CMAKE_CURRENT_SOURCE_DIR}/source/detail/pass_identity.expected)
+  # Both entries capture the printed report through the one fixed relative
+  # name harness_pass_report_out.txt of
+  # source/harness_pass_report_test.cpp, so neither may read it while the
+  # other writes it (030 FR-004, P-13).
+  set_tests_properties(
+    harness_pass_report_test harness_pass_report_test_identity
+    PROPERTIES RESOURCE_LOCK harness_pass_report_out
+  )
+endif()
 
 # ---- Hunter mode core (feature 029) ----
 
@@ -1889,7 +2196,9 @@ add_executable(harness_hunt_plan_test source/harness_hunt_plan_test.cpp)
 target_link_libraries(harness_hunt_plan_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_hunt_plan_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_hunt_plan_test PRIVATE cxx_std_23)
-add_test(NAME harness_hunt_plan_test COMMAND harness_hunt_plan_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_hunt_plan_test COMMAND harness_hunt_plan_test)
+endif()
 
 # The normalization, the median and CV, the noise mark and the rank order
 # (T016; US1, FR-030, AC-3, I-5 to I-7).
@@ -1897,7 +2206,9 @@ add_executable(harness_hunt_rank_test source/harness_hunt_rank_test.cpp)
 target_link_libraries(harness_hunt_rank_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_hunt_rank_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_hunt_rank_test PRIVATE cxx_std_23)
-add_test(NAME harness_hunt_rank_test COMMAND harness_hunt_rank_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_hunt_rank_test COMMAND harness_hunt_rank_test)
+endif()
 
 # The ranker's invariant trap fixture is NOT a test (it aborts); it is a
 # driven executable the trap checker below runs (specs/032 FR-048), the
@@ -1913,11 +2224,13 @@ add_executable(harness_hunt_rank_trap_test
                source/harness_hunt_rank_trap_test.cpp)
 target_link_libraries(harness_hunt_rank_trap_test PRIVATE speedgun-ng::harness)
 target_compile_features(harness_hunt_rank_trap_test PRIVATE cxx_std_23)
-add_test(
-  NAME harness_hunt_rank_trap_test
-  COMMAND
-    harness_hunt_rank_trap_test
-    $<TARGET_FILE:harness_hunt_rank_trap_fixture>)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(
+    NAME harness_hunt_rank_trap_test
+    COMMAND
+      harness_hunt_rank_trap_test
+      $<TARGET_FILE:harness_hunt_rank_trap_fixture>)
+endif()
 
 # The collection walk, the skipped kinds and the retry route
 # (T017; US1, FR-021, FR-022, AC-3, AC-4, SC-02, SC-04).
@@ -1925,11 +2238,13 @@ add_executable(harness_hunt_collect_test source/harness_hunt_collect_test.cpp)
 target_link_libraries(harness_hunt_collect_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_hunt_collect_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_hunt_collect_test PRIVATE cxx_std_23)
-add_test(NAME harness_hunt_collect_test COMMAND harness_hunt_collect_test)
-# The threaded arm of the collection scenarios runs two contexts at once
-# (kThreadCount of source/harness_hunt_collect_test.cpp), so two slots cover
-# it (030 FR-003).
-set_tests_properties(harness_hunt_collect_test PROPERTIES PROCESSORS 2)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_hunt_collect_test COMMAND harness_hunt_collect_test)
+  # The threaded arm of the collection scenarios runs two contexts at once
+  # (kThreadCount of source/harness_hunt_collect_test.cpp), so two slots cover
+  # it (030 FR-003).
+  set_tests_properties(harness_hunt_collect_test PROPERTIES PROCESSORS 2)
+endif()
 
 # One case per refusal row of contracts/hunt-cli.md, in process and forked
 # (T018; US1, FR-001, FR-006, FR-081, AC-5, SC-05).
@@ -1937,13 +2252,17 @@ add_executable(harness_hunt_cli_test source/harness_hunt_cli_test.cpp)
 target_link_libraries(harness_hunt_cli_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_hunt_cli_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_hunt_cli_test PRIVATE cxx_std_23)
-add_test(NAME harness_hunt_cli_test COMMAND harness_hunt_cli_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_hunt_cli_test COMMAND harness_hunt_cli_test)
+endif()
 
 add_executable(harness_raw_events_test source/harness_raw_events_test.cpp)
 target_link_libraries(harness_raw_events_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_raw_events_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_raw_events_test PRIVATE cxx_std_23)
-add_test(NAME harness_raw_events_test COMMAND harness_raw_events_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_raw_events_test COMMAND harness_raw_events_test)
+endif()
 
 # The plan line, the ranked table, the skipped list, the estimate and the cut
 # line (T032; US2, FR-040 to FR-043, D-19, D-20).
@@ -1951,7 +2270,9 @@ add_executable(harness_hunt_report_test source/harness_hunt_report_test.cpp)
 target_link_libraries(harness_hunt_report_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_hunt_report_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_hunt_report_test PRIVATE cxx_std_23)
-add_test(NAME harness_hunt_report_test COMMAND harness_hunt_report_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_hunt_report_test COMMAND harness_hunt_report_test)
+endif()
 
 # The hunt objects of the written document against the schema the compiled-in
 # path names, and the round trip back (T038; US3, FR-051, AC-6,
@@ -1965,15 +2286,19 @@ target_compile_definitions(
     harness_hunt_json_test
     PRIVATE SG_SCHEMA_PATH="${CMAKE_SOURCE_DIR}/docs/schema/report-v1.json"
 )
-add_test(NAME harness_hunt_json_test COMMAND harness_hunt_json_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_hunt_json_test COMMAND harness_hunt_json_test)
+endif()
 
 # The byte-identity scenario compares a run with no hunt option against the
 # bytes committed under test/data, so its entry names that directory beside
 # scenario, the shape harness_pass_report_test_identity gives its fixture
 # (T038; FR-052, SC-006).
-add_test(NAME harness_hunt_json_test_no_hunt
-         COMMAND harness_hunt_json_test no-hunt-bytes
-                 ${CMAKE_SOURCE_DIR}/test/data)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_hunt_json_test_no_hunt
+           COMMAND harness_hunt_json_test no-hunt-bytes
+                   ${CMAKE_SOURCE_DIR}/test/data)
+endif()
 
 # ---- Execution graphs: model (M1) ----
 
@@ -1988,7 +2313,9 @@ add_executable(harness_graph_model_test source/harness_graph_model_test.cpp)
 target_link_libraries(harness_graph_model_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_graph_model_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_graph_model_test PRIVATE cxx_std_23)
-add_test(NAME harness_graph_model_test COMMAND harness_graph_model_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_graph_model_test COMMAND harness_graph_model_test)
+endif()
 
 # ---- Host validation (feature 031) ----
 
@@ -2008,8 +2335,10 @@ target_compile_definitions(
     harness_host_record_schema_test
     PRIVATE SG_SCHEMA_PATH="${CMAKE_SOURCE_DIR}/docs/schema/host-record-v1.json"
 )
-add_test(NAME harness_host_record_schema_test
-         COMMAND harness_host_record_schema_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_host_record_schema_test
+           COMMAND harness_host_record_schema_test)
+endif()
 
 # The machine block of a planted layout, read through the standing topology
 # seam: the four counts, the mask text, the L3 rows and the node rows the
@@ -2029,7 +2358,9 @@ target_compile_definitions(
     harness_host_record_test
     PRIVATE SG_SCHEMA_PATH="${CMAKE_SOURCE_DIR}/docs/schema/host-record-v1.json"
 )
-add_test(NAME harness_host_record_test COMMAND harness_host_record_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_host_record_test COMMAND harness_host_record_test)
+endif()
 
 # The record one planted file holds against the pinned schema: planted valid
 # bytes answer a record, and each planted key-set, order and kind break
@@ -2048,8 +2379,10 @@ target_compile_definitions(
     PRIVATE SG_SCHEMA_PATH="${CMAKE_SOURCE_DIR}/docs/schema/host-record-v1.json"
 )
 target_compile_features(harness_host_record_check_test PRIVATE cxx_std_23)
-add_test(NAME harness_host_record_check_test
-         COMMAND harness_host_record_check_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_host_record_check_test
+           COMMAND harness_host_record_check_test)
+endif()
 
 # The reader program: one call into the library entry point and one exit, with
 # the chooser builder of `tools/hostcheck/mapfile.hpp` handed over as the
@@ -2071,31 +2404,35 @@ target_compile_features(host_record_check PRIVATE cxx_std_23)
 # (FR-035). The pattern pins the per-file line of that record, which carries its
 # path, its identity and its status word: a broken or a stale line does not
 # match it, and a refusal prints no per-file line at all.
-add_test(
-  NAME host_record_check
-  COMMAND host_record_check --root ${CMAKE_SOURCE_DIR}
-          --records ${CMAKE_SOURCE_DIR}/validation
-)
-set_tests_properties(
-  host_record_check
-  PROPERTIES PASS_REGULAR_EXPRESSION
-             "validation/GenuineIntel-6-C6-2\\.json +GenuineIntel-6-C6-2 +valid"
-)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(
+    NAME host_record_check
+    COMMAND host_record_check --root ${CMAKE_SOURCE_DIR}
+            --records ${CMAKE_SOURCE_DIR}/validation
+  )
+  set_tests_properties(
+    host_record_check
+    PROPERTIES PASS_REGULAR_EXPRESSION
+               "validation/GenuineIntel-6-C6-2\\.json +GenuineIntel-6-C6-2 +valid"
+  )
+endif()
 
 # The one invocation the reader answers before it builds a chooser: an option the
 # parse cannot use is refused ahead of the chooser factory, so this entry stands
 # free of any record root (T042, T056; FR-010, FR-035, FR-037). The pattern pins
 # the printed line, the shape the writer's entry below sets, and the failing
 # status belongs to the refusal path the library arms of T042 read in process.
-add_test(
-  NAME host_record_check_bogus_option
-  COMMAND host_record_check --bogus
-)
-set_tests_properties(
-  host_record_check_bogus_option
-  PROPERTIES PASS_REGULAR_EXPRESSION
-             "error: the option '--bogus' names no arm of the reader"
-)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(
+    NAME host_record_check_bogus_option
+    COMMAND host_record_check --bogus
+  )
+  set_tests_properties(
+    host_record_check_bogus_option
+    PROPERTIES PASS_REGULAR_EXPRESSION
+               "error: the option '--bogus' names no arm of the reader"
+  )
+endif()
 
 # The writer program: one call into the library entry point, with the seam that
 # reads the host handed over, the one place the counters internal header stands
@@ -2119,15 +2456,17 @@ target_compile_features(host_record_write PRIVATE cxx_std_23)
 # The file holds no `WILL_FAIL` row anywhere. The mapfile-open refusal cannot
 # join this entry, because an invocation past the argument parse reads CPUID on
 # the runner: that refusal stands recorded as a lane run beside T050's record.
-add_test(
-  NAME host_record_write
-  COMMAND host_record_write --bogus
-)
-set_tests_properties(
-  host_record_write
-  PROPERTIES PASS_REGULAR_EXPRESSION
-             "error: the option '--bogus' names no arm of the write path"
-)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(
+    NAME host_record_write
+    COMMAND host_record_write --bogus
+  )
+  set_tests_properties(
+    host_record_write
+    PROPERTIES PASS_REGULAR_EXPRESSION
+               "error: the option '--bogus' names no arm of the write path"
+  )
+endif()
 
 # The committed-record check of the 031 ruling: the gate script runs the
 # reader the two entries above build over the records the fixture plants
@@ -2136,18 +2475,22 @@ set_tests_properties(
 # (specs/031-host-validation FR-035; the gate writes no record and reads no
 # host). The scratch root stands under the temp directory the fixture owns,
 # and the schema and the mapfile rows it plants stand the pinned tree's.
-add_test(
-  NAME host_record_gate_good_record
-  COMMAND ${RDCT_PYTHON}
-          ${CMAKE_SOURCE_DIR}/test/host-record-gate-fixture/run_host_record_gate_fixture.py
-          good $<TARGET_FILE:host_record_check> ${CMAKE_SOURCE_DIR}
-)
-add_test(
-  NAME host_record_gate_bad_record
-  COMMAND ${RDCT_PYTHON}
-          ${CMAKE_SOURCE_DIR}/test/host-record-gate-fixture/run_host_record_gate_fixture.py
-          bad $<TARGET_FILE:host_record_check> ${CMAKE_SOURCE_DIR}
-)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(
+    NAME host_record_gate_good_record
+    COMMAND ${RDCT_PYTHON}
+            ${CMAKE_SOURCE_DIR}/test/host-record-gate-fixture/run_host_record_gate_fixture.py
+            good $<TARGET_FILE:host_record_check> ${CMAKE_SOURCE_DIR}
+  )
+endif()
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(
+    NAME host_record_gate_bad_record
+    COMMAND ${RDCT_PYTHON}
+            ${CMAKE_SOURCE_DIR}/test/host-record-gate-fixture/run_host_record_gate_fixture.py
+            bad $<TARGET_FILE:host_record_check> ${CMAKE_SOURCE_DIR}
+  )
+endif()
 
 # ---- Main-page documentation gates (feature 018) ----
 
@@ -2161,34 +2504,40 @@ add_test(
 # FR-035, FR-038; constitution IV.1). The scan reads no build output, so it
 # is registered unconditionally: a tree that configures no examples still
 # holds the page, the example sources, and the drift it may have grown.
-add_test(
-    NAME example_drift
-    COMMAND ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/example_drift.py
-            ${CMAKE_SOURCE_DIR}
-)
+if(SPEEDGUN_REG_META_PORTABLE)
+  add_test(
+      NAME example_drift
+      COMMAND ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/example_drift.py
+              ${CMAKE_SOURCE_DIR}
+  )
+endif()
 
 # The scans are proven live. Each fixture run builds a scratch tree, plants
 # one drift of every class the tool claims to catch, and requires the tool
 # to name it, so a clean verdict cannot come from a scan that inspects
 # nothing (FR-033, SC-008).
-add_test(
-    NAME example_drift_fixtures
-    COMMAND
-      ${RDCT_PYTHON}
-      ${CMAKE_CURRENT_SOURCE_DIR}/example-drift-fixture/run_example_drift_fixtures.py
-      ${CMAKE_SOURCE_DIR}
-)
+if(SPEEDGUN_REG_META_PORTABLE)
+  add_test(
+      NAME example_drift_fixtures
+      COMMAND
+        ${RDCT_PYTHON}
+        ${CMAKE_CURRENT_SOURCE_DIR}/example-drift-fixture/run_example_drift_fixtures.py
+        ${CMAKE_SOURCE_DIR}
+  )
+endif()
 
 # The same liveness argument for the report-shape comparator's mask: a
 # mask that masks nothing would let a renamed column pass as a changed
 # number (FR-012, SC-004).
-add_test(
-    NAME report_shape_fixtures
-    COMMAND
-      ${RDCT_PYTHON}
-      ${CMAKE_CURRENT_SOURCE_DIR}/example-drift-fixture/run_report_shape_fixtures.py
-      ${CMAKE_SOURCE_DIR}
-)
+if(SPEEDGUN_REG_META_PORTABLE)
+  add_test(
+      NAME report_shape_fixtures
+      COMMAND
+        ${RDCT_PYTHON}
+        ${CMAKE_CURRENT_SOURCE_DIR}/example-drift-fixture/run_report_shape_fixtures.py
+        ${CMAKE_SOURCE_DIR}
+  )
+endif()
 
 # Every C++ block of the page is a complete top-level declaration, so the
 # reader can paste it into the program the quick start builds. This gate
@@ -2196,11 +2545,13 @@ add_test(
 # syntax-compiles the result with the configured compiler. It rejects one
 # planted broken snippet first, so a run that compiled nothing cannot pass
 # (FR-011, SC-003; contract example-drift R-10).
-add_test(
-    NAME snippet_compile
-    COMMAND ${CMAKE_COMMAND} -E env PYTHON=${RDCT_PYTHON} bash ${CMAKE_CURRENT_SOURCE_DIR}/snippet-compile/run.sh
-            ${CMAKE_SOURCE_DIR} ${CMAKE_CXX_COMPILER}
-)
+if(SPEEDGUN_REG_META_TOOLCHAIN)
+  add_test(
+      NAME snippet_compile
+      COMMAND ${CMAKE_COMMAND} -E env PYTHON=${RDCT_PYTHON} bash ${CMAKE_CURRENT_SOURCE_DIR}/snippet-compile/run.sh
+              ${CMAKE_SOURCE_DIR} ${CMAKE_CXX_COMPILER}
+  )
+endif()
 
 if(TARGET first_benchmark)
   # The sample report block on the page is compared with what the quick
@@ -2208,14 +2559,16 @@ if(TARGET first_benchmark)
   # renamed or missing column fails. Only a tree that builds the examples
   # has a binary to run, so this is the one conditional registration of the
   # group (FR-012, SC-004).
-  add_test(
-      NAME report_shape
-      COMMAND
-        ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
-        --binary $<TARGET_FILE:first_benchmark>
-        --readme ${CMAKE_SOURCE_DIR}/README.md
-  )
-  set_tests_properties(report_shape PROPERTIES TIMEOUT 120)
+  if(SPEEDGUN_REG_RUNTIME)
+    add_test(
+        NAME report_shape
+        COMMAND
+          ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
+          --binary $<TARGET_FILE:first_benchmark>
+          --readme ${CMAKE_SOURCE_DIR}/README.md
+    )
+    set_tests_properties(report_shape PROPERTIES TIMEOUT 120)
+  endif()
 endif()
 
 if(TARGET docs_reading_the_report)
@@ -2223,15 +2576,17 @@ if(TARGET docs_reading_the_report)
   # example that prints a counter column, a label, a custom statistic and the
   # fit. The same shape fold checks it against a real run, so a renamed or
   # dropped column there fails the suite too (T057, FR-006).
-  add_test(
-      NAME report_shape_guide_sample
-      COMMAND
-        ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
-        --binary $<TARGET_FILE:docs_reading_the_report>
-        --readme ${CMAKE_SOURCE_DIR}/docs/pages/harness.md
-        --example reading_the_report
-  )
-  set_tests_properties(report_shape_guide_sample PROPERTIES TIMEOUT 120)
+  if(SPEEDGUN_REG_RUNTIME)
+    add_test(
+        NAME report_shape_guide_sample
+        COMMAND
+          ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
+          --binary $<TARGET_FILE:docs_reading_the_report>
+          --readme ${CMAKE_SOURCE_DIR}/docs/pages/harness.md
+          --example reading_the_report
+    )
+    set_tests_properties(report_shape_guide_sample PROPERTIES TIMEOUT 120)
+  endif()
 endif()
 
 if(TARGET docs_percentiles)
@@ -2240,30 +2595,34 @@ if(TARGET docs_percentiles)
   # recorded file against a real run of the example, which is what keeps a
   # quoted report from drifting away from what the harness prints (021 FR-025,
   # SC-011).
-  add_test(
-      NAME report_shape_percentiles_sample
-      COMMAND
-        ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
-        --binary $<TARGET_FILE:docs_percentiles>
-        --readme ${CMAKE_SOURCE_DIR}/docs/pages/harness.md
-        --example percentiles
-  )
-  set_tests_properties(report_shape_percentiles_sample PROPERTIES TIMEOUT 120)
+  if(SPEEDGUN_REG_RUNTIME)
+    add_test(
+        NAME report_shape_percentiles_sample
+        COMMAND
+          ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
+          --binary $<TARGET_FILE:docs_percentiles>
+          --readme ${CMAKE_SOURCE_DIR}/docs/pages/harness.md
+          --example percentiles
+    )
+    set_tests_properties(report_shape_percentiles_sample PROPERTIES TIMEOUT 120)
+  endif()
 endif()
 
 if(TARGET docs_json_reports)
   # The guide page carries the recorded run of the JSON report example, so the
   # selector names which recorded run this invocation owns. The fold checks the
   # recorded file against a real run of the example (023 FR-038, SC-011).
-  add_test(
-      NAME report_shape_json_reports_sample
-      COMMAND
-        ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
-        --binary $<TARGET_FILE:docs_json_reports>
-        --readme ${CMAKE_SOURCE_DIR}/docs/pages/harness.md
-        --example json_reports
-  )
-  set_tests_properties(report_shape_json_reports_sample PROPERTIES TIMEOUT 120)
+  if(SPEEDGUN_REG_RUNTIME)
+    add_test(
+        NAME report_shape_json_reports_sample
+        COMMAND
+          ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
+          --binary $<TARGET_FILE:docs_json_reports>
+          --readme ${CMAKE_SOURCE_DIR}/docs/pages/harness.md
+          --example json_reports
+    )
+    set_tests_properties(report_shape_json_reports_sample PROPERTIES TIMEOUT 120)
+  endif()
 endif()
 if(TARGET docs_jitter_probe)
   # The guide page carries the recorded run of the jitter probe example, so
@@ -2273,15 +2632,17 @@ if(TARGET docs_jitter_probe)
   # prints (027 FR-034, FR-035). The fold reads the cpus the host gives the
   # run out of both sides, so a run under an affinity mask still describes a
   # block recorded on a wider host (033 FR-042).
-  add_test(
-      NAME report_shape_jitter_sample
-      COMMAND
-        ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
-        --binary $<TARGET_FILE:docs_jitter_probe>
-        --readme ${CMAKE_SOURCE_DIR}/docs/pages/harness.md
-        --example jitter_probe
-  )
-  set_tests_properties(report_shape_jitter_sample PROPERTIES TIMEOUT 120)
+  if(SPEEDGUN_REG_RUNTIME)
+    add_test(
+        NAME report_shape_jitter_sample
+        COMMAND
+          ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
+          --binary $<TARGET_FILE:docs_jitter_probe>
+          --readme ${CMAKE_SOURCE_DIR}/docs/pages/harness.md
+          --example jitter_probe
+    )
+    set_tests_properties(report_shape_jitter_sample PROPERTIES TIMEOUT 120)
+  endif()
 endif()
 
 if(TARGET docs_fwq_ftq)
@@ -2291,15 +2652,17 @@ if(TARGET docs_fwq_ftq)
   # quoted series block from drifting away from what the harness prints, and
   # what fails a block recorded from one method against a run of another
   # (043 FR-019, FR-029, SC-007).
-  add_test(
-      NAME report_shape_fwq_ftq_sample
-      COMMAND
-        ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
-        --binary $<TARGET_FILE:docs_fwq_ftq>
-        --readme ${CMAKE_SOURCE_DIR}/docs/pages/harness.md
-        --example fwq_ftq
-  )
-  set_tests_properties(report_shape_fwq_ftq_sample PROPERTIES TIMEOUT 120)
+  if(SPEEDGUN_REG_RUNTIME)
+    add_test(
+        NAME report_shape_fwq_ftq_sample
+        COMMAND
+          ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
+          --binary $<TARGET_FILE:docs_fwq_ftq>
+          --readme ${CMAKE_SOURCE_DIR}/docs/pages/harness.md
+          --example fwq_ftq
+    )
+    set_tests_properties(report_shape_fwq_ftq_sample PROPERTIES TIMEOUT 120)
+  endif()
 endif()
 
 if(TARGET docs_hwlat_probe)
@@ -2308,15 +2671,17 @@ if(TARGET docs_hwlat_probe)
   # recorded file against a real run of the example, and reads the cpus the host
   # gives the run out of both sides, which is what keeps a host with another cpu
   # count from failing a block it cannot print byte for byte (048 T053, SC-011).
-  add_test(
-      NAME report_shape_hwlat_probe_sample
-      COMMAND
-        ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
-        --binary $<TARGET_FILE:docs_hwlat_probe>
-        --readme ${CMAKE_SOURCE_DIR}/docs/pages/harness.md
-        --example hwlat_probe
-  )
-  set_tests_properties(report_shape_hwlat_probe_sample PROPERTIES TIMEOUT 120)
+  if(SPEEDGUN_REG_RUNTIME)
+    add_test(
+        NAME report_shape_hwlat_probe_sample
+        COMMAND
+          ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
+          --binary $<TARGET_FILE:docs_hwlat_probe>
+          --readme ${CMAKE_SOURCE_DIR}/docs/pages/harness.md
+          --example hwlat_probe
+    )
+    set_tests_properties(report_shape_hwlat_probe_sample PROPERTIES TIMEOUT 120)
+  endif()
 endif()
 
 if(TARGET docs_numa_placement)
@@ -2324,15 +2689,17 @@ if(TARGET docs_numa_placement)
   # example, so the fold checks the recorded file against a real run of
   # the example, which is what keeps a quoted node-planned report from
   # drifting away from what the harness prints (specs/035 FR-022, SC-006).
-  add_test(
-      NAME report_shape_numa_sample
-      COMMAND
-        ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
-        --binary $<TARGET_FILE:docs_numa_placement>
-        --readme ${CMAKE_SOURCE_DIR}/docs/pages/harness.md
-        --example numa_placement
-  )
-  set_tests_properties(report_shape_numa_sample PROPERTIES TIMEOUT 120)
+  if(SPEEDGUN_REG_RUNTIME)
+    add_test(
+        NAME report_shape_numa_sample
+        COMMAND
+          ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
+          --binary $<TARGET_FILE:docs_numa_placement>
+          --readme ${CMAKE_SOURCE_DIR}/docs/pages/harness.md
+          --example numa_placement
+    )
+    set_tests_properties(report_shape_numa_sample PROPERTIES TIMEOUT 120)
+  endif()
 endif()
 
 if(TARGET docs_hunt_rank)
@@ -2341,15 +2708,17 @@ if(TARGET docs_hunt_rank)
   # recorded run against a real run of the example, which is what fails the suite
   # when a hunt column is renamed or dropped while the page still quotes it
   # (T109, FR-070, PD-19).
-  add_test(
-      NAME report_shape_hunt_rank_sample
-      COMMAND
-        ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
-        --binary $<TARGET_FILE:docs_hunt_rank>
-        --readme ${CMAKE_SOURCE_DIR}/docs/pages/harness.md
-        --example hunt_rank
-  )
-  set_tests_properties(report_shape_hunt_rank_sample PROPERTIES TIMEOUT 120)
+  if(SPEEDGUN_REG_RUNTIME)
+    add_test(
+        NAME report_shape_hunt_rank_sample
+        COMMAND
+          ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
+          --binary $<TARGET_FILE:docs_hunt_rank>
+          --readme ${CMAKE_SOURCE_DIR}/docs/pages/harness.md
+          --example hunt_rank
+    )
+    set_tests_properties(report_shape_hunt_rank_sample PROPERTIES TIMEOUT 120)
+  endif()
 endif()
 
 if(TARGET docs_hunt_topdown)
@@ -2358,15 +2727,17 @@ if(TARGET docs_hunt_topdown)
   # recorded run against a real run of the example, which is what fails the
   # suite when the `area=` cell moves while the page still quotes it (T044,
   # FR-025, FR-027).
-  add_test(
-      NAME report_shape_hunt_topdown_sample
-      COMMAND
-        ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
-        --binary $<TARGET_FILE:docs_hunt_topdown>
-        --readme ${CMAKE_SOURCE_DIR}/docs/pages/harness.md
-        --example hunt_topdown
-  )
-  set_tests_properties(report_shape_hunt_topdown_sample PROPERTIES TIMEOUT 120)
+  if(SPEEDGUN_REG_RUNTIME)
+    add_test(
+        NAME report_shape_hunt_topdown_sample
+        COMMAND
+          ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
+          --binary $<TARGET_FILE:docs_hunt_topdown>
+          --readme ${CMAKE_SOURCE_DIR}/docs/pages/harness.md
+          --example hunt_topdown
+    )
+    set_tests_properties(report_shape_hunt_topdown_sample PROPERTIES TIMEOUT 120)
+  endif()
 endif()
 
 # Each docs example is a complete program whose regions the page quotes, so the
@@ -2376,11 +2747,13 @@ endif()
 # binaries the gate runs, so this registration is conditional the way
 # `report_shape` is.
 if(TARGET docs_run_loop)
-  add_test(
-      NAME example_run
-      COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/example_run.sh ${CMAKE_BINARY_DIR}
-  )
-  set_tests_properties(example_run PROPERTIES TIMEOUT 300 PROCESSORS 4)
+  if(SPEEDGUN_REG_RUNTIME)
+    add_test(
+        NAME example_run
+        COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/example_run.sh ${CMAKE_BINARY_DIR}
+    )
+    set_tests_properties(example_run PROPERTIES TIMEOUT 300 PROCESSORS 4)
+  endif()
 endif()
 
 # The run gate is proven live. Each fixture run builds a scratch tree of fake
@@ -2388,13 +2761,15 @@ endif()
 # requires the gate to name it, so a clean verdict cannot come from a scan that
 # inspects nothing (FR-035, SC-14). The scratch trees hold their own binaries,
 # so this registration is unconditional.
-add_test(
-    NAME example_run_fixtures
-    COMMAND
-      bash
-      ${CMAKE_CURRENT_SOURCE_DIR}/example-run-fixture/run_example_run_fixtures.sh
-      ${CMAKE_SOURCE_DIR}
-)
+if(SPEEDGUN_REG_META_PORTABLE)
+  add_test(
+      NAME example_run_fixtures
+      COMMAND
+        bash
+        ${CMAKE_CURRENT_SOURCE_DIR}/example-run-fixture/run_example_run_fixtures.sh
+        ${CMAKE_SOURCE_DIR}
+  )
+endif()
 
 # ---- Execution graphs: file (M2) ----
 
@@ -2409,7 +2784,9 @@ add_executable(harness_graph_file_test source/harness_graph_file_test.cpp)
 target_link_libraries(harness_graph_file_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_graph_file_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_graph_file_test PRIVATE cxx_std_23)
-add_test(NAME harness_graph_file_test COMMAND harness_graph_file_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_graph_file_test COMMAND harness_graph_file_test)
+endif()
 
 # ---- Execution graphs: gate (M4) ----
 
@@ -2426,7 +2803,9 @@ add_executable(harness_graph_gate_test source/harness_graph_gate_test.cpp)
 target_link_libraries(harness_graph_gate_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_graph_gate_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_graph_gate_test PRIVATE cxx_std_23)
-add_test(NAME harness_graph_gate_test COMMAND harness_graph_gate_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_graph_gate_test COMMAND harness_graph_gate_test)
+endif()
 
 # ---- Execution graphs: record (M5) ----
 
@@ -2449,7 +2828,9 @@ target_compile_definitions(
     harness_graph_report_test
     PRIVATE SG_SCHEMA_PATH="${CMAKE_SOURCE_DIR}/docs/schema/report-v1.json"
 )
-add_test(NAME harness_graph_report_test COMMAND harness_graph_report_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_graph_report_test COMMAND harness_graph_report_test)
+endif()
 
 # ---- Execution graphs: cli (M3) ----
 
@@ -2467,7 +2848,9 @@ add_executable(harness_cli_graph_test source/harness_cli_graph_test.cpp)
 target_link_libraries(harness_cli_graph_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_cli_graph_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_cli_graph_test PRIVATE cxx_std_23)
-add_test(NAME harness_cli_graph_test COMMAND harness_cli_graph_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_cli_graph_test COMMAND harness_cli_graph_test)
+endif()
 
 # ---- Execution graphs: example (M7) ----
 
@@ -2479,15 +2862,17 @@ add_test(NAME harness_cli_graph_test COMMAND harness_cli_graph_test)
 # page still quotes it. The example writes its own graph file and hands the
 # entry point its path, so the fold runs the binary with no option beside it.
 if(TARGET docs_execution_graphs)
-  add_test(
-      NAME report_shape_execution_graphs_sample
-      COMMAND
-        ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
-        --binary $<TARGET_FILE:docs_execution_graphs>
-        --readme ${CMAKE_SOURCE_DIR}/docs/pages/harness.md
-        --example execution_graphs
-  )
-  set_tests_properties(report_shape_execution_graphs_sample PROPERTIES TIMEOUT 120)
+  if(SPEEDGUN_REG_RUNTIME)
+    add_test(
+        NAME report_shape_execution_graphs_sample
+        COMMAND
+          ${RDCT_PYTHON} ${CMAKE_SOURCE_DIR}/tools/docs/report_shape.py
+          --binary $<TARGET_FILE:docs_execution_graphs>
+          --readme ${CMAKE_SOURCE_DIR}/docs/pages/harness.md
+          --example execution_graphs
+    )
+    set_tests_properties(report_shape_execution_graphs_sample PROPERTIES TIMEOUT 120)
+  endif()
 endif()
 
 # ---- Top-down analysis: option surface (specs/042-topdown) ----
@@ -2502,7 +2887,9 @@ add_executable(harness_topdown_option_test source/harness_topdown_option_test.cp
 target_link_libraries(harness_topdown_option_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_topdown_option_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_topdown_option_test PRIVATE cxx_std_23)
-add_test(NAME harness_topdown_option_test COMMAND harness_topdown_option_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_topdown_option_test COMMAND harness_topdown_option_test)
+endif()
 
 # The collection one `--topdown` run makes (specs/042-topdown T027; US1;
 # FR-016, FR-018, FR-019, FR-021, FR-022, FR-023; PC-9, PC-10). Four scenarios
@@ -2520,8 +2907,10 @@ add_executable(harness_topdown_run_test source/harness_topdown_run_test.cpp)
 target_link_libraries(harness_topdown_run_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_topdown_run_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_topdown_run_test PRIVATE cxx_std_23)
-add_test(NAME harness_topdown_run_test COMMAND harness_topdown_run_test)
-set_tests_properties(harness_topdown_run_test PROPERTIES SKIP_RETURN_CODE 2)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_topdown_run_test COMMAND harness_topdown_run_test)
+  set_tests_properties(harness_topdown_run_test PROPERTIES SKIP_RETURN_CODE 2)
+endif()
 
 # The top-down object of the written record: the tree a run writes, the reader
 # that brings every field back, and the key the schema lists after `hunt`
@@ -2536,7 +2925,9 @@ target_compile_definitions(
     harness_topdown_report_test
     PRIVATE SG_SCHEMA_PATH="${CMAKE_SOURCE_DIR}/docs/schema/report-v1.json"
 )
-add_test(NAME harness_topdown_report_test COMMAND harness_topdown_report_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_topdown_report_test COMMAND harness_topdown_report_test)
+endif()
 
 # The area of one ranked event: the mapper pair, its seam and its stamp
 # (specs/046-hunter-topdown T004, T005; FR-001 to FR-010, FR-029, FR-030,
@@ -2549,7 +2940,9 @@ add_executable(harness_hunt_topdown_test source/harness_hunt_topdown_test.cpp)
 target_link_libraries(harness_hunt_topdown_test PRIVATE speedgun-ng::harness)
 target_include_directories(harness_hunt_topdown_test PRIVATE ${CMAKE_SOURCE_DIR}/source/harness)
 target_compile_features(harness_hunt_topdown_test PRIVATE cxx_std_23)
-add_test(NAME harness_hunt_topdown_test COMMAND harness_hunt_topdown_test)
+if(SPEEDGUN_REG_RUNTIME)
+  add_test(NAME harness_hunt_topdown_test COMMAND harness_hunt_topdown_test)
+endif()
 
 # ---- Tier labels and budgets ----
 

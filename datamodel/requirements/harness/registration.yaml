@@ -963,13 +963,13 @@ requirements:
   statement: The build shall keep the timed loop no longer than the hand-written count-down loop.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.gate.loop_shape
+    deciding: case:rdct_product_cases_meta::product.gate.loop_shape
     criteria: >-
       The loop-shape gate exits 0, so its analysis accepted the shipped timed loop against the count-
       down reference, and its output contains a live probe line.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.gate.loop_shape
+    - case:rdct_product_cases_meta::product.gate.loop_shape
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -984,14 +984,14 @@ requirements:
   statement: The run shall take no lock and read no file inside the timed loop.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.gate.loop_shape
+    deciding: case:rdct_product_cases_meta::product.gate.loop_shape
     criteria: >-
       The loop-shape gate (`test/loop_shape.sh`) exits 0, prints its no out-of-line call line,
       and reports its planted file-read loop failure, so a lock call or a file read placed inside
       the timed loop breaks the shape.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.gate.loop_shape
+    - case:rdct_product_cases_meta::product.gate.loop_shape
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -1007,13 +1007,13 @@ requirements:
     the shipped loop.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.gate.loop_shape_o2
+    deciding: case:rdct_product_cases_meta::product.gate.loop_shape_o2
     criteria: >-
       The O2 loop-shape gate exits 0 and prints both its no out-of-line call line and its within the
       count-down reference line.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.gate.loop_shape_o2
+    - case:rdct_product_cases_meta::product.gate.loop_shape_o2
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -1049,13 +1049,13 @@ requirements:
   statement: The run shall reach no contract check inside the timed loop.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.gate.loop_shape_contracts
+    deciding: case:rdct_product_cases_meta::product.gate.loop_shape_contracts
     criteria: >-
       The loop-shape gate exits 0 and reports no out-of-line call, which a contract check placed
       inside the timed loop violates.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.gate.loop_shape_contracts
+    - case:rdct_product_cases_meta::product.gate.loop_shape_contracts
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -1070,13 +1070,13 @@ requirements:
   statement: The run shall allocate nothing inside the timed loop.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.loop.no_allocation
+    deciding: case:rdct_product_cases_meta::product.loop.no_allocation
     criteria: >-
       The loop-shape gate exits 0 and prints the live line "counter check rejects a loop that
       allocates", proving the shipped loop takes no allocation.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.loop.no_allocation
+    - case:rdct_product_cases_meta::product.loop.no_allocation
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []

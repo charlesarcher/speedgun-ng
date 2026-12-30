@@ -5007,7 +5007,7 @@ requirements:
   statement: The library shall link no third-party runtime dependency.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.dependency.no_third_party
+    deciding: case:rdct_product_cases_meta::product.dependency.no_third_party
     criteria: Given the installed package link line, the link line names no third-party runtime.
   relationships:
     satisfies:
@@ -5016,7 +5016,7 @@ requirements:
     derived_from: []
     usecases: []
     verified_by:
-    - case:rdct_product_cases::product.dependency.no_third_party
+    - case:rdct_product_cases_meta::product.dependency.no_third_party
 - id: SG-CNT-COLLECTION-065
   tier: microarchitecture
   area: counters
@@ -5027,7 +5027,7 @@ requirements:
     nanosecond count using integer arithmetic with no floating-point step anywhere in the conversion.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.counters.integer_nanoseconds
+    deciding: case:rdct_product_cases_meta::product.counters.integer_nanoseconds
     criteria: Given one platform seconds and nanoseconds pair, the conversion uses whole seconds and reports
       no floating-point value.
   relationships:
@@ -5037,7 +5037,7 @@ requirements:
     derived_from: []
     usecases: []
     verified_by:
-    - case:rdct_product_cases::product.counters.integer_nanoseconds
+    - case:rdct_product_cases_meta::product.counters.integer_nanoseconds
 - id: SG-CNT-COLLECTION-140
   tier: microarchitecture
   area: counters
@@ -5090,7 +5090,7 @@ requirements:
     on a target without the marker.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.marker.no_isa_behavior
+    deciding: case:rdct_product_cases_meta::product.marker.no_isa_behavior
     criteria: Given a target without the marker instruction, the marker call compiles, returns, and reports
       no failing line.
   relationships:
@@ -5100,7 +5100,7 @@ requirements:
     derived_from: []
     usecases: []
     verified_by:
-    - case:rdct_product_cases::product.marker.no_isa_behavior
+    - case:rdct_product_cases_meta::product.marker.no_isa_behavior
 - id: SG-CNT-COLLECTION-086
   tier: microarchitecture
   area: counters
@@ -5111,7 +5111,7 @@ requirements:
     targets no marker instruction set.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.marker.no_isa_behavior
+    deciding: case:rdct_product_cases_meta::product.marker.no_isa_behavior
     criteria: Given a build without a marker instruction set, the gate prints its skip line and completes.
   relationships:
     satisfies:
@@ -5120,7 +5120,7 @@ requirements:
     derived_from: []
     usecases: []
     verified_by:
-    - case:rdct_product_cases::product.marker.no_isa_behavior
+    - case:rdct_product_cases_meta::product.marker.no_isa_behavior
 - id: SG-CNT-COLLECTION-034
   tier: microarchitecture
   area: counters
@@ -5150,12 +5150,12 @@ requirements:
     record and gate constant.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.upgrade.fetch_contract
+    deciding: case:rdct_product_cases_meta::product.upgrade.fetch_contract
     criteria: Given a scratch upstream tarball, the fetch verifies the ref, tarball hash, gate constant,
       and every replaced file.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.upgrade.fetch_contract
+    - case:rdct_product_cases_meta::product.upgrade.fetch_contract
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -5171,13 +5171,13 @@ requirements:
     path to in-scope x86 tables plus mapping file, and record exclusions.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.upgrade.fetch_contract
+    deciding: case:rdct_product_cases_meta::product.upgrade.fetch_contract
     criteria: Given a scratch upstream tarball and an upstream reference, the upgrade utility writes the
       in-scope x86 event-table core table and the mapping file, strips the excluded Build file from the
       event-table path, and records the reference and the explicit exclusion list.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.upgrade.fetch_contract
+    - case:rdct_product_cases_meta::product.upgrade.fetch_contract
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -5214,7 +5214,7 @@ requirements:
     that states no order.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.clock.order_docs
+    deciding: case:rdct_product_cases_meta::product.clock.order_docs
     criteria: Given the public clock header, each leaf carries its guarantee line and its class contract.
   relationships:
     satisfies:
@@ -5223,7 +5223,7 @@ requirements:
     derived_from: []
     usecases: []
     verified_by:
-    - case:rdct_product_cases::product.clock.order_docs
+    - case:rdct_product_cases_meta::product.clock.order_docs
 - id: SG-CNT-COLLECTION-059
   tier: microarchitecture
   area: counters
@@ -5234,12 +5234,12 @@ requirements:
     public function, and pair each documented precondition with a runtime check.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.dbc.contract_pairing
+    deciding: case:rdct_product_cases_meta::product.dbc.contract_pairing
     criteria: Given good and bad public-interface fixtures, the good fixture shows zero gaps; the bad
       fixture names its missing postcondition.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.dbc.contract_pairing
+    - case:rdct_product_cases_meta::product.dbc.contract_pairing
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -5255,12 +5255,12 @@ requirements:
     each new declaration and a registered enforcement counterpart in the pairing gate.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.dbc.contract_pairing
+    deciding: case:rdct_product_cases_meta::product.dbc.contract_pairing
     criteria: Given the public headers and the paired gate, the gate reports zero gaps and the pairing
       result.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.dbc.contract_pairing
+    - case:rdct_product_cases_meta::product.dbc.contract_pairing
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -5276,12 +5276,12 @@ requirements:
     symbol among its dependencies.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.dependency.no_third_party
+    deciding: case:rdct_product_cases_meta::product.dependency.no_third_party
     criteria: Given the installed link line and marker object, the link names no third-party runtime,
       the marker object names no tracer symbol, and the harness archive names the tracer.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.dependency.no_third_party
+    - case:rdct_product_cases_meta::product.dependency.no_third_party
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -5303,7 +5303,7 @@ requirements:
   relationships:
     verified_by:
     - case:counters_recorder_test::recorder.embedded_loop
-    - case:rdct_product_cases::product.counters.no_framework
+    - case:rdct_product_cases_meta::product.counters.no_framework
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -5359,12 +5359,12 @@ requirements:
   statement: The library shall reduce the provider set to clocks, push, and fake on a non-Linux platform.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.providers.non_linux_set
+    deciding: case:rdct_product_cases_meta::product.providers.non_linux_set
     criteria: Given a non-Linux translation unit with a counting sink, the probe shows zero leaves, and
       a planted enumeration reports one leaf.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.providers.non_linux_set
+    - case:rdct_product_cases_meta::product.providers.non_linux_set
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -5439,13 +5439,13 @@ requirements:
     rising.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.clock.tsc_precondition
+    deciding: case:rdct_product_cases_meta::product.clock.tsc_precondition
     criteria: The timestamp-counter leaf documents its guarantee, states the precondition its justification
       assumes that one thread takes both window endpoints, adds no ordering fence, delivers no cross-thread
       clock order, and its per-read cost does not rise.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.clock.tsc_precondition
+    - case:rdct_product_cases_meta::product.clock.tsc_precondition
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -5460,12 +5460,12 @@ requirements:
   statement: The library shall add no ordering fence to the timestamp-counter read.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.clock.tsc_no_fence
+    deciding: case:rdct_product_cases_meta::product.clock.tsc_no_fence
     criteria: Given the clock provider read, the read holds no lfence, mfence, or sfence; a planted fence
       is detected.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.clock.tsc_no_fence
+    - case:rdct_product_cases_meta::product.clock.tsc_no_fence
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -5514,12 +5514,12 @@ requirements:
   statement: The library shall make the reduced catalog the whole difference on a non-Linux platform.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.providers.non_linux_set
+    deciding: case:rdct_product_cases_meta::product.providers.non_linux_set
     criteria: Given a non-Linux provider catalog and translation unit, the probe shows zero PMU leaves
       and the four named providers; a planted fourth provider is detected.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.providers.non_linux_set
+    - case:rdct_product_cases_meta::product.providers.non_linux_set
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -5534,13 +5534,13 @@ requirements:
   statement: The library shall pair every documented precondition with a runtime check.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.dbc.new_interfaces
+    deciding: case:rdct_product_cases_meta::product.dbc.new_interfaces
     criteria: Given good and bad interface fixtures, the good fixture shows zero gaps; the bad fixture
       names a missing postcondition.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.dbc.new_interfaces
-    - case:rdct_product_cases::product.dbc.contract_pairing
+    - case:rdct_product_cases_meta::product.dbc.new_interfaces
+    - case:rdct_product_cases_meta::product.dbc.contract_pairing
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -5636,11 +5636,11 @@ requirements:
   statement: The library shall separate the refusal causes through one enumeration.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.counters.availability_enum
+    deciding: case:rdct_product_cases_meta::product.counters.availability_enum
     criteria: Given the availability enumeration, its six values are distinct and the type builds.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.counters.availability_enum
+    - case:rdct_product_cases_meta::product.counters.availability_enum
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -5655,12 +5655,12 @@ requirements:
   statement: The library shall carry the target kinds in a fixed-size bitmask that allocates no memory.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.counters.fixed_target_mask
+    deciding: case:rdct_product_cases_meta::product.counters.fixed_target_mask
     criteria: Given the target mask type, a static_assert reports an integral four-byte type and the compile
       succeeds.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.counters.fixed_target_mask
+    - case:rdct_product_cases_meta::product.counters.fixed_target_mask
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -5676,12 +5676,12 @@ requirements:
     documentation table column like existing clock counters.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.docs.counter_overhead
+    deciding: case:rdct_product_cases_meta::product.docs.counter_overhead
     criteria: Given the counter-overhead page, it records the new counter per-read cost in the read-path
       column.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.docs.counter_overhead
+    - case:rdct_product_cases_meta::product.docs.counter_overhead
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -5696,12 +5696,12 @@ requirements:
   statement: The build shall configure the thread sanitizer preset with thread flags.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.preset.tsan
+    deciding: case:rdct_product_cases_meta::product.preset.tsan
     criteria: Given a scratch configure with ci-tsan, configure succeeds, the cache carries -fsanitize=thread,
       and it carries no address or undefined flag.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.preset.tsan
+    - case:rdct_product_cases_meta::product.preset.tsan
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -5716,12 +5716,12 @@ requirements:
   statement: The build shall carry the thread-sanitizer flags and no address or undefined-behavior flags.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.preset.tsan
+    deciding: case:rdct_product_cases_meta::product.preset.tsan
     criteria: Given the ci-tsan preset, the build cache carries -fsanitize=thread and neither -fsanitize=address
       nor -fsanitize=undefined.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.preset.tsan
+    - case:rdct_product_cases_meta::product.preset.tsan
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -5756,12 +5756,12 @@ requirements:
   statement: The library shall keep the availability enum to its six named values.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.source.availability_values
+    deciding: case:rdct_product_cases_meta::product.source.availability_values
     criteria: The availability enum in the counters core header lists its six named values in order,
       and a planted seventh name is reported.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.source.availability_values
+    - case:rdct_product_cases_meta::product.source.availability_values
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -5797,12 +5797,12 @@ requirements:
   statement: The build shall embed the vendored event tables without a build option.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.source.embed_unconditional
+    deciding: case:rdct_product_cases_meta::product.source.embed_unconditional
     criteria: The `speedgun_embed_pmu_events` call in the top-level build file stands at block depth
       zero, and wrapping it in an `if()` is detected.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.source.embed_unconditional
+    - case:rdct_product_cases_meta::product.source.embed_unconditional
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -5859,12 +5859,12 @@ requirements:
     address or undefined-behavior flags.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.preset.tsan
+    deciding: case:rdct_product_cases_meta::product.preset.tsan
     criteria: Given the ci-tsan preset, configuring it confirms CMAKE_C_FLAGS_RELEASE and CMAKE_CXX_FLAGS_RELEASE
       each carry -fsanitize=thread and neither -fsanitize=address nor -fsanitize=undefined.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.preset.tsan
+    - case:rdct_product_cases_meta::product.preset.tsan
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -5922,12 +5922,12 @@ requirements:
   statement: The harness shall take no sleep or clock read in a wait arm of an execution test.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.wait.no_sleep
+    deciding: case:rdct_product_cases_meta::product.wait.no_sleep
     criteria: The execution context source reports no sleep or clock pattern, and a scratch copy
       with a planted `sleep_for` call is detected.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.wait.no_sleep
+    - case:rdct_product_cases_meta::product.wait.no_sleep
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -5963,12 +5963,12 @@ requirements:
     leaf.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.clock.tsc_precondition
+    deciding: case:rdct_product_cases_meta::product.clock.tsc_precondition
     criteria: The public clock header reports the sentence `one thread takes both endpoints`, and a
       planted header without it is detected.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.clock.tsc_precondition
+    - case:rdct_product_cases_meta::product.clock.tsc_precondition
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -5990,12 +5990,12 @@ requirements:
   statement: The library shall record the new counter's per-read cost in the counter-overhead page.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.docs.counter_overhead
+    deciding: case:rdct_product_cases_meta::product.docs.counter_overhead
     criteria: The counter-overhead page carries a `machine/monotonic_raw` row with the fast-path
       text and measured cost values 30, 30, and 40.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.docs.counter_overhead
+    - case:rdct_product_cases_meta::product.docs.counter_overhead
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -6155,12 +6155,12 @@ requirements:
     touched lines and branches untouched and add no coverage-exclusion marker.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.backlog.untouched_trace
+    deciding: case:rdct_product_cases_meta::product.backlog.untouched_trace
     criteria: The branch adds no coverage-exclusion marker over the base revision, which counts 84
       markers across source and include.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.backlog.untouched_trace
+    - case:rdct_product_cases_meta::product.backlog.untouched_trace
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -6242,13 +6242,13 @@ requirements:
     release configuration-configured.
   verification:
     method: test
-    deciding: case:rdct_migrated_cases::migrated.fast.pinning
+    deciding: case:rdct_migrated_cases_runtime::migrated.fast.pinning
     criteria: The doxygen contract pairs the semantic-gated precondition with Principle II, every configuration
       that emits contract code has a migrated sampling thread caught by SG_REQUIRE, a release build configured
       ignore still has the check, and a plan whose sampling thread runs on its opened contexts exits zero.
   relationships:
     verified_by:
-    - case:rdct_migrated_cases::migrated.fast.pinning
+    - case:rdct_migrated_cases_runtime::migrated.fast.pinning
     - case:counters_linux_pmu_seam_test::pmu.pinning_predicate
     satisfies:
     - SG-BLK-CNT-001
@@ -6265,12 +6265,12 @@ requirements:
     thread through SG_REQUIRE.
   verification:
     method: test
-    deciding: case:rdct_migrated_cases::migrated.fast.require
+    deciding: case:rdct_migrated_cases_runtime::migrated.fast.require
     criteria: The built test aborts a thread that has migrated in the release build, and the ignore build
       emits no such check.
   relationships:
     verified_by:
-    - case:rdct_migrated_cases::migrated.fast.require
+    - case:rdct_migrated_cases_runtime::migrated.fast.require
     - case:counters_linux_pmu_seam_test::pmu.migrated_thread
     satisfies:
     - SG-BLK-CNT-001
@@ -6459,13 +6459,13 @@ requirements:
     at the pre-fix commit and passes after the fix (Principle VI).
   verification:
     method: test
-    deciding: case:rdct_migrated_cases::migrated.tdd.red_green
+    deciding: case:rdct_migrated_cases_runtime::migrated.tdd.red_green
     criteria: Every rewrite of a counters collection test unit fails at the base commit under Principle VI
       and passes at the fixed head, the plan records the reading, and a probe green at both fails
       the base reading.
   relationships:
     verified_by:
-    - case:rdct_migrated_cases::migrated.tdd.red_green
+    - case:rdct_migrated_cases_runtime::migrated.tdd.red_green
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -6828,10 +6828,10 @@ requirements:
     criteria: The non-Linux translation unit case builds the clock, push, and fake providers and
       expects the printed provider count to equal four, on a platform the build marks non-Linux with a
       reduced provider set.
-    deciding: case:rdct_product_cases::product.providers.non_linux_set
+    deciding: case:rdct_product_cases_meta::product.providers.non_linux_set
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.providers.non_linux_set
+    - case:rdct_product_cases_meta::product.providers.non_linux_set
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -6882,10 +6882,10 @@ requirements:
     criteria: The upgrade case writes a good scratch tree and expects schema sanity before any replace,
       a record with date, URL, tarball hash, exclusion list, and a per-file hash, and the bumped gate
       constant. The record is written before replacing anything in the tree.
-    deciding: case:rdct_product_cases::product.upgrade.fetch_contract
+    deciding: case:rdct_product_cases_meta::product.upgrade.fetch_contract
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.upgrade.fetch_contract
+    - case:rdct_product_cases_meta::product.upgrade.fetch_contract
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -6904,10 +6904,10 @@ requirements:
     method: test
     criteria: The digest case re-pins a scratch tree and expects one line per architecture directory with
       its old and new event-entry counts.
-    deciding: case:rdct_product_cases::product.upgrade.change_digest
+    deciding: case:rdct_product_cases_meta::product.upgrade.change_digest
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.upgrade.change_digest
+    - case:rdct_product_cases_meta::product.upgrade.change_digest
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -6958,10 +6958,10 @@ requirements:
     method: test
     criteria: The pairing case runs good and bad public-interface fixtures and expects the bad fixture
       to name its missing postcondition while the good fixture reports zero gaps.
-    deciding: case:rdct_product_cases::product.dbc.counters_pairing
+    deciding: case:rdct_product_cases_meta::product.dbc.counters_pairing
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.dbc.counters_pairing
+    - case:rdct_product_cases_meta::product.dbc.counters_pairing
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -7007,10 +7007,10 @@ requirements:
     criteria: The overhead page case reads the monotonic_raw row and expects the fast-path text with no
       system call and the measured per-read cost. The read is served by the platform path with no system
       call involved.
-    deciding: case:rdct_product_cases::product.docs.counter_overhead
+    deciding: case:rdct_product_cases_meta::product.docs.counter_overhead
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.docs.counter_overhead
+    - case:rdct_product_cases_meta::product.docs.counter_overhead
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -7139,10 +7139,10 @@ requirements:
     method: test
     criteria: The public-contract case reads the headers and the paired gate, expects zero gaps on the
       good fixture, and names the missing postcondition on the bad fixture.
-    deciding: case:rdct_product_cases::product.dbc.declaration_pairing
+    deciding: case:rdct_product_cases_meta::product.dbc.declaration_pairing
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.dbc.declaration_pairing
+    - case:rdct_product_cases_meta::product.dbc.declaration_pairing
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -7456,10 +7456,10 @@ requirements:
     criteria: The tsan preset case reads the release flags and expects the thread sanitizer alone, because
       the compilers reject the address and undefined-behavior pairing. The preset is not permitted an address or
       undefined-behavior flag pairing.
-    deciding: case:rdct_product_cases::product.preset.tsan_flags
+    deciding: case:rdct_product_cases_meta::product.preset.tsan_flags
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.preset.tsan_flags
+    - case:rdct_product_cases_meta::product.preset.tsan_flags
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -7485,11 +7485,11 @@ requirements:
     method: test
     criteria: The availability enum case reads six distinct values and the target mask case reads the
       thread and cpu target bits. The enumeration values carry those target kinds.
-    deciding: case:rdct_product_cases::product.counters.availability_enum
+    deciding: case:rdct_product_cases_meta::product.counters.availability_enum
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.counters.availability_enum
-    - case:rdct_product_cases::product.counters.fixed_target_mask
+    - case:rdct_product_cases_meta::product.counters.availability_enum
+    - case:rdct_product_cases_meta::product.counters.fixed_target_mask
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -7514,10 +7514,10 @@ requirements:
     method: test
     criteria: The target mask case reads an integral four-byte type on the entry field and the compile
       succeeds with no allocation. The countability state travels in the entry field.
-    deciding: case:rdct_product_cases::product.counters.fixed_target_mask
+    deciding: case:rdct_product_cases_meta::product.counters.fixed_target_mask
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.counters.fixed_target_mask
+    - case:rdct_product_cases_meta::product.counters.fixed_target_mask
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -7543,10 +7543,10 @@ requirements:
     method: test
     criteria: The target mask case reads an integral four-byte type and the compile succeeds without a
       container. A caller reads the targets without a container.
-    deciding: case:rdct_product_cases::product.counters.fixed_target_mask
+    deciding: case:rdct_product_cases_meta::product.counters.fixed_target_mask
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.counters.fixed_target_mask
+    - case:rdct_product_cases_meta::product.counters.fixed_target_mask
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -7604,10 +7604,10 @@ requirements:
     method: test
     criteria: The pairing case reads the header files and the enforcement registry, proves each documented
       kind under Principle II, and the dbc-gate target names the missing counterpart on the bad fixture.
-    deciding: case:rdct_product_cases::product.dbc.declaration_pairing
+    deciding: case:rdct_product_cases_meta::product.dbc.declaration_pairing
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.dbc.declaration_pairing
+    - case:rdct_product_cases_meta::product.dbc.declaration_pairing
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []

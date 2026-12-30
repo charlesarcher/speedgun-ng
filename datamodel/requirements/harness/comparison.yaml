@@ -360,12 +360,12 @@ requirements:
   statement: The harness shall add no sleep or time-source read to a case.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.tests.no_sleep_clock
+    deciding: case:rdct_product_cases_meta::product.tests.no_sleep_clock
     criteria: When all non-clock test sources are scanned, the check reports every sleep and clock term
       in those files.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.tests.no_sleep_clock
+    - case:rdct_product_cases_meta::product.tests.no_sleep_clock
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -381,13 +381,13 @@ requirements:
     signature, layout, exported symbol, or public record field for the identity or table.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.seam.internal
+    deciding: case:rdct_product_cases_meta::product.seam.internal
     criteria: The header diff against origin/master is empty, the harness archive
       exports no sg::detail seam symbol, and the detector reports the planted WaitEntryProofObserver
       header.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.seam.internal
+    - case:rdct_product_cases_meta::product.seam.internal
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -467,13 +467,13 @@ requirements:
     signature, layout, exported symbol, or public record field for the identity or table.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.seam.internal
+    deciding: case:rdct_product_cases_meta::product.seam.internal
     criteria: When the public header diff against origin/master and the harness archive symbols are
       checked, the detector reports no header change and no exported public seam symbol while a planted
       header and symbol are reported.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.seam.internal
+    - case:rdct_product_cases_meta::product.seam.internal
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -571,7 +571,7 @@ requirements:
     exceptions with branch-allowance shortfall and omit-pattern.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.coverage.no_exclusions
+    deciding: case:rdct_product_cases_meta::product.coverage.no_exclusions
     criteria: When the case reads the coverage target, the coverage gate script, the
       committed marker list, and the time-source gate, it finds 84 `LCOV_EXCL` markers
       under `source` and `include`, exactly the two W-1 `--omit-lines` patterns, no
@@ -582,7 +582,7 @@ requirements:
       failed assertion.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.coverage.no_exclusions
+    - case:rdct_product_cases_meta::product.coverage.no_exclusions
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -851,12 +851,12 @@ requirements:
   statement: The harness shall compute the sine arm delta in a signed 64-bit value.
   verification:
     method: script_gate
-    deciding: case:rdct_migrated_cases::migrated.harness.sine_delta_type
+    deciding: case:rdct_migrated_cases_runtime::migrated.harness.sine_delta_type
     criteria: A delta recorded as a signed 64-bit value reports no finding, and a
       delta stored in a narrower type exits 1 and prints that type.
   relationships:
     verified_by:
-    - case:rdct_migrated_cases::migrated.harness.sine_delta_type
+    - case:rdct_migrated_cases_runtime::migrated.harness.sine_delta_type
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -892,13 +892,13 @@ requirements:
     the marker source comment-only branch.'
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.coverage.marker_locations
+    deciding: case:rdct_product_cases_meta::product.coverage.marker_locations
     criteria: Given the six kept LCOV_EXCL markers, the case reads each source line, reports 4 lines in
       the DBC header abort path and 2 lines in the marker source comment-only branch, and fails when one
       planted marker is missing.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.coverage.marker_locations
+    - case:rdct_product_cases_meta::product.coverage.marker_locations
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -914,13 +914,13 @@ requirements:
     marker source comment-only branch.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.coverage.marker_locations
+    deciding: case:rdct_product_cases_meta::product.coverage.marker_locations
     criteria: The case counts LCOV_EXCL lines in the DBC header abort path and the marker source comment-only
       branch, expects four in the header and two in the marker source, and fails when a planted scratch marker is
       missing.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.coverage.marker_locations
+    - case:rdct_product_cases_meta::product.coverage.marker_locations
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []

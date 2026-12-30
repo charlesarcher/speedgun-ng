@@ -952,7 +952,7 @@ requirements:
   statement: The library shall add no runtime dependency to the metric parser.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.dependency.no_third_party
+    deciding: case:rdct_product_cases_meta::product.dependency.no_third_party
     criteria: The installed CMake package files report no third-party runtime name on any
       `link_libraries` or interface link line, and a planted yaml-cpp entry is detected.
   relationships:
@@ -962,7 +962,7 @@ requirements:
     derived_from: []
     usecases: []
     verified_by:
-    - case:rdct_product_cases::product.dependency.no_third_party
+    - case:rdct_product_cases_meta::product.dependency.no_third_party
 - id: SG-CNT-METRICS-039
   tier: microarchitecture
   area: counters
@@ -973,13 +973,13 @@ requirements:
     fake provider.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.counters.fake_provider
+    deciding: case:rdct_product_cases_meta::product.counters.fake_provider
     criteria: The test build file reports the real-PMU unit registered with skip return code two,
       and every counters metric value test includes the shared metric fixture whose host is
       `FakeProvider`.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.counters.fake_provider
+    - case:rdct_product_cases_meta::product.counters.fake_provider
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -1000,7 +1000,7 @@ requirements:
   relationships:
     verified_by:
     - case:time_source_gate::registration.time_source
-    - case:rdct_product_cases::product.tests.no_sleep_verdict
+    - case:rdct_product_cases_meta::product.tests.no_sleep_verdict
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []

@@ -1887,7 +1887,7 @@ requirements:
     and record accessor.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.placement.signatures
+    deciding: case:rdct_product_cases_meta::product.placement.signatures
     criteria: >-
       A consumer declaring the placement slot, policy, result, function, setter and record accessor
       compiles, and the same consumer with a one-argument place function fails to compile.
@@ -1898,7 +1898,7 @@ requirements:
     derived_from: []
     usecases: []
     verified_by:
-    - case:rdct_product_cases::product.placement.signatures
+    - case:rdct_product_cases_meta::product.placement.signatures
 - id: SG-HARN-TOPOLOGY-029
   tier: microarchitecture
   area: harness
@@ -1930,13 +1930,13 @@ requirements:
   statement: The library shall keep hwloc out of every public header and add no public type.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.headers.no_hwloc
+    deciding: case:rdct_product_cases_meta::product.headers.no_hwloc
     criteria: >-
       No public header under include/ contains hwloc or getopt_long, and a planted header including
       hwloc.h is detected.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.headers.no_hwloc
+    - case:rdct_product_cases_meta::product.headers.no_hwloc
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -1994,13 +1994,13 @@ requirements:
     public interface and pass the DBC gate with no finding.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.dbc.contract_pairing
+    deciding: case:rdct_product_cases_meta::product.dbc.contract_pairing
     criteria: >-
       The paired gate target exits zero with 0 gaps, and a fixture documenting an invariant without
       enforcing it exits nonzero naming documented-not-enforced.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.dbc.contract_pairing
+    - case:rdct_product_cases_meta::product.dbc.contract_pairing
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -2015,14 +2015,14 @@ requirements:
   statement: The harness shall keep the noise warning condition and text and add no condition.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.topology.noise_warning
+    deciding: case:rdct_product_cases_meta::product.topology.noise_warning
     criteria: >-
       The noise condition tests that the warning does not share one cpu and its spinning count does
       not exceed the runnable cpu count, the printer keeps 'warning: spinning contexts
       oversubscribed', and a planted extra condition is detected.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.topology.noise_warning
+    - case:rdct_product_cases_meta::product.topology.noise_warning
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -2102,13 +2102,13 @@ requirements:
   statement: The harness shall carry the optional group key of the context record in the report schema.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.report.group_key
+    deciding: case:rdct_product_cases_meta::product.report.group_key
     criteria: >-
       The report schema lists group in the contexts item x-order and properties, keeps group out of
       required, and a planted schema with group required is detected as not optional.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.report.group_key
+    - case:rdct_product_cases_meta::product.report.group_key
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []

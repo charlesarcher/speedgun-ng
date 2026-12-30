@@ -41,7 +41,11 @@ if [ -z "$BUILD_DIR" ]; then
   exit 1
 fi
 
-EXPORT_DIR=$(find "$BUILD_DIR" -maxdepth 3 -type d -name export 2>/dev/null | head -1)
+if [ -d "$BUILD_DIR/export" ]; then
+  EXPORT_DIR="$BUILD_DIR/export"
+else
+  EXPORT_DIR=$(find "$BUILD_DIR" -maxdepth 3 -type d -name export 2>/dev/null | head -1)
+fi
 if [ -z "$EXPORT_DIR" ]; then
   echo "FAIL: no generated export directory under $BUILD_DIR" >&2
   exit 1

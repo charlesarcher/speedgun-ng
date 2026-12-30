@@ -120,6 +120,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--build-dir", default="build")
     parser.add_argument("--source-dir", default=None)
     parser.add_argument("--jobs", type=int, default=os.cpu_count() or 1)
+    parser.add_argument("--shard", type=int, default=0)
+    parser.add_argument("--shards", type=int, default=1)
     return parser.parse_args(argv)
 
 
@@ -278,6 +280,14 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     entries = json.loads(commands_path.read_text(encoding="utf-8"))
     units, analyzable = select_entries(entries, args.scope)
+    if args.shards > 1:
+        if args.shard < 0 or args.shard >= args.shards:
+            sys.stderr.write(f"analyzer_driver: invalid shard {args.shard}/{args.shards}\n")
+            return 2
+        analyzable_sorted = sorted(analyzable, key=normalized_output)
+        analyzable = [e for idx, e in enumerate(analyzable_sorted) if idx % args.shards == args.shard]
+        kept = {normalized_output(e) for e in analyzable}
+        units = [e for e in units if normalized_output(e) in kept]
     ensure_hwloc_headers(entries, source_dir)
     cache.FILE_HASH_MEMO = {}
     results: dict[str, tuple[int, bytes]] = {}

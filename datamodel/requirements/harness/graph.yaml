@@ -1382,13 +1382,13 @@ requirements:
   statement: The harness shall run no test that sleeps or reads a clock.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.tests.no_sleep_clock
+    deciding: case:rdct_product_cases_meta::product.tests.no_sleep_clock
     criteria: >-
       The sleep-and-clock scan inspects every test source outside the named exclusions, finds no
       banned term, and detects a planted std::clock call in a scratch file.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.tests.no_sleep_clock
+    - case:rdct_product_cases_meta::product.tests.no_sleep_clock
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
