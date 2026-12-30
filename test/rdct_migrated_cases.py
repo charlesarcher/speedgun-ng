@@ -337,9 +337,33 @@ _MATRIX_CTEST_CACHE: dict[str, str] = {}
 @functools.lru_cache(maxsize=None)
 def _coverage_link_flags(binary: Path) -> list[str]:
     flags = binary / "CMakeFiles" / "speedgun-ng_speedgun-ng.dir" / "flags.make"
-    if flags.is_file() and "--coverage" in flags.read_text(encoding="utf-8", errors="ignore"):
+    if flags.is_file():
+        return ["--coverage"] if "--coverage" in flags.read_text(encoding="utf-8", errors="ignore") else []
+    cache = binary / "CMakeCache.txt"
+    if cache.is_file() and "ENABLE_COVERAGE:BOOL=ON" in cache.read_text(encoding="utf-8", errors="ignore"):
         return ["--coverage"]
     return []
+
+
+@functools.lru_cache(maxsize=None)
+def _fast_linker_flags(binary: Path) -> list[str]:
+    """The linker the build tree itself uses, when the tree names lld.
+
+    The coverage tree links with lld and strips debug information. A probe
+    that links the same archives with the default linker spends most of its
+    time in that linker. The choice of linker does not change what the probe
+    prints or its exit status.
+    """
+    cache = binary / "CMakeCache.txt"
+    if not cache.is_file():
+        return []
+    text = cache.read_text(encoding="utf-8", errors="ignore")
+    out: list[str] = []
+    if "-fuse-ld=lld" in text and shutil.which("ld.lld"):
+        out.append("-fuse-ld=lld")
+        if "-Wl,--strip-debug" in text:
+            out.append("-Wl,--strip-debug")
+    return out
 
 
 @functools.lru_cache(maxsize=None)
@@ -392,20 +416,32 @@ def _tree_is_tsan(binary: Path) -> bool:
             and "fsanitize=thread" in cache.read_text(encoding="utf-8", errors="ignore"))
 
 
+@functools.lru_cache(maxsize=None)
+def _tree_lane_role(binary: Path) -> str:
+    cache = binary / "CMakeCache.txt"
+    if cache.is_file():
+        for line in cache.read_text(encoding="utf-8", errors="ignore").splitlines():
+            if line.startswith("SPEEDGUN_LANE_ROLE:"):
+                return line.split("=", 1)[1].strip() or "full"
+    return "full"
+
+
 def _matrix_ctest_show_json(root: Path, binary: Path) -> str:
     rb = _behavior(root)
     live = rb.ctest_show_json(binary)
-    if any(name.startswith("dbc_matrix_")
-           for name in rb.ctest_names_from_json(live)):
+    if (_tree_lane_role(binary) == "full"
+            and any(name.startswith("dbc_matrix_")
+                    for name in rb.ctest_names_from_json(live))):
         return live
     key = str(binary)
     if key in _MATRIX_CTEST_CACHE:
         return _MATRIX_CTEST_CACHE[key]
-    with tempfile.TemporaryDirectory(prefix="rdct-matrix-tree-", dir=str(binary)) as tmp:
+    with tempfile.TemporaryDirectory(prefix="rdct-matrix-tree-") as tmp:
         configure = subprocess.run(
             ["cmake", "-S", str(root), "-B", tmp,
              "-DCMAKE_BUILD_TYPE=Release",
              "-Dspeedgun-ng_DEVELOPER_MODE=ON",
+             "-DSPEEDGUN_LANE_ROLE=full",
              "-DSPEEDGUN_DBC_MATRIX=ON"],
             cwd=str(root), capture_output=True, text=True)
         if configure.returncode != 0:
@@ -674,7 +710,7 @@ def check_workflow_matrix_lane_value(root: Path) -> list[str]:
     rb = _behavior(root)
     workflow = rb.workflow_load(root)
     presets = rb.presets_load(root)
-    registering = {"test", "test-rocky", "tsan"}
+    registering = {"meta-and-gates", "test", "test-rocky", "tsan"}
     findings: list[str] = []
     jobs = rb.workflow_jobs(workflow)
     if not jobs:
@@ -719,6 +755,30 @@ def check_workflow_lane_compiler_version(root: Path) -> list[str]:
     return findings
 
 
+def _tree_lane_role(binary: Path) -> str:
+    cache = binary / "CMakeCache.txt"
+    if not cache.is_file():
+        return "full"
+    for line in cache.read_text(encoding="utf-8", errors="ignore").splitlines():
+        if line.startswith("SPEEDGUN_LANE_ROLE:"):
+            return line.split("=", 1)[1].strip()
+    return "full"
+
+
+def _role_excluded_tests(root: Path, binary: Path, live_names: list[str]) -> set[str]:
+    import yaml
+    role = _tree_lane_role(binary)
+    if role == "full":
+        return set()
+    inventory = yaml.safe_load(
+        (root / "datamodel/requirements/test_inventory.yaml").read_text(encoding="utf-8"))
+    base = {str(item.get("id")) for item in inventory.get("tests") or []
+            if isinstance(item, dict) and item.get("kind") == "ctest"}
+    # In a partitioned lane (meta, runtime, runtime-toolchain), entries owned by
+    # the complementary role are intentionally absent from this lane's build tree.
+    return base - set(live_names)
+
+
 def check_workflow_ci_test_set(root: Path, live_names: list[str],
                                allowed_drops: frozenset[str] = frozenset()) -> list[str]:
     import yaml
@@ -734,7 +794,7 @@ def check_workflow_ci_test_set(root: Path, live_names: list[str],
         findings.append(f"the CI test set drops the test entry {missing}")
     for extra in sorted(current - base):
         findings.append(f"the CI test set adds the test entry {extra}")
-    full_lanes = ("test", "test-rocky", "coverage", "sanitize", "tsan")
+    full_lanes = ("meta-and-gates", "test", "test-rocky", "coverage", "sanitize", "tsan")
     jobs = rb.workflow_jobs(workflow)
     for lane in full_lanes:
         job = jobs.get(lane)
@@ -1219,13 +1279,21 @@ def check_workflow_sanitizer_entries(root: Path, live_names: list[str],
     return findings
 
 
+def _append_ctest_flag(step: dict, extra: str) -> bool:
+    run = str(step.get("run", ""))
+    lines = run.splitlines()
+    for idx, line in enumerate(lines):
+        if line.lstrip().startswith("ctest "):
+            lines[idx] = line.rstrip() + extra
+            step["run"] = "\n".join(lines)
+            return True
+    return False
+
+
 def _mutate_no_label_filter(data: dict) -> None:
     for step in data["jobs"]["test"]["steps"]:
-        if isinstance(step, dict):
-            run = str(step.get("run", ""))
-            if run.lstrip().startswith("ctest"):
-                step["run"] = run.rstrip() + " -L quick"
-                return
+        if isinstance(step, dict) and _append_ctest_flag(step, " -L quick"):
+            return
 
 
 def _mutate_docs_needs(data: dict) -> None:
@@ -1238,11 +1306,8 @@ def _mutate_docs_needs(data: dict) -> None:
 
 def _mutate_no_ctest_timeout(data: dict) -> None:
     for step in data["jobs"]["test"]["steps"]:
-        if isinstance(step, dict):
-            run = str(step.get("run", ""))
-            if run.lstrip().startswith("ctest"):
-                step["run"] = run.rstrip() + " --timeout 300"
-                return
+        if isinstance(step, dict) and _append_ctest_flag(step, " --timeout 300"):
+            return
 
 
 def _mutate_no_job_timeout(data: dict) -> None:
@@ -1251,11 +1316,8 @@ def _mutate_no_job_timeout(data: dict) -> None:
 
 def _mutate_sanitizer_entries(data: dict) -> None:
     for step in data["jobs"]["sanitize"]["steps"]:
-        if isinstance(step, dict):
-            run = str(step.get("run", ""))
-            if run.lstrip().startswith("ctest"):
-                step["run"] = run.rstrip() + " -E counters_core_test"
-                return
+        if isinstance(step, dict) and _append_ctest_flag(step, " -E counters_core_test"):
+            return
 
 
 def _ctest_tests(data: dict) -> list[dict]:
@@ -1886,6 +1948,7 @@ def _runner_default_probe_at(root: Path, binary: Path, source: Path, version: st
         return [f"the debug probe links missing libraries: {missing}"]
     link_command = [cxx, str(obj), "-o", str(exe), *[str(lib) for lib in libs],
                     *_coverage_link_flags(binary), *_sanitizer_link_flags(binary),
+                    *_fast_linker_flags(binary),
                     "-lm", "-lrt", "-ldl"]
     linked = subprocess.run(link_command, capture_output=True, text=True)
     if linked.returncode != 0:
@@ -1920,7 +1983,8 @@ def _cxx_toolchain(root: Path, binary: Path) -> tuple[str, list[str], list[str],
             binary / "_simdjson/libsimdjson.a",
             binary / "_yaml-cpp/libyaml-cpp.a"]
     lib_flags = ([str(path) for path in libs] + _coverage_link_flags(binary)
-                 + _sanitizer_link_flags(binary) + ["-lm", "-lrt", "-ldl"])
+                 + _sanitizer_link_flags(binary) + _fast_linker_flags(binary)
+                 + ["-lm", "-lrt", "-ldl"])
     return cxx, defines, include_flags, lib_flags, [str(path) for path in libs]
 
 
@@ -7403,14 +7467,15 @@ def migrated_hunt_docs_needs(g: Gate) -> None:
 def migrated_hunt_sanitizer_entries(g: Gate) -> None:
     import rdct_behavior as rb
     live_names = rb.ctest_names_from_json(_matrix_ctest_show_json(g.root, g.binary))
-    allowed = frozenset(_tsan_excluded_tests(g.root) if _tree_is_tsan(g.binary) else ())
-    real = check_workflow_sanitizer_entries(g.root, live_names, allowed_drops=allowed)
+    allowed = set(_tsan_excluded_tests(g.root) if _tree_is_tsan(g.binary) else ())
+    allowed.update(_role_excluded_tests(g.root, g.binary, live_names))
+    real = check_workflow_sanitizer_entries(g.root, live_names, allowed_drops=frozenset(allowed))
     g.check(not real, f"the real sanitizer jobs run the full test set: {real[:3]}")
     with rb.workflow_mutated(g.root, _mutate_workflow(_mutate_sanitizer_entries)) as scratch:
         (scratch / "datamodel" / "requirements").mkdir(parents=True)
         shutil.copy2(g.root / "datamodel/requirements/test_inventory.yaml",
                      scratch / "datamodel/requirements/test_inventory.yaml")
-        bad = check_workflow_sanitizer_entries(scratch, live_names)
+        bad = check_workflow_sanitizer_entries(scratch, live_names, allowed_drops=frozenset(allowed))
     g.check(any("counters_core_test" in line for line in bad),
             f"the dropped-entry mutation names counters_core_test: {bad[:3]}")
 
@@ -7419,8 +7484,9 @@ def migrated_hunt_ci_test_set(g: Gate) -> None:
     rb = _behavior(g.root)
     live_text = _matrix_ctest_show_json(g.root, g.binary)
     live_names = rb.ctest_names_from_json(live_text)
-    allowed = frozenset(_tsan_excluded_tests(g.root) if _tree_is_tsan(g.binary) else ())
-    real = check_workflow_ci_test_set(g.root, live_names, allowed_drops=allowed)
+    allowed = set(_tsan_excluded_tests(g.root) if _tree_is_tsan(g.binary) else ())
+    allowed.update(_role_excluded_tests(g.root, g.binary, live_names))
+    real = check_workflow_ci_test_set(g.root, live_names, allowed_drops=frozenset(allowed))
     g.check(not real, f"the real CI test set matches the inventory: {real[:3]}")
     with tempfile.TemporaryDirectory(prefix="rdct-ctest-") as tmp:
         listing = json.loads(live_text)
@@ -7429,7 +7495,7 @@ def migrated_hunt_ci_test_set(g: Gate) -> None:
         path = Path(tmp) / "ctest.json"
         path.write_text(json.dumps(listing), encoding="utf-8")
         mutated_names = rb.ctest_names_from_json(path.read_text(encoding="utf-8"))
-        bad = check_workflow_ci_test_set(g.root, mutated_names)
+        bad = check_workflow_ci_test_set(g.root, mutated_names, allowed_drops=frozenset(allowed))
     g.check(any(removed in line for line in bad),
             f"the dropped entry mutation names {removed}: {bad[:3]}")
 
@@ -9052,19 +9118,19 @@ def migrated_ci_lane_result_cache(g: Gate) -> None:
         root = Path(tmp)
         (root / ".github/workflows").mkdir(parents=True)
         mutated = text.replace(
-            "key: test-result-${{ hashFiles('datamodel/**', 'specs/**'",
-            "key: test-result-${{ hashFiles('specs/**'", 1)
+            "key: test-result-${{ matrix.shard }}-${{ hashFiles('datamodel/**', 'specs/**'",
+            "key: test-result-${{ matrix.shard }}-${{ hashFiles('specs/**'", 1)
         (root / ".github/workflows/ci.yml").write_text(mutated, encoding="utf-8")
         bad = check_lane_result_cache(root)
     g.check(any("datamodel/**" in line for line in bad),
             f"the lane result cache missing an input fails: {bad[:3]}")
     for removed, old_prefix, new_prefix in (
         (".specify/**",
-         "key: test-result-${{ hashFiles('datamodel/**', 'specs/**', '.specify/**', ",
-         "key: test-result-${{ hashFiles('datamodel/**', 'specs/**', "),
+         "key: test-result-${{ matrix.shard }}-${{ hashFiles('datamodel/**', 'specs/**', '.specify/**', ",
+         "key: test-result-${{ matrix.shard }}-${{ hashFiles('datamodel/**', 'specs/**', "),
         (".agents/**",
-         "key: test-result-${{ hashFiles('datamodel/**', 'specs/**', '.specify/**', '.agents/**', ",
-         "key: test-result-${{ hashFiles('datamodel/**', 'specs/**', '.specify/**', "),
+         "key: test-result-${{ matrix.shard }}-${{ hashFiles('datamodel/**', 'specs/**', '.specify/**', '.agents/**', ",
+         "key: test-result-${{ matrix.shard }}-${{ hashFiles('datamodel/**', 'specs/**', '.specify/**', "),
     ):
         with tempfile.TemporaryDirectory(prefix="rdct-lane-cache-pattern-") as tmp:
             root = Path(tmp)
@@ -9078,12 +9144,7 @@ def migrated_ci_lane_result_cache(g: Gate) -> None:
 
 
 _MAIN_TREE_LOCK = "main_build_tree"
-_MAIN_TREE_WRITER_TESTS = (
-    "rdct_product_cases",
-    "rdct_migrated_cases",
-    "vendored_cases",
-    "foundation_docs",
-)
+_MAIN_TREE_WRITER_TESTS: tuple[str, ...] = ()
 
 
 def _test_resource_locks(entry: dict) -> list[str]:
@@ -9153,12 +9214,6 @@ def migrated_ci_main_build_tree_lock(g: Gate) -> None:
     entries = [entry for entry in data.get("tests", []) if isinstance(entry, dict)]
     real = check_main_build_tree_locks(entries, g.binary)
     g.check(not real, f"every main build tree writer holds the lock: {real[:3]}")
-    locked_names = [
-        str(entry.get("name", "")) for entry in entries
-        if _MAIN_TREE_LOCK in _test_resource_locks(entry)
-    ]
-    for name in _MAIN_TREE_WRITER_TESTS:
-        g.check(name in locked_names, f"{name} holds RESOURCE_LOCK {_MAIN_TREE_LOCK}")
     planted = {
         "name": "planted_main_tree_writer",
         "command": ["cmake", "--build", str(g.binary), "--target", "planted"],
@@ -9172,21 +9227,6 @@ def migrated_ci_main_build_tree_lock(g: Gate) -> None:
     locked_bad = check_main_build_tree_locks(entries + [planted], g.binary)
     g.check(not any("planted_main_tree_writer" in line for line in locked_bad),
             f"the planted writer with the lock reports nothing: {locked_bad[:3]}")
-    stripped = []
-    for entry in entries:
-        if str(entry.get("name", "")) == "vendored_cases":
-            reduced = dict(entry)
-            reduced["properties"] = [
-                pair for pair in entry.get("properties", [])
-                if not (isinstance(pair, dict) and pair.get("name") == "RESOURCE_LOCK")
-            ]
-            stripped.append(reduced)
-        else:
-            stripped.append(entry)
-    stripped_bad = check_main_build_tree_locks(stripped, g.binary)
-    g.check(any("vendored_cases" in line and "RESOURCE_LOCK" in line
-                for line in stripped_bad),
-            f"the lock finding names vendored_cases: {stripped_bad[:3]}")
 
 
 @case("migrated.ci.cache_retention")
@@ -9236,6 +9276,259 @@ def migrated_ci_analyzer_rolling(g: Gate) -> None:
             f"the frozen analyzer key fails: {bad[:3]}")
 
 
+
+def check_lane_roles(root: Path) -> list[str]:
+    import yaml
+    rb = _behavior(root)
+    workflow = rb.workflow_load(root)
+    jobs = rb.workflow_jobs(workflow)
+    findings: list[str] = []
+    expected_roles = {
+        "meta-and-gates": "meta",
+        "test": "runtime",
+        "coverage": "runtime",
+        "test-rocky": "runtime-toolchain",
+        "sanitize": "runtime-toolchain",
+        "tsan": "runtime-toolchain",
+    }
+    for lane, expected in expected_roles.items():
+        job = jobs.get(lane)
+        if not isinstance(job, dict):
+            findings.append(f"the workflow holds no {lane} job")
+            continue
+        runs = "\n".join(rb.workflow_runs(job))
+        token = f"-DSPEEDGUN_LANE_ROLE={expected}"
+        if token not in runs:
+            findings.append(f"job {lane} lacks {token}")
+    lane_role_cmake = root / "cmake" / "lane_role.cmake"
+    if not lane_role_cmake.is_file():
+        findings.append("cmake/lane_role.cmake is absent")
+    spec_path = root / "specs" / "059-ci-100x" / "spec.md"
+    if not spec_path.is_file():
+        findings.append("specs/059-ci-100x/spec.md is absent")
+    else:
+        spec_text = spec_path.read_text(encoding="utf-8", errors="ignore")
+        inv_path = root / "datamodel/requirements/test_inventory.yaml"
+        if inv_path.is_file():
+            inventory = yaml.safe_load(inv_path.read_text(encoding="utf-8")) or {}
+            for item in inventory.get("tests") or []:
+                if not isinstance(item, dict) or item.get("kind") != "ctest":
+                    continue
+                name = str(item.get("id", ""))
+                if name and f"| `{name}` |" not in spec_text:
+                    findings.append(f"classification table omits {name}")
+    return findings
+
+
+@case("migrated.ci.lane_roles")
+def migrated_ci_lane_roles(g: Gate) -> None:
+    real = check_lane_roles(g.root)
+    g.check(not real, f"every lane configures its role and every entry is classified: {real[:3]}")
+    text = (g.root / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    with tempfile.TemporaryDirectory(prefix="rdct-lane-roles-") as tmp:
+        root = Path(tmp)
+        (root / ".github/workflows").mkdir(parents=True)
+        (root / "cmake").mkdir(parents=True)
+        (root / "specs/059-ci-100x").mkdir(parents=True)
+        shutil.copy2(g.root / "cmake/lane_role.cmake", root / "cmake/lane_role.cmake")
+        shutil.copy2(g.root / "specs/059-ci-100x/spec.md", root / "specs/059-ci-100x/spec.md")
+        (root / ".github/workflows/ci.yml").write_text(
+            text.replace("-DSPEEDGUN_LANE_ROLE=runtime ", "", 1), encoding="utf-8")
+        bad = check_lane_roles(root)
+    g.check(any("SPEEDGUN_LANE_ROLE=runtime" in line for line in bad),
+            f"a runtime lane without SPEEDGUN_LANE_ROLE=runtime fails: {bad[:3]}")
+
+
+def check_union_junit_workflow(root: Path) -> list[str]:
+    rb = _behavior(root)
+    workflow = rb.workflow_load(root)
+    jobs = rb.workflow_jobs(workflow)
+    findings: list[str] = []
+    for lane in ("rdct-verify", "coverage-report"):
+        job = jobs.get(lane)
+        if not isinstance(job, dict):
+            findings.append(f"the workflow holds no {lane} job")
+            continue
+        needs = job.get("needs") or []
+        if isinstance(needs, str):
+            needs = [needs]
+        if "meta-and-gates" not in needs:
+            findings.append(f"job {lane} does not need meta-and-gates")
+        if lane == "rdct-verify":
+            for req in ("test", "test-rocky"):
+                if req not in needs:
+                    findings.append(f"job {lane} does not need {req}")
+        runs = "\n".join(rb.workflow_runs(job))
+        if "merge_junit.py" not in runs:
+            findings.append(f"job {lane} does not merge JUnit files")
+        if "meta-junit-" not in runs:
+            findings.append(f"job {lane} does not include meta-junit shards in its merge")
+    docs_deploy = jobs.get("docs-deploy") or {}
+    dd_needs = docs_deploy.get("needs") or []
+    if isinstance(dd_needs, str):
+        dd_needs = [dd_needs]
+    if "meta-and-gates" not in dd_needs:
+        findings.append("job docs-deploy does not need meta-and-gates")
+    return findings
+
+
+@case("migrated.ci.union_junit")
+def migrated_ci_union_junit(g: Gate) -> None:
+    real = check_union_junit_workflow(g.root)
+    g.check(not real, f"every verifying lane merges meta-and-gates JUnit shards: {real[:3]}")
+    script = g.root / "tools" / "ci" / "merge_junit.py"
+    with tempfile.TemporaryDirectory(prefix="rdct-union-junit-") as tmp:
+        base = Path(tmp)
+        meta_files = []
+        for idx in range(4):
+            p = base / f"meta-{idx}.xml"
+            p.write_text(
+                f'<testsuite name="ctest" tests="1"><testcase name="meta-{idx}" /></testsuite>\n',
+                encoding="utf-8")
+            meta_files.append(p)
+        rt_file = base / "runtime.xml"
+        rt_file.write_text(
+            '<testsuite name="ctest" tests="2">'
+            '<testcase name="rt-0" />'
+            '<testcase name="meta-0" />'
+            '</testsuite>\n',
+            encoding="utf-8")
+        out = base / "merged.xml"
+        # Strict merge fails on overlap
+        strict = subprocess.run(
+            [sys.executable, str(script), "--expect", "5", str(out), str(rt_file),
+             *(str(p) for p in meta_files)], capture_output=True, text=True)
+        g.check(strict.returncode == 1 and "duplicate" in strict.stderr,
+                f"strict union merge rejects duplicate entry: {strict.stderr[:200]}")
+        # Overlay merge accepts toolchain overlap across lanes
+        overlay = subprocess.run(
+            [sys.executable, str(script), "--expect", "4", "--overlay", str(rt_file),
+             str(out), *(str(p) for p in meta_files)], capture_output=True, text=True)
+        g.check(overlay.returncode == 0 and out.is_file(),
+                f"overlay union merge succeeds: {overlay.stderr[:200]}")
+        # Missing meta shard still fails
+        meta_files[2].unlink()
+        missing = subprocess.run(
+            [sys.executable, str(script), "--expect", "4", "--overlay", str(rt_file),
+             str(out), *(str(p) for p in meta_files)], capture_output=True, text=True)
+        g.check(missing.returncode == 1 and "meta-2.xml" in missing.stderr,
+                f"missing meta shard fails union merge: {missing.stderr[:200]}")
+
+
+def check_meta_toolchain_lanes(root: Path) -> list[str]:
+    rb = _behavior(root)
+    workflow = rb.workflow_load(root)
+    jobs = rb.workflow_jobs(workflow)
+    findings: list[str] = []
+    for lane in ("test-rocky", "sanitize", "tsan"):
+        job = jobs.get(lane)
+        if not isinstance(job, dict):
+            findings.append(f"the workflow holds no {lane} job")
+            continue
+        runs = "\n".join(rb.workflow_runs(job))
+        if "-DSPEEDGUN_LANE_ROLE=runtime-toolchain" not in runs:
+            findings.append(f"job {lane} omits -DSPEEDGUN_LANE_ROLE=runtime-toolchain")
+    cmake_text = (root / "cmake" / "lane_role.cmake").read_text(encoding="utf-8")
+    if 'elseif(SPEEDGUN_LANE_ROLE STREQUAL "runtime-toolchain")' not in cmake_text:
+        findings.append("cmake/lane_role.cmake lacks runtime-toolchain branch")
+    return findings
+
+
+@case("migrated.ci.meta_toolchain_lanes")
+def migrated_ci_meta_toolchain_lanes(g: Gate) -> None:
+    real = check_meta_toolchain_lanes(g.root)
+    g.check(not real, f"every alternate-toolchain lane runs meta-toolchain entries: {real[:3]}")
+    text = (g.root / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    with tempfile.TemporaryDirectory(prefix="rdct-toolchain-lanes-") as tmp:
+        root = Path(tmp)
+        (root / ".github/workflows").mkdir(parents=True)
+        (root / "cmake").mkdir(parents=True)
+        shutil.copy2(g.root / "cmake/lane_role.cmake", root / "cmake/lane_role.cmake")
+        (root / ".github/workflows/ci.yml").write_text(
+            text.replace("cmake --preset=ci-rocky -DSPEEDGUN_LANE_ROLE=runtime-toolchain",
+                         "cmake --preset=ci-rocky -DSPEEDGUN_LANE_ROLE=runtime", 1),
+            encoding="utf-8")
+        bad = check_meta_toolchain_lanes(root)
+    g.check(any("test-rocky" in line for line in bad),
+            f"test-rocky without runtime-toolchain fails: {bad[:3]}")
+
+
+def check_no_main_tree_writes(root: Path) -> list[str]:
+    findings: list[str] = []
+    for rel in ("cmake/rdct.cmake", "test/CMakeLists.txt"):
+        text = (root / rel).read_text(encoding="utf-8", errors="ignore")
+        if "RESOURCE_LOCK main_build_tree" in text:
+            findings.append(f"{rel} still carries RESOURCE_LOCK main_build_tree")
+    patterns = (
+        ("tools/rdct/vendored_cases.py", r"""cmake["'],\s*["']--build["'],\s*str\(BUILD\)"""),
+        ("test/foundation_docs_gate.py", r"""cmake["'],\s*["']--build["'],\s*str\(build\)"""),
+        ("test/rdct_product_cases.py", r"""cmake["'],\s*["']--(?:build|install)["'],\s*str\(g\.binary\)"""),
+    )
+    for rel, pat in patterns:
+        text = (root / rel).read_text(encoding="utf-8", errors="ignore")
+        for match in re.finditer(pat, text):
+            snippet = text[match.start():match.end() + 120]
+            if '"-n"' in snippet or "'-n'" in snippet:
+                continue
+            findings.append(f"{rel} still writes the main build tree")
+            break
+    return findings
+
+
+@case("migrated.ci.no_main_tree_writes")
+def migrated_ci_no_main_tree_writes(g: Gate) -> None:
+    real = check_no_main_tree_writes(g.root)
+    g.check(not real, f"no CTest entry writes the main build tree: {real[:3]}")
+    with tempfile.TemporaryDirectory(prefix="rdct-no-main-write-") as tmp:
+        root = Path(tmp)
+        for rel in ("cmake/rdct.cmake", "test/CMakeLists.txt",
+                    "tools/rdct/vendored_cases.py", "test/foundation_docs_gate.py",
+                    "test/rdct_product_cases.py"):
+            dst = root / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(g.root / rel, dst)
+        vpath = root / "tools/rdct/vendored_cases.py"
+        vpath.write_text(
+            vpath.read_text(encoding="utf-8") + '\n_planted = ["cmake", "--build", str(BUILD)]\n',
+            encoding="utf-8")
+        bad = check_no_main_tree_writes(root)
+    g.check(any("vendored_cases.py" in line for line in bad),
+            f"a planted main build tree writer is reported: {bad[:3]}")
+
+
+RUNTIME_CASES = frozenset({
+    "migrated.exec.default_calibration",
+    "migrated.exec.default_min_time",
+    "migrated.exec.default_repetitions",
+    "migrated.exec.default_warmup",
+    "migrated.fast.pinning",
+    "migrated.fast.require",
+    "migrated.harness.sine_delta_type",
+    "migrated.hunt.child_environment",
+    "migrated.hunt.maybe_unused",
+    "migrated.hunt.parser_exit",
+    "migrated.hunt.user_text_data",
+    "migrated.tdd.red_green",
+})
+
+
+def _case_set() -> str:
+    return os.environ.get("RDCT_CASE_SET", "full").strip().lower()
+
+
+def _entry_name() -> str:
+    return "rdct_migrated_cases_runtime" if _case_set() == "runtime" else "rdct_migrated_cases"
+
+
+def _selected_indices() -> list[int]:
+    mode = _case_set()
+    if mode == "runtime":
+        return [i for i, (name, _fn) in enumerate(CASES) if name in RUNTIME_CASES]
+    if mode == "meta":
+        return [i for i, (name, _fn) in enumerate(CASES) if name not in RUNTIME_CASES]
+    return list(range(len(CASES)))
+
+
 _CASE_ROOT: Path | None = None
 _CASE_BINARY: Path | None = None
 _THREAD_OUTPUT = threading.local()
@@ -9264,7 +9557,7 @@ def _migrated_worker(index: int) -> tuple[int, str, str, bool, int]:
 
     name, fn = CASES[index]
     gate = Gate(_CASE_ROOT, _CASE_BINARY)
-    token = f"{ENTRY}::{name}"
+    token = f"{_entry_name()}::{name}"
     buffer = io.StringIO()
     _THREAD_OUTPUT.buffer = buffer
     failed = False
@@ -9299,9 +9592,10 @@ def main(argv: list[str]) -> int:
     deferred = {"migrated.exec.push_remote_hash"}
     try:
         with ThreadPoolExecutor(max_workers=4) as pool:
+            selected = set(_selected_indices())
             futures = {pool.submit(_migrated_worker, index): index
                        for index, (name, _fn) in enumerate(CASES)
-                       if name not in deferred}
+                       if index in selected and name not in deferred}
             for future in as_completed(futures):
                 _index, name, text, case_failed, failures = future.result()
                 if text:
@@ -9309,7 +9603,7 @@ def main(argv: list[str]) -> int:
                 total_failures += failures
                 failed = failed or case_failed
         for index, (name, _fn) in enumerate(CASES):
-            if name in deferred:
+            if index in selected and name in deferred:
                 _index, name, text, case_failed, failures = _migrated_worker(index)
                 if text:
                     sys.stdout.write(text)
@@ -9317,7 +9611,7 @@ def main(argv: list[str]) -> int:
                 failed = failed or case_failed
     finally:
         sys.stdout = original_stdout
-    print(f"{ENTRY}: {len(CASES)} cases, {total_failures} assertion failures")
+    print(f"{_entry_name()}: {len(selected)} cases, {total_failures} assertion failures")
     return 1 if failed else 0
 
 

@@ -762,6 +762,10 @@ views:
   - SG-HARN-EXECUTION-734
   - SG-HARN-EXECUTION-735
   - SG-HARN-EXECUTION-736
+  - SG-HARN-EXECUTION-737
+  - SG-HARN-EXECUTION-738
+  - SG-HARN-EXECUTION-739
+  - SG-HARN-EXECUTION-740
 - id: view:datamodel/views/harness/harness-block.puml
   kind: block
   source: datamodel/views/harness/harness-block.puml

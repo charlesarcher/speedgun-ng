@@ -1183,7 +1183,7 @@ shared:
   justification: The disclosure line carries the probe cpus, the measured loop period, the threshold, and
     the narrowed affinity mask line, so one line decides the disclosure text, the cadence figures, and
     the mask-change disclosure.
-- case: case:rdct_product_cases::product.coverage.marker_locations
+- case: case:rdct_product_cases_meta::product.coverage.marker_locations
   records:
   - SG-HARN-COMPARISON-005
   - SG-HARN-COMPARISON-005.4
@@ -1675,14 +1675,14 @@ shared:
   - SG-HARN-REPORTING-221.2
   justification: The case product.counters.taskset asserts the one observable that every listed record
     states, so one assertion decides each record at its own point in the suite.
-- case: case:rdct_product_cases::product.dbc.contract_pairing
+- case: case:rdct_product_cases_meta::product.dbc.contract_pairing
   records:
   - SG-CNT-COLLECTION-059
   - SG-CNT-COLLECTION-091
   - SG-HARN-TOPOLOGY-076
   justification: The case product.dbc.contract_pairing asserts the one observable that every listed record
     states, so one assertion decides each record at its own point in the suite.
-- case: case:rdct_product_cases::product.dbc.new_interfaces
+- case: case:rdct_product_cases_meta::product.dbc.new_interfaces
   records:
   - SG-CNT-COLLECTION-059.1
   - SG-HARN-EXECUTION-075
@@ -1696,46 +1696,46 @@ shared:
   - SG-HARN-REPORTING-223
   justification: The case product.dbc.public_contracts asserts the one observable that every listed record
     states, so one assertion decides each record at its own point in the suite.
-- case: case:rdct_product_cases::product.dependency.no_third_party
+- case: case:rdct_product_cases_meta::product.dependency.no_third_party
   records:
   - SG-CNT-COLLECTION-049.1
   - SG-CNT-COLLECTION-089
   - SG-CNT-METRICS-014
   justification: The case product.dependency.no_third_party asserts the one observable that every listed
     record states, so one assertion decides each record at its own point in the suite.
-- case: case:rdct_product_cases::product.example.public_headers
+- case: case:rdct_product_cases_meta::product.example.public_headers
   records:
   - SG-HARN-EXECUTION-130
   - SG-HARN-EXECUTION-182
   justification: The case product.example.public_headers asserts the one observable that every listed
     record states, so one assertion decides each record at its own point in the suite.
-- case: case:rdct_product_cases::product.gate.loop_shape
+- case: case:rdct_product_cases_meta::product.gate.loop_shape
   records:
   - SG-HARN-REGISTRATION-009
   - SG-HARN-REGISTRATION-009.2
   - SG-HARN-REPORTING-070
   justification: The case product.gate.loop_shape asserts the one observable that every listed record
     states, so one assertion decides each record at its own point in the suite.
-- case: case:rdct_product_cases::product.gate.loop_shape_contracts
+- case: case:rdct_product_cases_meta::product.gate.loop_shape_contracts
   records:
   - SG-HARN-EXECUTION-017.2
   - SG-HARN-EXECUTION-032.1
   - SG-HARN-REGISTRATION-009.3
   justification: The case product.gate.loop_shape_contracts asserts the one observable that every listed
     record states, so one assertion decides each record at its own point in the suite.
-- case: case:rdct_product_cases::product.gate.loop_shape_o2
+- case: case:rdct_product_cases_meta::product.gate.loop_shape_o2
   records:
   - SG-HARN-EXECUTION-058
   - SG-HARN-REGISTRATION-009.4
   justification: The case product.gate.loop_shape_o2 asserts the one observable that every listed record
     states, so one assertion decides each record at its own point in the suite.
-- case: case:rdct_product_cases::product.headers.no_hwloc
+- case: case:rdct_product_cases_meta::product.headers.no_hwloc
   records:
   - SG-HARN-EXECUTION-050
   - SG-HARN-TOPOLOGY-031
   justification: The case product.headers.no_hwloc asserts the one observable that every listed record
     states, so one assertion decides each record at its own point in the suite.
-- case: case:rdct_product_cases::product.marker.no_isa_behavior
+- case: case:rdct_product_cases_meta::product.marker.no_isa_behavior
   records:
   - SG-CNT-COLLECTION-079
   - SG-CNT-COLLECTION-086
@@ -1747,26 +1747,26 @@ shared:
   - SG-CNT-METRICS-028.1
   justification: The case product.metrics.column_path asserts the one observable that every listed record
     states, so one assertion decides each record at its own point in the suite.
-- case: case:rdct_product_cases::product.prepush.bad_input_stops
+- case: case:rdct_product_cases_meta::product.prepush.bad_input_stops
   records:
   - SG-HUNT-BUDGETS-030
   - SG-HUNT-BUDGETS-030.1
   justification: The case product.prepush.bad_input_stops asserts the one observable that every listed
     record states, so one assertion decides each record at its own point in the suite.
-- case: case:rdct_product_cases::product.preset.tsan
+- case: case:rdct_product_cases_meta::product.preset.tsan
   records:
   - SG-CNT-COLLECTION-108.1
   - SG-CNT-COLLECTION-108.2
   - SG-CNT-COLLECTION-108.3
   justification: The case product.preset.tsan asserts the one observable that every listed record states,
     so one assertion decides each record at its own point in the suite.
-- case: case:rdct_product_cases::product.probe.path_clean
+- case: case:rdct_product_cases_meta::product.probe.path_clean
   records:
   - SG-CNT-PROBE-018
   - SG-CNT-PROBE-044
   justification: The case product.probe.path_clean asserts the one observable that every listed record
     states, so one assertion decides each record at its own point in the suite.
-- case: case:rdct_product_cases::product.providers.non_linux_set
+- case: case:rdct_product_cases_meta::product.providers.non_linux_set
   records:
   - SG-CNT-COLLECTION-042
   - SG-CNT-COLLECTION-042.1
@@ -1778,14 +1778,14 @@ shared:
   - SG-HARN-EXECUTION-051
   justification: The case product.runtime.no_new_dependency asserts the one observable that every listed
     record states, so one assertion decides each record at its own point in the suite.
-- case: case:rdct_product_cases::product.source.harness_time_source
+- case: case:rdct_product_cases_meta::product.source.harness_time_source
   records:
   - SG-HARN-EXECUTION-174
   - SG-HARN-EXECUTION-221
   - SG-HARN-REPORTING-163
   justification: The case product.source.harness_time_source asserts the one observable that every listed
     record states, so one assertion decides each record at its own point in the suite.
-- case: case:rdct_product_cases::product.source.writer_no_clock
+- case: case:rdct_product_cases_meta::product.source.writer_no_clock
   records:
   - SG-HARN-REPORTING-040
   - SG-HARN-REPORTING-069.1
@@ -1811,34 +1811,34 @@ shared:
   - SG-HARN-REPORTING-200
   justification: The case product.tests.cpu_affinity asserts the one observable that every listed record
     states, so one assertion decides each record at its own point in the suite.
-- case: case:rdct_product_cases::product.tests.no_sleep_clock
+- case: case:rdct_product_cases_meta::product.tests.no_sleep_clock
   records:
   - SG-HARN-COMPARISON-029
   - SG-HARN-EXECUTION-218
   - SG-HARN-GRAPH-026
   justification: The case product.tests.no_sleep_clock asserts the one observable that every listed record
     states, so one assertion decides each record at its own point in the suite.
-- case: case:rdct_product_cases::product.tests.no_sleep_clock_counters
+- case: case:rdct_product_cases_meta::product.tests.no_sleep_clock_counters
   records:
   - SG-CNT-PROBE-043
   - SG-HARN-EXECUTION-603
   - SG-HUNT-CORE-232
   justification: The case product.tests.no_sleep_clock_counters asserts the one observable that every
     listed record states, so one assertion decides each record at its own point in the suite.
-- case: case:rdct_product_cases::product.tests.no_sleep_clock_execution
+- case: case:rdct_product_cases_meta::product.tests.no_sleep_clock_execution
   records:
   - SG-HARN-EXECUTION-304
   - SG-HARN-EXECUTION-330.1
   - SG-HARN-EXECUTION-492
   justification: The case product.tests.no_sleep_clock_execution asserts the one observable that every
     listed record states, so one assertion decides each record at its own point in the suite.
-- case: case:rdct_product_cases::product.tests.no_sleep_clock_reporting
+- case: case:rdct_product_cases_meta::product.tests.no_sleep_clock_reporting
   records:
   - SG-HARN-REPORTING-156
   - SG-HARN-REPORTING-221
   justification: The case product.tests.no_sleep_clock_reporting asserts the one observable that every
     listed record states, so one assertion decides each record at its own point in the suite.
-- case: case:rdct_product_cases::product.tests.no_sleep_verdict
+- case: case:rdct_product_cases_meta::product.tests.no_sleep_verdict
   records:
   - SG-CNT-PROBE-043.1
   - SG-HARN-EXECUTION-511.1
@@ -1898,26 +1898,26 @@ shared:
   - SG-HARN-EXECUTION-134
   justification: A benchmark taking no pause records exactly one endpoint pair of samples, which decides
     the no-pause pair and the sampled action count in that run window.
-- case: case:foundation_docs::mainpage.counter_probe_example
+- case: case:foundation_docs_runtime::mainpage.counter_probe_example
   records:
   - SG-CNT-PROBE-037
   - SG-CNT-PROBE-037.1
   justification: The deciding case checks one observable that every listed record requires at the same
     call site, and one passing assertion decides every record in the list.
-- case: case:rdct_product_cases::product.clock.tsc_precondition
+- case: case:rdct_product_cases_meta::product.clock.tsc_precondition
   records:
   - SG-CNT-COLLECTION-128
   - SG-CNT-COLLECTION-128.1
   justification: The deciding case checks one observable that every listed record requires at the same
     call site, and one passing assertion decides every record in the list.
-- case: case:rdct_product_cases::product.counters.fake_provider
+- case: case:rdct_product_cases_meta::product.counters.fake_provider
   records:
   - SG-CNT-METRICS-039
   - SG-HARN-EXECUTION-511
   - SG-HARN-REPORTING-199
   justification: The deciding case checks one observable that every listed record requires at the same
     call site, and one passing assertion decides every record in the list.
-- case: case:rdct_product_cases::product.docs.counter_overhead
+- case: case:rdct_product_cases_meta::product.docs.counter_overhead
   records:
   - SG-CNT-COLLECTION-071
   - SG-CNT-COLLECTION-071.1
@@ -1929,13 +1929,13 @@ shared:
   - SG-CNT-PROBE-032.1
   justification: The deciding case checks one observable that every listed record requires at the same
     call site, and one passing assertion decides every record in the list.
-- case: case:rdct_product_cases::product.seam.internal
+- case: case:rdct_product_cases_meta::product.seam.internal
   records:
   - SG-HARN-COMPARISON-028
   - SG-HARN-COMPARISON-028.1
   justification: The deciding case checks one observable that every listed record requires at the same
     call site, and one passing assertion decides every record in the list.
-- case: case:rdct_product_cases::product.tests.no_sleep_clock_hunt
+- case: case:rdct_product_cases_meta::product.tests.no_sleep_clock_hunt
   records:
   - SG-HUNT-CORE-195.1
   - SG-HUNT-CORE-163
@@ -1948,7 +1948,7 @@ shared:
   - SG-CNT-COLLECTION-034.1
   justification: The deciding case checks one observable that every listed record requires at the same
     call site, and one passing assertion decides every record in the list.
-- case: case:rdct_product_cases::product.wait.no_sleep
+- case: case:rdct_product_cases_meta::product.wait.no_sleep
   records:
   - SG-CNT-COLLECTION-139
   - SG-CNT-COLLECTION-139.1
@@ -1960,13 +1960,13 @@ shared:
   - SG-HARN-COMPARISON-011
   justification: The case runs the gate on a trace with two zero switch lines and on a trace whose changed
     lines all carry hits, so one refusal and one pass decide the two records.
-- case: case:rdct_product_cases::product.marker.count_84
+- case: case:rdct_product_cases_meta::product.marker.count_84
   records:
   - SG-HARN-EXECUTION-560
   - SG-HARN-EXECUTION-608
   justification: The case runs the marker grep over the tracked source and include trees at the squashed
     head and sums the per-file counts into the one figure that both records state.
-- case: case:rdct_product_cases::product.naming.clean
+- case: case:rdct_product_cases_meta::product.naming.clean
   records:
   - SG-HARN-EXECUTION-074
   - SG-HARN-EXECUTION-171
@@ -2051,7 +2051,7 @@ shared:
   - SG-HARN-EXECUTION-481
   justification: The partial-open case moves sixty four members into a fixed array and checks that every
     descriptor and mapping is released exactly once, the same release fact both records state.
-- case: case:rdct_product_cases::product.drift.sections
+- case: case:rdct_product_cases_meta::product.drift.sections
   records:
   - SG-HARN-EXECUTION-169
   - SG-HARN-EXECUTION-125
@@ -2099,7 +2099,7 @@ shared:
   justification: The clause forbids an event table, a table generator, and a license
     change; the observed fact is the exit status of the change scope check and the
     path it prints as outside the hunter core.
-- case: case:rdct_product_cases::product.upgrade.fetch_contract
+- case: case:rdct_product_cases_meta::product.upgrade.fetch_contract
   records:
   - SG-CNT-COLLECTION-044
   - SG-CNT-COLLECTION-044.1
@@ -2185,7 +2185,7 @@ shared:
   - SG-HARN-COMPARISON-025
   justification: The case builds and runs a thread-sanitized test ten times and expects stable verdicts,
     which is the one run-happened fact both records state, so a passing gate cannot pass on a run that never happened.
-- case: case:rdct_product_cases::product.counters.availability_enum
+- case: case:rdct_product_cases_meta::product.counters.availability_enum
   records:
   - SG-CNT-COLLECTION-118.1
   - SG-CNT-COLLECTION-118.3
@@ -2200,14 +2200,14 @@ shared:
   - SG-CNT-COLLECTION-098.4
   justification: The case drives the same runtime fallback and asserts zero readGroup calls and the
     published value and countable disclosure, which is the cost fact the record states.
-- case: case:rdct_product_cases::product.counters.fixed_target_mask
+- case: case:rdct_product_cases_meta::product.counters.fixed_target_mask
   records:
   - SG-CNT-COLLECTION-118.2
   - SG-CNT-COLLECTION-118.4
   - SG-CNT-COLLECTION-118.5
   justification: The case reads the fixed target mask type and expects an integral four-byte value that
     allocates nothing, which is the one bitmask fact all three records state.
-- case: case:rdct_product_cases::product.docs.counter_overhead
+- case: case:rdct_product_cases_meta::product.docs.counter_overhead
   records:
   - SG-CNT-COLLECTION-071
   - SG-CNT-COLLECTION-071.1
@@ -2215,7 +2215,7 @@ shared:
   justification: The case reads the counter-overhead page's monotonic_raw row and expects the fast-path
     text with no system call and the measured cost, which is the one documentation fact all three records
     state.
-- case: case:rdct_product_cases::product.providers.non_linux_set
+- case: case:rdct_product_cases_meta::product.providers.non_linux_set
   records:
   - SG-CNT-COLLECTION-042
   - SG-CNT-COLLECTION-042.1
@@ -2230,7 +2230,7 @@ shared:
   justification: The case builds and runs the recorder test under the thread sanitizer and expects no
     race and the concurrent-compiles pass line, which is the one concurrent-run fact all three records
     state.
-- case: case:rdct_product_cases::product.upgrade.fetch_contract
+- case: case:rdct_product_cases_meta::product.upgrade.fetch_contract
   records:
   - SG-CNT-COLLECTION-044
   - SG-CNT-COLLECTION-044.1
@@ -2271,13 +2271,13 @@ shared:
     the example_drift entry stands, which is the one absence fact both records state for the counter probe
     example.
 
-- case: case:rdct_product_cases::product.source.embed_unconditional
+- case: case:rdct_product_cases_meta::product.source.embed_unconditional
   records:
   - SG-CNT-COLLECTION-120.2
   justification: The case reads CMakeLists.txt and expects the vendored table embed call at top level
     with no build option, which is the one unconditional-embed fact both records state.
 
-- case: case:rdct_product_cases::product.dbc.declaration_pairing
+- case: case:rdct_product_cases_meta::product.dbc.declaration_pairing
   records:
   - SG-CNT-COLLECTION-091.1
   - SG-CNT-COLLECTION-134
@@ -2335,7 +2335,7 @@ shared:
   - SG-HUNT-CORE-065
   justification: The case captures the product print and asserts two record lines with CPU type and
     verdict, which is the shared observed fact both records state for the record-line contract.
-- case: case:rdct_product_cases::product.ci.ccache
+- case: case:rdct_product_cases_meta::product.ci.ccache
   records:
   - SG-HUNT-BUDGETS-007
   - SG-HUNT-BUDGETS-008

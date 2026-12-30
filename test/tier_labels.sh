@@ -63,12 +63,12 @@ for listing in all quick slow; do
   fi
 done
 
-"${PYTHON:?run uv sync}" - "$TMP" "$REG_TEST" "$REG_EXAMPLE" <<'PY'
+"${PYTHON:?run uv sync}" - "$TMP" "$REG_TEST" "$REG_EXAMPLE" "$BUILD_DIR" <<'PY'
 import json
 import re
 import sys
 
-tmp, reg_test, reg_example = sys.argv[1:4]
+tmp, reg_test, reg_example, build_dir = sys.argv[1:5]
 
 # The two registrations hold the rules the suite keeps by hand: the slow
 # tier list, the budget exceptions, and the skip rules. The tier list is
@@ -180,10 +180,28 @@ listed = SLOW_LIST.search(code_text(reg_test))
 if listed is not None:
     slow_rows = [token for token in listed.group(1).split()
                  if token not in ("PARENT_SCOPE", "CACHE")]
+lane_role = "full"
+cache_path = build_dir + "/CMakeCache.txt"
+try:
+    with open(cache_path, encoding="utf-8", errors="ignore") as cache_handle:
+        for cache_line in cache_handle:
+            if cache_line.startswith("SPEEDGUN_LANE_ROLE:"):
+                lane_role = cache_line.split("=", 1)[1].strip() or "full"
+                break
+except OSError:
+    pass
+
+declared_tests = set(re.findall(
+    r"\badd_test\s*\(\s*NAME\s+([A-Za-z0-9_.-]+)",
+    code_text(reg_test) + "\n" + code_text(reg_example),
+))
+
 for row in slow_rows:
     if row in registered:
         continue
     if row.startswith(MATRIX_PREFIX) and not matrix_registered:
+        continue
+    if lane_role != "full" and row in declared_tests:
         continue
     fault("stale-slow-row",
           "SPEEDGUN_SLOW_TESTS names %s, which this suite does not register"

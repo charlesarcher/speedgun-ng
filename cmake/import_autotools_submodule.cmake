@@ -358,6 +358,17 @@ function(import_autotools_submodule)
     get_filename_component(_ias_archive_dir "${IAS_ARCHIVE}" DIRECTORY)
     set(_ias_libs_archive
         "${_ias_build_dir}/${_ias_archive_dir}/.libs/${_ias_archive_name}")
+    set(_ias_cache_root "$ENV{SPEEDGUN_VENDOR_CACHE_DIR}")
+    set(_ias_cache_stage "")
+    set(_ias_cache_hit FALSE)
+    if(NOT _ias_cache_root STREQUAL "")
+      set(_ias_cache_stage "${_ias_cache_root}/${IAS_NAME}-${_ias_hash8}/stage")
+      if(EXISTS "${_ias_cache_stage}/lib/${_ias_archive_name}"
+          AND EXISTS "${_ias_cache_stage}/include/hwloc/autogen/config.h"
+          AND EXISTS "${_ias_cache_stage}/include/private/autogen/config.h")
+        set(_ias_cache_hit TRUE)
+      endif()
+    endif()
     file(GENERATE
         OUTPUT "${_ias_stage_script}"
         CONTENT
@@ -378,31 +389,60 @@ execute_process(COMMAND \"\${CMAKE_COMMAND}\" -E copy_directory
 execute_process(COMMAND \"\${CMAKE_COMMAND}\" -E copy_directory
   \"${_ias_build_dir}/include\" \"${_ias_stage_dir}/include\"
   COMMAND_ERROR_IS_FATAL ANY)
+if(NOT \"${_ias_cache_stage}\" STREQUAL \"\")
+  file(MAKE_DIRECTORY \"${_ias_cache_stage}\")
+  execute_process(COMMAND \"\${CMAKE_COMMAND}\" -E copy_directory
+    \"${_ias_stage_dir}\" \"${_ias_cache_stage}\"
+    COMMAND_ERROR_IS_FATAL ANY)
+endif()
 ")
 
-    ExternalProject_Add(
-        ${IAS_NAME}-ep
-        SOURCE_DIR "${_ias_src_dir}"
-        BINARY_DIR "${_ias_build_dir}"
-        PREFIX "${_ias_stage_dir}"
-        TMP_DIR "${_ias_prefix}/tmp"
-        STAMP_DIR "${_ias_prefix}/stamp"
-        DOWNLOAD_COMMAND
-            "${CMAKE_COMMAND}" -E copy_directory
-            "${_ias_sub_dir}" "${_ias_src_dir}"
-        DOWNLOAD_NO_PROGRESS 1
-        UPDATE_COMMAND ""
-        PATCH_COMMAND ""
-        TEST_COMMAND ""
-        CONFIGURE_COMMAND "${IAS_PROG_SH}" -c "${_ias_conf_script}"
-        CONFIGURE_HANDLED_BY_BUILD ON
-        BUILD_COMMAND "${IAS_PROG_MAKE}"
-        INSTALL_COMMAND
-            "${CMAKE_COMMAND}" -P "${_ias_stage_script}"
-        BUILD_BYPRODUCTS
-            "${_ias_staged_archive}"
-            "${_ias_build_archive}"
-    )
+    if(_ias_cache_hit)
+      ExternalProject_Add(
+          ${IAS_NAME}-ep
+          SOURCE_DIR "${_ias_src_dir}"
+          BINARY_DIR "${_ias_build_dir}"
+          PREFIX "${_ias_stage_dir}"
+          TMP_DIR "${_ias_prefix}/tmp"
+          STAMP_DIR "${_ias_prefix}/stamp"
+          DOWNLOAD_COMMAND ""
+          DOWNLOAD_NO_PROGRESS 1
+          UPDATE_COMMAND ""
+          PATCH_COMMAND ""
+          TEST_COMMAND ""
+          CONFIGURE_COMMAND ""
+          BUILD_COMMAND ""
+          INSTALL_COMMAND
+              "${CMAKE_COMMAND}" -E copy_directory
+              "${_ias_cache_stage}" "${_ias_stage_dir}"
+          BUILD_BYPRODUCTS
+              "${_ias_staged_archive}"
+      )
+    else()
+      ExternalProject_Add(
+          ${IAS_NAME}-ep
+          SOURCE_DIR "${_ias_src_dir}"
+          BINARY_DIR "${_ias_build_dir}"
+          PREFIX "${_ias_stage_dir}"
+          TMP_DIR "${_ias_prefix}/tmp"
+          STAMP_DIR "${_ias_prefix}/stamp"
+          DOWNLOAD_COMMAND
+              "${CMAKE_COMMAND}" -E copy_directory
+              "${_ias_sub_dir}" "${_ias_src_dir}"
+          DOWNLOAD_NO_PROGRESS 1
+          UPDATE_COMMAND ""
+          PATCH_COMMAND ""
+          TEST_COMMAND ""
+          CONFIGURE_COMMAND "${IAS_PROG_SH}" -c "${_ias_conf_script}"
+          CONFIGURE_HANDLED_BY_BUILD ON
+          BUILD_COMMAND "${IAS_PROG_MAKE}"
+          INSTALL_COMMAND
+              "${CMAKE_COMMAND}" -P "${_ias_stage_script}"
+          BUILD_BYPRODUCTS
+              "${_ias_staged_archive}"
+              "${_ias_build_archive}"
+      )
+    endif()
 
     # (e) Imported target (FR-013, R-009).
     #

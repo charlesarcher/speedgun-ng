@@ -194,10 +194,10 @@ requirements:
     method: test
     criteria: The built quill_dependency_check executable runs, folds one counter interval to the expected
       2.5 IPC value, and finds that value in the log file that quill wrote.
-    deciding: case:vendored_cases::vendored.quill.interop
+    deciding: case:vendored_cases_runtime::vendored.quill.interop
   relationships:
     verified_by:
-    - case:vendored_cases::vendored.quill.interop
+    - case:vendored_cases_runtime::vendored.quill.interop
     satisfies:
     - SG-BLK-VND-001
     decomposes_to: []

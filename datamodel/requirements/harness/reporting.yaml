@@ -4632,13 +4632,13 @@ requirements:
   statement: The build shall run the graph example through the example run test with its expected file.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.example.ci_entry
+    deciding: case:rdct_product_cases_meta::product.example.ci_entry
     criteria: >-
       The example CI gate exits zero for the repository and the good fixture, and exits one for the
       bad fixture whose example run name is graph_example.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.example.ci_entry
+    - case:rdct_product_cases_meta::product.example.ci_entry
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -4653,13 +4653,13 @@ requirements:
   statement: The build shall register no test that sleeps.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.tests.no_sleep_verdict
+    deciding: case:rdct_product_cases_meta::product.tests.no_sleep_verdict
     criteria: >-
       The scan reads every test source and finds no sleep call, while a scratch source holding
       std::this_thread::sleep_for is detected as a hit.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.tests.no_sleep_verdict
+    - case:rdct_product_cases_meta::product.tests.no_sleep_verdict
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -4674,13 +4674,13 @@ requirements:
   statement: The gate shall report every test source that names a banned time source.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.gate.time_source_reports
+    deciding: case:rdct_product_cases_meta::product.gate.time_source_reports
     criteria: >-
       A scratch tree with planted clock_gettime, std::clock and gettimeofday sources makes the gate
       exit 1, and its output names each of the three planted files.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.gate.time_source_reports
+    - case:rdct_product_cases_meta::product.gate.time_source_reports
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -4695,13 +4695,13 @@ requirements:
   statement: The harness shall read no clock while it writes the report.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.source.writer_no_clock
+    deciding: case:rdct_product_cases_meta::product.source.writer_no_clock
     criteria: >-
       The writer source contains no std::chrono, clock_gettime, timespec_get, gettimeofday, rdtsc,
       std::clock or std::time term, and a scratch source carrying std::clock is detected.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.source.writer_no_clock
+    - case:rdct_product_cases_meta::product.source.writer_no_clock
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -4737,13 +4737,13 @@ requirements:
   statement: The gate shall report no hit over every harness reporting file and its writer.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.gate.time_source_reporting
+    deciding: case:rdct_product_cases_meta::product.gate.time_source_reporting
     criteria: >-
       A scratch reporting tree with a planted clock_gettime call makes the gate exit 1, and its output
       names the planted file's relative path.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.gate.time_source_reporting
+    - case:rdct_product_cases_meta::product.gate.time_source_reporting
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -4758,13 +4758,13 @@ requirements:
   statement: The gate shall keep a loop-shape pass on a timed loop and fail a loop with one extra action per iteration.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.gate.loop_shape
+    deciding: case:rdct_product_cases_meta::product.gate.loop_shape
     criteria: >-
       The loop-shape gate exits 0 on the shipped timed loop, and its output contains the live probe
       line from the planted loop with one extra action per iteration.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.gate.loop_shape
+    - case:rdct_product_cases_meta::product.gate.loop_shape
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -4780,14 +4780,14 @@ requirements:
     printer.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.source.writer_reader_tus
+    deciding: case:rdct_product_cases_meta::product.source.writer_reader_tus
     criteria: >-
       The writer and reader translation units under source/harness/ stand with writeReport and
       loadReport in their own files, the diff against origin/master is empty for both console
       printers, and a planted printer edit is detected.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.source.writer_reader_tus
+    - case:rdct_product_cases_meta::product.source.writer_reader_tus
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -4810,7 +4810,7 @@ requirements:
   relationships:
     verified_by:
     - case:vendored_cases::vendored.simdjson.pin
-    - case:rdct_product_cases::product.dependency.no_third_party
+    - case:rdct_product_cases_meta::product.dependency.no_third_party
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -4847,14 +4847,14 @@ requirements:
     the harness archive and follow the naming rules.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.comparison.exports
+    deciding: case:rdct_product_cases_meta::product.comparison.exports
     criteria: >-
       The harness archive exports parseCompareRule, compareReports, CompareRule, CompareOptions and
       CompareResult, a consumer naming them compiles, and an archive with the comparison object
       removed lacks the symbol.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.comparison.exports
+    - case:rdct_product_cases_meta::product.comparison.exports
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -4941,7 +4941,7 @@ requirements:
   relationships:
     verified_by:
     - case:rdct_product_cases::product.counters.taskset
-    - case:rdct_product_cases::product.tests.no_sleep_verdict
+    - case:rdct_product_cases_meta::product.tests.no_sleep_verdict
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -5000,12 +5000,12 @@ requirements:
     for start and stop for test synchronization.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.counters.fake_provider
+    deciding: case:rdct_product_cases_meta::product.counters.fake_provider
     criteria: The case prints the scripted time series and gaps through the fake provider with barriers for
       start and stop, and the test synchronization uses the fake provider and barriers.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.counters.fake_provider
+    - case:rdct_product_cases_meta::product.counters.fake_provider
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -5065,14 +5065,14 @@ requirements:
     under source/views.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.views.header
+    deciding: case:rdct_product_cases_meta::product.views.header
     criteria: >-
       A consumer naming the five view calls through the public views header
       include/speedgun-ng/views.hpp compiles, source/views stands, and a consumer including a private
       implementation path fails to compile with a nonzero status.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.views.header
+    - case:rdct_product_cases_meta::product.views.header
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -5110,14 +5110,14 @@ requirements:
   statement: The probe shall read time only through sg::counters and keep the time-source gate green.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.source.harness_time_source
+    deciding: case:rdct_product_cases_meta::product.source.harness_time_source
     criteria: >-
       Four harness execution sources contain no std::chrono, clock_gettime, timespec_get,
       gettimeofday, rdtsc, std::clock or std::time term, and a scratch source with clock_gettime is
       detected.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.source.harness_time_source
+    - case:rdct_product_cases_meta::product.source.harness_time_source
     - case:time_source_gate::registration.time_source
     satisfies:
     - SG-BLK-HARN-001
@@ -5221,12 +5221,12 @@ requirements:
     no sleep, and no clock.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.tests.no_sleep_clock_reporting
+    deciding: case:rdct_product_cases_meta::product.tests.no_sleep_clock_reporting
     criteria: When the report test sources are checked, the check reports the files for clock and sleep
       terms.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.tests.no_sleep_clock_reporting
+    - case:rdct_product_cases_meta::product.tests.no_sleep_clock_reporting
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -5241,13 +5241,13 @@ requirements:
   statement: The harness shall run report tests from fixture documents with no sleep and no clock.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.tests.no_sleep_clock_reporting
+    deciding: case:rdct_product_cases_meta::product.tests.no_sleep_clock_reporting
     criteria: >-
       When the report test sources are checked, the check reports the files carry no clock term and
       detects the planted std::clock call.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.tests.no_sleep_clock_reporting
+    - case:rdct_product_cases_meta::product.tests.no_sleep_clock_reporting
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []
@@ -5283,14 +5283,14 @@ requirements:
   statement: The harness shall keep the report writer free of any clock read.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.source.writer_no_clock
+    deciding: case:rdct_product_cases_meta::product.source.writer_no_clock
     criteria: >-
       The report writer translation unit contains no std::chrono, clock_gettime, timespec_get,
       gettimeofday, rdtsc, std::clock, or std::time( term, and a scratch file with a std::clock
       call is detected.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.source.writer_no_clock
+    - case:rdct_product_cases_meta::product.source.writer_no_clock
     satisfies:
     - SG-BLK-HARN-001
     decomposes_to: []

@@ -17,6 +17,7 @@ on:
     - master
 
 env:
+  SPEEDGUN_VENDOR_CACHE_DIR: ${{ github.workspace }}/.vendor-cache
   GITHUB_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
 
 jobs:
@@ -66,7 +67,13 @@ jobs:
       run: cmake -P cmake/spell.cmake
 
   library-only:
+    needs: [lint]
     runs-on: ubuntu-26.04
+
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_KEY_PREFIX: ccache-${{ github.job }}-ci-ubuntu
+      CCACHE_MAXSIZE: 512MB
 
     steps:
     - uses: actions/checkout@v4
@@ -86,7 +93,7 @@ jobs:
         restore-keys: apt-${{ github.job }}-ubuntu-26.04-
 
     - name: Install autotools
-      run: sudo apt-get update -q && sudo apt-get install autoconf automake libtool patch -q -y
+      run: sudo apt-get update -q && sudo apt-get install autoconf automake libtool patch ninja-build ccache lld -q -y
 
     - name: Poison Python on PATH
       run: |
@@ -100,12 +107,35 @@ jobs:
     - name: Assert no environment
       run: test ! -e .venv
 
+    - name: Record compiler version
+      run: c++ --version | head -n 1 > .ccache-cxx-version
+
+    - name: Restore ccache
+      id: ccache
+      env:
+        CCACHE_CXX_HASH: ${{ hashFiles('.ccache-cxx-version') }}
+        CCACHE_TREE_HASH: ${{ hashFiles('CMakePresets.json', 'external/**') }}
+      uses: actions/cache/restore@v4
+      with:
+        path: ${{ env.CCACHE_DIR }}
+        key: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-${{ github.run_id }}
+        restore-keys: |
+          ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-
+          ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-
+
     - name: Configure, build, and install without Python
       run: |
-        cmake -S . -B build-lib -D CMAKE_BUILD_TYPE=Release -D speedgun-ng_DEVELOPER_MODE=OFF -D BUILD_EXAMPLES=OFF
-        cmake --build build-lib -j
+        cmake -G Ninja -S . -B build-lib -D CMAKE_BUILD_TYPE=Release -D speedgun-ng_DEVELOPER_MODE=OFF -D BUILD_EXAMPLES=OFF -D CMAKE_C_COMPILER_LAUNCHER=ccache -D CMAKE_CXX_COMPILER_LAUNCHER=ccache
+        cmake --build build-lib -j "$(nproc)"
         cmake --install build-lib --prefix "$PWD/prefix"
         test -d prefix/lib/cmake/speedgun-ng
+
+    - name: Save ccache
+      if: always() && (github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ env.CCACHE_DIR }}
+        key: ${{ steps.ccache.outputs.cache-primary-key }}
 
     - name: Developer mode fails without Python
       run: |
@@ -118,6 +148,7 @@ jobs:
         grep -q "run uv sync" developer.log
 
   rdct-gate:
+    needs: [lint]
     runs-on: ubuntu-26.04
 
     steps:
@@ -208,13 +239,20 @@ jobs:
     if: github.repository_owner == 'charlesarcher'
 
     env:
+      SPEEDGUN_VENDOR_CACHE_DIR: ${{ github.workspace }}/.vendor-cache
       CCACHE_DIR: ${{ github.workspace }}/.ccache
       CCACHE_KEY_PREFIX: ccache-${{ github.job }}-ci-coverage
       CCACHE_MAXSIZE: 1280MB
 
     steps:
     - uses: actions/checkout@v4
-      with: { submodules: true, fetch-depth: 0 }
+      with: { submodules: true, fetch-depth: 1 }
+    - name: Mark the workspace safe for git
+      run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+    - name: Fetch the full history and keep shallow submodules
+      run: |
+        set -euo pipefail
+        git fetch --no-recurse-submodules --unshallow origin '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*'
 
     - uses: astral-sh/setup-uv@v6
       with:
@@ -243,8 +281,14 @@ jobs:
         restore-keys: apt-${{ github.job }}-ubuntu-26.04-
 
     - name: Install clang, lld, and LCov
-      run: sudo apt-get update -q
-        && sudo apt-get install clang lld lcov libjson-xs-perl ccache doxygen autoconf automake libtool patch zstd -q -y
+      run: |
+        set -euo pipefail
+        # The runner image already has package lists. Refresh them only
+        # when the cached archives cannot satisfy the install.
+        if ! sudo apt-get install clang lld lcov libjson-xs-perl ccache doxygen autoconf automake libtool patch zstd -q -y; then
+          sudo apt-get update -q
+          sudo apt-get install clang lld lcov libjson-xs-perl ccache doxygen autoconf automake libtool patch zstd -q -y
+        fi
 
     - name: Record tool versions
       run: |
@@ -274,17 +318,41 @@ jobs:
       uses: actions/cache/restore@v4
       with:
         path: ${{ env.CCACHE_DIR }}
-        key: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-${{ github.run_id }}-${{ matrix.shard }}
+        key: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-${{ matrix.shard }}-${{ github.run_id }}-${{ matrix.shard }}
         restore-keys: |
+          ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-${{ matrix.shard }}-
           ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-
           ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-
 
+    - name: Cache vendored hwloc stage
+      uses: actions/cache@v4
+      with:
+        path: .vendor-cache
+        key: vendor-hwloc-${{ env.CCACHE_KEY_PREFIX }}-${{ hashFiles('.ccache-cxx-version', 'CMakePresets.json', 'cmake/import_autotools_submodule.cmake', 'external/hwloc/configure.ac', 'external/hwloc/VERSION') }}
     - name: Configure
       if: steps.covcache.outputs.cache-hit != 'true'
       run: >-
-        cmake --preset=ci-coverage
+        cmake --preset=ci-coverage -DSPEEDGUN_LANE_ROLE=runtime
         -DCMAKE_EXE_LINKER_FLAGS_COVERAGE="--coverage -fprofile-update=atomic -Wl,-u,__gcov_dump -fuse-ld=lld -Wl,--strip-debug"
         -DCMAKE_SHARED_LINKER_FLAGS_COVERAGE="--coverage -fprofile-update=atomic -Wl,-u,__gcov_dump -fuse-ld=lld -Wl,--strip-debug"
+
+    # The PMU table embed runs cmake -P over the vendored tables and takes
+    # about 20 s on every fresh coverage build. The output depends only on
+    # the generator scripts, the vendored tree, its manifest and the cmake
+    # version, so the key hashes exactly those inputs. A restored output is
+    # touched after the checkout, so ninja sees it as newer than its inputs
+    # and skips the embed. A miss runs the embed as before.
+    - name: Restore PMU table embed output
+      id: pmucache
+      if: steps.covcache.outputs.cache-hit != 'true'
+      uses: actions/cache/restore@v4
+      with:
+        path: build/coverage/generated/pmu_events
+        key: pmu-embed-${{ hashFiles('cmake/embed_pmu_blob.cmake', 'cmake/embed_pmu_events.cmake', 'external/pmu-events/**', '.cov-cmake-version') }}
+
+    - name: Keep the restored PMU table embed output fresh
+      if: steps.covcache.outputs.cache-hit != 'true' && steps.pmucache.outputs.cache-hit == 'true'
+      run: find build/coverage/generated/pmu_events -type f -exec touch {} +
 
     - name: Zero ccache before Build
       if: steps.covcache.outputs.cache-hit != 'true'
@@ -297,13 +365,19 @@ jobs:
       if: steps.covcache.outputs.cache-hit != 'true'
       run: |
         set -euo pipefail
-        cmake --build build/coverage -j "$(nproc)" --target rdct_db
-        make -C build/coverage -f CMakeFiles/Makefile2 -j "$(nproc)" \
-          $(.venv/bin/python tools/ci/coverage_build_targets.py build/coverage ${{ matrix.shard }} 4 --makefile2)
+        targets=$(.venv/bin/python tools/ci/coverage_build_targets.py build/coverage ${{ matrix.shard }} 4)
+        cmake --build build/coverage -j "$(nproc)" --target rdct_db $targets
 
     - name: ccache stats after Build
       if: steps.covcache.outputs.cache-hit != 'true'
       run: ccache -s
+    - name: Save PMU table embed output
+      if: steps.covcache.outputs.cache-hit != 'true' && steps.pmucache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: build/coverage/generated/pmu_events
+        key: ${{ steps.pmucache.outputs.cache-primary-key }}
+
     - name: Prepare ccache directory
       if: steps.covcache.outputs.cache-hit == 'true'
       run: mkdir -p "$CCACHE_DIR" && touch "$CCACHE_DIR/.keep"
@@ -327,14 +401,14 @@ jobs:
         key: ${{ steps.ccache.outputs.cache-primary-key }}
 
     - name: Save coverage ccache on pull requests
-      if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && matrix.shard == 0 && steps.covcache.outputs.cache-hit != 'true'
+      if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.covcache.outputs.cache-hit != 'true'
       env:
         CCACHE_CXX_HASH: ${{ hashFiles('.ccache-cxx-version') }}
         CCACHE_TREE_HASH: ${{ hashFiles('CMakePresets.json', 'external/**') }}
       uses: actions/cache/save@v4
       with:
         path: ${{ env.CCACHE_DIR }}
-        key: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-${{ github.run_id }}-${{ matrix.shard }}
+        key: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-${{ matrix.shard }}-${{ github.run_id }}-${{ matrix.shard }}
 
     - name: Bundle coverage profiles
       if: steps.covcache.outputs.cache-hit != 'true'
@@ -367,7 +441,7 @@ jobs:
         retention-days: 30
 
   coverage-report:
-    needs: [coverage]
+    needs: [coverage, meta-and-gates]
     runs-on: ubuntu-26.04
     env:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
@@ -400,11 +474,15 @@ jobs:
         restore-keys: apt-${{ github.job }}-ubuntu-26.04-
 
     - name: Install coverage report tools
-      run: sudo apt-get update -q
-        && sudo apt-get install lcov libjson-xs-perl doxygen ccache autoconf automake libtool patch zstd -q -y
+      run: |
+        set -euo pipefail
+        # The runner image already has package lists. Refresh them only
+        # when the cached archives cannot satisfy the install.
+        if ! sudo apt-get install lcov libjson-xs-perl doxygen ccache ninja-build lld autoconf automake libtool patch zstd -q -y; then
+          sudo apt-get update -q
+          sudo apt-get install lcov libjson-xs-perl doxygen ccache ninja-build lld autoconf automake libtool patch zstd -q -y
+        fi
 
-    - name: Configure
-      run: cmake --preset=ci-coverage
 
     - name: Download coverage profiles
       uses: actions/download-artifact@v4
@@ -418,29 +496,64 @@ jobs:
         pattern: coverage-junit-*
         path: junit-shards
 
+    - name: Download meta JUnit shards
+      uses: actions/download-artifact@v4
+      with:
+        pattern: meta-junit-*
+        path: meta-junit
+
     - name: Merge coverage profiles
       run: |
         set -euo pipefail
+        mkdir -p build/coverage
         .venv/bin/python tools/ci/coverage_profiles.py merge build/coverage \
           coverage-raw/coverage-raw-*/coverage-profile.tar
 
     - name: Merge JUnit shards
       run: |
         set -euo pipefail
-        .venv/bin/python tools/ci/merge_junit.py --expect 4 build/coverage/ctest-junit.xml \
+        .venv/bin/python tools/ci/merge_junit.py --expect 6 build/coverage/ctest-junit.xml \
           junit-shards/coverage-junit-0/ctest-junit.xml \
           junit-shards/coverage-junit-1/ctest-junit.xml \
           junit-shards/coverage-junit-2/ctest-junit.xml \
-          junit-shards/coverage-junit-3/ctest-junit.xml
+          junit-shards/coverage-junit-3/ctest-junit.xml \
+          meta-junit/meta-junit-0/ctest-junit.xml \
+          meta-junit/meta-junit-1/ctest-junit.xml
 
-    - name: Check the RDCT run
-      run: .venv/bin/python tools/rdct/rdct coverage --require 100 --junit build/coverage/ctest-junit.xml
-
-    - name: Process coverage info
+    - name: Check the RDCT run and process coverage info
       run: |
         set -euo pipefail
-        cmake --build build/coverage -t coverage-trace
-        cmake --build build/coverage -t coverage-report
+        .venv/bin/python tools/rdct/rdct coverage --require 100 --junit build/coverage/ctest-junit.xml > rdct-coverage.log 2>&1 &
+        rdct_pid=$!
+        # The same commands the coverage-trace and coverage-report targets
+        # run (cmake/coverage.cmake), without a configure of the tree.
+        lcov -c -q --parallel 4 --branch-coverage --no-external \
+          --include "$PWD/include/speedgun-ng/*" \
+          --include "$PWD/source/*" \
+          --include "$PWD/tools/hostcheck/*" \
+          --base-directory "$PWD" \
+          --rc geninfo_unexecuted_blocks=1 \
+          -o build/coverage/coverage.raw.info \
+          -d build/coverage
+        lcov --branch-coverage \
+          --filter exception,branch,brace \
+          --omit-lines "SG_(REQUIRE|ENSURE|INVARIANT|ASSERT)(_ALWAYS)?" \
+          --omit-lines "if \\(cpus\\.empty\\(\)\\) \\{" \
+          --extract build/coverage/coverage.raw.info \
+          "$PWD/include/speedgun-ng/*" \
+          "$PWD/source/*" \
+          "$PWD/tools/hostcheck/*" \
+          -o build/coverage/coverage.info
+        lcov --branch-coverage --list build/coverage/coverage.info
+        bash tools/dbc/coverage_gate.sh build/coverage/coverage.info
+        genhtml --legend -f -q --branch-coverage \
+          build/coverage/coverage.info \
+          -p "$PWD" \
+          -o build/coverage/coverage_html
+        rdct_rc=0
+        wait "$rdct_pid" || rdct_rc=$?
+        cat rdct-coverage.log
+        exit "$rdct_rc"
 
     - name: Retain the coverage trace
       if: always()
@@ -463,7 +576,13 @@ jobs:
 
     runs-on: ubuntu-26.04
 
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2]
+
     env:
+      SPEEDGUN_VENDOR_CACHE_DIR: ${{ github.workspace }}/.vendor-cache
       CXX: clang++
       CCACHE_DIR: ${{ github.workspace }}/.ccache
       CCACHE_KEY_PREFIX: ccache-${{ github.job }}-ci-sanitize
@@ -471,7 +590,13 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
-      with: { submodules: true, fetch-depth: 0 }
+      with: { submodules: true, fetch-depth: 1 }
+    - name: Mark the workspace safe for git
+      run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+    - name: Fetch the full history and keep shallow submodules
+      run: |
+        set -euo pipefail
+        git fetch --no-recurse-submodules --unshallow origin '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*'
     - uses: astral-sh/setup-uv@v6
       with:
         python-version: "3.12"
@@ -518,7 +643,7 @@ jobs:
       uses: actions/cache/restore@v4
       with:
         path: build/sanitize/ctest-junit.xml
-        key: sanitize-result-${{ hashFiles('datamodel/**', 'specs/**', '.specify/**', '.agents/**', '.opencode/**', 'docs/**', 'validation/**', '.github/workflows/ci.yml', 'README.md', 'AGENTS.md', 'CMakeLists.txt', 'CMakePresets.json', 'cmake/**', 'include/**', 'source/**', 'test/**', 'example/**', 'tools/**', 'external/**', '.cov-cxx-version', '.cov-cmake-version', '.cov-ccache-version', '.cov-lcov-version', '.cov-uv-version', '.cov-python-version', 'uv.lock', 'pyproject.toml', '.clang-format', '.clang-tidy', '.codespellrc', '.gitignore', '.gitmodules', 'CODEOWNERS', 'LICENSE') }}
+        key: sanitize-result-${{ matrix.shard }}-${{ hashFiles('datamodel/**', 'specs/**', '.specify/**', '.agents/**', '.opencode/**', 'docs/**', 'validation/**', '.github/workflows/ci.yml', 'README.md', 'AGENTS.md', 'CMakeLists.txt', 'CMakePresets.json', 'cmake/**', 'include/**', 'source/**', 'test/**', 'example/**', 'tools/**', 'external/**', '.cov-cxx-version', '.cov-cmake-version', '.cov-ccache-version', '.cov-lcov-version', '.cov-uv-version', '.cov-python-version', 'uv.lock', 'pyproject.toml', '.clang-format', '.clang-tidy', '.codespellrc', '.gitignore', '.gitmodules', 'CODEOWNERS', 'LICENSE') }}
 
     - name: Restore ccache
       id: ccache
@@ -528,14 +653,19 @@ jobs:
       uses: actions/cache/restore@v4
       with:
         path: ${{ env.CCACHE_DIR }}
-        key: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-${{ github.run_id }}
+        key: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-${{ github.run_id }}-${{ matrix.shard }}
         restore-keys: |
           ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-
           ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-
 
+    - name: Cache vendored hwloc stage
+      uses: actions/cache@v4
+      with:
+        path: .vendor-cache
+        key: vendor-hwloc-${{ env.CCACHE_KEY_PREFIX }}-${{ hashFiles('.ccache-cxx-version', 'CMakePresets.json', 'cmake/import_autotools_submodule.cmake', 'external/hwloc/configure.ac', 'external/hwloc/VERSION') }}
     - name: Configure
       if: steps.lanecache.outputs.cache-hit != 'true'
-      run: cmake --preset=ci-sanitize -DCMAKE_EXE_LINKER_FLAGS="-Wl,--allow-shlib-undefined,--as-needed,-z,noexecstack,-z,relro,-z,now,-z,nodlopen -fuse-ld=lld" -DCMAKE_SHARED_LINKER_FLAGS="-Wl,--allow-shlib-undefined,--as-needed,-z,noexecstack,-z,relro,-z,now,-z,nodlopen -fuse-ld=lld"
+      run: cmake --preset=ci-sanitize -DSPEEDGUN_LANE_ROLE=runtime-toolchain -DCMAKE_EXE_LINKER_FLAGS="-Wl,--allow-shlib-undefined,--as-needed,-z,noexecstack,-z,relro,-z,now,-z,nodlopen -fuse-ld=lld" -DCMAKE_SHARED_LINKER_FLAGS="-Wl,--allow-shlib-undefined,--as-needed,-z,noexecstack,-z,relro,-z,now,-z,nodlopen -fuse-ld=lld"
 
     - name: Zero ccache before Build
       if: steps.lanecache.outputs.cache-hit != 'true'
@@ -543,7 +673,10 @@ jobs:
 
     - name: Build
       if: steps.lanecache.outputs.cache-hit != 'true'
-      run: cmake --build build/sanitize -j "$(nproc)"
+      run: |
+        set -euo pipefail
+        targets=$(.venv/bin/python tools/ci/coverage_build_targets.py build/sanitize ${{ matrix.shard }} 3)
+        cmake --build build/sanitize -j "$(nproc)" --target rdct_db $targets
 
     - name: ccache stats after Build
       if: steps.lanecache.outputs.cache-hit != 'true'
@@ -561,7 +694,10 @@ jobs:
           halt_on_error=1"
         UBSAN_OPTIONS: "print_stacktrace=1:\
           halt_on_error=1"
-      run: ctest --output-on-failure --no-tests=error -j "$(nproc)" --output-junit "$PWD/ctest-junit.xml"
+      run: |
+        set -euo pipefail
+        tests=$("$GITHUB_WORKSPACE/.venv/bin/python" "$GITHUB_WORKSPACE/tools/ci/ctest_shards.py" "$PWD" "${{ matrix.shard }}" 3)
+        ctest --output-on-failure --no-tests=error -j "$(nproc)" -I "$tests" --output-junit "$PWD/ctest-junit.xml"
 
     - name: Save ccache
       if: always() && (github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)) && steps.lanecache.outputs.cache-hit != 'true'
@@ -581,7 +717,13 @@ jobs:
 
     runs-on: ubuntu-26.04
 
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1]
+
     env:
+      SPEEDGUN_VENDOR_CACHE_DIR: ${{ github.workspace }}/.vendor-cache
       CXX: clang++
       CCACHE_DIR: ${{ github.workspace }}/.ccache
       CCACHE_KEY_PREFIX: ccache-${{ github.job }}-ci-tsan
@@ -589,7 +731,13 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
-      with: { submodules: true, fetch-depth: 0 }
+      with: { submodules: true, fetch-depth: 1 }
+    - name: Mark the workspace safe for git
+      run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+    - name: Fetch the full history and keep shallow submodules
+      run: |
+        set -euo pipefail
+        git fetch --no-recurse-submodules --unshallow origin '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*'
     - uses: astral-sh/setup-uv@v6
       with:
         python-version: "3.12"
@@ -636,7 +784,7 @@ jobs:
       uses: actions/cache/restore@v4
       with:
         path: build/tsan/ctest-junit.xml
-        key: tsan-result-${{ hashFiles('datamodel/**', 'specs/**', '.specify/**', '.agents/**', '.opencode/**', 'docs/**', 'validation/**', '.github/workflows/ci.yml', 'README.md', 'AGENTS.md', 'CMakeLists.txt', 'CMakePresets.json', 'cmake/**', 'include/**', 'source/**', 'test/**', 'example/**', 'tools/**', 'external/**', '.cov-cxx-version', '.cov-cmake-version', '.cov-ccache-version', '.cov-lcov-version', '.cov-uv-version', '.cov-python-version', 'uv.lock', 'pyproject.toml', '.clang-format', '.clang-tidy', '.codespellrc', '.gitignore', '.gitmodules', 'CODEOWNERS', 'LICENSE') }}
+        key: tsan-result-${{ matrix.shard }}-${{ hashFiles('datamodel/**', 'specs/**', '.specify/**', '.agents/**', '.opencode/**', 'docs/**', 'validation/**', '.github/workflows/ci.yml', 'README.md', 'AGENTS.md', 'CMakeLists.txt', 'CMakePresets.json', 'cmake/**', 'include/**', 'source/**', 'test/**', 'example/**', 'tools/**', 'external/**', '.cov-cxx-version', '.cov-cmake-version', '.cov-ccache-version', '.cov-lcov-version', '.cov-uv-version', '.cov-python-version', 'uv.lock', 'pyproject.toml', '.clang-format', '.clang-tidy', '.codespellrc', '.gitignore', '.gitmodules', 'CODEOWNERS', 'LICENSE') }}
 
     - name: Restore ccache
       id: ccache
@@ -646,14 +794,19 @@ jobs:
       uses: actions/cache/restore@v4
       with:
         path: ${{ env.CCACHE_DIR }}
-        key: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-${{ github.run_id }}
+        key: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-${{ github.run_id }}-${{ matrix.shard }}
         restore-keys: |
           ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-
           ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-
 
+    - name: Cache vendored hwloc stage
+      uses: actions/cache@v4
+      with:
+        path: .vendor-cache
+        key: vendor-hwloc-${{ env.CCACHE_KEY_PREFIX }}-${{ hashFiles('.ccache-cxx-version', 'CMakePresets.json', 'cmake/import_autotools_submodule.cmake', 'external/hwloc/configure.ac', 'external/hwloc/VERSION') }}
     - name: Configure
       if: steps.lanecache.outputs.cache-hit != 'true'
-      run: cmake --preset=ci-tsan -DCMAKE_EXE_LINKER_FLAGS="-Wl,--allow-shlib-undefined,--as-needed,-z,noexecstack,-z,relro,-z,now,-z,nodlopen -fuse-ld=lld" -DCMAKE_SHARED_LINKER_FLAGS="-Wl,--allow-shlib-undefined,--as-needed,-z,noexecstack,-z,relro,-z,now,-z,nodlopen -fuse-ld=lld"
+      run: cmake --preset=ci-tsan -DSPEEDGUN_LANE_ROLE=runtime-toolchain -DCMAKE_EXE_LINKER_FLAGS="-Wl,--allow-shlib-undefined,--as-needed,-z,noexecstack,-z,relro,-z,now,-z,nodlopen -fuse-ld=lld" -DCMAKE_SHARED_LINKER_FLAGS="-Wl,--allow-shlib-undefined,--as-needed,-z,noexecstack,-z,relro,-z,now,-z,nodlopen -fuse-ld=lld"
 
     - name: Zero ccache before Build
       if: steps.lanecache.outputs.cache-hit != 'true'
@@ -661,7 +814,10 @@ jobs:
 
     - name: Build
       if: steps.lanecache.outputs.cache-hit != 'true'
-      run: cmake --build build/tsan -j "$(nproc)"
+      run: |
+        set -euo pipefail
+        targets=$(.venv/bin/python tools/ci/coverage_build_targets.py build/tsan ${{ matrix.shard }} 2)
+        cmake --build build/tsan -j "$(nproc)" --target rdct_db $targets
 
     - name: ccache stats after Build
       if: steps.lanecache.outputs.cache-hit != 'true'
@@ -675,7 +831,10 @@ jobs:
       working-directory: build/tsan
       env:
         TSAN_OPTIONS: "halt_on_error=1:second_deadlock_stack=1"
-      run: ctest --output-on-failure --no-tests=error -j "$(nproc)" --output-junit "$PWD/ctest-junit.xml"
+      run: |
+        set -euo pipefail
+        tests=$("$GITHUB_WORKSPACE/.venv/bin/python" "$GITHUB_WORKSPACE/tools/ci/ctest_shards.py" "$PWD" "${{ matrix.shard }}" 2)
+        ctest --output-on-failure --no-tests=error -j "$(nproc)" -I "$tests" --output-junit "$PWD/ctest-junit.xml"
 
     - name: Save ccache
       if: always() && (github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)) && steps.lanecache.outputs.cache-hit != 'true'
@@ -756,7 +915,7 @@ jobs:
 
     - name: Install analyzers
       run: sudo apt-get update -q
-        && sudo apt-get install clang clang-tidy cppcheck ccache doxygen lcov autoconf automake libtool patch -q -y
+        && sudo apt-get install clang clang-tidy cppcheck ccache ninja-build lld doxygen lcov autoconf automake libtool patch -q -y
 
     - name: Record compiler version
       run: ${CXX:-c++} --version | head -n 1 > .ccache-cxx-version
@@ -867,17 +1026,126 @@ jobs:
         path: findings.txt
 
 
-  test:
+  meta-and-gates:
     runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1]
 
     env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_KEY_PREFIX: ccache-meta-and-gates-ci-ubuntu
+      CCACHE_MAXSIZE: 768MB
+
+    steps:
+    - uses: actions/checkout@v4
+      with: { submodules: true, fetch-depth: 1 }
+    - name: Mark the workspace safe for git
+      run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+    - name: Fetch the full history and keep shallow submodules
+      run: |
+        set -euo pipefail
+        git fetch --no-recurse-submodules --unshallow origin '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*'
+    - uses: astral-sh/setup-uv@v6
+      with:
+        python-version: "3.12"
+    - name: Sync the uv environment
+      run: |
+        uv sync --locked
+        echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+    - name: Prepare apt package cache
+      run: |
+        set -euo pipefail
+        sudo rm -f /etc/apt/apt.conf.d/docker-clean
+        sudo chown -R "$(id -un)" /var/cache/apt/archives
+
+    - name: Restore apt package cache
+      uses: actions/cache@v4
+      with:
+        path: /var/cache/apt/archives/*.deb
+        key: apt-${{ github.job }}-ubuntu-26.04-${{ hashFiles('.github/workflows/ci.yml') }}
+        restore-keys: apt-${{ github.job }}-ubuntu-26.04-
+
+    - name: Install Doxygen, lcov, ccache, and autotools
+      run: >-
+        sudo apt-get update -q &&
+        sudo apt-get install ccache doxygen lcov lld ninja-build autoconf automake libtool patch -y -q
+    - name: Record compiler version
+      run: |
+        set -euo pipefail
+        ${CXX:-c++} --version | head -n 1 > .ccache-cxx-version
+        cp .ccache-cxx-version .cov-cxx-version
+        cmake --version | head -n 1 > .cov-cmake-version
+        ccache --version | head -n 1 > .cov-ccache-version
+        lcov --version > .cov-lcov-version
+        uv --version > .cov-uv-version
+        .venv/bin/python --version > .cov-python-version
+    - name: Restore ccache
+      id: ccache
+      env:
+        CCACHE_CXX_HASH: ${{ hashFiles('.ccache-cxx-version') }}
+        CCACHE_TREE_HASH: ${{ hashFiles('CMakePresets.json', 'external/**') }}
+      uses: actions/cache/restore@v4
+      with:
+        path: ${{ env.CCACHE_DIR }}
+        key: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-${{ github.run_id }}-${{ matrix.shard }}
+        restore-keys: |
+          ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-
+          ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-
+          ccache-test-ci-ubuntu-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-
+          ccache-test-ci-ubuntu-${{ env.CCACHE_CXX_HASH }}-
+    - name: Configure
+      run: cmake --preset=ci-ubuntu-test -DSPEEDGUN_LANE_ROLE=meta -DCMAKE_EXE_LINKER_FLAGS="-Wl,--allow-shlib-undefined,--as-needed,-z,noexecstack,-z,relro,-z,now,-z,nodlopen -fuse-ld=lld" -DCMAKE_SHARED_LINKER_FLAGS="-Wl,--allow-shlib-undefined,--as-needed,-z,noexecstack,-z,relro,-z,now,-z,nodlopen -fuse-ld=lld"
+    - name: Zero ccache before Build
+      run: ccache -z
+    - name: Build
+      run: cmake --build build -j "$(nproc)"
+    - name: ccache stats after Build
+      run: ccache -s
+    - name: Test
+      working-directory: build
+      run: |
+        set -euo pipefail
+        shard=$("$GITHUB_WORKSPACE/.venv/bin/python" "$GITHUB_WORKSPACE/tools/ci/ctest_shards.py" "$PWD" "${{ matrix.shard }}" 2)
+        ctest --output-on-failure --no-tests=error -C Release -j "$(nproc)" --test-output-size-passed 50000 --test-output-size-failed 50000 --output-junit "$PWD/ctest-junit.xml" -I "$shard"
+    - name: Save ccache
+      if: always() && (github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ env.CCACHE_DIR }}
+        key: ${{ steps.ccache.outputs.cache-primary-key }}
+    - name: Upload meta JUnit shard
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: meta-junit-${{ matrix.shard }}
+        path: build/ctest-junit.xml
+        if-no-files-found: error
+        retention-days: 14
+
+  test:
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1]
+
+    env:
+      SPEEDGUN_VENDOR_CACHE_DIR: ${{ github.workspace }}/.vendor-cache
       CCACHE_DIR: ${{ github.workspace }}/.ccache
       CCACHE_KEY_PREFIX: ccache-${{ github.job }}-ci-ubuntu
       CCACHE_MAXSIZE: 768MB
 
     steps:
     - uses: actions/checkout@v4
-      with: { submodules: true, fetch-depth: 0 }
+      with: { submodules: true, fetch-depth: 1 }
+    - name: Mark the workspace safe for git
+      run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+    - name: Fetch the full history and keep shallow submodules
+      run: |
+        set -euo pipefail
+        git fetch --no-recurse-submodules --unshallow origin '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*'
     - uses: astral-sh/setup-uv@v6
       with:
         python-version: "3.12"
@@ -906,7 +1174,7 @@ jobs:
     - name: Install Doxygen, lcov, ccache, and autotools
       run: >-
         sudo apt-get update -q &&
-        sudo apt-get install ccache doxygen lcov lld autoconf automake libtool patch -y -q
+        sudo apt-get install ccache doxygen lcov lld ninja-build autoconf automake libtool patch -y -q
     - name: Record compiler version
       run: |
         set -euo pipefail
@@ -926,7 +1194,7 @@ jobs:
           build/test/host_record_check
           build/example/counters_standalone_example
           prefix/
-        key: test-result-${{ hashFiles('datamodel/**', 'specs/**', '.specify/**', '.agents/**', '.opencode/**', 'docs/**', 'validation/**', '.github/workflows/ci.yml', 'README.md', 'AGENTS.md', 'CMakeLists.txt', 'CMakePresets.json', 'cmake/**', 'include/**', 'source/**', 'test/**', 'example/**', 'tools/**', 'external/**', '.cov-cxx-version', '.cov-cmake-version', '.cov-ccache-version', '.cov-lcov-version', '.cov-uv-version', '.cov-python-version', 'uv.lock', 'pyproject.toml', '.clang-format', '.clang-tidy', '.codespellrc', '.gitignore', '.gitmodules', 'CODEOWNERS', 'LICENSE') }}
+        key: test-result-${{ matrix.shard }}-${{ hashFiles('datamodel/**', 'specs/**', '.specify/**', '.agents/**', '.opencode/**', 'docs/**', 'validation/**', '.github/workflows/ci.yml', 'README.md', 'AGENTS.md', 'CMakeLists.txt', 'CMakePresets.json', 'cmake/**', 'include/**', 'source/**', 'test/**', 'example/**', 'tools/**', 'external/**', '.cov-cxx-version', '.cov-cmake-version', '.cov-ccache-version', '.cov-lcov-version', '.cov-uv-version', '.cov-python-version', 'uv.lock', 'pyproject.toml', '.clang-format', '.clang-tidy', '.codespellrc', '.gitignore', '.gitmodules', 'CODEOWNERS', 'LICENSE') }}
     - name: Restore ccache
       id: ccache
       env:
@@ -935,44 +1203,65 @@ jobs:
       uses: actions/cache/restore@v4
       with:
         path: ${{ env.CCACHE_DIR }}
-        key: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-${{ github.run_id }}
+        key: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-${{ github.run_id }}-${{ matrix.shard }}
         restore-keys: |
           ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-
           ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-
+    - name: Cache vendored hwloc stage
+      uses: actions/cache@v4
+      with:
+        path: .vendor-cache
+        key: vendor-hwloc-${{ env.CCACHE_KEY_PREFIX }}-${{ hashFiles('.ccache-cxx-version', 'CMakePresets.json', 'cmake/import_autotools_submodule.cmake', 'external/hwloc/configure.ac', 'external/hwloc/VERSION') }}
     - name: Configure
       if: steps.lanecache.outputs.cache-hit != 'true'
-      run: cmake --preset=ci-ubuntu-test -DCMAKE_EXE_LINKER_FLAGS="-Wl,--allow-shlib-undefined,--as-needed,-z,noexecstack,-z,relro,-z,now,-z,nodlopen -fuse-ld=lld" -DCMAKE_SHARED_LINKER_FLAGS="-Wl,--allow-shlib-undefined,--as-needed,-z,noexecstack,-z,relro,-z,now,-z,nodlopen -fuse-ld=lld"
+      run: cmake --preset=ci-ubuntu-test -DSPEEDGUN_LANE_ROLE=runtime -DSPEEDGUN_DBC_MATRIX=OFF -DCMAKE_EXE_LINKER_FLAGS="-Wl,--allow-shlib-undefined,--as-needed,-z,noexecstack,-z,relro,-z,now,-z,nodlopen -fuse-ld=lld" -DCMAKE_SHARED_LINKER_FLAGS="-Wl,--allow-shlib-undefined,--as-needed,-z,noexecstack,-z,relro,-z,now,-z,nodlopen -fuse-ld=lld"
     - name: Zero ccache before Build
       if: steps.lanecache.outputs.cache-hit != 'true'
       run: ccache -z
     - name: Build
       if: steps.lanecache.outputs.cache-hit != 'true'
-      run: cmake --build build --config Release -j "$(nproc)"
+      run: |
+        set -euo pipefail
+        targets=$(.venv/bin/python tools/ci/coverage_build_targets.py build ${{ matrix.shard }} 2)
+        if [ "${{ matrix.shard }}" = "0" ]; then
+          targets="$targets host_record_check counters_standalone_example"
+        fi
+        cmake --build build --config Release -j "$(nproc)" --target rdct_db $targets
     - name: ccache stats after Build
       if: steps.lanecache.outputs.cache-hit != 'true'
       run: ccache -s
     - name: Install
-      if: steps.lanecache.outputs.cache-hit != 'true'
+      if: matrix.shard == 0 && steps.lanecache.outputs.cache-hit != 'true'
       run: cmake --install build --config Release --prefix prefix
     - name: Audit install tree for hwloc
+      if: matrix.shard == 0
       run: test -z "$(find prefix/ -iname '*hwloc*')"
     - name: Audit package files for hwloc
+      if: matrix.shard == 0
       run: "! grep -qi hwloc prefix/lib/cmake/speedgun-ng/*.cmake"
     - name: Audit install tree for simdjson
+      if: matrix.shard == 0
       run: test -z "$(find prefix/ -iname '*simdjson*')"
     - name: Audit package files for simdjson
+      if: matrix.shard == 0
       run: "! grep -qi simdjson prefix/lib/cmake/speedgun-ng/*.cmake"
     - name: Audit install tree for hdrhistogram
+      if: matrix.shard == 0
       run: test -z "$(find prefix/ -iname '*hdr*')"
     - name: Audit package files for hdrhistogram
+      if: matrix.shard == 0
       run: "! grep -qi hdr prefix/lib/cmake/speedgun-ng/*.cmake"
     - name: Audit install tree for zlib
+      if: matrix.shard == 0
       run: test -z "$(find prefix/ \( -iname '*zlib*' -o -iname '*libz*' \))"
     - name: Audit package files for zlib
+      if: matrix.shard == 0
       run: "! grep -qiE 'zlib|libz' prefix/lib/cmake/speedgun-ng/*.cmake"
     - name: Audit install tree for yaml-cpp
+      if: matrix.shard == 0
       run: test -z "$(find prefix/ -iname '*yaml*cpp*')"
     - name: Audit package files for yaml-cpp
+      if: matrix.shard == 0
       run: "! grep -riE 'yaml[-_]?cpp' prefix/lib/cmake/speedgun-ng/*.cmake"
     # quill's pattern is the bare literal (specs/009 FR-020): upstream
     # names its artifacts, include directory, namespace, and bundled
@@ -980,13 +1269,16 @@ jobs:
     # trips this check. The install tree and the package files are the
     # only two surfaces quill could reach from here.
     - name: Audit install tree for quill
+      if: matrix.shard == 0
       run: test -z "$(find prefix/ -iname '*quill*')"
     - name: Audit package files for quill
+      if: matrix.shard == 0
       run: "! grep -riE 'quill' prefix/lib/cmake/speedgun-ng/*.cmake"
     # SC-001, FR-049. A shared build links libspeedgun-ng.so into the
     # example, so this audit runs in the static test job and the
     # shared-audit job keeps the vendored-dependency manifest checks.
     - name: Audit standalone example link manifest
+      if: matrix.shard == 0
       run: |
         set -euo pipefail
         bin=build/example/counters_standalone_example
@@ -1002,35 +1294,35 @@ jobs:
         fi
         echo "PASS: the manifest names the platform C and C++ runtime alone"
     - name: Check vendored pmu-events integrity
+      if: matrix.shard == 0
       run: .venv/bin/python tools/pmu_events/update_pmu_events.py --check
     - name: Test
       if: steps.lanecache.outputs.cache-hit != 'true'
       working-directory: build
-      run: ctest --output-on-failure --no-tests=error -C Release -j "$(nproc)" --test-output-size-passed 50000 --test-output-size-failed 50000 --output-junit "$PWD/ctest-junit.xml"
+      run: |
+        set -euo pipefail
+        tests=$("$GITHUB_WORKSPACE/.venv/bin/python" "$GITHUB_WORKSPACE/tools/ci/ctest_shards.py" "$PWD" "${{ matrix.shard }}" 2)
+        ctest --output-on-failure --no-tests=error -C Release -j "$(nproc)" -I "$tests" --test-output-size-passed 50000 --test-output-size-failed 50000 --output-junit "$PWD/ctest-junit.xml"
     - name: Save ccache
       if: always() && (github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)) && steps.lanecache.outputs.cache-hit != 'true'
       uses: actions/cache/save@v4
       with:
         path: ${{ env.CCACHE_DIR }}
         key: ${{ steps.ccache.outputs.cache-primary-key }}
-    - name: Verify the RDCT run
-      run: .venv/bin/python tools/rdct/rdct verify-run --junit build/ctest-junit.xml
-
-    - name: Upload the test JUnit
+    - name: Upload test JUnit shard
       if: always()
       uses: actions/upload-artifact@v4
       with:
-        name: ctest-junit-test
+        name: test-junit-${{ matrix.shard }}
         path: build/ctest-junit.xml
         retention-days: 14
 
-    - name: Measure RDCT coverage
-      run: .venv/bin/python tools/rdct/rdct coverage --require 100 --junit build/ctest-junit.xml
     # The committed-record check of the 031 ruling (R-9): the gate runs the
     # reader over the records under validation/ against the schema under
     # docs/schema. It writes no record and reads no host, so it stands free
     # of the runner's CPU (FR-035); there is no hardware CI tier.
     - name: Check the committed host records
+      if: matrix.shard == 0
       run: bash tools/ci/host_record_gate.sh build/test/host_record_check . validation
 
     - name: Save test result
@@ -1046,6 +1338,10 @@ jobs:
 
   test-rocky:
     runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2]
     # The memory bind the node preset makes stands a set_mempolicy
     # call the container's default seccomp profile gates behind
     # CAP_SYS_NICE; without the capability every real bind answers
@@ -1060,12 +1356,13 @@ jobs:
         shell: /bin/bash --noprofile --norc -e -o pipefail {0}
 
     env:
+      SPEEDGUN_VENDOR_CACHE_DIR: ${{ github.workspace }}/.vendor-cache
       PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
       CCACHE_DIR: ${{ github.workspace }}/.ccache
       CCACHE_KEY_PREFIX: ccache-${{ github.job }}-ci-rocky
       CCACHE_MAXSIZE: 768MB
       DNF_BOOTSTRAP: tar zstd bash
-      DNF_PACKAGES: gcc-c++ cmake git make doxygen lcov gzip diffutils ccache autoconf automake libtool patch curl clang clang-tools-extra libtsan
+      DNF_PACKAGES: gcc-c++ cmake git make ninja-build lld doxygen lcov gzip diffutils ccache autoconf automake libtool patch curl clang clang-tools-extra libtsan
 
     steps:
     # actions/cache unpacks its archive with tar and zstd, so those two go in
@@ -1096,9 +1393,13 @@ jobs:
           dnf -y install https://dl.fedoraproject.org/pub/epel/epel-release-latest-10.noarch.rpm
         dnf -y install $DNF_PACKAGES
     - uses: actions/checkout@v4
-      with: { submodules: true, fetch-depth: 0 }
+      with: { submodules: true, fetch-depth: 1 }
     - name: Mark the workspace safe for git
       run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+    - name: Fetch the full history and keep shallow submodules
+      run: |
+        set -euo pipefail
+        git fetch --no-recurse-submodules --unshallow origin '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*'
     - uses: astral-sh/setup-uv@v6
       with:
         python-version: "3.12"
@@ -1145,7 +1446,7 @@ jobs:
       uses: actions/cache/restore@v4
       with:
         path: build/ctest-junit.xml
-        key: test-rocky-result-${{ hashFiles('datamodel/**', 'specs/**', '.specify/**', '.agents/**', '.opencode/**', 'docs/**', 'validation/**', '.github/workflows/ci.yml', 'README.md', 'AGENTS.md', 'CMakeLists.txt', 'CMakePresets.json', 'cmake/**', 'include/**', 'source/**', 'test/**', 'example/**', 'tools/**', 'external/**', '.cov-cxx-version', '.cov-cmake-version', '.cov-ccache-version', '.cov-lcov-version', '.cov-uv-version', '.cov-python-version', '.cov-rocky-packages', 'uv.lock', 'pyproject.toml', '.clang-format', '.clang-tidy', '.codespellrc', '.gitignore', '.gitmodules', 'CODEOWNERS', 'LICENSE') }}
+        key: test-rocky-result-${{ matrix.shard }}-${{ hashFiles('datamodel/**', 'specs/**', '.specify/**', '.agents/**', '.opencode/**', 'docs/**', 'validation/**', '.github/workflows/ci.yml', 'README.md', 'AGENTS.md', 'CMakeLists.txt', 'CMakePresets.json', 'cmake/**', 'include/**', 'source/**', 'test/**', 'example/**', 'tools/**', 'external/**', '.cov-cxx-version', '.cov-cmake-version', '.cov-ccache-version', '.cov-lcov-version', '.cov-uv-version', '.cov-python-version', '.cov-rocky-packages', 'uv.lock', 'pyproject.toml', '.clang-format', '.clang-tidy', '.codespellrc', '.gitignore', '.gitmodules', 'CODEOWNERS', 'LICENSE') }}
 
     - name: Restore ccache
       id: ccache
@@ -1155,7 +1456,7 @@ jobs:
       uses: actions/cache/restore@v4
       with:
         path: ${{ env.CCACHE_DIR }}
-        key: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-${{ github.run_id }}
+        key: ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-${{ github.run_id }}-${{ matrix.shard }}
         restore-keys: |
           ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-${{ env.CCACHE_TREE_HASH }}-
           ${{ env.CCACHE_KEY_PREFIX }}-${{ env.CCACHE_CXX_HASH }}-
@@ -1170,25 +1471,36 @@ jobs:
           exit 1
         fi
         echo "cmake $version OK (>= 4.5)"
+    - name: Cache vendored hwloc stage
+      uses: actions/cache@v4
+      with:
+        path: .vendor-cache
+        key: vendor-hwloc-${{ env.CCACHE_KEY_PREFIX }}-${{ hashFiles('.ccache-cxx-version', 'CMakePresets.json', 'cmake/import_autotools_submodule.cmake', 'external/hwloc/configure.ac', 'external/hwloc/VERSION') }}
     - name: Configure
       if: steps.lanecache.outputs.cache-hit != 'true'
-      run: cmake --preset=ci-rocky
+      run: cmake --preset=ci-rocky -DSPEEDGUN_LANE_ROLE=runtime-toolchain
     - name: Zero ccache before Build
       if: steps.lanecache.outputs.cache-hit != 'true'
       run: ccache -z
     - name: Build
       if: steps.lanecache.outputs.cache-hit != 'true'
-      run: cmake --build build --config Release -j "$(nproc)"
+      run: |
+        set -euo pipefail
+        targets=$(.venv/bin/python tools/ci/coverage_build_targets.py build ${{ matrix.shard }} 3)
+        cmake --build build --config Release -j "$(nproc)" --target rdct_db $targets
     - name: ccache stats after Build
       if: steps.lanecache.outputs.cache-hit != 'true'
       run: ccache -s
     - name: Install
-      if: steps.lanecache.outputs.cache-hit != 'true'
+      if: matrix.shard == 0 && steps.lanecache.outputs.cache-hit != 'true'
       run: cmake --install build --config Release --prefix prefix
     - name: Test
       if: steps.lanecache.outputs.cache-hit != 'true'
       working-directory: build
-      run: ctest --output-on-failure --no-tests=error -C Release -j "$(nproc)" --test-output-size-passed 50000 --test-output-size-failed 50000 --output-junit "$PWD/ctest-junit.xml"
+      run: |
+        set -euo pipefail
+        tests=$("$GITHUB_WORKSPACE/.venv/bin/python" "$GITHUB_WORKSPACE/tools/ci/ctest_shards.py" "$PWD" "${{ matrix.shard }}" 3)
+        ctest --output-on-failure --no-tests=error -C Release -j "$(nproc)" -I "$tests" --test-output-size-passed 50000 --test-output-size-failed 50000 --output-junit "$PWD/ctest-junit.xml"
 
     - name: Save ccache
       if: always() && (github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)) && steps.lanecache.outputs.cache-hit != 'true'
@@ -1197,11 +1509,13 @@ jobs:
         path: ${{ env.CCACHE_DIR }}
         key: ${{ steps.ccache.outputs.cache-primary-key }}
 
-    - name: Verify the RDCT run
-      run: .venv/bin/python tools/rdct/rdct verify-run --junit build/ctest-junit.xml
-
-    - name: Measure RDCT coverage
-      run: .venv/bin/python tools/rdct/rdct coverage --require 100 --junit build/ctest-junit.xml
+    - name: Upload test-rocky JUnit shard
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: test-rocky-junit-${{ matrix.shard }}
+        path: build/ctest-junit.xml
+        retention-days: 14
 
     - name: Save test-rocky result
       if: success() && steps.lanecache.outputs.cache-hit != 'true'
@@ -1210,7 +1524,86 @@ jobs:
         path: build/ctest-junit.xml
         key: ${{ steps.lanecache.outputs.cache-primary-key }}
 
+  rdct-verify:
+    needs: [meta-and-gates, test, test-rocky]
+    runs-on: ubuntu-26.04
+
+    steps:
+    - uses: actions/checkout@v4
+      with: { submodules: true, fetch-depth: 1 }
+    - uses: astral-sh/setup-uv@v6
+      with:
+        python-version: "3.12"
+    - name: Sync the uv environment
+      run: |
+        uv sync --locked
+        echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+
+    - name: Download meta JUnit shards
+      uses: actions/download-artifact@v4
+      with:
+        pattern: meta-junit-*
+        path: meta-junit
+
+    - name: Download test JUnit shards
+      uses: actions/download-artifact@v4
+      with:
+        pattern: test-junit-*
+        path: test-junit
+
+    - name: Download test-rocky JUnit shards
+      uses: actions/download-artifact@v4
+      with:
+        pattern: test-rocky-junit-*
+        path: test-rocky-junit
+
+    - name: Merge Ubuntu test and meta JUnit files
+      run: |
+        set -euo pipefail
+        mkdir -p build/verify
+        .venv/bin/python tools/ci/merge_junit.py --expect 4 build/verify/ubuntu-merged-junit.xml \
+          test-junit/test-junit-0/ctest-junit.xml \
+          test-junit/test-junit-1/ctest-junit.xml \
+          meta-junit/meta-junit-0/ctest-junit.xml \
+          meta-junit/meta-junit-1/ctest-junit.xml
+
+    - name: Merge Rocky test and meta JUnit files
+      run: |
+        set -euo pipefail
+        .venv/bin/python tools/ci/merge_junit.py --expect 3 build/verify/rocky-runtime-junit.xml \
+          test-rocky-junit/test-rocky-junit-0/ctest-junit.xml \
+          test-rocky-junit/test-rocky-junit-1/ctest-junit.xml \
+          test-rocky-junit/test-rocky-junit-2/ctest-junit.xml
+        .venv/bin/python tools/ci/merge_junit.py --expect 2 --overlay build/verify/rocky-runtime-junit.xml \
+          build/verify/rocky-merged-junit.xml \
+          meta-junit/meta-junit-0/ctest-junit.xml \
+          meta-junit/meta-junit-1/ctest-junit.xml
+
+    - name: Build RDCT database
+      run: .venv/bin/python tools/rdct/rdct build
+
+    - name: Verify Ubuntu RDCT run
+      run: |
+        set -euo pipefail
+        .venv/bin/python tools/rdct/rdct verify-run --junit build/verify/ubuntu-merged-junit.xml
+        .venv/bin/python tools/rdct/rdct coverage --require 100 --junit build/verify/ubuntu-merged-junit.xml
+
+    - name: Verify Rocky RDCT run
+      run: |
+        set -euo pipefail
+        .venv/bin/python tools/rdct/rdct verify-run --junit build/verify/rocky-merged-junit.xml
+        .venv/bin/python tools/rdct/rdct coverage --require 100 --junit build/verify/rocky-merged-junit.xml
+
+    - name: Upload the test JUnit
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: ctest-junit-test
+        path: build/verify/ubuntu-merged-junit.xml
+        retention-days: 14
+
   shared-audit:
+    needs: [lint]
     runs-on: ubuntu-26.04
 
     env:
@@ -1362,6 +1755,7 @@ jobs:
       run: "! ldd prefix-shared/lib/libspeedgun-ng.so | grep -iE 'quill'"
 
   downstream-consumer:
+    needs: [lint]
     runs-on: ubuntu-26.04
 
     env:
@@ -1568,6 +1962,7 @@ jobs:
 
   consumer-release:
 
+    needs: [lint]
     runs-on: ubuntu-26.04
 
     env:
@@ -1812,6 +2207,7 @@ jobs:
 
   dbc-gate:
 
+    needs: [lint]
     runs-on: ubuntu-26.04
 
     env:
@@ -1898,6 +2294,7 @@ jobs:
 
 
   prose-lint:
+    needs: [lint]
     runs-on: ubuntu-26.04
 
 
@@ -1979,6 +2376,7 @@ jobs:
   docs:
     # Build docs on every event; the deploy job publishes from master only
     # and waits for the hard gates.
+    needs: [lint]
     runs-on: ubuntu-26.04
 
     permissions:
@@ -2028,7 +2426,7 @@ jobs:
         path: build/docs/html
 
   docs-deploy:
-    needs: [docs, sanitize, static-analysis, test, test-rocky]
+    needs: [docs, meta-and-gates, rdct-verify, sanitize, static-analysis, test, test-rocky]
     if: github.ref == 'refs/heads/master' && github.event_name == 'push' && github.repository_owner == 'charlesarcher'
 
     runs-on: ubuntu-26.04

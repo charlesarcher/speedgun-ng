@@ -7,6 +7,7 @@ The generated PMU table objects come from the already built lane library.
 
 import concurrent.futures
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -80,10 +81,14 @@ def main(argv=None) -> int:
             obj = Path(objects_dir) / f"unit-{index:03d}.o"
             objects.append(obj)
             work.append((source, obj))
+        ccache = shutil.which("ccache")
+        cc_prefix = [ccache] if ccache else []
+        lld_flags = ["-fuse-ld=lld"] if shutil.which("ld.lld") else []
+
         def compile_one(item: tuple[Path, Path]) -> subprocess.CompletedProcess[str]:
             source, obj = item
             return subprocess.run(
-                [compiler, *flags, "-c", str(source), "-o", str(obj)],
+                [*cc_prefix, compiler, *flags, "-c", str(source), "-o", str(obj)],
                 cwd=root, capture_output=True, text=True)
         with concurrent.futures.ThreadPoolExecutor(
                 max_workers=min(4, os.cpu_count() or 1)) as pool:
@@ -93,7 +98,7 @@ def main(argv=None) -> int:
                 print(result.stdout + result.stderr)
                 return result.returncode
         binary.parent.mkdir(parents=True, exist_ok=True)
-        command = [compiler, "-fsanitize=thread", "-fno-omit-frame-pointer",
+        command = [compiler, "-fsanitize=thread", "-fno-omit-frame-pointer", *lld_flags,
                    *[str(obj) for obj in objects], "-ldl", "-lm", "-lrt",
                    "-o", str(binary)]
         build = subprocess.run(command, cwd=root, capture_output=True, text=True)

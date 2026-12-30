@@ -77,6 +77,7 @@ def _exclusive_case(name: str) -> bool:
     return name.startswith(("product.build.", "product.dbc.", "product.dbc_gate.",
                             "product.prepush.", "product.naming.")) or name in (
         "product.counters.taskset", "product.tests.leak_audits",
+        "product.tsc.registration_freeze",
         "product.dependency.no_third_party", "product.library_first")
 
 
@@ -251,6 +252,107 @@ class Gate:
 _BUILD_TARGET_CACHE: dict[tuple, subprocess.CompletedProcess] = {}
 
 
+def _install_to_prefix(g: Gate, prefix: Path) -> subprocess.CompletedProcess:
+    """Run the generated install script without writing install_manifest.txt to g.binary."""
+    script = g.binary / "cmake_install.cmake"
+    if not script.is_file():
+        return subprocess.CompletedProcess(
+            ["cmake", "-P", str(script)], 1, "", f"missing {script}")
+    text = script.read_text(encoding="utf-8", errors="ignore")
+    patched = text.replace(
+        f'file(WRITE "{g.binary}/${{CMAKE_INSTALL_MANIFEST}}"',
+        f'file(WRITE "{prefix}/${{CMAKE_INSTALL_MANIFEST}}"',
+    )
+    run_script = prefix / "rdct_install.cmake"
+    run_script.write_text(patched, encoding="utf-8")
+    return subprocess.run(
+        ["cmake", f"-DCMAKE_INSTALL_PREFIX={prefix}", "-P", str(run_script)],
+        cwd=str(g.root), capture_output=True, text=True)
+
+
+def _ninja_target_commands(build_ninja: Path, target: str) -> list[str]:
+    """Extract COMMAND lines for CMakeFiles/<target> from a Ninja manifest."""
+    lines = build_ninja.read_text(encoding="utf-8", errors="ignore").splitlines()
+    commands: list[str] = []
+    in_rule = False
+    prefix = f"build CMakeFiles/{target}"
+    for line in lines:
+        if line.startswith(prefix) and (
+            line.startswith(f"{prefix}:") or line.startswith(f"{prefix} ")
+        ):
+            in_rule = True
+            continue
+        if in_rule:
+            if line == "" or not line[0].isspace():
+                break
+            stripped = line.strip()
+            if stripped.startswith("COMMAND = "):
+                cmd = stripped[len("COMMAND = "):]
+                cmd = cmd.replace("$:", ":").replace("$", "$")
+                commands.append(cmd)
+    return commands
+
+
+def _run_target_recipe_in_scratch(g: Gate, target: str) -> subprocess.CompletedProcess:
+    """Execute a custom target's generated recipe with all outputs redirected to scratch."""
+    build_make = g.binary / "CMakeFiles" / f"{target}.dir" / "build.make"
+    build_ninja = g.binary / "build.ninja"
+    commands: list[str] = []
+    if build_make.is_file():
+        lines = build_make.read_text(encoding="utf-8", errors="ignore").splitlines()
+        in_rule = False
+        for line in lines:
+            if line.startswith(f"CMakeFiles/{target}:"):
+                in_rule = True
+                continue
+            if in_rule:
+                if not line.startswith("	"):
+                    if line.strip() == "":
+                        break
+                    continue
+                stripped = line.lstrip("	")
+                if stripped.startswith("@$(CMAKE_COMMAND)") or stripped.startswith("@"):
+                    continue
+                commands.append(stripped)
+    elif build_ninja.is_file():
+        commands = _ninja_target_commands(build_ninja, target)
+    else:
+        return subprocess.CompletedProcess(
+            [target], 1, "", f"missing {build_make} and {build_ninja}")
+    if not commands:
+        return subprocess.CompletedProcess([target], 1, "", f"no recipe for {target}")
+    stdout_parts: list[str] = []
+    stderr_parts: list[str] = []
+    with tempfile.TemporaryDirectory(prefix=f"rdct-{target}-") as tmp:
+        scratch = Path(tmp)
+        old_dbc = str(g.binary / "dbc-gate")
+        new_dbc = str(scratch / "dbc-gate")
+        if target == "dbc-gate":
+            Path(new_dbc).mkdir(parents=True, exist_ok=True)
+            doxy = g.binary / "dbc-gate" / "Doxyfile"
+            if doxy.is_file():
+                (Path(new_dbc) / "Doxyfile").write_text(
+                    doxy.read_text(encoding="utf-8", errors="ignore").replace(old_dbc, new_dbc),
+                    encoding="utf-8")
+        old_val_out = f"VALIDATE_OUT={g.root / 'validation'}"
+        new_val_out = f"VALIDATE_OUT={scratch / 'validation'}"
+        if target == "validate":
+            (scratch / "validation").mkdir(parents=True, exist_ok=True)
+        for raw_cmd in commands:
+            cmd = raw_cmd.replace(old_dbc, new_dbc).replace(old_val_out, new_val_out)
+            stdout_parts.append(cmd + "\n")
+            proc = subprocess.run(["bash", "-c", cmd], cwd=str(g.root),
+                                  capture_output=True, text=True)
+            stdout_parts.append(proc.stdout)
+            stderr_parts.append(proc.stderr)
+            if proc.returncode != 0:
+                return subprocess.CompletedProcess(
+                    ["bash", "-c", cmd], proc.returncode,
+                    "".join(stdout_parts), "".join(stderr_parts))
+    return subprocess.CompletedProcess(
+        [target], 0, "".join(stdout_parts), "".join(stderr_parts))
+
+
 def _build_target(g: Gate, target: str, verbose: bool = False,
                   cwd: Path | None = None) -> subprocess.CompletedProcess:
     key = (str(g.binary), target, verbose, str(cwd) if cwd else None)
@@ -261,13 +363,8 @@ def _build_target(g: Gate, target: str, verbose: bool = False,
             if cached is not None:
                 _BUILD_TARGET_CACHE[key] = cached
                 return cached
-        command = ["cmake", "--build", str(g.binary), "--target", target]
-        if verbose:
-            command.append("--verbose")
         with _MAIN_TREE_LOCK:
-            _BUILD_TARGET_CACHE[key] = subprocess.run(
-                command, capture_output=True, text=True,
-                cwd=str(cwd) if cwd is not None else None)
+            _BUILD_TARGET_CACHE[key] = _run_target_recipe_in_scratch(g, target)
     return _BUILD_TARGET_CACHE[key]
 
 
@@ -296,8 +393,7 @@ def third_party_names(text: str) -> list[str]:
 def product_dependency_no_third_party(g: Gate) -> None:
     prefix = Path(tempfile.mkdtemp(prefix="rdct-install-"))
     try:
-        with _MAIN_TREE_LOCK:
-            result = g.run(["cmake", "--install", str(g.binary), "--prefix", str(prefix)])
+        result = _install_to_prefix(g, prefix)
         g.check(result.returncode == 0, f"the package installs: {result.stderr[:300]}")
         files = sorted(path for root_name in ("lib", "lib64")
                        for path in (prefix / root_name / "cmake").rglob("*.cmake")
@@ -1119,6 +1215,23 @@ def _made_up_cpu_scan(sources: list[Path]) -> list[str]:
 _BINARY_RUN_CACHE: dict[tuple, subprocess.CompletedProcess] = {}
 _BINARY_RUN_LOCKS: dict[tuple, threading.Lock] = {}
 _BINARY_RUN_LOCKS_GUARD = threading.Lock()
+
+
+_LOOP_SHAPE_LOCK = threading.Lock()
+_LOOP_SHAPE_CACHE: dict[Path, subprocess.CompletedProcess] = {}
+
+
+def _cached_loop_shape(g: Gate) -> subprocess.CompletedProcess:
+    key = g.binary.resolve()
+    with _LOOP_SHAPE_LOCK:
+        cached = _LOOP_SHAPE_CACHE.get(key)
+        if cached is not None:
+            return cached
+        run = subprocess.run(
+            ["bash", str(g.root / "test" / "loop_shape.sh"), str(g.binary)],
+            cwd=g.root, capture_output=True, text=True)
+        _LOOP_SHAPE_CACHE[key] = run
+        return run
 
 
 def _cached_binary_run(g: Gate, binary: Path, *args: str,
@@ -2357,8 +2470,7 @@ def product_gate_time_source_reporting(g: Gate) -> None:
 
 @case("product.gate.loop_shape")
 def product_gate_loop_shape(g: Gate) -> None:
-    run = subprocess.run(["bash", str(g.root / "test" / "loop_shape.sh"), str(g.binary)],
-                         cwd=g.root, capture_output=True, text=True)
+    run = _cached_loop_shape(g)
     text = run.stdout + run.stderr
     g.check(run.returncode == 0, f"the loop shape gate passes: {text[-400:]}")
     g.check("live" in text, "the gate reports its own planted probe")
@@ -2792,8 +2904,7 @@ def product_cli_master_options(g: Gate) -> None:
         g.check(run.returncode == 2, f"--{short} exits 2")
         g.check("ambiguous option" in run.stderr and names in run.stderr,
                 f"--{short} names the ambiguity {names}")
-    table = subprocess.run([str(g.binary / "test" / "harness_cli_table_test")],
-                           cwd=g.root, capture_output=True, text=True)
+    table = _cached_binary_run(g, g.binary / "test" / "harness_cli_table_test")
     g.check("RDCT-CASE harness_cli_table_test::table.base_values PASS" in table.stdout,
             "the table base values case passes")
 
@@ -2815,16 +2926,14 @@ def product_schema_run_optional(g: Gate) -> None:
         planted["required"] = list(planted.get("required") or []) + ["run"]
         scratch.write_text(json.dumps(planted), encoding="utf-8")
         g.check(not holds(scratch), "the planted required run key is detected")
-    run = subprocess.run([str(g.binary / "test" / "harness_json_report_test")],
-                         cwd=g.root, capture_output=True, text=True)
+    run = _cached_binary_run(g, g.binary / "test" / "harness_json_report_test")
     g.check("RDCT-CASE harness_json_report_test::json.run_object PASS" in run.stdout,
             "the reader accepts a document with the run object")
 
 
 @case("product.cli.table_unique")
 def product_cli_table_unique(g: Gate) -> None:
-    run = subprocess.run([str(g.binary / "test" / "harness_cli_table_test")],
-                         cwd=g.root, capture_output=True, text=True)
+    run = _cached_binary_run(g, g.binary / "test" / "harness_cli_table_test")
     g.check(run.returncode == 0, "the table test exits zero")
     for case in ("table.uniqueness", "table.base_values", "table.value_blocks"):
         g.check(f"RDCT-CASE harness_cli_table_test::{case} PASS" in run.stdout,
@@ -2870,20 +2979,17 @@ def product_contracts_cli_statuses(g: Gate) -> None:
 def product_reporting_writer_vendored(g: Gate) -> None:
     writer = (g.root / "source" / "harness" / "json_report.cpp").read_text(encoding="utf-8")
     g.check("simdjson" in writer, "the report writer names the vendored simdjson")
-    report = subprocess.run([str(g.binary / "test" / "harness_json_report_test")],
-                            cwd=g.root, capture_output=True, text=True)
+    report = _cached_binary_run(g, g.binary / "test" / "harness_json_report_test")
     g.check("RDCT-CASE harness_json_report_test::json.run_object PASS" in report.stdout,
             "the run object case passes")
-    reader = subprocess.run([str(g.binary / "test" / "harness_json_load_test")],
-                            cwd=g.root, capture_output=True, text=True)
+    reader = _cached_binary_run(g, g.binary / "test" / "harness_json_load_test")
     g.check("RDCT-CASE harness_json_load_test::json.loader_error PASS" in reader.stdout,
             "the loader error-code case passes")
 
 
 @case("product.gate.loop_shape_o2")
 def product_gate_loop_shape_o2(g: Gate) -> None:
-    run = subprocess.run(["bash", str(g.root / "test" / "loop_shape.sh"), str(g.binary)],
-                         cwd=g.root, capture_output=True, text=True)
+    run = _cached_loop_shape(g)
     text = run.stdout + run.stderr
     g.check(run.returncode == 0, f"the O2 loop shape passes: {text[-400:]}")
     g.check("no out-of-line call" in text and "within the count-down reference" in text,
@@ -2896,8 +3002,7 @@ def product_registration_one_thread(g: Gate) -> None:
                               cwd=g.root, capture_output=True, text=True)
     g.check("RDCT-CASE harness_registry_test::registry.one_registration PASS" in registry.stdout,
             "the registry holds one registration")
-    context = subprocess.run([str(g.binary / "test" / "harness_execution_context_test")],
-                             cwd=g.root, capture_output=True, text=True)
+    context = _cached_binary_run(g, g.binary / "test" / "harness_execution_context_test")
     g.check("RDCT-CASE harness_execution_context_test::ctx.identity PASS" in context.stdout,
             "the context identity case passes")
     source = (g.root / "source" / "harness" / "execution_context.cpp").read_text(encoding="utf-8")
@@ -2906,8 +3011,7 @@ def product_registration_one_thread(g: Gate) -> None:
 
 @case("product.gate.loop_shape_contracts")
 def product_gate_loop_shape_contracts(g: Gate) -> None:
-    run = subprocess.run(["bash", str(g.root / "test" / "loop_shape.sh"), str(g.binary)],
-                         cwd=g.root, capture_output=True, text=True)
+    run = _cached_loop_shape(g)
     text = run.stdout + run.stderr
     g.check(run.returncode == 0, f"the contract-free timed loop passes: {text[-400:]}")
     g.check("no out-of-line call" in text,
@@ -2955,8 +3059,7 @@ def product_jitter_built_in(g: Gate) -> None:
                          capture_output=True, text=True)
     g.check(run.returncode == 0, f"the example runs its built-in probe: {run.stderr[-300:]}")
     g.check("jitter probe: cpus 0" in run.stdout, "the example prints its probe line")
-    probe = subprocess.run([str(g.binary / "test" / "harness_jitter_probe_test")],
-                           cwd=g.root, capture_output=True, text=True)
+    probe = _cached_binary_run(g, g.binary / "test" / "harness_jitter_probe_test")
     g.check("RDCT-CASE harness_jitter_probe_test::jitter.buffer_pre_size PASS" in probe.stdout
             and "RDCT-CASE harness_jitter_probe_test::jitter.dropped_gaps PASS" in probe.stdout,
             "the probe test passes its two cases")
@@ -2967,8 +3070,7 @@ def product_jitter_built_in(g: Gate) -> None:
 
 @case("product.jitter.placement_plan")
 def product_jitter_placement_plan(g: Gate) -> None:
-    test = subprocess.run([str(g.binary / "test" / "harness_jitter_probe_test")],
-                          cwd=g.root, capture_output=True, text=True)
+    test = _cached_binary_run(g, g.binary / "test" / "harness_jitter_probe_test")
     g.check(test.returncode == 0, "the probe test exits zero")
     source = (g.root / "test" / "source" / "harness_jitter_probe_test.cpp").read_text(encoding="utf-8")
     g.check("synthetic" in source.lower() and "internal.hpp" in source,
@@ -3002,8 +3104,7 @@ def product_pause_no_allowance(g: Gate) -> None:
 
 @case("product.fake.clock_addresses")
 def product_fake_clock_addresses(g: Gate) -> None:
-    run = subprocess.run([str(g.binary / "test" / "counters_fake_test")],
-                         cwd=g.root, capture_output=True, text=True)
+    run = _cached_binary_run(g, g.binary / "test" / "counters_fake_test")
     g.check("RDCT-CASE counters_fake_test::fake.register_before_open PASS" in run.stdout,
             "a fake provider registers before open")
     source = (g.root / "test" / "source" / "counters_fake_test.cpp").read_text(encoding="utf-8")
@@ -3171,8 +3272,7 @@ def product_dbc_new_interfaces(g: Gate) -> None:
 
 @case("product.fake.scripted_catalog")
 def product_fake_scripted_catalog(g: Gate) -> None:
-    run = subprocess.run([str(g.binary / "test" / "counters_fake_test")],
-                         cwd=g.root, capture_output=True, text=True)
+    run = _cached_binary_run(g, g.binary / "test" / "counters_fake_test")
     g.check("RDCT-CASE counters_fake_test::fake.scope_matches_recorder PASS" in run.stdout,
             "the fake catalog matches its recorder")
     g.check("RDCT-CASE counters_fake_test::fake.open_refused PASS" in run.stdout,
@@ -3310,9 +3410,7 @@ def product_test_file_root_seam(g: Gate) -> None:
 def product_library_first(g: Gate) -> None:
     prefix = Path(tempfile.mkdtemp(prefix="rdct-prefix-"))
     try:
-        with _MAIN_TREE_LOCK:
-            install = subprocess.run(["cmake", "--install", str(g.binary), "--prefix", str(prefix)],
-                                     cwd=g.root, capture_output=True, text=True)
+        install = _install_to_prefix(g, prefix)
         g.check(install.returncode == 0, f"the package installs: {install.stderr[-300:]}")
         archive = next((path for path in (prefix / "lib" / "libspeedgun-ng.a",
                                           prefix / "lib64" / "libspeedgun-ng.a") if path.is_file()), None)
@@ -3330,8 +3428,7 @@ def product_library_first(g: Gate) -> None:
 
 @case("product.gate.loop_shape_detects")
 def product_gate_loop_shape_detects(g: Gate) -> None:
-    run = subprocess.run(["bash", str(g.root / "test" / "loop_shape.sh"), str(g.binary)],
-                         cwd=g.root, capture_output=True, text=True)
+    run = _cached_loop_shape(g)
     text = run.stdout + run.stderr
     g.check(run.returncode == 0, f"the shipped loop passes: {text[-400:]}")
     g.check("detector fails on a loop with an extra load (live)" in text,
@@ -3466,19 +3563,17 @@ def product_smi_read_schedule(g: Gate) -> None:
 
 @case("product.loop.one_sample_pair")
 def product_loop_one_sample_pair(g: Gate) -> None:
-    run = subprocess.run(["bash", str(g.root / "test" / "loop_shape.sh"), str(g.binary)],
-                         cwd=g.root, capture_output=True, text=True)
-    g.check(run.returncode == 0, "the loop shape passes")
+    run = _cached_loop_shape(g)
+    g.check(run.returncode == 0, f"the loop shape passes: {(run.stdout + run.stderr)[-300:]}")
     g.check("counterLoop: the loop holds the body's own call and allocates nothing" in (run.stdout + run.stderr),
             "the counter loop holds exactly one sample call")
 
 
 @case("product.loop.no_allocation")
 def product_loop_no_allocation(g: Gate) -> None:
-    run = subprocess.run(["bash", str(g.root / "test" / "loop_shape.sh"), str(g.binary)],
-                         cwd=g.root, capture_output=True, text=True)
+    run = _cached_loop_shape(g)
     text = run.stdout + run.stderr
-    g.check(run.returncode == 0, "the shipped loop passes")
+    g.check(run.returncode == 0, f"the shipped loop passes: {text[-300:]}")
     g.check("counter check rejects a loop that allocates (live)" in text,
             "the gate reports its planted allocation failure")
 
@@ -4077,8 +4172,7 @@ def product_tests_barrier_scenarios(g: Gate) -> None:
 # RDCT-CASE rdct_product_cases::product.tests.dispatch_noalloc_inside
 @case("product.tests.dispatch_noalloc_inside")
 def product_tests_dispatch_noalloc_inside(g: Gate) -> None:
-    run = subprocess.run([str(g.binary / "test" / "harness_execution_context_test")],
-                         cwd=g.root, capture_output=True, text=True)
+    run = _cached_binary_run(g, g.binary / "test" / "harness_execution_context_test")
     text = run.stdout + run.stderr
     g.check(run.returncode == 0, f"the execution-context suite passes: {text[-300:]}")
     g.check("ctx.noalloc PASS" in text, "the no-allocation dispatch case passes")
@@ -4108,8 +4202,7 @@ def product_tests_inbox_mpsc(g: Gate) -> None:
     header = (g.root / "include" / "speedgun-ng" / "execution_context.hpp").read_text(encoding="utf-8")
     g.check("multi-producer single-consumer" in header,
             "the inbox declaration names one producer set and one consumer")
-    run = subprocess.run([str(g.binary / "test" / "harness_execution_context_test")],
-                         cwd=g.root, capture_output=True, text=True)
+    run = _cached_binary_run(g, g.binary / "test" / "harness_execution_context_test")
     text = run.stdout + run.stderr
     g.check(run.returncode == 0, f"the execution-context suite passes: {text[-300:]}")
     g.check("ctx.order PASS" in text, "the two-dispatch order case passes")
@@ -4219,8 +4312,7 @@ def product_tests_pass_schema(g: Gate) -> None:
     schema = (g.root / "docs" / "schema" / "report-v1.json").read_text(encoding="utf-8")
     for field in ("metricMethod", "passCount", "passSpread", "spreadWarning"):
         g.check(field in schema, f"the schema states {field}")
-    run = subprocess.run([str(g.binary / "test" / "harness_json_load_test")],
-                         cwd=g.root, capture_output=True, text=True)
+    run = _cached_binary_run(g, g.binary / "test" / "harness_json_load_test")
     text = run.stdout + run.stderr
     g.check(run.returncode == 0, f"the JSON load suite passes: {text[-300:]}")
     g.check("json.pass_forms_load PASS" in text, "every written pass form loads")
@@ -4271,8 +4363,7 @@ def product_tests_spectrum_suite(g: Gate) -> None:
 # RDCT-CASE rdct_product_cases::product.tests.topdown_lines
 @case("product.tests.topdown_lines")
 def product_tests_topdown_lines(g: Gate) -> None:
-    run = subprocess.run([str(g.binary / "test" / "harness_hunt_cli_test")],
-                         cwd=g.root, capture_output=True, text=True)
+    run = _cached_binary_run(g, g.binary / "test" / "harness_hunt_cli_test")
     text = run.stdout + run.stderr
     g.check(run.returncode == 0, f"the hunt CLI suite passes: {text[-300:]}")
     g.check("cli.no_coverage_line PASS" in text,
@@ -4434,11 +4525,100 @@ def product_backlog_untouched_trace(g: Gate) -> None:
                 "a planted extra marker in the scratch tree is detected")
 
 
-def _case_phases() -> tuple[list[int], list[int]]:
-    exclusive = [index for index, (name, _fn) in enumerate(CASES)
-                 if _exclusive_case(name)]
-    parallel = [index for index, (name, _fn) in enumerate(CASES)
-                if not _exclusive_case(name)]
+RUNTIME_CASES = frozenset({
+    "product.calibration.covered",
+    "product.cli.master_options",
+    "product.cli.no_new_options",
+    "product.cli.table_unique",
+    "product.comparison.tsan_repeat",
+    "product.console.context_lines",
+    "product.console.no_unpublished",
+    "product.console.precheck_block",
+    "product.contracts.cli_statuses",
+    "product.counters.no_layout_accessor",
+    "product.counters.programmable_fact",
+    "product.counters.surface_unchanged",
+    "product.counters.taskset",
+    "product.dbc.public_contracts",
+    "product.disclosure.printer",
+    "product.example.host_identity",
+    "product.example.hunt_rank_gate",
+    "product.example.memory_bound",
+    "product.example.standalone_metric",
+    "product.fake.clock_addresses",
+    "product.fake.limit_parameter",
+    "product.fake.scripted_catalog",
+    "product.group_probe.standalone",
+    "product.hwlat.series_source",
+    "product.jitter.built_in",
+    "product.jitter.placement_plan",
+    "product.limit.published_fact",
+    "product.metrics.column_path",
+    "product.pause.no_allowance",
+    "product.placement.host_fit_preset",
+    "product.probe.console_line",
+    "product.probe.example_refusal",
+    "product.registration.one_thread",
+    "product.report.chunk_columns",
+    "product.report.fixture_render",
+    "product.report.schema_minor",
+    "product.report_view.driver",
+    "product.reporting.no_parser_copy",
+    "product.reporting.sensitivity",
+    "product.reporting.writer_vendored",
+    "product.runtime.no_new_dependency",
+    "product.schema.key_guard",
+    "product.schema.run_optional",
+    "product.smi.read_schedule",
+    "product.test.file_root_seam",
+    "product.test.injected_time",
+    "product.test.local_alloc_hooks",
+    "product.test.scripted_series",
+    "product.tests.barrier_scenarios",
+    "product.tests.affinity_exclusive",
+    "product.tests.compare_six_figures",
+    "product.tests.contract_breaches",
+    "product.tests.cpu_affinity",
+    "product.tests.dispatch_noalloc_inside",
+    "product.tests.fake_limit",
+    "product.tests.fake_time_sources",
+    "product.tests.inbox_mpsc",
+    "product.tests.leak_audits",
+    "product.tests.pass_schema",
+    "product.tests.spectrum_cost",
+    "product.tests.spectrum_suite",
+    "product.tests.topdown_lines",
+    "product.tests.tsan_concurrent",
+    "product.topology.synthetic_tests",
+    "product.tsc.registration_freeze",
+})
+
+
+def _case_set() -> str:
+    return os.environ.get("RDCT_CASE_SET", "full").strip().lower()
+
+
+def _entry_name() -> str:
+    return "rdct_product_cases_meta" if _case_set() == "meta" else "rdct_product_cases"
+
+
+def _selected_indices() -> list[int]:
+    mode = _case_set()
+    if mode == "runtime":
+        return [index for index, (name, _fn) in enumerate(CASES)
+                if name in RUNTIME_CASES]
+    if mode == "meta":
+        return [index for index, (name, _fn) in enumerate(CASES)
+                if name not in RUNTIME_CASES]
+    return list(range(len(CASES)))
+
+
+def _case_phases(mode: str | None = None) -> tuple[list[int], list[int]]:
+    selected = _selected_indices() if mode is not None else list(range(len(CASES)))
+    exclusive = [index for index in selected
+                 if _exclusive_case(CASES[index][0])]
+    parallel = [index for index in selected
+                if not _exclusive_case(CASES[index][0])]
     return exclusive, parallel
 
 
@@ -4458,23 +4638,23 @@ def main(argv=None) -> int:
         if os.environ.get("RDCT_PRODUCT_TIMES"):
             with open(os.environ["RDCT_PRODUCT_TIMES"], "a", encoding="utf-8") as handle:
                 handle.write(f"{elapsed:.3f} {name}\n")
-        print(f"RDCT-CASE {ENTRY}::{name} BEGIN")
+        print(f"RDCT-CASE {_entry_name()}::{name} BEGIN")
         if text:
             sys.stdout.write(text)
             if not text.endswith("\n"):
                 sys.stdout.write("\n")
-        print(f"RDCT-CASE {ENTRY}::{name} {'PASS' if count == 0 else 'FAIL'}")
+        print(f"RDCT-CASE {_entry_name()}::{name} {'PASS' if count == 0 else 'FAIL'}")
         if count:
             failures += 1
 
     try:
-        exclusive_indices, parallel_indices = _case_phases()
+        exclusive_indices, parallel_indices = _case_phases(_case_set())
         with ThreadPoolExecutor(max_workers=1) as exclusive:
             futures = [exclusive.submit(_case_worker, index)
                        for index in exclusive_indices]
             for future in as_completed(futures):
                 report(future)
-        with ThreadPoolExecutor(max_workers=3) as parallel:
+        with ThreadPoolExecutor(max_workers=max(4, os.cpu_count() or 4)) as parallel:
             futures = [parallel.submit(_case_worker, index)
                        for index in parallel_indices]
             for future in as_completed(futures):

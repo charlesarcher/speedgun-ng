@@ -15,6 +15,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <bit>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -23,6 +24,7 @@
 #include <new>
 #include <ranges>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 #include "detail/json_fixture.hpp"
@@ -144,13 +146,42 @@ constexpr auto binPeriodNs(const std::uint64_t points,
   return (points * kStepNs) / bin;
 }
 
+// The transform is a pure function of its samples and step, so a later call
+// with the same input answers the same result. The cases below repeat some
+// inputs, and the 20,000-point and 65,536-point spans cost most of the run
+// under the coverage build. The cache keeps one real call per distinct
+// input. The allocation check and the second call of each determinism pair
+// still call the transform directly.
+auto dftPeriodsOnce(const std::vector<double>& samples,
+                    const std::uint64_t stepNs) -> sg::detail::SpectrumResult
+{
+  static std::vector<
+      std::pair<std::pair<std::uint64_t, std::vector<std::uint64_t>>,
+                sg::detail::SpectrumResult>>
+      cache;
+  std::vector<std::uint64_t> bits;
+  bits.reserve(samples.size());
+  for (const double sample : samples) {
+    bits.push_back(std::bit_cast<std::uint64_t>(sample));
+  }
+  const auto key = std::make_pair(stepNs, std::move(bits));
+  for (const auto& entry : cache) {
+    if (entry.first == key) {
+      return entry.second;
+    }
+  }
+  auto answer = sg::detail::dftPeriods(samples, stepNs);
+  cache.emplace_back(key, answer);
+  return answer;
+}
+
 // FR-018: a pure tone names its own period, strongest, at the head.
 auto aPureToneNamesItsPeriod() -> void
 {
   constexpr std::uint64_t kPoints = 1024;
   constexpr std::uint64_t kBin = 64;
   const auto samples = planted(kPoints, {Plant {kBin, 1.0}});
-  const auto answer = sg::detail::dftPeriods(samples, kStepNs);
+  const auto answer = dftPeriodsOnce(samples, kStepNs);
 
   check(answer.points == kPoints, "the transform reads every point (FR-018)");
   check(answer.skippedPoints == 0,
@@ -200,7 +231,7 @@ auto twoTonesRankStrongestFirst() -> void
 {
   constexpr std::uint64_t kPoints = 1024;
   const auto samples = planted(kPoints, {Plant {32, 2.0}, Plant {64, 1.0}});
-  const auto answer = sg::detail::dftPeriods(samples, kStepNs);
+  const auto answer = dftPeriodsOnce(samples, kStepNs);
 
   check(answer.periods.size() >= 2, "the two tones stand kept (FR-018)");
   if (answer.periods.size() >= 2) {
@@ -221,7 +252,7 @@ auto twoTonesRankStrongestFirst() -> void
 auto aConstantSeriesAnswersAnEmptyList() -> void
 {
   const std::vector<double> samples(1024, 0.0);
-  const auto answer = sg::detail::dftPeriods(samples, kStepNs);
+  const auto answer = dftPeriodsOnce(samples, kStepNs);
 
   check(answer.points == 1024, "the transform reads the whole span (FR-018)");
   check(answer.periods.empty(),
@@ -235,7 +266,7 @@ auto aConstantSeriesAnswersAnEmptyList() -> void
 auto aNonzeroConstantAnswersAnEmptyList() -> void
 {
   const std::vector<double> samples(1024, 1000.0);
-  const auto answer = sg::detail::dftPeriods(samples, kStepNs);
+  const auto answer = dftPeriodsOnce(samples, kStepNs);
 
   check(answer.points == 1024, "the transform reads the whole span (FR-018)");
   check(answer.periods.empty(),
@@ -246,7 +277,7 @@ auto aNonzeroConstantAnswersAnEmptyList() -> void
 auto oneSampleAnswersAnEmptyList() -> void
 {
   const std::vector<double> samples {1000.0};
-  const auto answer = sg::detail::dftPeriods(samples, kStepNs);
+  const auto answer = dftPeriodsOnce(samples, kStepNs);
 
   check(answer.points == 1, "the transform reads the one point (FR-018)");
   check(answer.skippedPoints == 0, "a one-point span skips no point (FR-018)");
@@ -259,7 +290,7 @@ auto theCapReadsEveryPoint() -> void
   constexpr std::uint64_t kPoints = 4096;
   constexpr std::uint64_t kBin = 256;
   const auto samples = planted(kPoints, {Plant {kBin, 1.0}});
-  const auto answer = sg::detail::dftPeriods(samples, kStepNs);
+  const auto answer = dftPeriodsOnce(samples, kStepNs);
 
   check(answer.points == kPoints,
         "a span below the cap of 65,536 reads every point (FR-018, FR-025)");
@@ -286,7 +317,7 @@ auto aLongerSeriesDisclosesTheSkippedCount() -> void
                                * static_cast<double>(n)
                                / static_cast<double>(kPoints * kStepNs)));
   }
-  const auto answer = sg::detail::dftPeriods(samples, kStepNs);
+  const auto answer = dftPeriodsOnce(samples, kStepNs);
 
   check(answer.points == kPoints,
         "the transform reads the cap of 65,536 points (FR-018, FR-025)");
@@ -311,7 +342,7 @@ auto sixTonesKeepFiveEntries() -> void
                                 Plant {64, 3.0},
                                 Plant {128, 2.0},
                                 Plant {256, 1.0}});
-  const auto answer = sg::detail::dftPeriods(samples, kStepNs);
+  const auto answer = dftPeriodsOnce(samples, kStepNs);
 
   check(answer.periods.size() == sg::detail::kSpectrumTop,
         "the list cuts at five entries (FR-018, FR-025)");
@@ -372,7 +403,7 @@ auto theMedianStandsOverBinsOneToHalf() -> void
 {
   constexpr std::uint64_t kPoints = 251;
   const auto samples = medianDomainSpan();
-  const auto answer = sg::detail::dftPeriods(samples, kStepNs);
+  const auto answer = dftPeriodsOnce(samples, kStepNs);
 
   check(answer.points == kPoints,
         "the median-domain window reads 251 points (FR-018)");
@@ -397,7 +428,7 @@ auto aBinBelowTheThresholdStandsDropped() -> void
     }
     samples[n] += std::sin(kTwoPi * 8.0 * at / static_cast<double>(kPoints));
   }
-  const auto answer = sg::detail::dftPeriods(samples, kStepNs);
+  const auto answer = dftPeriodsOnce(samples, kStepNs);
 
   check(answer.points == kPoints, "the transform reads the flat span (FR-018)");
   check(answer.periods.empty(),
@@ -504,7 +535,7 @@ auto theOneSortAnswersTheTwoStablePassesOrder() -> void
                  tieUnderflowAdjacent,
                  tieUnderflowCollision});
   for (const std::vector<double>& samples : inputs) {
-    const auto answer = sg::detail::dftPeriods(samples, kStepNs);
+    const auto answer = dftPeriodsOnce(samples, kStepNs);
     const auto reference = referenceTwoPassOrder(answer.periods);
     for (std::size_t rank = 0; rank < reference.size(); ++rank) {
       check(answer.periods[rank].periodNs == reference[rank].periodNs
@@ -517,14 +548,14 @@ auto theOneSortAnswersTheTwoStablePassesOrder() -> void
   // place at the head whatever rounding decides between them: one period
   // for two rows, two periods on equal power, and the louder row first on
   // the shared period.
-  const auto equal = sg::detail::dftPeriods(tieEqualPeriod, kStepNs);
+  const auto equal = dftPeriodsOnce(tieEqualPeriod, kStepNs);
   check(equal.periods.size() >= 2
             && equal.periods[0].periodNs == equal.periods[1].periodNs
             && equal.periods[0].periodNs == binPeriodNs(20000, 7997)
             && sameValue(equal.periods[0].powerRatio,
                          equal.periods[1].powerRatio),
         "the crafted equal-period tie stands two rows of one period");
-  const auto power = sg::detail::dftPeriods(tieEqualPower, kStepNs);
+  const auto power = dftPeriodsOnce(tieEqualPower, kStepNs);
   check(power.periods.size() >= 2
             && ((power.periods[0].periodNs == binPeriodNs(20000, 7997)
                  && power.periods[1].periodNs == binPeriodNs(20000, 7900))
@@ -534,7 +565,7 @@ auto theOneSortAnswersTheTwoStablePassesOrder() -> void
             && sameValue(power.periods[0].powerRatio,
                          power.periods[1].powerRatio),
         "the crafted equal-power tie stands two rows on two periods");
-  const auto mixed = sg::detail::dftPeriods(tiePower, kStepNs);
+  const auto mixed = dftPeriodsOnce(tiePower, kStepNs);
   check(mixed.periods.size() >= 2
             && mixed.periods[0].periodNs == mixed.periods[1].periodNs
             && mixed.periods[0].powerRatio > mixed.periods[1].powerRatio,
@@ -550,7 +581,7 @@ auto theOneSortAnswersTheTwoStablePassesOrder() -> void
   const std::vector<std::vector<double>> underflow = {tieUnderflowAdjacent,
                                                       tieUnderflowCollision};
   for (const std::vector<double>& shape : underflow) {
-    const auto answer = sg::detail::dftPeriods(shape, kStepNs);
+    const auto answer = dftPeriodsOnce(shape, kStepNs);
     const auto again = sg::detail::dftPeriods(shape, kStepNs);
     check(answer.periods.size() == again.periods.size(),
           "the second call answers the same row count (FR-018)");
@@ -576,7 +607,7 @@ auto theOneSortAnswersTheTwoStablePassesOrder() -> void
   // The collision pair: bins 7997 and 8000 of a 20,000-point span name one
   // period, and the two rows stand adjacent on that period with one ratio
   // inside the house tolerance.
-  const auto collision = sg::detail::dftPeriods(tieUnderflowCollision, kStepNs);
+  const auto collision = dftPeriodsOnce(tieUnderflowCollision, kStepNs);
   check(collision.periods.size() >= 2
             && collision.periods[0].periodNs == collision.periods[1].periodNs
             && collision.periods[0].periodNs == binPeriodNs(20000, 7997)

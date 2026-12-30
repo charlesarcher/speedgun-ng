@@ -22,7 +22,7 @@ requirements:
     before any step runs.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.prepush.bad_input_stops
+    deciding: case:rdct_product_cases_meta::product.prepush.bad_input_stops
     criteria: The prepush script tools/ci/prepush.sh given --unknown-option exits with status 2 and
       prints no line that contains the word step, so no gate step starts.
   relationships:
@@ -32,7 +32,7 @@ requirements:
     derived_from: []
     usecases: []
     verified_by:
-    - case:rdct_product_cases::product.prepush.bad_input_stops
+    - case:rdct_product_cases_meta::product.prepush.bad_input_stops
 - id: SG-HUNT-BUDGETS-030.1
   tier: microarchitecture
   area: hunter
@@ -43,7 +43,7 @@ requirements:
     an error before any formatting step.'
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.prepush.bad_input_stops
+    deciding: case:rdct_product_cases_meta::product.prepush.bad_input_stops
     criteria: With a clang-format stub reporting version 9.9.9 on PATH against the pinned 18.1.8, the
       prepush script exits 1 and writes version found 9.9.9 to stderr, while a copy without the
       version gate reports no stop.
@@ -54,7 +54,7 @@ requirements:
     derived_from: []
     usecases: []
     verified_by:
-    - case:rdct_product_cases::product.prepush.bad_input_stops
+    - case:rdct_product_cases_meta::product.prepush.bad_input_stops
 - id: SG-HUNT-BUDGETS-007
   tier: microarchitecture
   area: hunter
@@ -65,14 +65,14 @@ requirements:
     restore it through actions/cache under the D-9 keys.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.ci.ccache
+    deciding: case:rdct_product_cases_meta::product.ci.ccache
     criteria: The CI workflow sets CCACHE_DIR from github.workspace to a .ccache path and carries
       an actions/cache restore step, an actions/cache/save@v4 step, restore-keys, and
       CCACHE_KEY_PREFIX; a scratch copy with the two cache uses replaced by upload-artifact is
       rejected.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.ci.ccache
+    - case:rdct_product_cases_meta::product.ci.ccache
     satisfies:
     - SG-BLK-HUNT-001
     decomposes_to: []
@@ -87,12 +87,12 @@ requirements:
   statement: The gate shall restore the ccache on a pull-request run and save it only on a push to master.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.ci.ccache
+    deciding: case:rdct_product_cases_meta::product.ci.ccache
     criteria: The case reads .github/workflows/ci.yml and expects restore steps on every run and save steps guarded by
       github.event_name == 'push'; a planted save step without the push guard or a missing restore step fails.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.ci.ccache
+    - case:rdct_product_cases_meta::product.ci.ccache
     satisfies:
     - SG-BLK-HUNT-001
     decomposes_to: []
@@ -109,13 +109,13 @@ requirements:
     master pushes uncanceled.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.ci.concurrency
+    deciding: case:rdct_product_cases_meta::product.ci.concurrency
     criteria: The case reads .github/workflows/ci.yml and expects concurrency.group naming github.workflow and
       github.ref and cancel-in-progress true only for github.event_name == 'pull_request'; a workflow with no
       concurrency key or unconditional cancel-in-progress fails.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.ci.concurrency
+    - case:rdct_product_cases_meta::product.ci.concurrency
     satisfies:
     - SG-BLK-HUNT-001
     decomposes_to: []
@@ -154,12 +154,12 @@ requirements:
     the time of each step.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.prepush.step_order
+    deciding: case:rdct_product_cases_meta::product.prepush.step_order
     criteria: Given a prepush run of tools/ci/prepush.sh with the named steps, the script runs each
       named step in order and states a numeric time for each.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.prepush.step_order
+    - case:rdct_product_cases_meta::product.prepush.step_order
     satisfies:
     - SG-BLK-HUNT-001
     decomposes_to: []
@@ -175,11 +175,11 @@ requirements:
   statement: The repository shall keep the rocky job's dnf package cache (`keepcache=1`) keyed on its package list and restore it after `dnf -y install tar zstd`.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.ci.dnf_cache
+    deciding: case:rdct_product_cases_meta::product.ci.dnf_cache
     criteria: When the rocky CI job reads its workflow, the case finds `keepcache=1`, the `dnf -y install $DNF_BOOTSTRAP` step, and a `/var/cache/dnf` cache keyed by the package list. A workflow with `keepcache=0` yields a failed assertion.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.ci.dnf_cache
+    - case:rdct_product_cases_meta::product.ci.dnf_cache
     satisfies:
     - SG-BLK-HUNT-001
     decomposes_to: []
@@ -195,11 +195,11 @@ requirements:
   statement: The gate shall run the coverage job's instrumented suite under the unlocked `gcda` merge limit with `-j 1` or a `RESOURCE_LOCK` over fork-exec entries (D-8).
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.ci.coverage_parallel
+    deciding: case:rdct_product_cases_meta::product.ci.coverage_parallel
     criteria: When the coverage CI job reads its workflow, the case finds `ctest -j 1` or `RESOURCE_LOCK` in the coverage test step. A workflow with `ctest -j 8` yields a failed assertion.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.ci.coverage_parallel
+    - case:rdct_product_cases_meta::product.ci.coverage_parallel
     satisfies:
     - SG-BLK-HUNT-001
     decomposes_to: []
@@ -215,11 +215,11 @@ requirements:
   statement: The run shall carry the exec children's counts in the coverage trace of that lane (D-8).
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.ci.coverage_trace
+    deciding: case:rdct_product_cases_meta::product.ci.coverage_trace
     criteria: When the case runs a scratch parent and its exec child under coverage instrumentation, it finds both function counts in an `lcov` capture of the whole tree, misses the child count in a capture confined to the parent directory, and reads `-d "${PROJECT_BINARY_DIR}"` and `geninfo_unexecuted_blocks=1` from `cmake/coverage.cmake`; a subdirectory capture or a capture without unexecuted blocks yields a failed assertion.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.ci.coverage_trace
+    - case:rdct_product_cases_meta::product.ci.coverage_trace
     satisfies:
     - SG-BLK-HUNT-001
     decomposes_to: []
@@ -1153,11 +1153,11 @@ requirements:
   statement: The build shall restore ccache on every job run and save it on pushes and same-repository pull requests.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.ci.ccache
+    deciding: case:rdct_product_cases_meta::product.ci.ccache
     criteria: The workflow restores every ccache step on every run, saves ccache on a push, and saves ccache on a pull request only when the pull request head belongs to the repository; a save with an unguarded pull-request condition exits 1 and names the guard.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.ci.ccache
+    - case:rdct_product_cases_meta::product.ci.ccache
     satisfies:
     - SG-BLK-HUNT-001
     decomposes_to: []

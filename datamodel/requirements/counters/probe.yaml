@@ -1064,7 +1064,7 @@ requirements:
     path or units.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.probe.path_clean
+    deciding: case:rdct_product_cases_meta::product.probe.path_clean
     criteria: Every file under source/counters whose name carries probe lacks a clock or sleep call,
       and a planted scratch file with clock_gettime is detected.
   relationships:
@@ -1074,7 +1074,7 @@ requirements:
     derived_from: []
     usecases: []
     verified_by:
-    - case:rdct_product_cases::product.probe.path_clean
+    - case:rdct_product_cases_meta::product.probe.path_clean
 - id: SG-CNT-PROBE-044
   tier: microarchitecture
   area: counters
@@ -1085,7 +1085,7 @@ requirements:
     probe example.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.probe.path_clean
+    deciding: case:rdct_product_cases_meta::product.probe.path_clean
     criteria: Tracked test, tool, and example files outside `tools/group_probe.c`, the
       `example/docs/counter_probe.cpp` example, the PMU test, and the two case scripts
       test/rdct_product_cases.py and test/rdct_migrated_cases.py carry no real perf open.
@@ -1096,7 +1096,7 @@ requirements:
     derived_from: []
     usecases: []
     verified_by:
-    - case:rdct_product_cases::product.probe.path_clean
+    - case:rdct_product_cases_meta::product.probe.path_clean
 - id: SG-CNT-PROBE-001
   tier: microarchitecture
   area: counters
@@ -1353,12 +1353,12 @@ requirements:
     from required.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.report.limit_schema
+    deciding: case:rdct_product_cases_meta::product.report.limit_schema
     criteria: The report schema names counterLimits in its x-order list and properties map, omits it
       from required, and a copy without the x-order entry is rejected.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.report.limit_schema
+    - case:rdct_product_cases_meta::product.report.limit_schema
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -1395,12 +1395,12 @@ requirements:
     version with it, and keep the harness archive version unchanged.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.counters.limit_symbol
+    deciding: case:rdct_product_cases_meta::product.counters.limit_symbol
     criteria: The counters archive exports objectLimitSource as a global symbol, the harness archive
       does not, and the two library versions read 22 and 9.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.counters.limit_symbol
+    - case:rdct_product_cases_meta::product.counters.limit_symbol
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -1436,12 +1436,12 @@ requirements:
   statement: The library shall add the counter probe example with its expected file and docs.
   verification:
     method: test
-    deciding: case:foundation_docs::mainpage.counter_probe_example
+    deciding: case:foundation_docs_runtime::mainpage.counter_probe_example
     criteria: The runtime case builds docs_counter_probe from example/docs/, runs it with the scripted
       probe, and compares its ordered stdout shape against the expected file, failing on absent or mismatched fields.
   relationships:
     verified_by:
-    - case:foundation_docs::mainpage.counter_probe_example
+    - case:foundation_docs_runtime::mainpage.counter_probe_example
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -1497,12 +1497,12 @@ requirements:
   statement: The library shall keep its unit tests free of sleep calls and clock reads used for a verdict.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.tests.no_sleep_verdict
+    deciding: case:rdct_product_cases_meta::product.tests.no_sleep_verdict
     criteria: Scanning every test source except the clock and overhead units finds no sleep or clock
       call, and a planted sleep_for file is detected.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.tests.no_sleep_verdict
+    - case:rdct_product_cases_meta::product.tests.no_sleep_verdict
     - case:time_source_gate::registration.time_source
     satisfies:
     - SG-BLK-CNT-001
@@ -1539,12 +1539,12 @@ requirements:
     under taskset.
   verification:
     method: test
-    deciding: case:rdct_product_cases::product.tests.no_sleep_clock_counters
+    deciding: case:rdct_product_cases_meta::product.tests.no_sleep_clock_counters
     criteria: Given counter test source files except clock and overhead, the run passes no unit under taskset
       -c 0,1, and the case confirms the files for sleep and clock terms and plants a clock_gettime call.
   relationships:
     verified_by:
-    - case:rdct_product_cases::product.tests.no_sleep_clock_counters
+    - case:rdct_product_cases_meta::product.tests.no_sleep_clock_counters
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []
@@ -1580,12 +1580,12 @@ requirements:
   statement: The library shall add the counter probe example with its expected file.
   verification:
     method: test
-    deciding: case:foundation_docs::mainpage.counter_probe_example
+    deciding: case:foundation_docs_runtime::mainpage.counter_probe_example
     criteria: The runtime case builds and runs docs_counter_probe, checks the expected file is present,
       and compares the observed stdout shape against it, failing when either is missing or malformed.
   relationships:
     verified_by:
-    - case:foundation_docs::mainpage.counter_probe_example
+    - case:foundation_docs_runtime::mainpage.counter_probe_example
     satisfies:
     - SG-BLK-CNT-001
     decomposes_to: []

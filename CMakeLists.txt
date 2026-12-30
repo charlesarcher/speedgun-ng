@@ -95,6 +95,7 @@ project(
 
 include(cmake/project_is_top_level.cmake)
 include(cmake/variables.cmake)
+include(cmake/lane_role.cmake)
 
 # The cache presets front the compiler with ccache, and a launcher the
 # host cannot answer turns the build into an `Error 127` with no tool

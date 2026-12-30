@@ -20,6 +20,12 @@ def target_names(binary_dir: Path) -> set[str]:
     for subdir in ("test", "example", "tools"):
         for path in (binary_dir / subdir / "CMakeFiles").glob("*.dir"):
             names.add(path.name.removesuffix(".dir"))
+    ninja = binary_dir / "build.ninja"
+    if ninja.is_file():
+        for line in ninja.read_text(encoding="utf-8", errors="ignore").splitlines():
+            match = re.match(r"^build (?:test|example|tools)/([A-Za-z0-9_.-]+): (?:CXX|C)_EXECUTABLE_LINKER", line)
+            if match:
+                names.add(match.group(1))
     names.update(("speedgun-ng_speedgun-ng", "speedgun-ng_harness"))
     return names
 
@@ -74,6 +80,14 @@ def add_test_targets(binary_dir: Path, test: dict, targets: set[str],
                 if "^counters_" in text:
                     for other in all_tests:
                         if str(other.get("name", "")).startswith("counters_"):
+                            add_test_targets(binary_dir, other, targets,
+                                             result, all_tests, commands,
+                                             seen)
+                if "purity_scan|nm_proof" in text:
+                    for other in all_tests:
+                        other_name = str(other.get("name", ""))
+                        if ("purity_scan" in other_name
+                                or "nm_proof" in other_name):
                             add_test_targets(binary_dir, other, targets,
                                              result, all_tests, commands,
                                              seen)

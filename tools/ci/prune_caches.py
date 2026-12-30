@@ -59,7 +59,8 @@ def family_and_keep(key: str) -> tuple[str, int]:
     if key.startswith("analyzer-results-static-analysis-"):
         parts = key.split("-")
         scope = parts[4] if len(parts) > 4 else "unknown"
-        return f"analyzer-results-{scope}", 2
+        shard = parts[5] if len(parts) > 5 and parts[5].isdigit() else "0"
+        return f"analyzer-results-{scope}-{shard}", 2
     if key.startswith("results-static-analysis-"):
         return "legacy-results-static-analysis", 0
     for prefix in (
@@ -69,6 +70,9 @@ def family_and_keep(key: str) -> tuple[str, int]:
         "ccache-tsan-",
     ):
         if key.startswith(prefix):
+            shard = key.rsplit("-", 1)[-1]
+            if len(shard) == 1 and shard.isdigit():
+                return f"{prefix}{shard}", 1
             return prefix.rstrip("-"), 2
     if key.startswith("dnf-rockylinux10-"):
         return "dnf-rockylinux10", 1
@@ -87,6 +91,10 @@ def family_and_keep(key: str) -> tuple[str, int]:
     for prefix in ("test-result-", "sanitize-result-", "tsan-result-",
                    "test-rocky-result-"):
         if key.startswith(prefix):
+            rest = key[len(prefix):]
+            head = rest.split("-", 1)[0]
+            if head.isdigit():
+                return f"{prefix}{head}", 1
             return prefix.rstrip("-"), 2
     return key, 1
 

@@ -97,6 +97,7 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+#include "detail/gcov_flush.hpp"
 #include "detail/internal.hpp"
 #include "detail/json_fixture.hpp"
 #include "detail/json_report.hpp"
@@ -1389,7 +1390,16 @@ auto runChild(const std::string& name) -> int
     for (const auto& scenario : scenarios()) {
       if (scenario.name == name) {
         scenario.body();
-        return 0;
+        std::fflush(stdout);
+        std::fflush(stderr);
+        // libgcov writes its counters from the exit hooks a return from
+        // main reaches, so the dump keeps the lines this child ran. A
+        // return here would leave the child inside the parent's walk, and
+        // the child would run and fork every later scenario again.
+        if (&__gcov_dump != nullptr) {
+          __gcov_dump();
+        }
+        std::_Exit(0);
       }
     }
     fail("the scenario name is not one of this file's list");

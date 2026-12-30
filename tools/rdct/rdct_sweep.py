@@ -227,8 +227,29 @@ def moved_id_findings(root: Path | None = None) -> list[tuple[str, str, str, str
     # root (the fixture-scoped superseded.md decides when one is carried).
     inv_sources, inv_cases = _inventory_map(c.ROOT)
 
+    # Spec 059 split four hybrid Python runners into meta and runtime CTest
+    # entries while specs/055-rdct-upgrade/sweep-report.md remains immutable.
+    split_family: dict[str, tuple[str, ...]] = {
+        "rdct_product_cases": ("rdct_product_cases", "rdct_product_cases_meta"),
+        "rdct_migrated_cases": ("rdct_migrated_cases", "rdct_migrated_cases_runtime"),
+        "vendored_cases": ("vendored_cases", "vendored_cases_runtime"),
+        "foundation_docs_gate": ("foundation_docs_gate", "foundation_docs_gate_runtime"),
+    }
+    canonical_runner = {
+        member: base_name
+        for base_name, members in split_family.items()
+        for member in members
+    }
+
+    def canonical_case(token: str) -> str:
+        runner, sep, case = token.partition("::")
+        if not sep:
+            return token
+        return f"{canonical_runner.get(runner, runner)}::{case}"
+
     def listed(runner: str, case: str) -> bool:
-        return case in inv_cases.get(runner, ())
+        return any(case in inv_cases.get(member, ())
+                   for member in split_family.get(runner, (runner,)))
 
     store: dict[str, dict] = {}
     for rec in c.all_requirements():
@@ -305,7 +326,9 @@ def moved_id_findings(root: Path | None = None) -> list[tuple[str, str, str, str
                     if part not in store:
                         out.append(("moved-covering-unresolvable", rid, where,
                                     f"the covering record {part} is not a store record"))
-                    elif store_deciding.get(part) and store_deciding[part] not in deciding_tokens:
+                    elif (store_deciding.get(part)
+                          and canonical_case(store_deciding[part])
+                          not in {canonical_case(t) for t in deciding_tokens}):
                         out.append(("moved-covering-deciding-missing", rid, where,
                                     f"the row's deciding lacks the covering record's {store_deciding[part]}"))
         elif disp == SUPERSEDED_DISP:
